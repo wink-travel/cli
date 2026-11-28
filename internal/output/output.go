@@ -2,7 +2,6 @@
 package output
 
 import (
-	"fmt"
 	"io"
 	"slices"
 	"strings"
@@ -115,7 +114,9 @@ func Render(out IO, o Options, r Result) error {
 		return writeJSON(out.Out, data, true)
 	case YAML:
 		return writeYAML(out.Out, data)
+	case Table:
+		return writeTable(out, o, data)
 	default:
-		return fmt.Errorf("format %s is not implemented", format)
+		return writeText(out.Out, data, r.Line)
 	}
 }

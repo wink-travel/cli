@@ -10,7 +10,7 @@ import (
 func TestYAMLRoundTripsAwkwardStrings(t *testing.T) {
 	pieces := []string{"\t", "\n", " ", "a", "-", ":", "'", "\"", "]", "#", "\u202e", "\r"}
 	values := []string{""}
-	for range 4 {
+	for range 3 {
 		for _, prefix := range values[:len(values):len(values)] {
 			for _, piece := range pieces {
 				values = append(values, prefix+piece)

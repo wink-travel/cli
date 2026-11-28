@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -39,6 +40,10 @@ func yamlNode(value any) *yaml.Node {
 		}
 	case string:
 		node.SetString(v)
+		// The encoder would write these as a block that starts with a tab, which does not parse.
+		if strings.Contains(v, "\n") && strings.HasPrefix(strings.TrimLeft(v, " \r\n"), "\t") {
+			node.Style = yaml.DoubleQuotedStyle
+		}
 	case json.Number:
 		// No tag: the digits are written as they are, whatever their size.
 		node.Value = v.String()

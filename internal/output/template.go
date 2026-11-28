@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"io"
 	"math/big"
+	"strconv"
 	"strings"
 	"text/template"
 
@@ -21,6 +22,14 @@ func writeTemplate(w io.Writer, text string, data any) error {
 	return nil
 }
 
+// decimal is a number with a fraction or exponent. It prints without exponent notation, which
+// float64 would use from a million upwards.
+type decimal float64
+
+func (d decimal) String() string {
+	return strconv.FormatFloat(float64(d), 'f', -1, 64)
+}
+
 // templateValue returns a copy of data whose numbers can be compared in a template.
 func templateValue(value any) any {
 	return mapValue(value, func(leaf any) any {
@@ -36,8 +45,8 @@ func templateValue(value any) any {
 				return huge
 			}
 		}
-		if decimal, err := number.Float64(); err == nil {
-			return decimal
+		if value, err := number.Float64(); err == nil {
+			return decimal(value)
 		}
 		return number
 	})

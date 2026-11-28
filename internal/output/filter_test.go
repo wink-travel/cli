@@ -158,6 +158,14 @@ func TestTemplateComparisonOfOtherTypes(t *testing.T) {
 	}
 }
 
+func TestTemplatePrintsDecimalsInPlainNotation(t *testing.T) {
+	data := json.RawMessage(`{"big":2500000.00,"half":1234567.5,"small":0.0000015}`)
+	got := render(t, false, Options{Template: `{{.big}} {{.half}} {{.small}} {{printf "%.2f" .half}} {{print .big}} {{gt .big 1000000}}`}, data)
+	if got != "2500000 1234567.5 0.0000015 1234567.50 2500000 true" {
+		t.Errorf("got %q", got)
+	}
+}
+
 func newlineFor(o Options) string {
 	if o.JQ != "" {
 		return "\n"

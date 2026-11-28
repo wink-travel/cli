@@ -44,7 +44,8 @@ func execute(root *cobra.Command, args []string, streams output.IO) int {
 	if !ran && !errors.As(err, &typed) {
 		err = clierr.Usagef("%s", err.Error())
 	}
-	report(streams, errorFormat(args, streams.TTY), command.CommandPath(), err)
+	// Only cobra's own messages, from before a command ran, are meant to span lines.
+	report(streams, errorFormat(args, streams.TTY), command.CommandPath(), err, !ran)
 	return clierr.CodeOf(err)
 }
 
@@ -133,7 +134,7 @@ type errorDetail struct {
 }
 
 // report writes err to stderr. A failure to write there cannot be reported anywhere.
-func report(streams output.IO, format output.Format, commandPath string, err error) {
+func report(streams output.IO, format output.Format, commandPath string, err error, multiline bool) {
 	if format == output.JSON || format == output.YAML {
 		body := errorDetail{Title: "Error", Detail: err.Error()}
 		var typed *clierr.Error
@@ -144,7 +145,10 @@ func report(streams output.IO, format output.Format, commandPath string, err err
 		_ = output.Render(destination, output.Options{Format: format}, output.Result{Data: errorBody{body}})
 		return
 	}
-	lines := strings.Split(strings.TrimRight(err.Error(), "\n"), "\n")
+	lines := []string{strings.TrimRight(err.Error(), "\n")}
+	if multiline {
+		lines = strings.Split(lines[0], "\n")
+	}
 	for i, line := range lines {
 		lines[i] = output.Sanitize(line)
 	}

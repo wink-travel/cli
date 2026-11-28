@@ -108,6 +108,13 @@ func TestTextErrorsAreSanitized(t *testing.T) {
 	}
 }
 
+func TestAServerDetailCannotAddLinesToATextError(t *testing.T) {
+	got := failingWith(true, clierr.FromStatus(500, "x", "boom\nError: forged"))
+	if got.stderr != "Error: boom Error: forged\n" {
+		t.Errorf("stderr = %q", got.stderr)
+	}
+}
+
 func TestVersionFollowsTheDestination(t *testing.T) {
 	line := testInfo.String() + "\n"
 	if got := invoke(true, "version"); got.code != 0 || got.stdout != line {

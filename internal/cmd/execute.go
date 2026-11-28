@@ -1,0 +1,131 @@
+package cmd
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"strings"
+
+	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
+
+	"github.com/wink-travel/cli/internal/clierr"
+	"github.com/wink-travel/cli/internal/output"
+	"github.com/wink-travel/cli/internal/version"
+)
+
+// Execute runs wink and returns its exit code.
+func Execute(info version.Info, args []string, streams output.IO) int {
+	return execute(NewRootCommand(info, streams), args, streams)
+}
+
+func execute(root *cobra.Command, args []string, streams output.IO) int {
+	// cobra adds "help" and "completion" only when it runs; add them now so that they are prepared too.
+	root.InitDefaultHelpCmd()
+	root.InitDefaultCompletionCmd()
+	rejectUnknownHelpTopics(root)
+	ran := false
+	prepare(root, &ran)
+	root.SetArgs(args)
+	root.SetOut(streams.Out)
+	root.SetErr(streams.Err)
+
+	command, err := root.ExecuteC()
+	if err == nil {
+		return clierr.OK
+	}
+	// Whatever fails before a command starts is a mistake in how wink was called.
+	var typed *clierr.Error
+	if !ran && !errors.As(err, &typed) {
+		err = clierr.Usagef("%s", err.Error())
+	}
+	report(streams, errorFormat(args, streams.TTY), command.CommandPath(), err)
+	return clierr.CodeOf(err)
+}
+
+// prepare records when a command starts, and makes command groups reject unknown subcommands
+// instead of printing help and succeeding.
+func prepare(command *cobra.Command, ran *bool) {
+	if !command.Runnable() && command.HasSubCommands() {
+		command.Args = cobra.NoArgs
+		command.RunE = showHelp
+	}
+	if run := command.RunE; run != nil {
+		command.RunE = func(c *cobra.Command, args []string) error {
+			*ran = true
+			return run(c, args)
+		}
+	}
+	for _, child := range command.Commands() {
+		prepare(child, ran)
+	}
+}
+
+// rejectUnknownHelpTopics makes "wink help bogus" fail like any other unknown command.
+func rejectUnknownHelpTopics(root *cobra.Command) {
+	for _, command := range root.Commands() {
+		if command.Name() != "help" {
+			continue
+		}
+		command.Args = func(_ *cobra.Command, args []string) error {
+			if _, rest, err := root.Find(args); err != nil || len(rest) > 0 {
+				return fmt.Errorf("unknown help topic %q", strings.Join(args, " "))
+			}
+			return nil
+		}
+	}
+}
+
+// errorFormat is the format of the output the caller asked for. It reads the arguments itself
+// because parsing may have stopped before reaching -o.
+func errorFormat(args []string, tty bool) output.Format {
+	scan := pflag.NewFlagSet("scan", pflag.ContinueOnError)
+	scan.SetOutput(io.Discard)
+	scan.ParseErrorsAllowlist.UnknownFlags = true
+	format := scan.StringP("output", "o", "", "")
+	jq := scan.String("jq", "", "")
+	template := scan.String("template", "", "")
+	// A parse error leaves what was read before it, which is the best there is.
+	_ = scan.Parse(args)
+
+	switch requested := output.Format(*format); requested {
+	case output.JSON, output.YAML, output.Table, output.Text:
+		return requested
+	}
+	if *jq != "" || *template != "" || !tty {
+		return output.JSON
+	}
+	return output.Text
+}
+
+type errorBody struct {
+	Error errorDetail `json:"error"`
+}
+
+type errorDetail struct {
+	Status int    `json:"status,omitempty"`
+	Title  string `json:"title"`
+	Detail string `json:"detail"`
+}
+
+// report writes err to stderr. A failure to write there cannot be reported anywhere.
+func report(streams output.IO, format output.Format, commandPath string, err error) {
+	if format == output.JSON || format == output.YAML {
+		body := errorDetail{Title: "Error", Detail: err.Error()}
+		var typed *clierr.Error
+		if errors.As(err, &typed) {
+			body.Status, body.Title = typed.Status, typed.Title
+		}
+		destination := output.IO{Out: streams.Err, Err: streams.Err, Getenv: streams.Getenv}
+		_ = output.Render(destination, output.Options{Format: format}, output.Result{Data: errorBody{body}})
+		return
+	}
+	lines := strings.Split(strings.TrimRight(err.Error(), "\n"), "\n")
+	for i, line := range lines {
+		lines[i] = output.Sanitize(line)
+	}
+	_, _ = fmt.Fprintf(streams.Err, "Error: %s\n", strings.Join(lines, "\n"))
+	if clierr.CodeOf(err) == clierr.Usage {
+		_, _ = fmt.Fprintf(streams.Err, "Run '%s --help' for usage.\n", commandPath)
+	}
+}

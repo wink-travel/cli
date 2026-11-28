@@ -31,7 +31,7 @@ func render(t *testing.T, tty bool, o Options, data any) string {
 
 func assertGolden(t *testing.T, name, got string) {
 	t.Helper()
-	want, err := os.ReadFile(filepath.Join("testdata", name+".golden"))
+	want, err := os.ReadFile(filepath.Join("testdata", name+".golden")) //nolint:gosec // names come from the tests
 	if err != nil {
 		t.Fatal(err)
 	}

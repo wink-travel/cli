@@ -169,8 +169,8 @@ func TestTemplatePrintsDecimalsInPlainNotation(t *testing.T) {
 
 // Only the plain forms differ from float64; every other verb must behave as it does for one.
 func TestTemplateDecimalsFormatLikeFloats(t *testing.T) {
-	for _, format := range []string{"%.2v", "%.3v", "%x", "%X", "%q", "%d", "%e", "%g", "%f", "%.2f", "%8.1f", "%+.4s", "%10.3v"} {
-		for _, value := range []float64{1234567.5, 0.125} {
+	for _, format := range []string{"%.2v", "%.3v", "%x", "%X", "%q", "%d", "%e", "%g", "%f", "%.2f", "%8.1f", "%+.4s", "%10.3v", "%08v", "%+v", "% v", "%+08s"} {
+		for _, value := range []float64{1234567.5, 0.125, -1.5} {
 			if got, want := fmt.Sprintf(format, decimal(value)), fmt.Sprintf(format, value); got != want {
 				t.Errorf("%s of %v: got %q, want %q", format, value, got, want)
 			}

@@ -27,11 +27,13 @@ func writeTemplate(w io.Writer, text string, data any) error {
 // float64 would use from a million upwards.
 type decimal float64
 
-// Format writes the plain notation for %v and %s without a precision, and otherwise formats the
-// number as a float64: a precision applied to the text would cut digits off.
+// Format writes the plain notation for a bare %v or %s, with or without a width, and otherwise
+// formats the number as a float64: precision, sign and zero padding mean something else for text.
 func (d decimal) Format(state fmt.State, verb rune) {
 	var value any = float64(d)
-	if _, precise := state.Precision(); !precise && (verb == 'v' || verb == 's') {
+	_, precise := state.Precision()
+	numeric := precise || state.Flag('0') || state.Flag('+') || state.Flag(' ')
+	if !numeric && (verb == 'v' || verb == 's') {
 		value, verb = strconv.FormatFloat(float64(d), 'f', -1, 64), 's'
 	}
 	// A template writes through fmt, which has nowhere to report a failed write from here.

@@ -39,6 +39,21 @@ func TestColumns(t *testing.T) {
 	}
 }
 
+func TestDataWithOnlyNestedFieldsIsStillShown(t *testing.T) {
+	data := json.RawMessage(`[{"a":[1]},{"a":[2],"b":{}}]`)
+	if got := render(t, false, Options{Format: Table}, data); got != "A    B\n[1]  \n[2]  {}\n" {
+		t.Errorf("table = %q", got)
+	}
+	if got := render(t, false, Options{Format: Text}, data); got != "[1]\t\n[2]\t{}\n" {
+		t.Errorf("text = %q", got)
+	}
+	for _, f := range []Format{Table, Text} {
+		if got := render(t, true, Options{Format: f}, json.RawMessage(`[{},{}]`)); got != "" {
+			t.Errorf("%s of empty objects = %q", f, got)
+		}
+	}
+}
+
 func TestMixedAndScalarLists(t *testing.T) {
 	got := render(t, false, Options{Format: Table}, json.RawMessage(`[1,{"a":2},null,"x"]`))
 	if want := "VALUE\n1\n{\"a\":2}\n\nx\n"; got != want {

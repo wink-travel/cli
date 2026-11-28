@@ -63,6 +63,10 @@ func selectColumns(rows []map[string]any, requested []string) ([]string, error) 
 		}
 	}
 	if len(requested) == 0 {
+		// Nested fields are hidden to keep rows short, unless there is nothing else to show.
+		if len(scalar) == 0 {
+			return orderKeys(all), nil
+		}
 		return orderKeys(scalar), nil
 	}
 	for _, name := range requested {
@@ -124,7 +128,7 @@ func listGrid(items []any, requested []string) ([]string, [][]string, error) {
 		return []string{"VALUE"}, rows, nil
 	}
 	columns, err := selectColumns(records, requested)
-	if err != nil {
+	if err != nil || len(columns) == 0 {
 		return nil, nil, err
 	}
 	header := make([]string, len(columns))

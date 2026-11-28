@@ -124,6 +124,40 @@ func TestTerminalFilterOutputKeepsItsLayout(t *testing.T) {
 	}
 }
 
+func TestTemplateComparesNumbersOfAnyKind(t *testing.T) {
+	data := json.RawMessage(`[{"n":"a","price":12},{"n":"b","price":12.5},{"n":"c","price":18446744073709551615},{"n":"d","price":9}]`)
+	cases := map[string]string{
+		"gt .price 10":                  "abc",
+		"gt .price 10.0":                "abc",
+		"ge .price 12.5":                "bc",
+		"lt .price 12":                  "d",
+		"le .price 12.0":                "ad",
+		"eq .price 12.0":                "a",
+		"eq .price 9 12":                "ad",
+		"ne .price 12":                  "bcd",
+		`eq .n "b"`:                     "b",
+		`lt .n "c"`:                     "ab",
+		"gt .price 9223372036854775807": "c",
+	}
+	for condition, want := range cases {
+		got := render(t, false, Options{Template: "{{range .}}{{if " + condition + "}}{{.n}}{{end}}{{end}}"}, data)
+		if got != want {
+			t.Errorf("%s: got %q, want %q", condition, got, want)
+		}
+	}
+}
+
+func TestTemplateComparisonOfOtherTypes(t *testing.T) {
+	data := json.RawMessage(`{"b":true,"z":null,"s":"1","l":[1]}`)
+	got := render(t, false, Options{Template: "{{eq .b true}} {{eq .z nil}} {{eq .s nil}} {{ne .z 1}}"}, data)
+	if got != "true true false true" {
+		t.Errorf("got %q", got)
+	}
+	for _, bad := range []string{"{{eq .s 1}}", "{{lt .b true}}", "{{gt .z 1}}", "{{eq .l .l}}"} {
+		assertUsageError(t, Options{Template: bad}, data)
+	}
+}
+
 func newlineFor(o Options) string {
 	if o.JQ != "" {
 		return "\n"

@@ -26,11 +26,16 @@ func execute(root *cobra.Command, args []string, streams output.IO) int {
 	rejectUnknownHelpTopics(root)
 	ran := false
 	prepare(root, &ran)
+	var unknown error
+	rejectTopicArguments(root, &unknown)
 	root.SetArgs(args)
 	root.SetOut(streams.Out)
 	root.SetErr(streams.Err)
 
 	command, err := root.ExecuteC()
+	if err == nil {
+		err = unknown
+	}
 	if err == nil {
 		return clierr.OK
 	}
@@ -73,6 +78,25 @@ func rejectUnknownHelpTopics(root *cobra.Command) {
 			}
 			return nil
 		}
+	}
+}
+
+// rejectTopicArguments makes "wink exit-codes bogus" fail. cobra validates no arguments for a help
+// topic and goes straight to its help, which cannot return an error, so the error is left in unknown.
+func rejectTopicArguments(command *cobra.Command, unknown *error) {
+	for _, child := range command.Commands() {
+		rejectTopicArguments(child, unknown)
+		if child.Runnable() || child.HasSubCommands() {
+			continue
+		}
+		help := child.HelpFunc()
+		child.SetHelpFunc(func(c *cobra.Command, args []string) {
+			if extra := c.Flags().Args(); len(extra) > 0 {
+				*unknown = clierr.Usagef("unknown command %q for %q", extra[0], c.CommandPath())
+				return
+			}
+			help(c, args)
+		})
 	}
 }
 

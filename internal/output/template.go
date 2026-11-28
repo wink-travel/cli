@@ -11,7 +11,7 @@ import (
 )
 
 func writeTemplate(w io.Writer, text string, data any) error {
-	parsed, err := template.New("output").Option("missingkey=error").Parse(text)
+	parsed, err := template.New("output").Funcs(comparisons()).Option("missingkey=error").Parse(text)
 	if err != nil {
 		return clierr.Usagef("invalid --template: %v", err)
 	}

@@ -49,7 +49,8 @@ func TestUsageErrorsExitTwoWithAJSONError(t *testing.T) {
 	for _, args := range [][]string{
 		{"bogus"}, {"--nope"}, {"version", "extra"}, {"version", "-o", "xml"},
 		{"version", "--jq", ".", "--template", "x"}, {"version", "--columns", "nope"},
-		{"completion", "bogus"}, {"help", "bogus"}, {"help", "version", "extra"}, {"version", "--jq", ".["},
+		{"completion", "bogus"}, {"help", "bogus"}, {"help", "version", "extra"},
+		{"exit-codes", "bogus"}, {"version", "--jq", ".["},
 	} {
 		got := invoke(false, args...)
 		if got.code != 2 || got.stdout != "" {
@@ -132,6 +133,9 @@ func TestVersionFollowsTheDestination(t *testing.T) {
 }
 
 func TestExitCodesHelpTopic(t *testing.T) {
+	if direct := invoke(false, "exit-codes"); direct.code != 0 || !strings.Contains(direct.stdout, "rate limited") {
+		t.Errorf("wink exit-codes: %+v", direct)
+	}
 	got := invoke(false, "help", "exit-codes")
 	if got.code != 0 {
 		t.Fatalf("%+v", got)

@@ -1,0 +1,364 @@
+# Bamboo YAML Specs for the wink CLI: staging plan WS-CLI and production plan WP-CLI, each with a
+# deployment. This repository is PUBLIC: never put a secret in this file, and read secret variables
+# from the environment ($bamboo_NAME), never inline.
+#
+# Bamboo only detects bamboo-specs/bamboo.yml. Read bamboo-specs/README.md before enabling
+# Repository Stored Specs.
+
+# ======================== STAGING (WS) ========================
+# Every merge to master runs the quality gates and builds release-candidate archives,
+# X.Y.Z-rc.<build number>. No git tag, no commit, nothing published.
+---
+version: 2
+plan:
+  project-key: WS
+  key: CLI
+  name: CLI
+  enabled: true
+  rerunnable: true
+  description: Checks master and builds release-candidate archives
+stages:
+  - Default Stage:
+      manual: false
+      final: false
+      jobs:
+        - Default Job
+Default Job:
+  key: JOB1
+  other:
+    clean-working-dir: true
+  tasks:
+    - checkout:
+        force-clean-build: true
+        description: Checkout Default Repository
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            . scripts/ci-env.sh staging
+
+            make ci
+
+            # The version needs the commit history and the release tags. Fixed URL: not the checkout's origin.
+            url=https://github.com/wink-travel/cli.git
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --quiet --unshallow "$url" master
+            fi
+            git fetch --quiet --tags "$url"
+
+            rc=$(scripts/rc-version.sh "${bamboo.buildNumber}")
+            echo "Release candidate: $rc"
+            RC_VERSION="$rc" make snapshot
+
+            mkdir -p out
+            cp dist/*.tar.gz dist/*.zip dist/checksums.txt out/
+            echo "$rc" > out/VERSION
+        description: Check, version as a release candidate and cross-compile
+  artifacts:
+    - name: wink release files
+      location: out
+      pattern: '*'
+      shared: true
+      required: true
+  artifact-subscriptions: []
+repositories:
+  - cli:
+      scope: global
+triggers:
+  - polling:
+      period: '180'
+branches:
+  create: manually
+  delete: never
+  link-to-jira: true
+notifications:
+  - events:
+      - plan-failed
+    recipients:
+      - emails:
+          - bjorn+bamboo@wink.travel
+labels: []
+dependencies:
+  require-all-stages-passing: false
+  enabled-for-branches: true
+  block-strategy: none
+  plans: []
+other:
+  concurrent-build-plugin:
+    number-of-concurrent-builds: system-default
+    execution-strategy: block-triggering
+---
+version: 2
+plan:
+  key: WS-CLI
+plan-permissions:
+  - users:
+      - admin
+    permissions:
+      - view
+      - edit
+      - build
+      - clone
+      - admin
+      - view-configuration
+      - create-plan-branch
+  - roles:
+      - logged-in
+    permissions:
+      - view
+---
+version: 2
+deployment:
+  name: Staging CLI
+  source-plan: WS-CLI
+  description: Records the release candidate. Publishes nothing
+release-naming:
+  next-version-name: rc-1
+  applies-to-branches: false
+  auto-increment: true
+  auto-increment-variables: []
+environments:
+  - Staging
+Staging:
+  description: Records the release candidate. Publishes nothing
+  triggers:
+    - build-success:
+        description: Successful build
+  tasks:
+    - clean
+    - artifact-download:
+        artifacts:
+          - destination: .
+            name: wink release files
+        description: Get the built files
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            echo "Release candidate $(cat VERSION):"
+            cat checksums.txt
+        description: Show the release candidate
+  final-tasks: []
+  variables: {}
+  requirements: []
+  notifications: []
+---
+version: 2
+deployment:
+  name: Staging CLI
+deployment-permissions:
+  - users:
+      - admin
+    permissions:
+      - view
+      - edit
+      - clone
+      - admin
+      - view-configuration
+      - approve-release
+      - create-release
+environment-permissions:
+  - Staging:
+      - users:
+          - admin
+        permissions:
+          - view
+          - edit
+          - deploy
+          - view-configuration
+
+# ======================== PRODUCTION (WP) ========================
+# Builds a release tag, never a merge: release.bash pushes vX.Y.Z and the `tag:` trigger starts the
+# plan. `tag:` with `filter:` is not in the published YAML reference, but Bamboo 12.1.3 accepts it.
+# Keep the filter anchored so that pre-release tags never match.
+---
+version: 2
+plan:
+  project-key: WP
+  key: CLI
+  name: CLI
+  enabled: true
+  rerunnable: true
+  description: Builds the release archives from a vX.Y.Z tag
+stages:
+  - Default Stage:
+      manual: false
+      final: false
+      jobs:
+        - Default Job
+Default Job:
+  key: JOB1
+  other:
+    clean-working-dir: true
+  tasks:
+    - checkout:
+        force-clean-build: true
+        description: Checkout Default Repository
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            export PATH="/opt/homebrew/bin:$PATH"
+
+            # Nothing from the repository runs until the tag is vetted.
+            url=https://github.com/wink-travel/cli.git
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --quiet --unshallow "$url" master
+            fi
+            tag=$(git describe --tags --exact-match --match 'v*')
+            if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "ERROR: '$tag' is not a release tag" >&2
+              exit 1
+            fi
+            git fetch --quiet "$url" master
+            if ! git merge-base --is-ancestor "$tag^{commit}" FETCH_HEAD; then
+              echo "ERROR: tag '$tag' is not on master" >&2
+              exit 1
+            fi
+            # release.bash writes the changelog entry and the tag together; a hand-pushed tag has no entry.
+            changelog=$(git show "$tag:CHANGELOG.md")
+            if [[ "$changelog" != *"## [${tag#v}]"* ]]; then
+              echo "ERROR: CHANGELOG.md at '$tag' has no entry for it" >&2
+              exit 1
+            fi
+        description: Verify the release tag
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            . scripts/ci-env.sh production
+
+            make ci
+
+            # goreleaser reads the origin remote even though it publishes nothing.
+            url=https://github.com/wink-travel/cli.git
+            git remote set-url origin "$url" 2>/dev/null || git remote add origin "$url"
+
+            tag=$(git describe --tags --exact-match --match 'v*')
+            GORELEASER_CURRENT_TAG="$tag" go tool -modfile=tools/go.mod goreleaser release --clean --skip=publish
+
+            mkdir -p out
+            cp dist/*.tar.gz dist/*.zip dist/checksums.txt scripts/upload-release.sh out/
+            echo "$tag" > out/TAG
+        description: Check and cross-compile
+  artifacts:
+    - name: wink release files
+      location: out
+      pattern: '*'
+      shared: true
+      required: true
+  artifact-subscriptions: []
+repositories:
+  - cli:
+      scope: global
+triggers:
+  - tag:
+      filter: '^v\d+\.\d+\.\d+$'
+branches:
+  create: manually
+  delete: never
+  link-to-jira: true
+notifications:
+  - events:
+      - plan-failed
+    recipients:
+      - emails:
+          - bjorn+bamboo@wink.travel
+labels: []
+dependencies:
+  require-all-stages-passing: false
+  enabled-for-branches: true
+  block-strategy: none
+  plans: []
+other:
+  concurrent-build-plugin:
+    number-of-concurrent-builds: system-default
+    execution-strategy: block-triggering
+---
+version: 2
+plan:
+  key: WP-CLI
+plan-permissions:
+  - users:
+      - admin
+    permissions:
+      - view
+      - edit
+      - build
+      - clone
+      - admin
+      - view-configuration
+      - create-plan-branch
+  - roles:
+      - logged-in
+    permissions:
+      - view
+---
+version: 2
+deployment:
+  name: CLI
+  source-plan: WP-CLI
+  description: Attaches the archives to the GitHub release
+release-naming:
+  next-version-name: release-1
+  applies-to-branches: false
+  auto-increment: true
+  auto-increment-variables: []
+environments:
+  - Production
+Production:
+  description: Attaches the archives to the GitHub release
+  triggers:
+    - build-success:
+        description: Successful build
+  tasks:
+    - clean
+    - artifact-download:
+        artifacts:
+          - destination: .
+            name: wink release files
+        description: Get the built files
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            export PATH="/opt/homebrew/bin:$PATH"
+
+            # Read from the environment so the token stays out of the build log. No checkout: the script and
+            # the files are exactly what the tagged build produced.
+            export GH_TOKEN="${bamboo_CLI_RELEASE_SECRET:?CLI_RELEASE_SECRET is not set}"
+            bash ./upload-release.sh .
+        description: Upload to the GitHub release
+  final-tasks: []
+  variables: {}
+  requirements: []
+  notifications: []
+---
+version: 2
+deployment:
+  name: CLI
+deployment-permissions:
+  - users:
+      - admin
+    permissions:
+      - view
+      - edit
+      - clone
+      - admin
+      - view-configuration
+      - approve-release
+      - create-release
+environment-permissions:
+  - Production:
+      - users:
+          - admin
+        permissions:
+          - view
+          - edit
+          - deploy
+          - view-configuration

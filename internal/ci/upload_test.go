@@ -1,0 +1,130 @@
+package ci
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// fakeGH stands in for the GitHub CLI: it serves $FAKE_ASSETS and logs uploaded file names.
+const fakeGH = `#!/bin/bash
+case "$1 $2" in
+  "release view")
+    [[ -z "${FAKE_NO_RELEASE:-}" ]] || exit 1
+    [[ "$*" != *--json* ]] || cat "$FAKE_ASSETS"
+    ;;
+  "release upload") basename "$4" >> "$FAKE_LOG" ;;
+  *) exit 64 ;;
+esac
+`
+
+type upload struct {
+	dir, assets, log string
+	env              []string
+}
+
+func newUpload(t *testing.T) upload {
+	t.Helper()
+	root := t.TempDir()
+	u := upload{dir: filepath.Join(root, "out"), assets: filepath.Join(root, "assets"), log: filepath.Join(root, "log")}
+	bin := filepath.Join(root, "bin")
+	mustWrite(t, filepath.Join(bin, "gh"), fakeGH, 0o700)
+	mustWrite(t, filepath.Join(u.dir, "TAG"), "v1.2.3\n", 0o600)
+	mustWrite(t, filepath.Join(u.dir, "checksums.txt"), "sums", 0o600)
+	mustWrite(t, filepath.Join(u.dir, "wink_linux.tar.gz"), "linux", 0o600)
+	mustWrite(t, filepath.Join(u.dir, "wink_windows.zip"), "windows", 0o600)
+	mustWrite(t, u.assets, "", 0o600)
+	u.env = []string{
+		"PATH=" + bin + string(os.PathListSeparator) + os.Getenv("PATH"),
+		"FAKE_ASSETS=" + u.assets, "FAKE_LOG=" + u.log,
+		"WAIT_ATTEMPTS=2", "WAIT_SECONDS=0",
+	}
+	return u
+}
+
+func mustWrite(t *testing.T, path, content string, mode os.FileMode) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), mode); err != nil { //nolint:gosec // paths under t.TempDir()
+		t.Fatal(err)
+	}
+}
+
+func (u upload) run(t *testing.T) (string, []string, error) {
+	t.Helper()
+	out, err := command(u.dir, u.env, repoPath(t, "scripts", "upload-release.sh"), u.dir)
+	logged, readErr := os.ReadFile(u.log)
+	if readErr != nil && !os.IsNotExist(readErr) {
+		t.Fatal(readErr)
+	}
+	return out, strings.Fields(string(logged)), err
+}
+
+func asset(name, content string) string {
+	return fmt.Sprintf("%s uploaded sha256:%x\n", name, sha256.Sum256([]byte(content)))
+}
+
+func TestUploadSendsChecksumsLast(t *testing.T) {
+	out, uploaded, err := newUpload(t).run(t)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	want := "wink_linux.tar.gz wink_windows.zip checksums.txt"
+	if got := strings.Join(uploaded, " "); got != want {
+		t.Errorf("uploaded %q, want %q", got, want)
+	}
+}
+
+func TestUploadRerunSkipsIdenticalAssets(t *testing.T) {
+	u := newUpload(t)
+	mustWrite(t, u.assets, asset("wink_linux.tar.gz", "linux"), 0o600)
+	out, uploaded, err := u.run(t)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	want := "wink_windows.zip checksums.txt"
+	if got := strings.Join(uploaded, " "); got != want {
+		t.Errorf("uploaded %q, want %q", got, want)
+	}
+}
+
+func TestUploadRefusesToReplaceADifferentAsset(t *testing.T) {
+	u := newUpload(t)
+	mustWrite(t, u.assets, asset("wink_windows.zip", "something else"), 0o600)
+	out, uploaded, err := u.run(t)
+	if err == nil {
+		t.Fatalf("expected failure, got success\n%s", out)
+	}
+	if len(uploaded) != 0 {
+		t.Errorf("nothing may be uploaded on a mismatch, got %v", uploaded)
+	}
+}
+
+func TestUploadExplainsHowToClearAHalfUploadedAsset(t *testing.T) {
+	u := newUpload(t)
+	mustWrite(t, u.assets, "wink_windows.zip starter \n", 0o600)
+	out, uploaded, err := u.run(t)
+	if err == nil || len(uploaded) != 0 {
+		t.Fatalf("expected failure with no uploads, got err=%v uploads=%v\n%s", err, uploaded, out)
+	}
+	if !strings.Contains(out, "gh release delete-asset v1.2.3 wink_windows.zip") {
+		t.Errorf("error should say how to recover: %s", out)
+	}
+}
+
+func TestUploadFailsWhenTheReleaseNeverAppears(t *testing.T) {
+	u := newUpload(t)
+	u.env = append(u.env, "FAKE_NO_RELEASE=1")
+	out, uploaded, err := u.run(t)
+	if err == nil || len(uploaded) != 0 {
+		t.Fatalf("expected failure with no uploads, got err=%v uploads=%v\n%s", err, uploaded, out)
+	}
+	if !strings.Contains(out, "v1.2.3") {
+		t.Errorf("error should name the tag: %s", out)
+	}
+}

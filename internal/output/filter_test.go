@@ -2,6 +2,7 @@ package output
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/wink-travel/cli/internal/clierr"
@@ -93,6 +94,33 @@ func TestFiltersSanitizeKeysOnATerminal(t *testing.T) {
 	}
 	if got := render(t, true, Options{Template: "{{range $k, $v := .}}{{$k}}{{end}}"}, data); got != "k" {
 		t.Errorf("template keys = %q", got)
+	}
+}
+
+// A filter can turn harmless server text into control characters, so what is printed on a terminal
+// is checked too, not only what goes into the filter.
+func TestFiltersCannotCreateControlCharactersOnATerminal(t *testing.T) {
+	// The server string holds a backslash escape as plain text; decoding it yields ESC and CSI.
+	data := map[string]any{"v": `"a\u001b[31m\u009b\u202eb"`}
+	for _, o := range []Options{
+		{JQ: ".v | fromjson"},
+		{JQ: ".v | fromjson | [.]"},
+		{Template: `{{printf "%c%s%c" 27 "x" 155}}`},
+	} {
+		got := render(t, true, o, data)
+		if strings.ContainsAny(got, "\x1b\u009b\u202e") {
+			t.Errorf("%+v: unsafe terminal output %q", o, got)
+		}
+	}
+	if got := render(t, false, Options{JQ: ".v | fromjson"}, data); !strings.Contains(got, "\x1b") {
+		t.Errorf("piped output must stay as it is: %q", got)
+	}
+}
+
+func TestTerminalFilterOutputKeepsItsLayout(t *testing.T) {
+	got := render(t, true, Options{Template: "a\tb\nc\n"}, nil)
+	if got != "a\tb\nc\n" {
+		t.Errorf("got %q", got)
 	}
 }
 

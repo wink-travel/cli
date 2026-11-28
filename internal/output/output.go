@@ -110,7 +110,10 @@ func Render(out IO, o Options, r Result) error {
 		return err
 	}
 	if out.TTY && (o.JQ != "" || o.Template != "") {
+		// Cleaning the data turns line breaks inside values into spaces; cleaning the output
+		// catches characters the filter itself creates.
 		data = sanitizeValue(data)
+		out.Out = terminalWriter{out.Out}
 	}
 	switch {
 	case o.JQ != "":

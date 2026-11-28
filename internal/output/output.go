@@ -109,6 +109,15 @@ func Render(out IO, o Options, r Result) error {
 	if err != nil {
 		return err
 	}
+	if out.TTY && (o.JQ != "" || o.Template != "") {
+		data = sanitizeValue(data)
+	}
+	switch {
+	case o.JQ != "":
+		return writeJQ(out, o.JQ, data)
+	case o.Template != "":
+		return writeTemplate(out.Out, o.Template, data)
+	}
 	switch format {
 	case JSON:
 		return writeJSON(out.Out, data, true)

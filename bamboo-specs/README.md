@@ -1,0 +1,38 @@
+# Bamboo Specs
+
+[bamboo.yml](bamboo.yml) defines everything the CLI runs on Bamboo.
+
+| Plan | Trigger | What it does | Deployment |
+|---|---|---|---|
+| `WS-CLI` | every merge to `master` | `make ci`, then `X.Y.Z-rc.<build>` archives kept as artifacts | **Staging CLI**: shows them, publishes nothing |
+| `WP-CLI` | a `vX.Y.Z` tag | verifies the tag, `make ci`, release archives | **CLI**: attaches them to the GitHub release |
+
+## Enabling the specs (once, Bamboo admin)
+
+1. **Agent.** Check that the build agent has `git`, `go` (any recent version: `GOTOOLCHAIN=auto` fetches the one the repository asks for), `git-cliff` and `gh`. Without `git-cliff` the staging build fails.
+2. **Linked repository.** Create one named `cli` for `wink-travel/cli`, branch `master`.
+3. **Validate** `bamboo.yml` in the UI (Specs, pick the repository, paste, Validate). Do this before the first merge: it cannot be checked from the repository.
+4. **Access.** Enable Repository Stored Specs and give the repository access to the **WS** and **WP** projects only, plus the two deployment projects if Bamboo asks. Do not pick "All projects": `master` needs no approval to merge, so a spec could reach any project.
+5. Keep **branch-level Specs off**.
+6. **Scan** by hand. Repeat after every merge that touches this directory, once you have read the diff.
+
+## The release token (before the first release)
+
+Add the variable `CLI_RELEASE_SECRET` to the **Production** environment of the **CLI** deployment, and nowhere else. Check in a build log that it is masked.
+
+- A fine-grained token with `contents: write` on `wink-travel/cli` only.
+- Owned by an account that is **not an organization admin**, so the token cannot create `v*` tags and start a production build by itself.
+
+## Security rules
+
+- This repository is public: no secret ever goes in these files.
+- Read secrets from the environment (`$bamboo_NAME`). An inline `${bamboo.NAME}` is printed in the build log.
+- Plan branches are created by hand only. Read the whole diff first, and never build code from a fork: the agent is shared with other projects.
+- `go test ./internal/ci/` enforces the first points.
+
+## When something fails
+
+- **Deployment says there is no GitHub release:** `release.bash` stopped before creating it. Create it, then run the same Bamboo release again.
+- **Upload stopped halfway:** run the same Bamboo release again. Identical assets are skipped.
+- **"already on release with different content":** the plan was rebuilt after a partial upload. Redeploy the original Bamboo release, or release a new patch version.
+- **A bad release:** fix forward with a new patch version.

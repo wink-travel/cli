@@ -1,0 +1,48 @@
+# Contributing to wink
+
+The CLI is a work in progress. Plans and open tasks are tracked in the [v1 epic](https://github.com/wink-travel/cli/issues/27).
+
+## Setup
+
+You need Go 1.26+ and, for the version and release tests, [git-cliff](https://git-cliff.org) (without it those tests are skipped). Then run:
+
+```bash
+make ci
+```
+
+## Making a change
+
+1. Branch from `master`. `master` is the only long-lived branch.
+2. Write the test first, then the code.
+3. Run `make ci` and paste the result into your pull request.
+4. Use [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`, …). The pull request title becomes the squashed commit on `master`, and it decides the next version number.
+
+Commits must be signed, review threads must be resolved, and pull requests are squash-merged.
+
+## Continuous integration
+
+Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer either creates a plan branch for your branch or runs `make ci` locally.
+
+Maintainers: branch builds run on a shared build agent. Read the whole diff before building a branch, and never create plan branches for code from a fork.
+
+## Tools
+
+Developer tools are pinned in `tools/go.mod`:
+
+```bash
+go get -tool -modfile=tools/go.mod <package>@<version>
+(cd tools && go mod tidy)
+```
+
+Don't run `go mod tidy -modfile=tools/go.mod` from the repository root: it pulls the application's imports into the tools module.
+
+## Releasing
+
+Only organization owners can release. From a clean, up-to-date `master`:
+
+```bash
+./release.bash --dry-run
+./release.bash
+```
+
+The script writes the changelog through a pull request, tags `vX.Y.Z` and creates the GitHub release. The tag starts the Bamboo production plan, which attaches the archives. If a release goes wrong, fix forward with a new patch version. Don't push release tags by hand.

@@ -110,14 +110,17 @@ Settings resolve in this order: **flag → environment variable (`WINK_PROFILE`,
 
 ## Development
 
-Requires Go 1.25+.
+Requires Go 1.26+. The lint, vulnerability and packaging tools are pinned in `tools/go.mod`, so there is nothing else to install for them. Install [git-cliff](https://git-cliff.org) to run the version and release tests.
 
 ```bash
 make build      # build ./bin/wink
 make test       # unit tests with -race
-make lint       # golangci-lint + govulncheck
-make specs      # refresh vendored OpenAPI specs from wink-travel/docs
-make generate   # regenerate resource commands from the specs
+make lint       # golangci-lint
+make vuln       # govulncheck
+make ci         # everything a change must pass
+make snapshot   # cross-compiled archives in dist/
+make specs      # (planned) refresh vendored OpenAPI specs from wink-travel/docs
+make generate   # (planned) regenerate resource commands from the specs
 ```
 
 The OpenAPI specs are vendored from [wink-travel/docs](https://github.com/wink-travel/docs/tree/master/schemas). That repo publishes them only after a successful deploy, so generated commands always match what production serves.

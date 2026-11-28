@@ -1,0 +1,36 @@
+# Builds archives and checksums only. Nothing is published from here: the Bamboo "CLI"
+# deployment uploads the files in dist/ to the GitHub release.
+version: 2
+project_name: wink
+
+builds:
+  - main: ./cmd/wink
+    binary: wink
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    ldflags:
+      - -s -w
+      - -X github.com/wink-travel/cli/internal/version.version={{ .Version }}
+      - -X github.com/wink-travel/cli/internal/version.commit={{ .ShortCommit }}
+      - -X github.com/wink-travel/cli/internal/version.date={{ .CommitDate }}
+
+archives:
+  - name_template: "wink_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+checksum:
+  name_template: checksums.txt
+
+snapshot:
+  version_template: '{{ if index .Env "RC_VERSION" }}{{ .Env.RC_VERSION }}{{ else }}{{ incpatch .Version }}-snapshot{{ end }}'
+
+changelog:
+  disable: true

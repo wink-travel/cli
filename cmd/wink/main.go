@@ -16,6 +16,7 @@ func main() {
 		Out:    os.Stdout,
 		Err:    os.Stderr,
 		TTY:    term.IsTerminal(int(os.Stdout.Fd())),
+		ErrTTY: term.IsTerminal(int(os.Stderr.Fd())),
 		Getenv: os.Getenv,
 	}
 	os.Exit(cmd.Execute(version.Get(), os.Args[1:], streams))

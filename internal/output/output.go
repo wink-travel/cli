@@ -25,8 +25,9 @@ var formats = []Format{JSON, YAML, Table, Text}
 // IO is where output goes and what is known about that place.
 type IO struct {
 	Out, Err io.Writer
-	// TTY reports whether Out is a terminal.
+	// TTY and ErrTTY report whether Out and Err are terminals.
 	TTY    bool
+	ErrTTY bool
 	Getenv func(string) string
 }
 
@@ -123,8 +124,14 @@ func Render(out IO, o Options, r Result) error {
 	}
 	switch format {
 	case JSON:
+		if out.TTY {
+			return writeJSON(escapingWriter{out.Out}, data, true)
+		}
 		return writeJSON(out.Out, data, true)
 	case YAML:
+		if out.TTY {
+			return writeTerminalYAML(out.Out, data)
+		}
 		return writeYAML(out.Out, data)
 	case Table:
 		return writeTable(out, o, data)

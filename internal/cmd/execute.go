@@ -141,7 +141,7 @@ func report(streams output.IO, format output.Format, commandPath string, err err
 		if errors.As(err, &typed) {
 			body.Status, body.Title = typed.Status, typed.Title
 		}
-		destination := output.IO{Out: streams.Err, Err: streams.Err, Getenv: streams.Getenv}
+		destination := output.IO{Out: streams.Err, Err: streams.Err, TTY: streams.ErrTTY, Getenv: streams.Getenv}
 		_ = output.Render(destination, output.Options{Format: format}, output.Result{Data: errorBody{body}})
 		return
 	}

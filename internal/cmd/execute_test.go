@@ -115,6 +115,24 @@ func TestAServerDetailCannotAddLinesToATextError(t *testing.T) {
 	}
 }
 
+// stdout and stderr are separate: "wink x | jq" still shows errors on the terminal.
+func TestAJSONErrorOnATerminalIsSafeToShow(t *testing.T) {
+	for _, format := range []string{"json", "yaml"} {
+		for _, errTTY := range []bool{true, false} {
+			io, _, stderr := testIO(false)
+			io.ErrTTY = errTTY
+			root := NewRootCommand(testInfo, io)
+			root.AddCommand(&cobra.Command{Use: "boom", RunE: func(*cobra.Command, []string) error {
+				return clierr.FromStatus(500, "x", "a\u009b\u202eb")
+			}})
+			execute(root, []string{"boom", "-o", format}, io)
+			if raw := strings.ContainsRune(stderr.String(), '\u202e'); raw == errTTY {
+				t.Errorf("%s, stderr terminal %v: %q", format, errTTY, stderr.String())
+			}
+		}
+	}
+}
+
 func TestVersionFollowsTheDestination(t *testing.T) {
 	line := testInfo.String() + "\n"
 	if got := invoke(true, "version"); got.code != 0 || got.stdout != line {

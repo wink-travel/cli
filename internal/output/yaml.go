@@ -11,9 +11,13 @@ import (
 )
 
 func writeYAML(w io.Writer, data any) error {
+	return encodeYAML(w, yamlNode(data))
+}
+
+func encodeYAML(w io.Writer, root *yaml.Node) error {
 	encoder := yaml.NewEncoder(w)
 	encoder.SetIndent(2)
-	if err := encoder.Encode(yamlNode(data)); err != nil {
+	if err := encoder.Encode(root); err != nil {
 		return err
 	}
 	return encoder.Close()

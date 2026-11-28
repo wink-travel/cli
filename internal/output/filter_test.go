@@ -2,6 +2,7 @@ package output
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -163,6 +164,22 @@ func TestTemplatePrintsDecimalsInPlainNotation(t *testing.T) {
 	got := render(t, false, Options{Template: `{{.big}} {{.half}} {{.small}} {{printf "%.2f" .half}} {{print .big}} {{gt .big 1000000}}`}, data)
 	if got != "2500000 1234567.5 0.0000015 1234567.50 2500000 true" {
 		t.Errorf("got %q", got)
+	}
+}
+
+// Only the plain forms differ from float64; every other verb must behave as it does for one.
+func TestTemplateDecimalsFormatLikeFloats(t *testing.T) {
+	for _, format := range []string{"%.2v", "%.3v", "%x", "%X", "%q", "%d", "%e", "%g", "%f", "%.2f", "%8.1f", "%+.4s", "%10.3v"} {
+		for _, value := range []float64{1234567.5, 0.125} {
+			if got, want := fmt.Sprintf(format, decimal(value)), fmt.Sprintf(format, value); got != want {
+				t.Errorf("%s of %v: got %q, want %q", format, value, got, want)
+			}
+		}
+	}
+	for format, want := range map[string]string{"%v": "1234567.5", "%s": "1234567.5", "%12v|": "   1234567.5|", "%-12s|": "1234567.5   |"} {
+		if got := fmt.Sprintf(format, decimal(1234567.5)); got != want {
+			t.Errorf("%s: got %q, want %q", format, got, want)
+		}
 	}
 }
 

@@ -2,6 +2,7 @@ package output
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"math/big"
 	"strconv"
@@ -26,8 +27,15 @@ func writeTemplate(w io.Writer, text string, data any) error {
 // float64 would use from a million upwards.
 type decimal float64
 
-func (d decimal) String() string {
-	return strconv.FormatFloat(float64(d), 'f', -1, 64)
+// Format writes the plain notation for %v and %s without a precision, and otherwise formats the
+// number as a float64: a precision applied to the text would cut digits off.
+func (d decimal) Format(state fmt.State, verb rune) {
+	var value any = float64(d)
+	if _, precise := state.Precision(); !precise && (verb == 'v' || verb == 's') {
+		value, verb = strconv.FormatFloat(float64(d), 'f', -1, 64), 's'
+	}
+	// A template writes through fmt, which has nowhere to report a failed write from here.
+	_, _ = fmt.Fprintf(state, fmt.FormatString(state, verb), value)
 }
 
 // templateValue returns a copy of data whose numbers can be compared in a template.

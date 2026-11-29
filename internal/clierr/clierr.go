@@ -45,6 +45,11 @@ type Error struct {
 	Status int
 	Title  string
 	Detail string
+	// Reason is the platform's machine-readable code, and RequestID identifies the request there.
+	Reason    string
+	RequestID string
+	// Fields maps each failing request field to what is wrong with it.
+	Fields map[string]string
 }
 
 func (e *Error) Error() string {

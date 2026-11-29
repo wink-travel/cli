@@ -4,6 +4,8 @@ package cmd
 import (
 	"github.com/spf13/cobra"
 
+	"github.com/wink-travel/cli/internal/api"
+	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/output"
 	"github.com/wink-travel/cli/internal/version"
 )
@@ -20,6 +22,9 @@ func NewRootCommand(info version.Info, streams output.IO) *cobra.Command {
 		Args:          cobra.NoArgs,
 		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
 			if err := output.Validate(outputOptions(cmd)); err != nil {
+				return err
+			}
+			if err := checkTimeout(cmd); err != nil {
 				return err
 			}
 			if err := refuseEmptySelection(cmd); err != nil {
@@ -39,7 +44,17 @@ func showHelp(cmd *cobra.Command, _ []string) error {
 	return cmd.Help()
 }
 
-// addGlobalFlags declares the flags every command accepts. --debug waits for the HTTP client (#3).
+// checkTimeout refuses a --timeout that leaves no time at all. The flag is declared on the root, so
+// reading it cannot fail.
+func checkTimeout(cmd *cobra.Command) error {
+	if timeout, _ := cmd.Flags().GetDuration("timeout"); timeout <= 0 {
+		return clierr.Usagef("--timeout must be more than zero")
+	}
+	return nil
+}
+
+// addGlobalFlags declares the flags every command accepts. --debug and --timeout apply to commands
+// that call the platform, of which there are none yet.
 func addGlobalFlags(root *cobra.Command) {
 	flags := root.PersistentFlags()
 	flags.String("profile", "", "named configuration to use")
@@ -51,6 +66,7 @@ func addGlobalFlags(root *cobra.Command) {
 	flags.StringSlice("columns", nil, "table columns to show, comma separated")
 	flags.Bool("no-color", false, "never use colour")
 	flags.Bool("debug", false, "trace requests to stderr")
+	flags.Duration("timeout", api.DefaultTimeout, "time allowed for one request, such as 30s or 2m")
 }
 
 // outputOptions reads the output flags. The flags are declared above, so reading them cannot fail.

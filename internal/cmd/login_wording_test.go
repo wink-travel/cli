@@ -36,24 +36,49 @@ func TestTheMessageSaysWhatTheBrowserWillDo(t *testing.T) {
 	}
 }
 
-// The name is said once on a terminal, and still said wherever the result would not show it.
-func TestTheNameIsNotSaidTwice(t *testing.T) {
+// The name is said as soon as it is known, so that nothing that goes wrong afterwards hides it, and
+// the result on the same terminal does not repeat it.
+func TestTheNameIsSaidOnceAndAtOnce(t *testing.T) {
 	p := newPlatform(t)
 	newSeams(t)
 	got := login(ctxb, true, p.env(t, ""), "--no-browser")
-	if got.stdout != "Logged in as Alice (Alice@example.test) on prod.\n" || strings.Contains(got.stderr, "Signed in as") {
+	if got.stdout != "Logged in on prod.\n" || strings.Count(got.stderr, "Signed in as Alice (Alice@example.test).") != 1 {
 		t.Errorf("%q %q", got.stdout, got.stderr)
 	}
-	for _, args := range [][]string{{"-o", "json"}, {"-o", "table"}, {"--jq", ".env"}, {"--columns", "env"}} {
-		if got := login(ctxb, true, p.env(t, ""), append(args, "--no-browser")...); !strings.Contains(got.stderr, "Signed in as Alice") {
-			t.Errorf("%v: %q", args, got.stderr)
+	for _, tty := range []struct{ out, err bool }{{false, false}, {true, false}, {false, true}} {
+		env := p.env(t, "")
+		io, stdout, stderr := testIO(tty.out)
+		io.ErrTTY = tty.err
+		io.Getenv = func(name string) string { return env[name] }
+		code := ExecuteContext(ctxb, testInfo, []string{"auth", "login", "--no-browser", "-o", "text"}, io)
+		if code != 0 || stdout.String() != "Logged in as Alice (Alice@example.test) on prod.\n" || !strings.Contains(stderr.String(), "Signed in as Alice") {
+			t.Errorf("%+v: %q %q", tty, stdout.String(), stderr.String())
 		}
 	}
-	if got := login(ctxb, false, p.env(t, "")); !strings.Contains(got.stderr, "Signed in as Alice") {
-		t.Errorf("piped: %q", got.stderr)
+}
+
+// Whatever happens during the check, or after it, the name has been said already.
+func TestTheNameIsSaidBeforeTheCheck(t *testing.T) {
+	p := newPlatform(t)
+	newSeams(t)
+	env := p.env(t, "")
+	var said string
+	var stderr interface{ String() string }
+	inner := p.Config.Handler
+	p.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/profile" {
+			said = stderr.String()
+		}
+		inner.ServeHTTP(w, r)
+	})
+	io, _, errOut := testIO(true)
+	io.ErrTTY = true
+	io.Getenv = func(name string) string { return env[name] }
+	stderr = errOut
+	if code := ExecuteContext(ctxb, testInfo, []string{"auth", "login", "--no-browser"}, io); code != 0 {
+		t.Fatalf("%d %s", code, errOut.String())
 	}
-	p.profileStatus = http.StatusInternalServerError
-	if got := login(ctxb, true, p.env(t, ""), "--no-browser"); !strings.Contains(got.stderr, "Signed in as Alice") {
-		t.Errorf("a failed check: %q", got.stderr)
+	if !strings.Contains(said, "Signed in as Alice") {
+		t.Errorf("at the time of the check: %q", said)
 	}
 }

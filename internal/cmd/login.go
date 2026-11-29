@@ -58,13 +58,8 @@ func (l *loginRun) run(ctx context.Context) error {
 		return err
 	}
 	// Said before anything else can fail: whoever the browser was signed in as is who this is.
-	l.warnOfAnotherUser(tokens)
-	err = l.confirm(ctx, tokens)
-	// The name is left to the result when that will show it on the terminal.
-	if err != nil || !l.resultNamesTheUser() {
-		say(l.cmd, "Signed in as %s.", describe(auth.IdentityOf(tokens.AccessToken.Reveal())))
-	}
-	if err != nil {
+	l.announce(tokens)
+	if err := l.confirm(ctx, tokens); err != nil {
 		return err
 	}
 	return l.report(tokens, profileID)
@@ -296,19 +291,14 @@ func describe(who auth.Identity) string {
 	return name + " (" + who.Username + ")"
 }
 
-// resultNamesTheUser reports whether the result is the line of text, read on a terminal.
-func (l *loginRun) resultNamesTheUser() bool {
-	o := l.session.options(l.cmd)
-	return l.session.streams.TTY && (o.Format == "" || o.Format == output.Text) && o.JQ == "" && o.Template == "" && len(o.Columns) == 0
-}
-
-// warnOfAnotherUser says when the profile has changed hands. The platform may approve a request
-// without asking, for whoever the browser was.
-func (l *loginRun) warnOfAnotherUser(tokens auth.Tokens) {
+// announce says plainly who signed in, and when the profile has changed hands. The platform may
+// approve a request without asking, for whoever the browser was.
+func (l *loginRun) announce(tokens auth.Tokens) {
+	who := auth.IdentityOf(tokens.AccessToken.Reveal())
+	say(l.cmd, "Signed in as %s.", describe(who))
 	if !l.hasPrevious {
 		return
 	}
-	who := auth.IdentityOf(tokens.AccessToken.Reveal())
 	before := auth.IdentityOf(l.previous.AccessToken.Reveal())
 	if before.UserID == "" || before.UserID == who.UserID {
 		return
@@ -323,12 +313,17 @@ func (l *loginRun) warnOfAnotherUser(tokens auth.Tokens) {
 // report prints the result.
 func (l *loginRun) report(tokens auth.Tokens, profileID string) error {
 	who := auth.IdentityOf(tokens.AccessToken.Reveal())
+	line := fmt.Sprintf("Logged in as %s on %s.", describe(who), l.plan.settings.Env)
+	// Where the name has just been said on the same terminal, it is not said again.
+	if l.session.streams.TTY && l.session.streams.ErrTTY {
+		line = fmt.Sprintf("Logged in on %s.", l.plan.settings.Env)
+	}
 	return l.session.render(l.cmd, output.Result{
 		Data: loginResult{
 			UserID: who.UserID, Username: who.Username, Name: who.FullName, Profile: l.plan.name, Env: l.plan.settings.Env,
 			Scopes: append([]string{}, tokens.Scopes...), ExpiresAt: tokens.Expiry.UTC().Format(time.RFC3339),
 			Storage: l.store.Protection(profileID),
 		},
-		Line: fmt.Sprintf("Logged in as %s on %s.", describe(who), l.plan.settings.Env),
+		Line: line,
 	})
 }

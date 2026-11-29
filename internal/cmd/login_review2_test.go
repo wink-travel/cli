@@ -78,8 +78,8 @@ func TestAskedScopesAreRecordedWhenTheAnswerNamesNone(t *testing.T) {
 
 func TestNoEmptyBracketsWithoutAUsername(t *testing.T) {
 	for claims, want := range map[string]string{
-		"opaque":         "Logged in as an unknown user on prod.",
-		fakeJWT("u", ""): "Logged in as an unknown user on prod.",
+		"opaque":         "Logged in on prod.",
+		fakeJWT("u", ""): "Logged in on prod.",
 	} {
 		p := newPlatform(t)
 		newSeams(t)
@@ -88,7 +88,7 @@ func TestNoEmptyBracketsWithoutAUsername(t *testing.T) {
 			p.access = "h." + "eyJ1c2VyX2lkIjoidSJ9" + ".s"
 		}
 		got := login(ctxb, true, p.env(t, ""), "--no-browser")
-		if got.stdout != want+"\n" || strings.Contains(got.stderr, "()") {
+		if got.stdout != want+"\n" || strings.Contains(got.stderr, "()") || !strings.Contains(got.stderr, "Signed in as an unknown user.") {
 			t.Errorf("%q: %q %q", claims, got.stdout, got.stderr)
 		}
 	}

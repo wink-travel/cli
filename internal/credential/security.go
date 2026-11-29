@@ -9,6 +9,8 @@ import (
 	"os/exec"
 	"strings"
 	"time"
+
+	"github.com/wink-travel/cli/internal/procgroup"
 )
 
 const (
@@ -32,7 +34,9 @@ func runner(path string, leading ...string) programRunner {
 		var stdout, stderr bytes.Buffer
 		command.Stdin, command.Stdout, command.Stderr = strings.NewReader(stdin), &stdout, &stderr
 		command.WaitDelay = time.Second
-		err := command.Run()
+		// An interrupt typed while a login is being saved must not reach the tool.
+		procgroup.Detach(command)
+		err := procgroup.Run(command)
 		var exit *exec.ExitError
 		if errors.As(err, &exit) {
 			return programResult{stdout.String(), stderr.String(), exit.ExitCode()}, nil
@@ -49,12 +53,12 @@ type securityKeyring struct {
 
 // call runs one security command. Its errors never hold standard output, where a key is printed.
 func (k *securityKeyring) call(ctx context.Context, stdin string, args ...string) (programResult, error) {
-	ctx, cancel := context.WithTimeout(ctx, k.limit)
+	limited, cancel := context.WithTimeout(ctx, k.limit)
 	defer cancel()
-	result, err := k.run(ctx, stdin, args...)
+	result, err := k.run(limited, stdin, args...)
 	switch {
-	case errors.Is(ctx.Err(), context.DeadlineExceeded):
-		return programResult{}, noAnswer(k.limit)
+	case errors.Is(limited.Err(), context.DeadlineExceeded):
+		return programResult{}, noAnswer(ctx, k.limit)
 	case errors.Is(err, fs.ErrNotExist):
 		return programResult{}, ErrNoKeychain
 	case err != nil:

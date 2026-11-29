@@ -2,6 +2,7 @@
 package main
 
 import (
+	"context"
 	"io"
 	"log"
 	"os"
@@ -26,5 +27,8 @@ func main() {
 		ErrTTY: term.IsTerminal(int(os.Stderr.Fd())),
 		Getenv: os.Getenv,
 	}
-	os.Exit(cmd.Execute(version.Get(), os.Args[1:], streams))
+	ctx, stop := interruptible(context.Background(), die)
+	code := cmd.ExecuteContext(ctx, version.Get(), os.Args[1:], streams)
+	stop()
+	os.Exit(code)
 }

@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -18,10 +19,15 @@ import (
 
 // Execute runs wink and returns its exit code.
 func Execute(info version.Info, args []string, streams output.IO) int {
-	return execute(NewRootCommand(info, streams), args, streams)
+	return ExecuteContext(context.Background(), info, args, streams)
 }
 
-func execute(root *cobra.Command, args []string, streams output.IO) int {
+// ExecuteContext runs wink until it is done or ctx is cancelled.
+func ExecuteContext(ctx context.Context, info version.Info, args []string, streams output.IO) int {
+	return execute(ctx, NewRootCommand(info, streams), args, streams)
+}
+
+func execute(ctx context.Context, root *cobra.Command, args []string, streams output.IO) int {
 	// cobra adds "help" and "completion" only when it runs; add them now so that they are prepared too.
 	root.InitDefaultHelpCmd()
 	root.InitDefaultCompletionCmd()
@@ -34,12 +40,15 @@ func execute(root *cobra.Command, args []string, streams output.IO) int {
 	root.SetOut(streams.Out)
 	root.SetErr(streams.Err)
 
-	command, err := root.ExecuteC()
+	command, err := root.ExecuteContextC(ctx)
 	if err == nil {
 		err = unknown
 	}
 	if err == nil {
 		return clierr.OK
+	}
+	if errors.Is(err, context.Canceled) {
+		err = &clierr.Error{Code: clierr.General, Title: "Cancelled", Detail: "cancelled"}
 	}
 	// Whatever fails before a command starts is a mistake in how wink was called.
 	var typed *clierr.Error

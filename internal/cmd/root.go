@@ -36,7 +36,7 @@ func NewRootCommand(info version.Info, streams output.IO) *cobra.Command {
 	}
 	root.SetVersionTemplate(info.String() + "\n")
 	addGlobalFlags(root)
-	root.AddCommand(newConfigCommand(s), newVersionCommand(info, s), newExitCodesTopic())
+	root.AddCommand(newAuthCommand(info, s), newConfigCommand(s), newVersionCommand(info, s), newExitCodesTopic())
 	return root
 }
 
@@ -54,7 +54,7 @@ func checkTimeout(cmd *cobra.Command) error {
 }
 
 // addGlobalFlags declares the flags every command accepts. --debug and --timeout apply to commands
-// that call the platform, of which there are none yet.
+// that call the platform, such as "auth login".
 func addGlobalFlags(root *cobra.Command) {
 	flags := root.PersistentFlags()
 	flags.String("profile", "", "named configuration to use")

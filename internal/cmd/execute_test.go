@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"strings"
 	"testing"
@@ -84,7 +85,7 @@ func failingWith(tty bool, err error) outcome {
 	io, stdout, stderr := testIO(tty)
 	root := NewRootCommand(testInfo, io)
 	root.AddCommand(&cobra.Command{Use: "boom", RunE: func(*cobra.Command, []string) error { return err }})
-	code := execute(root, []string{"boom"}, io)
+	code := execute(context.Background(), root, []string{"boom"}, io)
 	return outcome{code, stdout.String(), stderr.String()}
 }
 
@@ -125,7 +126,7 @@ func TestAJSONErrorOnATerminalIsSafeToShow(t *testing.T) {
 			root.AddCommand(&cobra.Command{Use: "boom", RunE: func(*cobra.Command, []string) error {
 				return clierr.FromStatus(500, "x", "a\u009b\u202eb")
 			}})
-			execute(root, []string{"boom", "-o", format}, io)
+			execute(context.Background(), root, []string{"boom", "-o", format}, io)
 			if raw := strings.ContainsRune(stderr.String(), '\u202e'); raw == errTTY {
 				t.Errorf("%s, stderr terminal %v: %q", format, errTTY, stderr.String())
 			}

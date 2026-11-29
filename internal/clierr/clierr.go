@@ -50,7 +50,12 @@ type Error struct {
 	RequestID string
 	// Fields maps each failing request field to what is wrong with it.
 	Fields map[string]string
+	// Cause is the failure underneath, for code that must know more than the message says.
+	Cause error
 }
+
+// Unwrap returns the cause.
+func (e *Error) Unwrap() error { return e.Cause }
 
 func (e *Error) Error() string {
 	if e.Detail != "" {

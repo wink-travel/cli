@@ -43,6 +43,11 @@ var (
 
 var errNotKept = errors.New("the keychain did not keep what was written to it")
 
-func noAnswer(limit time.Duration) error {
+// noAnswer explains a call that ran out of time: the caller's, when that has ended, else the
+// keychain's own limit.
+func noAnswer(caller context.Context, limit time.Duration) error {
+	if err := caller.Err(); err != nil {
+		return fmt.Errorf("the keychain did not answer in time: %w", err)
+	}
 	return fmt.Errorf("the keychain did not answer within %s", limit)
 }

@@ -112,7 +112,7 @@ func (k *libraryKeyring) call(ctx context.Context, op func() (string, error)) (s
 	if err := k.available(); err != nil {
 		return "", err
 	}
-	ctx, cancel := context.WithTimeout(ctx, k.limit)
+	limited, cancel := context.WithTimeout(ctx, k.limit)
 	defer cancel()
 	type answer struct {
 		value string
@@ -124,8 +124,8 @@ func (k *libraryKeyring) call(ctx context.Context, op func() (string, error)) (s
 		done <- answer{value, err}
 	}()
 	select {
-	case <-ctx.Done():
-		return "", noAnswer(k.limit)
+	case <-limited.Done():
+		return "", noAnswer(ctx, k.limit)
 	case got := <-done:
 		return got.value, translate(got.err)
 	}

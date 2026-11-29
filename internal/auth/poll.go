@@ -100,7 +100,7 @@ func (p *polling) answer(response *api.Response, err error) (tokens Tokens, done
 	p.trouble = nil
 	switch {
 	case err == nil:
-		tokens, failure = p.tokens(response)
+		tokens, failure = parseTokens(response, p.clock.Now())
 		return tokens, true, failure
 	case response == nil || response.Status < http.StatusMultipleChoices || response.Status >= http.StatusInternalServerError:
 		// No answer, one cut off, or a fault of the server. A request that never left cannot have
@@ -141,13 +141,16 @@ func (p *polling) spent(why string) error {
 }
 
 // withoutCode blanks the device code in an error, should the server have repeated it.
-func (p *polling) withoutCode(err error) error {
+func (p *polling) withoutCode(err error) error { return without(err, p.code.DeviceCode) }
+
+// without blanks a secret in an error.
+func without(err error, secret credential.Secret) error {
 	var typed *clierr.Error
 	if !errors.As(err, &typed) {
 		return err
 	}
 	blank := func(s string) string {
-		return strings.ReplaceAll(s, p.code.DeviceCode.Reveal(), "[redacted]")
+		return strings.ReplaceAll(s, secret.Reveal(), "[redacted]")
 	}
 	clean := *typed
 	clean.Title, clean.Detail, clean.Reason, clean.RequestID = blank(typed.Title), blank(typed.Detail), blank(typed.Reason), blank(typed.RequestID)
@@ -155,7 +158,9 @@ func (p *polling) withoutCode(err error) error {
 	return &clean
 }
 
-func (p *polling) tokens(response *api.Response) (Tokens, error) {
+// parseTokens reads a successful answer of the token endpoint. now is the time its expiry counts
+// from.
+func parseTokens(response *api.Response, now time.Time) (Tokens, error) {
 	var answer struct {
 		AccessToken  string  `json:"access_token"`
 		RefreshToken string  `json:"refresh_token"`
@@ -171,6 +176,6 @@ func (p *polling) tokens(response *api.Response) (Tokens, error) {
 	}
 	return Tokens{
 		AccessToken: credential.Secret(answer.AccessToken), RefreshToken: credential.Secret(answer.RefreshToken),
-		Expiry: p.clock.Now().Add(life), Scopes: strings.Fields(answer.Scope),
+		Expiry: now.Add(life), Scopes: strings.Fields(answer.Scope),
 	}, nil
 }

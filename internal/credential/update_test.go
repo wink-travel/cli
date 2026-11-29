@@ -4,10 +4,13 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 
 	"github.com/wink-travel/cli/internal/clierr"
+	"github.com/wink-travel/cli/internal/fsutil"
 )
 
 func saved(t *testing.T, insecure bool) *fixture {
@@ -89,4 +92,19 @@ func TestCanSave(t *testing.T) {
 	}
 	defer func() { _ = os.Chmod(f.dir, 0o700) }() //nolint:gosec // so that it can be removed
 	code(t, f.store(false).CanSave(profileA), clierr.General, "cannot be saved")
+}
+
+// A profile is deleted only once, so an interrupt must not leave its login behind.
+func TestDeleteWaitsForTheLockThroughACancel(t *testing.T) {
+	f := saved(t, true)
+	unlock, err := fsutil.Lock(ctx, filepath.Join(f.dir, profileA)+".lock", time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.AfterFunc(200*time.Millisecond, unlock)
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if err := f.store(false).Delete(cancelled, profileA); err != nil || f.content(t) != "" {
+		t.Errorf("%v, %q", err, f.content(t))
+	}
 }

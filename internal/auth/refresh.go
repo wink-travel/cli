@@ -41,16 +41,26 @@ func exchange(ctx context.Context, c Doer, refreshToken credential.Secret, now t
 }
 
 // unexplained keeps a refusal that gives no OAuth reason, as of a gateway, from reading as the end
-// of the login or as a lack of permission.
+// of the login, a lack of permission or a mistake in the command.
 func unexplained(err error) error {
 	var typed *clierr.Error
-	if !errors.As(err, &typed) || typed.Code != clierr.AuthRequired && typed.Code != clierr.Forbidden {
+	if !errors.As(err, &typed) || !misleading(typed) {
 		return err
 	}
 	general := *typed
 	general.Code, general.Title = clierr.General, refreshFailed
 	general.Detail = "the sign-in server refused the refresh: " + typed.Error()
 	return &general
+}
+
+// misleading reports a code that says something about the command or its caller.
+func misleading(failed *clierr.Error) bool {
+	switch failed.Code {
+	case clierr.AuthRequired, clierr.Forbidden, clierr.NotFound:
+		return true
+	}
+	// A usage error without a status is about this computer's settings, and stays one.
+	return failed.Code == clierr.Usage && failed.Status != 0
 }
 
 // titled renames a failure that is worded for a login.

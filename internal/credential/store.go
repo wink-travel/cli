@@ -285,7 +285,8 @@ func (s *Store) Delete(ctx context.Context, profileID string) error {
 	if !exists(path) && !exists(path+".lock") {
 		return nil
 	}
-	unlock, err := lock(ctx, path)
+	// A profile is deleted only once, so an interrupt does not end the wait.
+	unlock, err := lock(context.WithoutCancel(ctx), path)
 	if err != nil {
 		return err
 	}

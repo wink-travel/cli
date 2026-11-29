@@ -128,7 +128,7 @@ func TestFailureKeepsTheLogin(t *testing.T) {
 }
 
 func TestARefusalWithoutAReasonKeepsTheLogin(t *testing.T) {
-	for _, status := range []int{http.StatusUnauthorized, http.StatusForbidden} {
+	for _, status := range []int{http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound} {
 		s := newSession(t, expiring(30*time.Second))
 		s.platform.status = status
 		wantToken(t, s, access(1), 1)

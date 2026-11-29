@@ -1,10 +1,10 @@
 package cmd
 
 import (
-	"bytes"
 	"strings"
 	"testing"
 
+	"github.com/wink-travel/cli/internal/output"
 	"github.com/wink-travel/cli/internal/version"
 )
 
@@ -12,10 +12,10 @@ var testInfo = version.Info{Version: "1.2.3", Commit: "abc", Date: "today"}
 
 func run(t *testing.T, args ...string) (string, error) {
 	t.Helper()
-	var out bytes.Buffer
-	root := NewRootCommand(testInfo)
-	root.SetOut(&out)
-	root.SetErr(&out)
+	io, out, _ := testIO(true)
+	root := NewRootCommand(testInfo, io)
+	root.SetOut(out)
+	root.SetErr(out)
 	root.SetArgs(args)
 	err := root.Execute()
 	return out.String(), err
@@ -34,8 +34,8 @@ func TestVersionCommandAndFlagPrintTheSameLine(t *testing.T) {
 }
 
 func TestGlobalFlagsAreDeclared(t *testing.T) {
-	flags := NewRootCommand(testInfo).PersistentFlags()
-	for _, name := range []string{"profile", "env", "account", "output", "debug"} {
+	flags := NewRootCommand(testInfo, output.IO{}).PersistentFlags()
+	for _, name := range []string{"profile", "env", "account", "output", "debug", "jq", "template", "columns", "no-color"} {
 		if flags.Lookup(name) == nil {
 			t.Errorf("missing global flag --%s", name)
 		}

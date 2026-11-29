@@ -86,8 +86,10 @@ Settings resolve in this order: **flag → environment variable (`WINK_PROFILE`,
 ## Output and exit codes
 
 - `-o json|yaml|table|text`. JSON is the default when stdout is not a terminal, so agents and scripts get structured output without having to ask for it.
-- `--jq <expr>` filters the output and `--template <go-template>` formats it. `NO_COLOR` is respected.
-- Exit codes are stable and documented, so callers can branch on them without parsing error text:
+- `--jq <expr>` filters the output and `--template <go-template>` formats it. `--columns a,b` picks table columns.
+- `--no-color`, `NO_COLOR` and `CLICOLOR_FORCE` control colour. `json` and `yaml` are never coloured.
+- Errors go to stderr, in the same format as the output.
+- Exit codes are stable and documented (`wink help exit-codes`), so callers can branch on them without parsing error text:
 
 | Code | Meaning |
 |---|---|

@@ -21,7 +21,7 @@ func TestPipedBinaryPrintsPlainJSON(t *testing.T) {
 	}
 
 	command := exec.CommandContext(t.Context(), binary, "version") //nolint:gosec // the binary built above
-	command.Env = append(os.Environ(), "CLICOLOR_FORCE=1")
+	command.Env = append(os.Environ(), "CLICOLOR_FORCE=1", "WINK_CONFIG_DIR="+t.TempDir(), "WINK_OUTPUT=", "WINK_PROFILE=", "WINK_ENV=")
 	out, err := command.Output()
 	if err != nil {
 		t.Fatalf("version: %v", err)

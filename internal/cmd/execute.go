@@ -45,7 +45,7 @@ func execute(root *cobra.Command, args []string, streams output.IO) int {
 		err = clierr.Usagef("%s", err.Error())
 	}
 	// Only cobra's own messages, from before a command ran, are meant to span lines.
-	report(streams, errorFormat(args, streams.TTY), command.CommandPath(), err, !ran)
+	report(streams, errorFormat(args, streams), command.CommandPath(), err, !ran)
 	return clierr.CodeOf(err)
 }
 
@@ -103,13 +103,15 @@ func rejectTopicArguments(command *cobra.Command, unknown *error) {
 
 // errorFormat is the format of the output the caller asked for. It reads the arguments itself
 // because parsing may have stopped before reaching -o.
-func errorFormat(args []string, tty bool) output.Format {
+func errorFormat(args []string, streams output.IO) output.Format {
 	scan := pflag.NewFlagSet("scan", pflag.ContinueOnError)
 	scan.SetOutput(io.Discard)
 	scan.ParseErrorsAllowlist.UnknownFlags = true
 	format := scan.StringP("output", "o", "", "")
 	jq := scan.String("jq", "", "")
 	template := scan.String("template", "", "")
+	columns := scan.String("columns", "", "")
+	profile := scan.String("profile", "", "")
 	// A parse error leaves what was read before it, which is the best there is.
 	_ = scan.Parse(args)
 
@@ -117,7 +119,15 @@ func errorFormat(args []string, tty bool) output.Format {
 	case output.JSON, output.YAML, output.Table, output.Text:
 		return requested
 	}
-	if *jq != "" || *template != "" || !tty {
+	switch {
+	case *jq != "" || *template != "":
+		return output.JSON
+	case *columns == "":
+		if configured := configuredFormat(*profile, streams); configured != "" {
+			return configured
+		}
+	}
+	if !streams.TTY {
 		return output.JSON
 	}
 	return output.Text

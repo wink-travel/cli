@@ -3,7 +3,7 @@
 ![status: work in progress](https://img.shields.io/badge/status-work%20in%20progress-orange)
 
 > [!WARNING]
-> **Work in progress: not ready for use.** There is no release yet, and none of the commands on this page exist. This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
+> **Work in progress: not ready for use.** There is no release yet, and of the commands on this page only `wink config` exists (with `wink version`). This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
 
 `wink` is the command-line interface for the [Wink Platform](https://wink.travel). With it you can sign in, choose the account you work in, and call any platform operation from a terminal, a CI job, or an AI agent.
 
@@ -66,26 +66,47 @@ Generated commands follow `wink <group> <resource> <verb> [flags]`. Path paramet
 
 ## Accounts, profiles and environments
 
-Most platform operations are scoped to an **account** (a managing entity: a hotel, chain, agency, creator, …). You select one once, and every account-scoped command uses it:
+Most platform operations are scoped to an **account** (a managing entity: a hotel, chain, agency, creator, …). Selecting one by name, and the commands that use it, are planned:
 
 ```bash
-wink account select <id-or-name>
-wink account current
-wink extranet property get --account <other-id>   # one-off override
+wink account select <id-or-name>                 # planned
+wink account current                             # planned
+wink extranet property get --account <other-id>  # planned
 ```
 
-Named **profiles** work like gcloud configurations. Each one keeps its own login, environment and selected account:
+Named **profiles** work like gcloud configurations. Each one keeps its own environment, account, output format and, once `wink auth` exists, its own login:
 
 ```bash
 wink config configurations create staging --env staging
 wink config configurations activate staging
+wink config set account <id>
+wink config configurations describe staging
 ```
 
-Settings resolve in this order: **flag → environment variable (`WINK_PROFILE`, `WINK_ENV`, `WINK_ACCOUNT`, …) → active profile → default.**
+`wink config configurations` also has `list` and `delete`; `wink config` has `get`, `unset` and `list`. `set`, `get`, `unset` and `list` act on the profile named by `--profile`, else `WINK_PROFILE`, else the active one.
+
+| Setting | Values | Environment variable | Flag |
+|---|---|---|---|
+| `env` | `prod` (default), `staging`, `local` | `WINK_ENV` | `--env` |
+| `account` | an account id | `WINK_ACCOUNT` | `--account` |
+| `output` | `json`, `yaml`, `table`, `text` | `WINK_OUTPUT` | `-o` |
+| `api_host` | `https://host[:port]` | `WINK_API_HOST` | |
+| `integrations_host` | `https://host[:port]` | `WINK_INTEGRATIONS_HOST` | |
+| `iam_host` | `https://host[:port]` | `WINK_IAM_HOST` | |
+
+Each setting resolves in this order: **flag → environment variable → profile → default.** The profile is the one named by `--profile`, else `WINK_PROFILE`, else the active one. Hosts default to those of the environment; plain `http` is accepted only for your own machine.
+
+Environments are kept apart:
+
+- With `--env` or `WINK_ENV` naming a different environment than the profile's, the profile's account, hosts and login are not used. Values you give by flag or variable still apply.
+- Changing a profile's `env` removes its account and hosts.
+- A login will only ever be used with the servers it was made against.
+
+The settings are kept in `config.yaml` under `$XDG_CONFIG_HOME/wink` or `~/.config/wink` (Windows: `%AppData%\wink`); `WINK_CONFIG_DIR` overrides the directory. The file holds no secrets. Comments added by hand are lost when wink next writes it.
 
 ## Output and exit codes
 
-- `-o json|yaml|table|text`. JSON is the default when stdout is not a terminal, so agents and scripts get structured output without having to ask for it.
+- `-o json|yaml|table|text`. JSON is the default when stdout is not a terminal, so agents and scripts get structured output without having to ask for it. A format set with `WINK_OUTPUT` or in the profile replaces that default, also when piped; `-o`, `--jq`, `--template` and `--columns` override it.
 - `--jq <expr>` filters the output and `--template <go-template>` formats it. `--columns a,b` picks table columns.
 - `--no-color`, `NO_COLOR` and `CLICOLOR_FORCE` control colour. `json` and `yaml` are never coloured.
 - Errors go to stderr, in the same format as the output.

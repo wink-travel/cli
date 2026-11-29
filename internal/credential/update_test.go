@@ -35,7 +35,7 @@ func entries(t *testing.T, dir string) []string {
 func TestUpdateUnchanged(t *testing.T) {
 	f := saved(t, false)
 	before := f.content(t)
-	got, err := f.store(false).Update(ctx, profileA, testHosts, func(l Login) (Login, error) { return Login{}, ErrUnchanged })
+	got, err := f.store(false).Update(ctx, profileA, testHosts, func(Login) (Login, error) { return Login{}, ErrUnchanged })
 	if err != nil || !sameLogin(got, testLogin()) || f.content(t) != before {
 		t.Errorf("%+v, %v", got, err)
 	}

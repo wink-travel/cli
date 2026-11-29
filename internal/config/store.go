@@ -2,6 +2,7 @@ package config
 
 import (
 	"bytes"
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
@@ -89,7 +90,7 @@ func Update(path string, change func(File) (File, error)) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return fileError(path, "cannot create its directory: %v", err)
 	}
-	unlock, err := fsutil.Lock(path+".lock", lockTimeout)
+	unlock, err := fsutil.Lock(context.Background(), path+".lock", lockTimeout)
 	if err != nil {
 		return fileError(path, "cannot be locked: %v", err)
 	}

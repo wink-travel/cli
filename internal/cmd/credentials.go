@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"context"
 	"runtime"
 
 	"github.com/spf13/cobra"
@@ -31,8 +32,9 @@ func deleteLogin(cmd *cobra.Command, store *credential.Store, profileID string) 
 	if profileID == "" {
 		return
 	}
-	if err := store.Delete(cmd.Context(), profileID); err != nil {
-		// The profile cannot be deleted again, so this is the only chance to say what is left.
+	// The profile cannot be deleted again, so an interrupt does not stop this.
+	if err := store.Delete(context.WithoutCancel(cmd.Context()), profileID); err != nil {
+		// This is also the only chance to say what is left.
 		say(cmd, "Warning: %v. If anything is left of its login, %s.", err, store.Remains(profileID))
 	}
 }

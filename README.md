@@ -63,7 +63,7 @@ wink auth login                 # production
 wink auth login --env staging   # on a profile not yet used for another environment
 ```
 
-wink shows a code and an address, opens your browser, and waits for you to approve. Then it keeps the login and says who you are. **A login lasts one hour for now:** refreshing it is planned.
+wink shows a code and an address, opens your browser, and waits for you to approve. Then it keeps the login and says who you are. An access token lasts one hour; wink refreshes the login by itself when a command calls the platform (no command does yet).
 
 - The platform remembers that you approved wink, so a browser that is already signed in may approve without asking. Check the name wink prints.
 - `--env` turns a profile with no environment, account, hosts or login into that environment. Any other profile needs a matching one: `wink config configurations create staging --env staging`, then `wink auth login --profile staging`.
@@ -79,6 +79,8 @@ Where a login is kept:
 - Each profile's login is a file encrypted with a key that is in the OS keychain (macOS Keychain, Windows Credential Manager or Linux Secret Service). It lives in `credentials` beside `config.yaml`; on Windows, under `%LocalAppData%\wink` unless `WINK_CONFIG_DIR` is set.
 - Where there is no keychain at all, as on a headless Linux machine or in a container, the login is saved in an unencrypted `0600` file with a warning. A keychain that exists but fails is an error. `WINK_INSECURE_STORAGE=1` asks for the plain file.
 - A login is only used with the servers it was made against.
+- Refresh tokens rotate, so parallel wink processes take turns: one refreshes and the others use what it got. When the sign-in server no longer accepts the refresh token, wink removes the login and exits 3.
+- If the answer to a refresh is lost on the way, you may have to log in again.
 - On macOS, other programs running as you can read the key with Apple's `security` tool without being asked.
 - On Windows a plain file is protected only by the permissions of its directory.
 - Do not share a config directory between machines or containers: the key stays where it was made.
@@ -86,7 +88,6 @@ Where a login is kept:
 
 Planned:
 
-- Access tokens refresh by themselves; refresh tokens rotate.
 - `wink auth status` shows who you are signed in as.
 - `wink auth token` prints the current access token so you can pass it to other tools.
 - `wink auth logout` signs you out.

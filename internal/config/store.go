@@ -2,26 +2,22 @@ package config
 
 import (
 	"bytes"
-	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"errors"
 	"maps"
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"time"
 
-	"github.com/gofrs/flock"
 	"go.yaml.in/yaml/v3"
 
 	"github.com/wink-travel/cli/internal/clierr"
+	"github.com/wink-travel/cli/internal/fsutil"
 )
 
 const (
 	lockTimeout = 10 * time.Second
-	lockRetry   = 20 * time.Millisecond
 	idBytes     = 16
 )
 
@@ -57,7 +53,7 @@ func Update(path string, change func(File) (File, error)) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return fileError(path, "cannot create its directory: %v", err)
 	}
-	unlock, err := lock(path)
+	unlock, err := fsutil.Lock(path+".lock", lockTimeout)
 	if err != nil {
 		return fileError(path, "cannot be locked: %v", err)
 	}
@@ -72,17 +68,6 @@ func Update(path string, change func(File) (File, error)) error {
 		return err
 	}
 	return save(path, changed)
-}
-
-func lock(path string) (unlock func(), err error) {
-	lockFile := flock.New(path + ".lock")
-	ctx, cancel := context.WithTimeout(context.Background(), lockTimeout)
-	defer cancel()
-	if _, err := lockFile.TryLockContext(ctx, lockRetry); err != nil {
-		return nil, err
-	}
-	// The lock goes away with the process, so a failure to release it harms nothing.
-	return func() { _ = lockFile.Unlock() }, nil
 }
 
 func save(path string, f File) error {
@@ -106,7 +91,7 @@ func save(path string, f File) error {
 	if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
 		return fileError(path, "cannot create the directory it links to: %v", err)
 	}
-	if err := replaceFile(target, content); err != nil {
+	if err := fsutil.ReplaceFile(target, content); err != nil {
 		return fileError(path, "cannot be written: %v", err)
 	}
 	return nil
@@ -137,26 +122,4 @@ func encode(f File) ([]byte, error) {
 		return nil, err
 	}
 	return content.Bytes(), nil
-}
-
-// replaceFile writes a private temporary file beside path and renames it over path.
-func replaceFile(path string, content []byte) (err error) {
-	// CreateTemp creates the file with mode 0600.
-	temp, err := os.CreateTemp(filepath.Dir(path), "config-*.tmp")
-	if err != nil {
-		return err
-	}
-	defer func() {
-		if err != nil {
-			err = errors.Join(err, os.Remove(temp.Name()))
-		}
-	}()
-	_, err = temp.Write(content)
-	if err == nil {
-		err = temp.Sync()
-	}
-	if err = errors.Join(err, temp.Close()); err != nil {
-		return err
-	}
-	return whileBusy(runtime.GOOS, busyTimeout, func() error { return os.Rename(temp.Name(), path) })
 }

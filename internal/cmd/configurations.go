@@ -44,7 +44,9 @@ func (s *session) create(cmd *cobra.Command, args []string) error {
 	if p, err = p.With("account", in.Account); err != nil {
 		return err
 	}
+	var active bool
 	err = config.Update(configPath(s.streams), func(f config.File) (config.File, error) {
+		active = name == f.ActiveName()
 		if _, taken := f.Get(name); taken {
 			return f, clierr.Usagef("profile %q already exists", name)
 		}
@@ -52,6 +54,10 @@ func (s *session) create(cmd *cobra.Command, args []string) error {
 	})
 	if err != nil {
 		return err
+	}
+	if active {
+		say(cmd, "Created profile %s. It is now in use: active_profile already named it.", name)
+		return nil
 	}
 	say(cmd, "Created profile %s. To use it: wink config configurations activate %s", name, name)
 	return nil

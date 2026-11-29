@@ -296,3 +296,15 @@ func TestAStaleActiveProfileCanBeRepaired(t *testing.T) {
 		t.Errorf("active = %q", got)
 	}
 }
+
+// The file already names it as active, so creating it brings it into use, and wink has to say so.
+func TestCreatingTheMissingActiveProfileSaysItIsActive(t *testing.T) {
+	env := configDir(t, "active_profile: gone\n")
+	got := wink(t, env, "config", "configurations", "create", "gone")
+	if !strings.Contains(got.stderr, "active_profile already named it") || strings.Contains(got.stderr, "configurations activate") {
+		t.Errorf("%q", got.stderr)
+	}
+	if got := wink(t, env, "config", "configurations", "create", "other"); !strings.Contains(got.stderr, "configurations activate other") {
+		t.Errorf("%q", got.stderr)
+	}
+}

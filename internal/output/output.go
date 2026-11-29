@@ -70,12 +70,17 @@ func Validate(o Options) error {
 	return nil
 }
 
-func formatList() string {
+// Formats lists the names of the output formats.
+func Formats() []string {
 	names := make([]string, len(formats))
 	for i, f := range formats {
 		names[i] = string(f)
 	}
-	return strings.Join(names, ", ")
+	return names
+}
+
+func formatList() string {
+	return strings.Join(Formats(), ", ")
 }
 
 // Resolve returns the format to use.

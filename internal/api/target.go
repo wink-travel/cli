@@ -77,14 +77,13 @@ func splitPath(path string) ([]string, error) {
 	return segments, nil
 }
 
-// refusePath leaves out of its message what may be secret: a query, a fragment, and a whole URL
-// with user information.
+// refusePath leaves out of its message what may be secret: a query, a fragment, and all of a path
+// with an @ in it, which may carry a password.
 func refusePath(path, why string) error {
 	shown := path
-	// Anything but a path may be an address with a password in it. This looks before cutting, since a
-	// ? or # inside the password would take the @ away.
-	isAddress := !strings.HasPrefix(path, "/") || strings.HasPrefix(path, "//")
-	if isAddress && strings.Contains(path, "@") {
+	// This looks before cutting, since a ? or # inside a password would take the @ away. An address
+	// can sit anywhere in a mistyped path, so no attempt is made to tell a harmless @ apart.
+	if strings.Contains(path, "@") || strings.Contains(path, "%40") {
 		shown = redacted
 	} else if i := strings.IndexAny(shown, "?#"); i >= 0 {
 		shown = shown[:i] + "…"

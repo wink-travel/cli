@@ -151,16 +151,19 @@ func TestAQuerySecretHoldingASemicolonIsRemembered(t *testing.T) {
 }
 
 func TestARefusedAddressDoesNotRepeatUserInformation(t *testing.T) {
+	// Where a password can sit is not worth guessing: a refused path with an @ is not repeated.
 	for _, path := range []string{
 		"//u:hunter2secret@evil.test/x", "u:hunter2secret@evil.test/x", "https:/u:hunter2secret@evil.test/x",
 		"https://u:hunter2secret#x@evil.test/", "https://u:hunter2secret?x@evil.test/",
+		"/https://u:hunter2secret@evil.test/a b", "/ https://u:hunter2secret@evil.test", "/u:hunter2secret@evil.test/é",
+		"/x?to=https://u:hunter2secret@evil.test", "https%3A%2F%2Fu%3Ahunter2secret%40evil.test", "/hunter2secret%40evil.test/a b",
 	} {
 		_, _, err := resolveURL(testHosts, AutoHost, path, nil)
 		if err == nil || strings.Contains(err.Error(), "hunter2") {
 			t.Errorf("%q: %v", path, err)
 		}
 	}
-	if _, _, err := resolveURL(testHosts, AutoHost, "/users/a@b/ c", nil); err == nil || !strings.Contains(err.Error(), "a@b") {
+	if _, _, err := resolveURL(testHosts, AutoHost, "/users/a b", nil); err == nil || !strings.Contains(err.Error(), "/users/a b") {
 		t.Errorf("an ordinary path should be shown: %v", err)
 	}
 }

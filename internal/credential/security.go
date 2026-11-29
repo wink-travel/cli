@@ -36,7 +36,7 @@ func runner(path string, leading ...string) programRunner {
 		command.WaitDelay = time.Second
 		// An interrupt typed while a login is being saved must not reach the tool.
 		procgroup.Detach(command)
-		err := command.Run()
+		err := procgroup.Run(command)
 		var exit *exec.ExitError
 		if errors.As(err, &exit) {
 			return programResult{stdout.String(), stderr.String(), exit.ExitCode()}, nil

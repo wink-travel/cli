@@ -27,7 +27,7 @@ func main() {
 		ErrTTY: term.IsTerminal(int(os.Stderr.Fd())),
 		Getenv: os.Getenv,
 	}
-	ctx, stop := interruptible(context.Background())
+	ctx, stop := interruptible(context.Background(), die)
 	code := cmd.ExecuteContext(ctx, version.Get(), os.Args[1:], streams)
 	stop()
 	os.Exit(code)

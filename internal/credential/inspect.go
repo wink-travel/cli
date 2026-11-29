@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"time"
 
 	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/config"
@@ -45,6 +46,9 @@ func (s *Store) Inspect(ctx context.Context, profileID string) (Login, bool, err
 	return login, true, nil
 }
 
+// cleanupLimit is how long removing a trial login may take. It is a variable for the tests.
+var cleanupLimit = 5 * time.Second
+
 // Probe reports whether a new login could be saved, by saving and deleting a trial one by the same
 // rules, so that nobody approves a login that would then be thrown away.
 func (s *Store) Probe(ctx context.Context) error {
@@ -59,8 +63,10 @@ func (s *Store) Probe(ctx context.Context) error {
 	}
 	saveErr := trial.Save(ctx, id, Login{Kind: Device})
 	// A trial leaves nothing, however it ends: also when an interrupt arrived after a key was
-	// written.
-	deleteErr := trial.Delete(context.WithoutCancel(ctx), id)
+	// written. A keychain that has stopped answering is not waited for as long again.
+	cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanupLimit)
+	defer cancel()
+	deleteErr := trial.Delete(cleanup, id)
 	// A save and a delete leave the lock file of a login.
 	_ = os.Remove(path + ".lock")
 	if saveErr != nil {

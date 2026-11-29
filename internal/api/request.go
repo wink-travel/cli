@@ -27,6 +27,11 @@ type Request struct {
 	Header http.Header
 	Body   []byte
 	Host   Host
+	// Secrets are values in the request, such as a code in its body, never to be shown.
+	Secrets []string
+	// SecretResponse marks an answer that carries secrets wink cannot know beforehand: only its
+	// status is traced, and nothing a server sent is quoted in a transport error.
+	SecretResponse bool
 }
 
 // Response is what a server answered.

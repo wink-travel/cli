@@ -40,13 +40,16 @@ type Code struct {
 }
 
 // post sends a form to the sign-in server, which is never given the token.
-func post(ctx context.Context, c Doer, path string, form url.Values) (*api.Response, error) {
+func post(ctx context.Context, c Doer, path string, form url.Values, secrets ...string) (*api.Response, error) {
 	return c.Do(ctx, api.Request{
-		Method: http.MethodPost,
-		Path:   path,
-		Host:   api.IAMHost,
-		Header: http.Header{"Content-Type": {formType}},
-		Body:   []byte(form.Encode()),
+		// The answers hold the device code or the tokens.
+		Secrets:        secrets,
+		SecretResponse: true,
+		Method:         http.MethodPost,
+		Path:           path,
+		Host:           api.IAMHost,
+		Header:         http.Header{"Content-Type": {formType}},
+		Body:           []byte(form.Encode()),
 	})
 }
 

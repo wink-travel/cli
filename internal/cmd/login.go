@@ -58,6 +58,8 @@ func (l *loginRun) run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	// Said before anything else can fail: whoever the browser was signed in as is who this is.
+	l.announce(tokens)
 	if err := l.confirm(ctx, tokens); err != nil {
 		return err
 	}
@@ -98,11 +100,13 @@ func (l *loginRun) prepare(ctx context.Context) error {
 		}
 	}
 	if l.previous, l.hasPrevious, err = store.Inspect(ctx, l.plan.stored.ID); err != nil {
-		return err
+		return &clierr.Error{Code: clierr.General, Title: "Login failed", Detail: fmt.Sprintf(
+			"profile %q holds a login wink cannot check before replacing it (%v): use another profile, or %s",
+			l.plan.name, err, store.Remains(l.plan.stored.ID))}
 	}
 	if l.hasPrevious && l.previous.Hosts != l.plan.settings.Hosts {
-		return clierr.Usagef("profile %q holds a login for other servers (%s): use another profile, or delete this one first",
-			l.plan.name, l.previous.Hosts.IAM)
+		return clierr.Usagef("profile %q holds a login for other servers (%s): use another profile, or %s",
+			l.plan.name, l.previous.Hosts.IAM, store.Remains(l.plan.stored.ID))
 	}
 	return store.Probe(ctx)
 }
@@ -172,9 +176,10 @@ func (l *loginRun) show(code auth.Code) error {
 }
 
 // commit saves the login and then the profile, so that a profile never changes for a login that was
-// not kept. It returns the profile's id.
+// not kept. The login goes under a new id, which the profile is then pointed at, so that the old one
+// stays whole until the new one has taken its place. It returns the new id.
 func (l *loginRun) commit(ctx context.Context, tokens auth.Tokens) (string, error) {
-	id := cmp.Or(l.plan.stored.ID, config.NewID())
+	id := config.NewID()
 	login := credential.Login{
 		Kind: credential.Device, AccessToken: tokens.AccessToken, RefreshToken: tokens.RefreshToken,
 		Expiry: tokens.Expiry, Scopes: tokens.Scopes, Hosts: l.plan.settings.Hosts,
@@ -184,30 +189,34 @@ func (l *loginRun) commit(ctx context.Context, tokens auth.Tokens) (string, erro
 	}
 	err := config.Update(configPath(l.session.streams), func(f config.File) (config.File, error) {
 		p, ok := f.Get(l.plan.name)
-		if !ok || !sameTie(p, l.plan.stored) {
+		if !ok || !l.plan.stillAllowed(p) {
 			return f, &clierr.Error{Code: clierr.General, Title: "Login failed", Detail: fmt.Sprintf(
 				"profile %q was changed while you were approving, so the login was not kept: run the command again", l.plan.name)}
 		}
-		changed := p
-		changed.ID = id
+		p.ID = id
 		if l.plan.claim {
-			changed.Env = l.plan.settings.Env
+			p.Env = l.plan.settings.Env
 		}
-		if changed == p {
-			return f, errUnchanged
-		}
-		return f.WithProfile(l.plan.name, changed), nil
+		return f.WithProfile(l.plan.name, p), nil
 	})
-	if err != nil && !errors.Is(err, errUnchanged) {
-		if deleteErr := l.store.Delete(ctx, id); deleteErr != nil {
-			say(l.cmd, "Warning: %v. If anything is left of the login, %s.", deleteErr, l.store.Remains(id))
-		}
+	if err != nil {
+		l.remove(ctx, id)
 		return "", err
+	}
+	if l.plan.stored.ID != "" {
+		l.remove(ctx, l.plan.stored.ID)
 	}
 	if l.session.streams.Getenv("WINK_API_HOST")+l.session.streams.Getenv("WINK_INTEGRATIONS_HOST")+l.session.streams.Getenv("WINK_IAM_HOST") != "" {
 		say(l.cmd, "Hosts given by environment variable are not saved in the profile: later commands need the same variables.")
 	}
 	return id, nil
+}
+
+// remove deletes a login no profile points at, saying what is left if it cannot.
+func (l *loginRun) remove(ctx context.Context, id string) {
+	if err := l.store.Delete(ctx, id); err != nil {
+		say(l.cmd, "Warning: %v. If anything is left of the login, %s.", err, l.store.Remains(id))
+	}
 }
 
 // fixed gives the new token, and has none to replace it with.
@@ -245,28 +254,38 @@ type loginResult struct {
 	Storage   string   `json:"storage"`
 }
 
-// report says who is logged in. The platform may sign in whoever the browser was, without asking,
-// so the name is said plainly.
+func nameOf(who auth.Identity) string {
+	return cmp.Or(who.FullName, who.Username, "an unknown user")
+}
+
+// announce says plainly who signed in. The platform may approve a request without asking, for
+// whoever the browser was.
+func (l *loginRun) announce(tokens auth.Tokens) {
+	who := auth.IdentityOf(tokens.AccessToken.Reveal())
+	say(l.cmd, "Signed in as %s (%s).", nameOf(who), who.Username)
+	if !l.hasPrevious {
+		return
+	}
+	before := auth.IdentityOf(l.previous.AccessToken.Reveal())
+	if before.UserID == "" || before.UserID == who.UserID {
+		return
+	}
+	kept := ""
+	if account := l.plan.stored.Account; account != "" {
+		kept = "; its account setting " + account + " was kept"
+	}
+	say(l.cmd, "Warning: this profile was logged in as %s, and is now %s%s.", nameOf(before), nameOf(who), kept)
+}
+
+// report prints the result.
 func (l *loginRun) report(tokens auth.Tokens, profileID string) error {
 	who := auth.IdentityOf(tokens.AccessToken.Reveal())
-	name := cmp.Or(who.FullName, who.Username, "an unknown user")
-	say(l.cmd, "Signed in as %s (%s).", name, who.Username)
-	if l.hasPrevious {
-		before := auth.IdentityOf(l.previous.AccessToken.Reveal())
-		if before.UserID != "" && before.UserID != who.UserID {
-			kept := ""
-			if account := l.plan.stored.Account; account != "" {
-				kept = "; its account setting " + account + " was kept"
-			}
-			say(l.cmd, "Warning: this profile was logged in as %s, and is now %s%s.", cmp.Or(before.FullName, before.Username), name, kept)
-		}
-	}
 	return l.session.render(l.cmd, output.Result{
 		Data: loginResult{
 			UserID: who.UserID, Username: who.Username, Name: who.FullName, Profile: l.plan.name, Env: l.plan.settings.Env,
 			Scopes: append([]string{}, tokens.Scopes...), ExpiresAt: tokens.Expiry.UTC().Format(time.RFC3339),
 			Storage: l.store.Protection(profileID),
 		},
-		Line: strings.TrimSpace(fmt.Sprintf("Logged in as %s (%s) on %s.", name, who.Username, l.plan.settings.Env)),
+		Line: strings.TrimSpace(fmt.Sprintf("Logged in as %s (%s) on %s.", nameOf(who), who.Username, l.plan.settings.Env)),
 	})
 }

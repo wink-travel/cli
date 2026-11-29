@@ -72,7 +72,7 @@ func Poll(ctx context.Context, c Doer, code Code, clock Clock) (Tokens, error) {
 		if err := clock.Sleep(ctx, p.interval); err != nil {
 			return Tokens{}, err
 		}
-		response, err := post(ctx, c, tokenPath, form)
+		response, err := post(ctx, c, tokenPath, form, code.DeviceCode.Reveal())
 		if ctx.Err() != nil {
 			return Tokens{}, ctx.Err()
 		}
@@ -90,7 +90,7 @@ func (p *polling) answer(response *api.Response, err error) (tokens Tokens, done
 	case err == nil:
 		tokens, failure = p.tokens(response)
 		return tokens, true, failure
-	case response == nil || response.Status < http.StatusBadRequest || response.Status >= http.StatusInternalServerError:
+	case response == nil || response.Status < http.StatusMultipleChoices || response.Status >= http.StatusInternalServerError:
 		// No answer, one cut off, or a fault of the server.
 		p.uncertain = true
 		return Tokens{}, false, nil

@@ -98,6 +98,8 @@ type call struct {
 	deadline  time.Time
 	redactor  *redactor
 	trace     tracer
+	// secretResponse keeps what the server sends out of the trace and of transport errors.
+	secretResponse bool
 }
 
 // Do sends a request. The response is returned whenever one arrived, also with an error.
@@ -186,6 +188,9 @@ func (c *Client) prepare(ctx context.Context, r Request) (*call, error) {
 		return nil, err
 	}
 	red := &redactor{}
+	for _, secret := range r.Secrets {
+		red.secret(secret)
+	}
 	red.query(target.RawQuery)
 	red.cookies(header)
 	for name, values := range header {
@@ -197,7 +202,7 @@ func (c *Client) prepare(ctx context.Context, r Request) (*call, error) {
 	}
 	request := &call{
 		method: method, url: target, host: host, header: header, body: r.Body,
-		redactor: red, trace: tracer{w: c.options.Debug, r: red},
+		redactor: red, trace: tracer{w: c.options.Debug, r: red}, secretResponse: r.SecretResponse,
 	}
 	// The sign-in server never gets the token, and a caller's own credential is left as it is.
 	if host == IAMHost || header.Get("Authorization") != "" {
@@ -238,6 +243,9 @@ func (c *Client) exchange(ctx context.Context, r *call) (*Response, error) {
 	}
 	answer, err := transport.RoundTrip(request)
 	if err != nil {
+		if r.secretResponse {
+			err = unquoted(err)
+		}
 		r.trace.line("* ", "no response after %s: %v", time.Since(started).Round(time.Millisecond), err)
 		return nil, err
 	}
@@ -247,12 +255,27 @@ func (c *Client) exchange(ctx context.Context, r *call) (*Response, error) {
 	for _, cookie := range answer.Cookies() {
 		r.redactor.ambient(cookie.Value)
 	}
-	r.trace.line("< ", "%s (%s)", answer.Status, time.Since(started).Round(time.Millisecond))
-	r.trace.headers("< ", answer.Header)
+	if r.secretResponse {
+		r.trace.line("< ", "%d (%s), headers not shown", answer.StatusCode, time.Since(started).Round(time.Millisecond))
+	} else {
+		r.trace.line("< ", "%s (%s)", answer.Status, time.Since(started).Round(time.Millisecond))
+		r.trace.headers("< ", answer.Header)
+	}
 	if err != nil {
 		return &Response{Status: answer.StatusCode, Header: answer.Header}, err
 	}
 	return &Response{Status: answer.StatusCode, Header: answer.Header, Body: body}, nil
+}
+
+// unquoted keeps the failures of the network and drops the others, which may quote what the server
+// sent.
+func unquoted(err error) error {
+	var operation *net.OpError
+	if errors.As(err, &operation) || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) ||
+		errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+		return err
+	}
+	return errors.New("the answer could not be read")
 }
 
 // next decides what a response means: send again, fail, or done.

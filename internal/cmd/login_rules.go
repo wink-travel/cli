@@ -76,11 +76,15 @@ func isUnused(ctx context.Context, p config.Profile, store *credential.Store) (b
 	return !found, err
 }
 
-// sameTie reports whether a profile is still what a login was planned for. Its output format has
-// nothing to do with that.
-func sameTie(a, b config.Profile) bool {
-	a.Output, b.Output = "", ""
-	return a == b
+// stillAllowed reports whether the profile, as it is now, may still be given the login that was
+// planned: it is the same one, for the same environment and hosts. Settings with no bearing on the
+// login may have changed.
+func (p loginPlan) stillAllowed(now config.Profile) bool {
+	was := p.stored
+	same := now.ID == was.ID && cmp.Or(now.Env, config.DefaultEnv) == cmp.Or(was.Env, config.DefaultEnv) &&
+		now.APIHost == was.APIHost && now.IntegrationsHost == was.IntegrationsHost && now.IAMHost == was.IAMHost
+	// A claimed profile was unused, and must still be.
+	return same && (!p.claim || now.Env == "" && now.Account == "")
 }
 
 // checkCustomHosts stops a token of a Wink sign-in server from going to servers that are not its

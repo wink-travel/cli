@@ -436,7 +436,7 @@ func TestAProfileChangedMeanwhile(t *testing.T) {
 		"deleted":             "profiles:\n  other:\n",
 		"re-created":          "profiles:\n  work:\n    id: ffffffffffffffffffffffffffffffff\n  other:\n",
 		"another environment": "profiles:\n  work:\n    env: local\n  other:\n",
-		"given an account":    "profiles:\n  work:\n    account: x\n  other:\n",
+		"given a host":        "profiles:\n  work:\n    iam_host: https://x.test\n  other:\n",
 	}
 	for name, content := range changes {
 		p := newPlatform(t)

@@ -30,7 +30,7 @@ When it differs from the profile's environment (its `env`, or `prod` when unset)
 
 The login records the resolved `api`, `integrations` and `iam` hosts, host overrides included. A new login replaces the profile's old one only when that was made against the same three hosts; otherwise exit 2, naming the way out (another profile, or delete this one). (Our call) Hosts given only by environment variable are used and recorded but not saved to the profile, and wink says that later commands need them too.
 
-`config.yaml` and the profile's stored login do not change until tokens have arrived. (Our call) Then the login is saved first, under the profile's id or a new one made for it, and only then is the profile written. If the profile cannot be written, or has meanwhile been deleted, re-created or changed so that the rule above refuses it, the new login is removed again and the command fails.
+`config.yaml` and the profile's stored login do not change until tokens have arrived. (Our call) Then the login is saved first, under a new id, and only then is the profile pointed at it; the login it replaces is removed last, so a failure never loses the old one. If the profile cannot be written, or has meanwhile been deleted, re-created or changed so that the rule above refuses it, the new login is removed again and the command fails. A stored login that cannot be read, and so cannot be checked, is not replaced: wink says how to remove it.
 
 **Custom hosts.** When the resolved `iam` host is that of a preset (`prod`, `staging` or `local`) and `api` or `integrations` is not that preset's, a token from a Wink server would go elsewhere: exit 2, naming the hosts, unless `--allow-custom-hosts` is given.
 

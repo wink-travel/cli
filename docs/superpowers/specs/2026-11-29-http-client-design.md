@@ -1,6 +1,6 @@
 # HTTP client core (#3): design
 
-Status: draft. Issue: https://github.com/wink-travel/cli/issues/3
+Status: approved 2026-11-29. Issue: https://github.com/wink-travel/cli/issues/3
 
 ## Intent
 Every command that calls the platform goes through one HTTP layer, so headers, hosts, retries, errors and tracing are right in one place.

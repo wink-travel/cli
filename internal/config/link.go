@@ -85,8 +85,13 @@ func fromRoot(path, dir string) (string, []string) {
 		dir = volume + string(filepath.Separator)
 	}
 	if volume != "" && (rest == "" || !os.IsPathSeparator(rest[0])) {
-		// A drive with no root, as in "D:cfg", is the current directory of that drive.
-		dir = volume + "."
+		// A drive with no root, as in "D:cfg", is the current directory of that drive. Any other
+		// volume, such as a bare "\\server\share", is a root by itself.
+		if len(volume) == 2 && volume[1] == ':' {
+			dir = volume + "."
+		} else {
+			dir = volume + string(filepath.Separator)
+		}
 	}
 	names := strings.Split(filepath.ToSlash(rest), "/")
 	return dir, slices.DeleteFunc(names, func(name string) bool { return name == "" || name == "." })

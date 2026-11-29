@@ -50,3 +50,12 @@ func TestADriveRelativePathKeepsItsDrive(t *testing.T) {
 		t.Errorf("up = %q", got)
 	}
 }
+
+func TestABareShareIsARoot(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("network shares are a Windows path form")
+	}
+	if dir, names := fromRoot(`\\server\share`, `C:\cfg`); dir != `\\server\share\` || len(names) != 0 {
+		t.Errorf("%q %q", dir, names)
+	}
+}

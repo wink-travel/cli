@@ -170,3 +170,61 @@ func TestARedirectWhilePollingStopsAtOnce(t *testing.T) {
 		t.Errorf("%d polls: %+v", polls, got)
 	}
 }
+
+// A config write gives every profile an id, also the one being logged in to.
+func TestAnIdGivenMeanwhileIsAccepted(t *testing.T) {
+	p := newPlatform(t)
+	newSeams(t)
+	env := p.env(t, "")
+	p.approving = func() {
+		if got := invokeWith(false, env, "config", "set", "output", "json"); got.code != 0 {
+			t.Errorf("%+v", got)
+		}
+	}
+	if got := login(ctxb, false, env); got.code != 0 {
+		t.Fatalf("%+v", got)
+	}
+	if _, found := storedLogin(t, env, "default"); !found {
+		t.Error("no login")
+	}
+}
+
+// Of two logins at once to a fresh profile, the second must not replace the first unseen.
+func TestALoginThatFinishedMeanwhileIsNotReplaced(t *testing.T) {
+	p := newPlatform(t)
+	newSeams(t)
+	env := p.env(t, "profiles:\n  work:\n")
+	nested := false
+	p.approving = func() {
+		if !nested {
+			nested = true
+			if got := login(ctxb, false, env, "--profile", "work"); got.code != 0 {
+				t.Errorf("the other login: %+v", got)
+			}
+		}
+	}
+	got := login(ctxb, false, env, "--profile", "work")
+	if got.code == 0 || !strings.Contains(got.stderr, "changed") {
+		t.Errorf("%+v", got)
+	}
+	if _, found := storedLogin(t, env, "work"); !found || len(loginFiles(t, env)) != 1 {
+		t.Errorf("%v %v", found, loginFiles(t, env))
+	}
+}
+
+func TestAClaimOverAnUnreadableLoginSaysWhatToDo(t *testing.T) {
+	p := newPlatform(t)
+	newSeams(t)
+	env := p.env(t, "")
+	if got := login(ctxb, false, env); got.code != 0 {
+		t.Fatalf("%+v", got)
+	}
+	testKeyring.fail = credential.ErrNoKeychain
+	got := login(ctxb, false, env, "--env", "staging")
+	detail := parseError(t, got.stderr).Error.Detail
+	for _, part := range []string{"another profile", loginFiles(t, env)[0]} {
+		if got.code != 1 || !strings.Contains(detail, part) {
+			t.Errorf("%q lacks %q (%d)", detail, part, got.code)
+		}
+	}
+}

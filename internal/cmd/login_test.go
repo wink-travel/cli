@@ -441,7 +441,7 @@ func TestAProfileChangedMeanwhile(t *testing.T) {
 	for name, content := range changes {
 		p := newPlatform(t)
 		newSeams(t)
-		env := p.env(t, "profiles:\n  work:\n  other:\n")
+		env := p.env(t, "profiles:\n  work:\n    id: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n  other:\n")
 		file := filepath.Join(env["WINK_CONFIG_DIR"], "config.yaml")
 		p.approving = func() {
 			if err := os.WriteFile(file, []byte(content), 0o600); err != nil {

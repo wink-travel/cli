@@ -100,9 +100,7 @@ func (l *loginRun) prepare(ctx context.Context) error {
 		}
 	}
 	if l.previous, l.hasPrevious, err = store.Inspect(ctx, l.plan.stored.ID); err != nil {
-		return &clierr.Error{Code: clierr.General, Title: "Login failed", Detail: fmt.Sprintf(
-			"profile %q holds a login wink cannot check before replacing it (%v): use another profile, or %s",
-			l.plan.name, err, store.Remains(l.plan.stored.ID))}
+		return uncheckable(l.plan.name, l.plan.stored.ID, err, store)
 	}
 	if l.hasPrevious && l.previous.Hosts != l.plan.settings.Hosts {
 		return clierr.Usagef("profile %q holds a login for other servers (%s): use another profile, or %s",
@@ -189,7 +187,7 @@ func (l *loginRun) commit(ctx context.Context, tokens auth.Tokens) (string, erro
 	}
 	err := config.Update(configPath(l.session.streams), func(f config.File) (config.File, error) {
 		p, ok := f.Get(l.plan.name)
-		if !ok || !l.plan.stillAllowed(p) {
+		if !ok || !l.plan.stillAllowed(p, l.store) {
 			return f, &clierr.Error{Code: clierr.General, Title: "Login failed", Detail: fmt.Sprintf(
 				"profile %q was changed while you were approving, so the login was not kept: run the command again", l.plan.name)}
 		}

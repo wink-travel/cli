@@ -3,6 +3,7 @@ package cmd
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/wink-travel/cli/internal/clierr"
@@ -45,7 +46,7 @@ func planLogin(ctx context.Context, f config.File, in config.Inputs, store *cred
 	}
 	unused, err := isUnused(ctx, stored, store)
 	if err != nil {
-		return loginPlan{}, err
+		return loginPlan{}, uncheckable(name, stored.ID, err, store)
 	}
 	if !unused {
 		return loginPlan{}, clierr.Usagef("profile %q is for %s. For %s, use a profile of its own: %s", name, profileEnv, settings.Env,
@@ -79,12 +80,23 @@ func isUnused(ctx context.Context, p config.Profile, store *credential.Store) (b
 // stillAllowed reports whether the profile, as it is now, may still be given the login that was
 // planned: it is the same one, for the same environment and hosts. Settings with no bearing on the
 // login may have changed.
-func (p loginPlan) stillAllowed(now config.Profile) bool {
+func (p loginPlan) stillAllowed(now config.Profile, store *credential.Store) bool {
 	was := p.stored
-	same := now.ID == was.ID && cmp.Or(now.Env, config.DefaultEnv) == cmp.Or(was.Env, config.DefaultEnv) &&
+	// A profile without an id is given one by any config write; that alone is no change, as long as no
+	// login has been stored under it.
+	sameID := now.ID == was.ID || was.ID == "" && store.Protection(now.ID) == ""
+	same := sameID && cmp.Or(now.Env, config.DefaultEnv) == cmp.Or(was.Env, config.DefaultEnv) &&
 		now.APIHost == was.APIHost && now.IntegrationsHost == was.IntegrationsHost && now.IAMHost == was.IAMHost
 	// A claimed profile was unused, and must still be.
 	return same && (!p.claim || now.Env == "" && now.Account == "")
+}
+
+// uncheckable is the answer to a stored login wink cannot read, and so cannot check before
+// replacing it.
+func uncheckable(profile, id string, cause error, store *credential.Store) error {
+	return &clierr.Error{Code: clierr.General, Title: "Login failed", Detail: fmt.Sprintf(
+		"profile %q holds a login wink cannot check before replacing it (%v): use another profile, or %s",
+		profile, cause, store.Remains(id))}
 }
 
 // checkCustomHosts stops a token of a Wink sign-in server from going to servers that are not its

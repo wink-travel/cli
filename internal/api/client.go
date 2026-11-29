@@ -251,6 +251,9 @@ func (c *Client) exchange(ctx context.Context, r *call) (*Response, error) {
 	}
 	body, err := io.ReadAll(answer.Body)
 	err = errors.Join(err, answer.Body.Close())
+	if err != nil && r.secretResponse {
+		err = unquoted(err)
+	}
 	// Remembered before anything of the answer is shown.
 	for _, cookie := range answer.Cookies() {
 		r.redactor.ambient(cookie.Value)
@@ -267,12 +270,20 @@ func (c *Client) exchange(ctx context.Context, r *call) (*Response, error) {
 	return &Response{Status: answer.StatusCode, Header: answer.Header, Body: body}, nil
 }
 
-// unquoted keeps the failures of the network and drops the others, which may quote what the server
-// sent.
+// unquoted keeps the failures of the network and of TLS, which say what a person has to fix, and
+// drops the others, which may quote what the server sent.
 func unquoted(err error) error {
 	var operation *net.OpError
-	if errors.As(err, &operation) || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) ||
-		errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+	var certificate *tls.CertificateVerificationError
+	var record tls.RecordHeaderError
+	var timeout net.Error
+	switch {
+	case errors.As(err, &operation), errors.As(err, &certificate), errors.As(err, &record),
+		errors.As(err, &timeout) && timeout.Timeout(),
+		errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+		return err
+	// A plain end of the connection; an error that only wraps one may carry more.
+	case err == io.EOF || err == io.ErrUnexpectedEOF: //nolint:errorlint
 		return err
 	}
 	return errors.New("the answer could not be read")

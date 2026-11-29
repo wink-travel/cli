@@ -7,6 +7,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -55,5 +56,35 @@ func TestUnquotedKeepsNetworkFailures(t *testing.T) {
 	}
 	if got := unquoted(errors.New("malformed header: secret")); strings.Contains(got.Error(), "secret") {
 		t.Errorf("%v", got)
+	}
+}
+
+// Someone behind an intercepting proxy has to be able to see why sign-in fails.
+func TestASecretRequestStillSaysWhatIsWrongWithTheCertificate(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer server.Close()
+	client := New(Options{Hosts: config.Hosts{IAM: server.URL}})
+	_, err := do(client, Request{Method: "POST", Path: "/t", Host: IAMHost, SecretResponse: true})
+	if err == nil || !strings.Contains(err.Error(), "certificate") {
+		t.Errorf("%v", err)
+	}
+}
+
+func TestACutOffSecretBodyIsNotQuoted(t *testing.T) {
+	const leaked = "trailer-secret-abc"
+	server := serve(t, func(w http.ResponseWriter, _ *http.Request, _ int) {
+		connection, _, err := w.(http.Hijacker).Hijack()
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		_, _ = connection.Write([]byte("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n" + leaked + "\r\n\r\n"))
+		_ = connection.Close()
+	})
+	var trace bytes.Buffer
+	client := New(Options{Hosts: config.Hosts{IAM: server.URL}, Debug: &trace})
+	_, err := do(client, Request{Method: "POST", Path: "/t", Host: IAMHost, SecretResponse: true})
+	if err == nil || strings.Contains(err.Error()+trace.String(), leaked) {
+		t.Errorf("%v", err)
 	}
 }

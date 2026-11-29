@@ -13,8 +13,12 @@ Anti-goals: a token or device code in output, traces or errors; one environment'
 - **Chosen:** our own flow on `internal/api` (#3), so redaction, redirects, timeouts and errors are the same as everywhere.
 - Rejected: `golang.org/x/oauth2`. It sends its own requests and its errors can carry the raw response.
 
+For remembered consent, **chosen:** open the link as #5 says and make the identity plain. Rejected: opening the plain address so that the code is typed; also asking the platform to always require consent.
+
+For custom hosts, **chosen:** a deliberate opt-in. Rejected: only showing the hosts; allowing them silently.
+
 ## Command
-`wink auth login [--scopes a,b] [--no-browser] [--insecure-storage]`, with the global `--profile`, `--env`, `--timeout`, `--debug` and output flags.
+`wink auth login [--scopes a,b] [--no-browser] [--insecure-storage] [--allow-custom-hosts]`, with the global `--profile`, `--env`, `--timeout`, `--debug` and output flags.
 
 ## Profile and environment
 The profile is chosen as in #2 and must exist (`default` always does). The environment is `--env`, then `WINK_ENV`, then the profile's, then `prod`.
@@ -27,6 +31,8 @@ When it differs from the profile's environment (its `env`, or `prod` when unset)
 The login records the resolved `api`, `integrations` and `iam` hosts, host overrides included. A new login replaces the profile's old one only when that was made against the same three hosts; otherwise exit 2, naming the way out (another profile, or delete this one). (Our call) Hosts given only by environment variable are used and recorded but not saved to the profile, and wink says that later commands need them too.
 
 `config.yaml` and the profile's stored login do not change until tokens have arrived. (Our call) Then the login is saved first, under the profile's id or a new one made for it, and only then is the profile written. If the profile cannot be written, or has meanwhile been deleted, re-created or changed so that the rule above refuses it, the new login is removed again and the command fails.
+
+**Custom hosts.** When the resolved `iam` host is that of a preset (`prod`, `staging` or `local`) and `api` or `integrations` is not that preset's, a token from a Wink server would go elsewhere: exit 2, naming the hosts, unless `--allow-custom-hosts` is given.
 
 Before asking for a code, wink checks that a login can be saved, so that nobody approves a login that must then be thrown away: it writes and removes a trial entry, in the keychain and in the credentials directory. A failing keychain stops here (#6's rules).
 
@@ -51,6 +57,8 @@ wink is **interactive** when stderr is a terminal.
 1. Save the login (#6): both tokens, expiry, granted scopes, hosts, kind `device`.
 2. `GET {api}/api/profile` with the new token, to confirm it works. A 404 means the token was accepted and the user has no profile record. Any other failure exits with that error and says that the login was saved.
 3. Print to stdout who is logged in: username and full name (from the access token's claims, for display only), profile, environment, granted scopes, expiry and where it is kept (`keychain` or `file`). Text and the other formats follow #4. No token is printed.
+
+**Remembered consent.** The platform approves a later device request without asking, so the browser's signed-in user is who the profile gets. wink therefore names the user plainly on stderr too, and when the profile already had a login of a different user (by the token's `user_id`), warns of the change and that the profile's `account` setting was kept.
 
 ## Ctrl-C
 The first interrupt cancels the work in progress and exits 1; a second one ends the process at once. This applies to every command. For login: before tokens arrive it says the login was cancelled; saving the login and the profile is not interrupted by the first; during `/api/profile` it says that the login was saved.

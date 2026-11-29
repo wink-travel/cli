@@ -144,7 +144,7 @@ func library(get func() (string, error)) *libraryKeyring {
 		get:       func(string, string) (string, error) { return get() },
 		set:       func(string, string, string) error { _, err := get(); return err },
 		remove:    func(string, string) error { _, err := get(); return err },
-		available: func() bool { return true },
+		available: func() error { return nil },
 		limit:     time.Second,
 	}
 }
@@ -182,7 +182,7 @@ func TestLibraryBackend(t *testing.T) {
 
 func TestNoBusMeansNoKeychainAndNothingIsStarted(t *testing.T) {
 	k := library(func() (string, error) { t.Error("the library was called"); return "", nil })
-	k.available = func() bool { return false }
+	k.available = func() error { return ErrNoKeychain }
 	_, getErr := k.Get(context.Background(), profileA)
 	for _, err := range []error{getErr, k.Set(context.Background(), profileA, fakeValue), k.Delete(context.Background(), profileA)} {
 		if !errors.Is(err, ErrNoKeychain) {
@@ -225,8 +225,31 @@ func TestSessionBusAddress(t *testing.T) {
 		{"a session file without an address", nil, files("other"), ""},
 	}
 	for _, tt := range tests {
-		if got := sessionBusAddress(vars2(tt.vars), tt.systemDir); got != tt.want {
-			t.Errorf("%s: %q, want %q", tt.name, got, tt.want)
+		if got, err := sessionBusAddress(vars2(tt.vars), tt.systemDir); err != nil || got != tt.want {
+			t.Errorf("%s: %q, %v, want %q", tt.name, got, err, tt.want)
+		}
+	}
+	// A runtime directory that cannot be looked into must not hide a socket that can be seen.
+	notADirectory := filepath.Join(files("file"), "file")
+	if got, err := sessionBusAddress(vars2(map[string]string{"XDG_RUNTIME_DIR": notADirectory}), system); err != nil || got != socket(system) {
+		t.Errorf("a bad runtime directory: %q, %v", got, err)
+	}
+	if got, err := sessionBusAddress(vars2(map[string]string{"XDG_RUNTIME_DIR": notADirectory}), empty); err != nil || got != socket(notADirectory) {
+		t.Errorf("only a doubtful socket: %q, %v", got, err)
+	}
+	// A session file that cannot be used is a failure, not the absence of a keychain.
+	unreadable := files()
+	if err := os.Mkdir(filepath.Join(unreadable, "dbus-session"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	garbled := files()
+	if err := os.WriteFile(filepath.Join(garbled, "dbus-session"), []byte("nonsense"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, dir := range []string{unreadable, garbled} {
+		got, err := sessionBusAddress(vars2(nil), dir)
+		if got != "" || err == nil || errors.Is(err, ErrNoKeychain) {
+			t.Errorf("%q, %v", got, err)
 		}
 	}
 }
@@ -238,21 +261,22 @@ func TestTheLibraryIsHandedTheBusThatWasFound(t *testing.T) {
 	}
 	set := map[string]string{}
 	setenv := func(name, value string) error { set[name] = value; return nil }
-	if !useSessionBus(vars2(map[string]string{"XDG_RUNTIME_DIR": dir}), setenv, t.TempDir()) {
-		t.Fatal("not found")
+	if err := useSessionBus(vars2(map[string]string{"XDG_RUNTIME_DIR": dir}), setenv, t.TempDir()); err != nil {
+		t.Fatal(err)
 	}
 	if set["DBUS_SESSION_BUS_ADDRESS"] != "unix:path="+dbus.EscapeBusAddressValue(dir+"/bus") {
 		t.Errorf("%v", set)
 	}
 	set = map[string]string{}
-	if !useSessionBus(vars2(map[string]string{"DBUS_SESSION_BUS_ADDRESS": "unix:path=/x"}), setenv, t.TempDir()) || len(set) != 0 {
-		t.Errorf("%v", set)
+	if err := useSessionBus(vars2(map[string]string{"DBUS_SESSION_BUS_ADDRESS": "unix:path=/x"}), setenv, t.TempDir()); err != nil || len(set) != 0 {
+		t.Errorf("%v, %v", err, set)
 	}
-	if useSessionBus(vars2(nil), setenv, t.TempDir()) || len(set) != 0 {
-		t.Errorf("%v", set)
+	if err := useSessionBus(vars2(nil), setenv, t.TempDir()); !errors.Is(err, ErrNoKeychain) || len(set) != 0 {
+		t.Errorf("%v, %v", err, set)
 	}
-	if useSessionBus(vars2(map[string]string{"XDG_RUNTIME_DIR": dir}), func(string, string) error { return errors.New("no") }, t.TempDir()) {
-		t.Error("a bus that cannot be handed over was used")
+	err := useSessionBus(vars2(map[string]string{"XDG_RUNTIME_DIR": dir}), func(string, string) error { return errors.New("no") }, t.TempDir())
+	if err == nil || errors.Is(err, ErrNoKeychain) {
+		t.Errorf("a bus that cannot be handed over: %v", err)
 	}
 }
 
@@ -313,7 +337,7 @@ func TestSystemChoosesTheBackend(t *testing.T) {
 		t.Error("linux")
 	}
 	windows, ok := System("windows", none).(*libraryKeyring)
-	if !ok || !windows.available() {
+	if !ok || windows.available() != nil {
 		t.Error("windows")
 	}
 }

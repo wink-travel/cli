@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -138,9 +140,12 @@ type errorBody struct {
 }
 
 type errorDetail struct {
-	Status int    `json:"status,omitempty"`
-	Title  string `json:"title"`
-	Detail string `json:"detail"`
+	Status    int               `json:"status,omitempty"`
+	Title     string            `json:"title"`
+	Detail    string            `json:"detail"`
+	Code      string            `json:"code,omitempty"`
+	RequestID string            `json:"requestId,omitempty"`
+	Fields    map[string]string `json:"fields,omitempty"`
 }
 
 // report writes err to stderr. A failure to write there cannot be reported anywhere.
@@ -150,6 +155,7 @@ func report(streams output.IO, format output.Format, commandPath string, err err
 		var typed *clierr.Error
 		if errors.As(err, &typed) {
 			body.Status, body.Title = typed.Status, typed.Title
+			body.Code, body.RequestID, body.Fields = typed.Reason, typed.RequestID, typed.Fields
 		}
 		destination := output.IO{Out: streams.Err, Err: streams.Err, TTY: streams.ErrTTY, Getenv: streams.Getenv}
 		_ = output.Render(destination, output.Options{Format: format}, output.Result{Data: errorBody{body}})
@@ -163,7 +169,26 @@ func report(streams output.IO, format output.Format, commandPath string, err err
 		lines[i] = output.Sanitize(line)
 	}
 	_, _ = fmt.Fprintf(streams.Err, "Error: %s\n", strings.Join(lines, "\n"))
+	for _, line := range errorDetails(err) {
+		_, _ = fmt.Fprintf(streams.Err, "  %s\n", output.Sanitize(line))
+	}
 	if clierr.CodeOf(err) == clierr.Usage {
 		_, _ = fmt.Fprintf(streams.Err, "Run '%s --help' for usage.\n", commandPath)
 	}
+}
+
+// errorDetails are the further lines of a text error: each failing field, then the request id.
+func errorDetails(err error) []string {
+	var typed *clierr.Error
+	if !errors.As(err, &typed) {
+		return nil
+	}
+	var lines []string
+	for _, name := range slices.Sorted(maps.Keys(typed.Fields)) {
+		lines = append(lines, name+": "+typed.Fields[name])
+	}
+	if typed.RequestID != "" {
+		lines = append(lines, "request id: "+typed.RequestID)
+	}
+	return lines
 }

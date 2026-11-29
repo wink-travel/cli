@@ -36,8 +36,9 @@ A login: kind (`device` or `client_credentials`), access token, refresh token (m
 - (Our call) "No keychain at all" means exactly: an unsupported system; or Linux with no session bus announced by `DBUS_SESSION_BUS_ADDRESS`, `$XDG_RUNTIME_DIR/bus`, `/run/user/<uid>/bus` or `/run/user/<uid>/dbus-session`; or Linux whose bus reports that no Secret Service exists. wink hands the address it finds to the keychain library. Every other failure, a locked, refusing, dead or half-configured keychain included, is a failure. wink never starts a bus itself.
 - (Our call) A login protected by the keychain is never replaced by a plain file unless that is requested, also where no keychain can be seen (cron, SSH, `sudo`, a container): saving there is an error that says so.
 - A keychain call that does not return within 60s is a failure, which leaves time to answer an unlock prompt and keeps an unattended run from hanging. A call that cannot be stopped (Linux) ends with the process.
-- **Deleting** removes the file, then the key. A key that cannot be removed is reported; the login is gone either way.
-- `wink config configurations delete` also deletes the profile's login. Failure to do so is a warning.
+- **Deleting** removes the file, temporary files left by an interrupted save, and the key, also one a plain login no longer uses. A key that cannot be removed is reported; the login is gone either way. A profile that never saved a login does not reach the keychain.
+- On Linux and Windows a key is read back after it is written, and looked for after it is removed: a dismissed prompt is otherwise reported as success.
+- `wink config configurations delete` also deletes the profile's login. Failure to do so is a warning that names what is left. An invalid `WINK_INSECURE_STORAGE` stops the command before anything is deleted.
 
 ## Errors
 - No login, a working keychain with no key for the file, or a file that cannot be decrypted or parsed: "not logged in", exit 3, saying to log in again where a file exists but is unusable.

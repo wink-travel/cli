@@ -41,6 +41,8 @@ var (
 	valueForm   = regexp.MustCompile(`^[A-Za-z0-9+/=]+$`)
 )
 
+var errNotKept = errors.New("the keychain did not keep what was written to it")
+
 func noAnswer(limit time.Duration) error {
 	return fmt.Errorf("the keychain did not answer within %s", limit)
 }

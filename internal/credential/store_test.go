@@ -350,7 +350,8 @@ func TestDelete(t *testing.T) {
 	}
 	f.keyring.fail = errors.New("locked")
 	deletes := f.keyring.deletes
-	if err := store.Delete(ctx, profileA); err != nil || f.content(t) != "" || f.keyring.deletes != deletes {
+	// An earlier protected login may have left a key, so a plain one still looks for it.
+	if err := store.Delete(ctx, profileA); err != nil || f.content(t) != "" || f.keyring.deletes != deletes+1 {
 		t.Errorf("plain: %v", err)
 	}
 

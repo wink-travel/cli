@@ -71,3 +71,30 @@ func TestDeletingAProfileWithoutALoginLeavesTheKeychainAlone(t *testing.T) {
 		t.Errorf("%v", testKeyring.deleted)
 	}
 }
+
+func TestAFailedLoginRemovalSaysWhatToRemove(t *testing.T) {
+	testKeyring.fail = errors.New("locked")
+	defer func() { testKeyring.fail = nil }()
+	env := configDir(t, "profiles:\n  p:\n    id: "+loginID+"\n")
+	file := filepath.Join(env["WINK_CONFIG_DIR"], "credentials", loginID)
+	if err := os.MkdirAll(filepath.Join(file, "in the way"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	got := wink(t, env, "config", "configurations", "delete", "p")
+	for _, part := range []string{"Warning: ", file, "wink-cli", loginID, "by hand"} {
+		if !strings.Contains(got.stderr, part) {
+			t.Errorf("%q does not mention %q", got.stderr, part)
+		}
+	}
+}
+
+func TestABadInsecureStorageValueStopsBeforeAnythingIsDeleted(t *testing.T) {
+	env := plus(configDir(t, "profiles:\n  p:\n"), "WINK_INSECURE_STORAGE", "maybe")
+	got := invokeWith(false, env, "config", "configurations", "delete", "p")
+	if got.code != 2 || !strings.Contains(got.stderr, "WINK_INSECURE_STORAGE") {
+		t.Errorf("%+v", got)
+	}
+	if _, ok := stored(t, env).Get("p"); !ok {
+		t.Error("the profile was deleted")
+	}
+}

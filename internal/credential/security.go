@@ -100,7 +100,7 @@ func (k *securityKeyring) Set(ctx context.Context, account, value string) error 
 	// The interactive mode of security does not always say when a command failed.
 	stored, err := k.Get(ctx, account)
 	if errors.Is(err, ErrNoEntry) || err == nil && stored != value {
-		return errors.New("the keychain did not keep what was written to it")
+		return errNotKept
 	}
 	return err
 }

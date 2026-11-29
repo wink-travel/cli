@@ -149,12 +149,30 @@ func (k *libraryKeyring) Get(ctx context.Context, account string) (string, error
 	return k.call(ctx, func() (string, error) { return k.get(keychainService, account) })
 }
 
+// Set writes and reads back: on Linux the library reports success when its prompt was dismissed and
+// nothing was written.
 func (k *libraryKeyring) Set(ctx context.Context, account, value string) error {
-	_, err := k.call(ctx, func() (string, error) { return "", k.set(keychainService, account, value) })
+	if _, err := k.call(ctx, func() (string, error) { return "", k.set(keychainService, account, value) }); err != nil {
+		return err
+	}
+	stored, err := k.Get(ctx, account)
+	if errors.Is(err, ErrNoEntry) || err == nil && stored != value {
+		return errNotKept
+	}
 	return err
 }
 
+// Delete removes and looks again, for the same reason as Set.
 func (k *libraryKeyring) Delete(ctx context.Context, account string) error {
-	_, err := k.call(ctx, func() (string, error) { return "", k.remove(keychainService, account) })
+	if _, err := k.call(ctx, func() (string, error) { return "", k.remove(keychainService, account) }); err != nil {
+		return err
+	}
+	_, err := k.Get(ctx, account)
+	switch {
+	case errors.Is(err, ErrNoEntry):
+		return nil
+	case err == nil:
+		return errors.New("the keychain did not remove the entry")
+	}
 	return err
 }

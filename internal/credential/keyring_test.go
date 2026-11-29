@@ -139,6 +139,7 @@ func TestSecurityBackendFailures(t *testing.T) {
 	}
 }
 
+// library answers every call with the same thing, apart from the checks a write is followed by.
 func library(get func() (string, error)) *libraryKeyring {
 	return &libraryKeyring{
 		get:       func(string, string) (string, error) { return get() },
@@ -175,6 +176,14 @@ func TestLibraryBackend(t *testing.T) {
 		}
 	}
 	k := library(func() (string, error) { return fakeValue, nil })
+	removed := false
+	k.remove = func(string, string) error { removed = true; return nil }
+	k.get = func(string, string) (string, error) {
+		if removed {
+			return "", keyring.ErrNotFound
+		}
+		return fakeValue, nil
+	}
 	if got, err := k.Get(ctx, profileA); err != nil || got != fakeValue || k.Set(ctx, profileA, got) != nil || k.Delete(ctx, profileA) != nil {
 		t.Errorf("%q, %v", got, err)
 	}

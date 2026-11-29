@@ -9,6 +9,7 @@ import (
 	"maps"
 	"os"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 
@@ -60,7 +61,11 @@ func Load(path string) (File, error) {
 	if path == "" {
 		return File{}, nil
 	}
-	content, err := os.ReadFile(path) //nolint:gosec // the path is the user's own choice
+	var content []byte
+	err := whileBusy(runtime.GOOS, busyTimeout, func() (err error) {
+		content, err = os.ReadFile(path) //nolint:gosec // the path is the user's own choice
+		return err
+	})
 	if errors.Is(err, fs.ErrNotExist) {
 		return File{}, nil
 	}

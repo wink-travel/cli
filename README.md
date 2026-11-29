@@ -83,7 +83,7 @@ wink config set account <id>
 wink config configurations describe staging
 ```
 
-`wink config configurations` also has `list` and `delete`; `wink config` has `get`, `unset` and `list`. `set`, `get`, `unset` and `list` act on the active profile, or on the one named by `--profile`.
+`wink config configurations` also has `list` and `delete`; `wink config` has `get`, `unset` and `list`. `set`, `get`, `unset` and `list` act on the profile named by `--profile`, else `WINK_PROFILE`, else the active one.
 
 | Setting | Values | Environment variable | Flag |
 |---|---|---|---|

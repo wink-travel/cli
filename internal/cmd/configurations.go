@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -44,6 +45,12 @@ func (s *session) create(cmd *cobra.Command, args []string) error {
 	if p, err = p.With("account", in.Account); err != nil {
 		return err
 	}
+	// Without --env, nothing says which environment an account given here belongs to but WINK_ENV.
+	if in.Account != "" && in.Env == "" {
+		if err := checkNewEnvironment(s.streams.Getenv("WINK_ENV")); err != nil {
+			return err
+		}
+	}
 	var active bool
 	err = config.Update(configPath(s.streams), func(f config.File) (config.File, error) {
 		active = name == f.ActiveName()
@@ -64,13 +71,34 @@ func (s *session) create(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
+// checkNewEnvironment stops an account meant for the environment of WINK_ENV from being stored in a
+// new profile, which is for the default one.
+func checkNewEnvironment(variable string) error {
+	if variable == "" || variable == config.DefaultEnv {
+		return nil
+	}
+	if _, err := (config.Profile{}).With("env", variable); err != nil {
+		return clierr.Usagef("WINK_ENV: %s", err.Error())
+	}
+	return clierr.Usagef("WINK_ENV is %s but the new profile would be for %s: pass --env %s, or unset WINK_ENV",
+		variable, config.DefaultEnv, variable)
+}
+
 func (s *session) activate(cmd *cobra.Command, args []string) error {
+	if err := refuseFlags(cmd, "env", "account"); err != nil {
+		return err
+	}
 	name := args[0]
 	err := config.Update(configPath(s.streams), func(f config.File) (config.File, error) {
-		_, err := existing(f, name)
-		return f.WithActive(name), err
+		if _, err := existing(f, name); err != nil {
+			return f, err
+		}
+		if name == f.ActiveName() {
+			return f, errUnchanged
+		}
+		return f.WithActive(name), nil
 	})
-	if err != nil {
+	if err != nil && !errors.Is(err, errUnchanged) {
 		return err
 	}
 	say(cmd, "Activated profile %s.", name)
@@ -93,6 +121,9 @@ type profileSummary struct {
 }
 
 func (s *session) listProfiles(cmd *cobra.Command, _ []string) error {
+	if err := refuseFlags(cmd, "env", "account"); err != nil {
+		return err
+	}
 	f, err := config.Load(configPath(s.streams))
 	if err != nil {
 		return err
@@ -122,6 +153,9 @@ type profileDetail struct {
 }
 
 func (s *session) describe(cmd *cobra.Command, args []string) error {
+	if err := refuseFlags(cmd, "env", "account"); err != nil {
+		return err
+	}
 	name := args[0]
 	f, err := config.Load(configPath(s.streams))
 	if err != nil {
@@ -143,6 +177,9 @@ func (s *session) describe(cmd *cobra.Command, args []string) error {
 }
 
 func (s *session) deleteProfile(cmd *cobra.Command, args []string) error {
+	if err := refuseFlags(cmd, "env", "account"); err != nil {
+		return err
+	}
 	name := args[0]
 	err := config.Update(configPath(s.streams), func(f config.File) (config.File, error) {
 		switch _, err := existing(f, name); {

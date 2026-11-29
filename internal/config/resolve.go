@@ -11,6 +11,16 @@ import (
 type Inputs struct {
 	Profile, Env, Account string
 	Getenv                func(string) string
+	// OutputChosen says that a flag already chooses the shape of the output, so WINK_OUTPUT is not
+	// read.
+	OutputChosen bool
+}
+
+func (in Inputs) outputVariable() value {
+	if in.OutputChosen {
+		return value{}
+	}
+	return in.given("", "", "WINK_OUTPUT")
 }
 
 // Settings are the resolved settings of one invocation.
@@ -87,7 +97,7 @@ func Resolve(f File, in Inputs) (Settings, error) {
 		v   value
 	}{
 		{"account", in.given("--account", in.Account, "WINK_ACCOUNT")},
-		{"output", in.given("", "", "WINK_OUTPUT")},
+		{"output", in.outputVariable()},
 		{"api_host", in.given("", "", "WINK_API_HOST")},
 		{"integrations_host", in.given("", "", "WINK_INTEGRATIONS_HOST")},
 		{"iam_host", in.given("", "", "WINK_IAM_HOST")},
@@ -115,7 +125,7 @@ func Resolve(f File, in Inputs) (Settings, error) {
 // ConfiguredOutput returns WINK_OUTPUT, else the output format of the selected profile. It does not
 // need the rest of the settings to be valid, nor the profile to exist.
 func ConfiguredOutput(f File, in Inputs) (string, error) {
-	p, err := override(Profile{}, "output", in.given("", "", "WINK_OUTPUT"))
+	p, err := override(Profile{}, "output", in.outputVariable())
 	if err != nil || p.Output != "" {
 		return p.Output, err
 	}

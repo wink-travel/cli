@@ -33,7 +33,7 @@ profiles:
 ```
 
 - A missing file means one profile, `default`, with nothing set. Nothing is written until a command changes something.
-- Written atomically (temporary file in the same directory, then rename), mode `0600`, directory created `0700`. A symlinked file is written through to its target. A lock file serialises read-modify-write, so parallel processes do not lose changes (`github.com/gofrs/flock`).
+- Written atomically (temporary file in the same directory, then rename), mode `0600`, directory created `0700`. A symlinked file is written through to its target, which is created if it does not exist yet. On Windows, reading and renaming are retried while another process has the file open. A lock file serialises read-modify-write, so parallel processes do not lose changes (`github.com/gofrs/flock`).
 - No secrets: there is no key that holds one, unknown keys are rejected, and host URLs may not carry user information.
 - Comments in a hand-edited file are not preserved.
 
@@ -49,7 +49,7 @@ profiles:
 
 A host URL is `https://host[:port]` with no path, query, fragment or user information; `http` is accepted for loopback addresses only. The presets are the table in #2.
 
-The profile itself is chosen by `--profile`, then `WINK_PROFILE`, then `active_profile`, then `default`. Profile names are a lowercase letter followed by up to 62 lowercase letters, digits or hyphens. An empty environment variable counts as unset.
+The profile itself is chosen by `--profile`, then `WINK_PROFILE`, then `active_profile`, then `default`. Profile names are a lowercase letter followed by up to 62 lowercase letters, digits or hyphens. An empty environment variable counts as unset; an empty `--profile`, `--env` or `--account` is a usage error.
 
 ## Resolving
 One pure function takes the flags, the environment and the file, and returns the profile, env, account, output, three hosts and the **login profile** (whose stored login #6 may use).
@@ -62,7 +62,7 @@ Each key: flag, then environment variable, then profile, then preset or built-in
 
 (Our call) Each stored profile has a random `id`, created when it is first written. #6 keys a login by that id, so deleting and re-creating a name, or a second `WINK_CONFIG_DIR`, never picks up an old login.
 
-**Output:** a configured format (`WINK_OUTPUT` or the profile's) applies only when none of `-o`, `--jq`, `--template` and `--columns` is given, so it can never make a valid command line fail. It also applies to piped output and to error messages.
+**Output:** a configured format (`WINK_OUTPUT` or the profile's) applies only when none of `-o`, `--jq`, `--template` and `--columns` is given, so it can never make a valid command line fail; `WINK_OUTPUT` is then not even checked. It also applies to piped output and to error messages.
 
 ## Commands
 - `wink config configurations create <name>`: takes `--env` and `--account` as initial values. Does not activate; if `active_profile` already names the new profile, it is active from the start and wink says so. An existing name is an error.
@@ -70,7 +70,7 @@ Each key: flag, then environment variable, then profile, then preset or built-in
 - `wink config configurations list`: name, active, env, account.
 - `wink config configurations describe <name>`: the stored values and the hosts that profile alone resolves to.
 - `wink config configurations delete <name>`: the active profile and `default` cannot be deleted. No confirmation prompt until #17.
-- `wink config set <key> <value>`, `get <key>`, `unset <key>`, `list`: act on the profile chosen as above. `get` and `list` show stored values, not resolved ones; an unset key gives an empty value and exit 0. `--env` and `--account` are usage errors on these four. (Our call) `set` and `unset` of `account` or a host also fail with exit 2 when `WINK_ENV` differs from the profile's environment, so a value from one environment is not stored in another's profile.
+- `wink config set <key> <value>`, `get <key>`, `unset <key>`, `list`: act on the profile chosen as above. `get` and `list` show stored values, not resolved ones; an unset key gives an empty value and exit 0. `--env` and `--account` are usage errors on these four and on `configurations activate`, `list`, `describe` and `delete`. `create --account` without `--env` fails with exit 2 when `WINK_ENV` names another environment than `prod`. A command that would change nothing leaves the file as it is. (Our call) `set` and `unset` of `account` or a host also fail with exit 2 when `WINK_ENV` differs from the profile's environment, so a value from one environment is not stored in another's profile.
 - **Changing a profile's environment** (`set env`, `unset env`) removes its `account` and host overrides, which belonged to the old one, and says on stderr what was removed.
 
 ## Errors

@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -12,6 +13,9 @@ import (
 	"github.com/wink-travel/cli/internal/config"
 	"github.com/wink-travel/cli/internal/output"
 )
+
+// errUnchanged tells Update that there is nothing to write.
+var errUnchanged = errors.New("nothing to change")
 
 // environmentKeys are the settings that belong to one environment.
 var environmentKeys = []string{"account", "api_host", "integrations_host", "iam_host"}
@@ -47,10 +51,8 @@ func say(cmd *cobra.Command, format string, a ...any) {
 // profileInputs are the inputs of set, get, unset and list, which act on a profile. --env and
 // --account would suggest they changed what is read or written, so they are refused.
 func (s *session) profileInputs(cmd *cobra.Command) (config.Inputs, error) {
-	for _, name := range []string{"env", "account"} {
-		if cmd.Flags().Changed(name) {
-			return config.Inputs{}, clierr.Usagef("--%s cannot be used with %q", name, cmd.CommandPath())
-		}
+	if err := refuseFlags(cmd, "env", "account"); err != nil {
+		return config.Inputs{}, err
 	}
 	return inputs(cmd, s.streams.Getenv), nil
 }
@@ -86,10 +88,18 @@ func (s *session) change(cmd *cobra.Command, key, value string) error {
 		if err := checkEnvironment(key, before, s.streams.Getenv("WINK_ENV")); err != nil {
 			return f, err
 		}
-		after, removed, err = leaveEnvironment(before, after)
 		name, oldEnv = selected, environmentOf(before)
+		// Writing the same settings again would only cost the comments in the file.
+		if after == before {
+			return f, errUnchanged
+		}
+		after, removed, err = leaveEnvironment(before, after)
 		return f.WithProfile(selected, after), err
 	})
+	if errors.Is(err, errUnchanged) {
+		say(cmd, "Nothing changed in profile %s.", name)
+		return nil
+	}
 	if err != nil {
 		return err
 	}

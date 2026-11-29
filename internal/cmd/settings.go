@@ -6,6 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/config"
 	"github.com/wink-travel/cli/internal/output"
 )
@@ -37,7 +38,31 @@ func inputs(cmd *cobra.Command, getenv func(string) string) config.Inputs {
 	profile, _ := flags.GetString("profile")
 	env, _ := flags.GetString("env")
 	account, _ := flags.GetString("account")
-	return config.Inputs{Profile: profile, Env: env, Account: account, Getenv: getenv}
+	o := outputOptions(cmd)
+	chosen := o.Format != "" || o.JQ != "" || o.Template != "" || len(o.Columns) > 0
+	return config.Inputs{Profile: profile, Env: env, Account: account, Getenv: getenv, OutputChosen: chosen}
+}
+
+// refuseEmptySelection stops a flag given an empty value, usually by an unset script variable, from
+// silently meaning the active profile or its settings.
+func refuseEmptySelection(cmd *cobra.Command) error {
+	for _, name := range []string{"profile", "env", "account"} {
+		if flag := cmd.Flags().Lookup(name); flag != nil && flag.Changed && flag.Value.String() == "" {
+			return clierr.Usagef("--%s is empty: give it a value, or leave it out", name)
+		}
+	}
+	return nil
+}
+
+// refuseFlags stops flags that a command would ignore, because they suggest it did something with
+// them.
+func refuseFlags(cmd *cobra.Command, names ...string) error {
+	for _, name := range names {
+		if cmd.Flags().Changed(name) {
+			return clierr.Usagef("--%s cannot be used with %q", name, cmd.CommandPath())
+		}
+	}
+	return nil
 }
 
 // readsNoConfig reports the commands that must work whatever the config file holds: help, shell

@@ -22,6 +22,9 @@ func NewRootCommand(info version.Info, streams output.IO) *cobra.Command {
 			if err := output.Validate(outputOptions(cmd)); err != nil {
 				return err
 			}
+			if err := refuseEmptySelection(cmd); err != nil {
+				return err
+			}
 			return s.load(cmd)
 		},
 		RunE: showHelp,

@@ -10,6 +10,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"time"
 
@@ -99,6 +100,10 @@ func save(path string, f File) error {
 	if err != nil {
 		return fileError(path, "cannot be written: %v", err)
 	}
+	// The target of a link may be in a directory that does not exist yet.
+	if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
+		return fileError(path, "cannot create the directory it links to: %v", err)
+	}
 	if err := replaceFile(target, content); err != nil {
 		return fileError(path, "cannot be written: %v", err)
 	}
@@ -132,19 +137,42 @@ func encode(f File) ([]byte, error) {
 	return content.Bytes(), nil
 }
 
-// writeTarget follows a symlinked config file, so that the link survives the rename.
+// maxLinks is how long a chain of symlinks may be.
+const maxLinks = 40
+
+// writeTarget follows a symlinked config file, so that the link survives the rename. The last link
+// may point at a file that does not exist yet.
 func writeTarget(path string) (string, error) {
-	info, err := os.Lstat(path)
-	if errors.Is(err, fs.ErrNotExist) {
-		return path, nil
+	for range maxLinks {
+		info, err := os.Lstat(path)
+		if errors.Is(err, fs.ErrNotExist) {
+			return path, nil
+		}
+		if err != nil {
+			return "", err
+		}
+		if info.Mode()&fs.ModeSymlink == 0 {
+			return path, nil
+		}
+		if path, err = linkTarget(path); err != nil {
+			return "", err
+		}
 	}
+	return "", errors.New("too many levels of symbolic links")
+}
+
+// linkTarget returns where a symlink points. A relative target starts from the real directory of the
+// link, which may itself be reached through a link.
+func linkTarget(link string) (string, error) {
+	target, err := os.Readlink(link)
+	if err != nil || filepath.IsAbs(target) {
+		return target, err
+	}
+	dir, err := filepath.EvalSymlinks(filepath.Dir(link))
 	if err != nil {
 		return "", err
 	}
-	if info.Mode()&fs.ModeSymlink == 0 {
-		return path, nil
-	}
-	return filepath.EvalSymlinks(path)
+	return filepath.Join(dir, target), nil
 }
 
 // replaceFile writes a private temporary file beside path and renames it over path.
@@ -166,5 +194,5 @@ func replaceFile(path string, content []byte) (err error) {
 	if err = errors.Join(err, temp.Close()); err != nil {
 		return err
 	}
-	return os.Rename(temp.Name(), path)
+	return whileBusy(runtime.GOOS, busyTimeout, func() error { return os.Rename(temp.Name(), path) })
 }

@@ -134,15 +134,46 @@ func TestUpdateWritesThroughASymlink(t *testing.T) {
 	if f, err := Load(target); err != nil || len(f.Profiles) != 1 {
 		t.Errorf("target = %+v, %v", f, err)
 	}
-	if err := os.Remove(target); err != nil {
+}
+
+// A link into a dotfiles checkout may point at a file that is not there yet.
+func TestUpdateCreatesTheTargetOfADanglingLink(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlinks need privileges on Windows")
+	}
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "wink"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	err := Update(path, addProfile("b", Profile{}))
-	if clierr.CodeOf(err) != clierr.General || err == nil {
-		t.Errorf("dangling link: %v", err)
+	path := filepath.Join(dir, "wink", "config.yaml")
+	// A relative link to a second link, whose target and its directory do not exist.
+	middle := filepath.Join(dir, "middle.yaml")
+	target := filepath.Join(dir, "dotfiles", "wink.yaml")
+	if err := errors.Join(os.Symlink("../middle.yaml", path), os.Symlink(target, middle)); err != nil {
+		t.Fatal(err)
 	}
-	if _, err := os.Stat(target); !errors.Is(err, os.ErrNotExist) {
-		t.Errorf("wrote through a dangling link: %v", err)
+	mustUpdate(t, path, addProfile("a", Profile{}))
+	for _, link := range []string{path, middle} {
+		if info, err := os.Lstat(link); err != nil || info.Mode()&os.ModeSymlink == 0 {
+			t.Errorf("%s was replaced: %v", link, err)
+		}
+	}
+	if f, err := Load(target); err != nil || len(f.Profiles) != 1 {
+		t.Errorf("target = %+v, %v", f, err)
+	}
+}
+
+func TestUpdateRefusesALinkLoop(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlinks need privileges on Windows")
+	}
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	if err := os.Symlink(path, path); err != nil {
+		t.Fatal(err)
+	}
+	err := Update(path, addProfile("a", Profile{}))
+	if err == nil || clierr.CodeOf(err) != clierr.General {
+		t.Errorf("err = %v", err)
 	}
 }
 

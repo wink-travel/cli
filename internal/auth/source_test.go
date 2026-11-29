@@ -127,6 +127,37 @@ func TestFailureKeepsTheLogin(t *testing.T) {
 	}
 }
 
+func TestARefusalWithoutAReasonKeepsTheLogin(t *testing.T) {
+	for _, status := range []int{http.StatusUnauthorized, http.StatusForbidden} {
+		s := newSession(t, expiring(30*time.Second))
+		s.platform.status = status
+		wantToken(t, s, access(1), 1)
+		if len(s.warnings) != 1 {
+			t.Errorf("%d: %v", status, s.warnings)
+		}
+		s = newSession(t, expiring(-time.Second))
+		s.platform.status = status
+		_, err := s.source.Token(bg)
+		wantFailure(t, err, clierr.General, "")
+		if s.stored(t).RefreshToken.Reveal() != refresh(1) {
+			t.Errorf("%d: the login changed", status)
+		}
+	}
+}
+
+func TestATimeoutAfterAFailedExchangeSaysWhatFailed(t *testing.T) {
+	s := newSession(t, expiring(30*time.Second))
+	s.platform.status = http.StatusInternalServerError
+	s.platform.during = func() { time.Sleep(100 * time.Millisecond) }
+	limited, cancel := context.WithTimeout(bg, 20*time.Millisecond)
+	defer cancel()
+	got, err := s.source.Token(limited)
+	wantFailure(t, err, clierr.ServerError, "")
+	if got != "" || strings.Contains(err.Error(), "was refreshed") || len(s.warnings) != 0 {
+		t.Errorf("%q, %v, %v", got, err, s.warnings)
+	}
+}
+
 func TestNoRefreshToken(t *testing.T) {
 	s := newSession(t, func(p *rotating) credential.Login {
 		l := p.login(-time.Hour)

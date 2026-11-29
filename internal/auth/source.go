@@ -92,8 +92,9 @@ func (s *Source) settled(login credential.Login, rejected string) bool {
 type attempt struct {
 	// held is the login as last seen.
 	held credential.Login
-	// locked says that the lock was had, obtained that new tokens arrived.
-	locked, obtained bool
+	// locked says that the lock was had and the login read, obtained that new tokens arrived, and
+	// ended that the server no longer takes the refresh token.
+	locked, obtained, ended bool
 }
 
 // renew reads the login again under its lock, since another process may have refreshed it, and
@@ -111,6 +112,11 @@ func (s *Source) renew(ctx context.Context, before credential.Login, rejected st
 				return current, err
 			}
 			next, err := s.exchanged(ctx, current)
+			if errors.Is(err, errSpent) {
+				try.ended = true
+				return current, credential.Discard(&clierr.Error{Code: clierr.AuthRequired, Title: "Not logged in",
+					Detail: `the login has ended: run "wink auth login"`})
+			}
 			try.obtained = err == nil
 			return next, err
 		})
@@ -123,10 +129,6 @@ func (s *Source) exchanged(ctx context.Context, current credential.Login) (crede
 	limited, cancel := context.WithTimeout(context.WithoutCancel(ctx), refreshLimit)
 	defer cancel()
 	tokens, err := exchange(limited, s.client, current.RefreshToken, s.options.Now())
-	if errors.Is(err, errSpent) {
-		return current, credential.Discard(&clierr.Error{Code: clierr.AuthRequired, Title: "Not logged in",
-			Detail: `the login has ended: run "wink auth login"`})
-	}
 	if err != nil {
 		return current, err
 	}
@@ -145,13 +147,16 @@ func (s *Source) exchanged(ctx context.Context, current credential.Login) (crede
 // outcome turns the end of an attempt into what the caller gets.
 func (s *Source) outcome(ctx context.Context, try attempt, rejected string, login credential.Login, err error) (string, error) {
 	switch {
-	case err != nil && clierr.CodeOf(err) == clierr.AuthRequired:
+	// There is no login any more: it just ended, or it was gone when it was read again.
+	case try.ended, !try.locked && clierr.CodeOf(err) == clierr.AuthRequired:
 		return "", err
 	case err != nil && try.obtained:
 		return "", &clierr.Error{Code: clierr.General, Title: refreshFailed, Detail: err.Error() +
 			`. The new login was not saved, so you may have to run "wink auth login" again`}
+	case errors.Is(ctx.Err(), context.Canceled):
+		return "", ctx.Err()
 	case ctx.Err() != nil:
-		return "", stopped(ctx, try.locked)
+		return "", timedOut(try, err)
 	case err == nil:
 		return login.AccessToken.Reveal(), nil
 	case rejected == "" && s.options.Now().Before(try.held.Expiry):
@@ -161,14 +166,16 @@ func (s *Source) outcome(ctx context.Context, try attempt, rejected string, logi
 	return "", err
 }
 
-// stopped explains a request whose time ended while its login was being refreshed.
-func stopped(ctx context.Context, locked bool) error {
-	if !errors.Is(ctx.Err(), context.DeadlineExceeded) {
-		return ctx.Err()
-	}
-	detail := "the login was refreshed, but no time was left for the request: run the command again"
-	if !locked {
+// timedOut explains a request whose time ran out while its login was being renewed. A failure of the
+// renewal itself says more than the time does.
+func timedOut(try attempt, err error) error {
+	detail := "the login is up to date, but no time was left for the request: run the command again"
+	switch {
+	case err == nil:
+	case !try.locked && errors.Is(err, context.DeadlineExceeded):
 		detail = "another wink process was still refreshing the login when the time ran out: run the command again"
+	default:
+		return err
 	}
-	return &clierr.Error{Code: clierr.General, Title: "Timed out", Detail: detail, Cause: ctx.Err()}
+	return &clierr.Error{Code: clierr.General, Title: "Timed out", Detail: detail, Cause: context.DeadlineExceeded}
 }

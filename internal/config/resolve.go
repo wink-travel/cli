@@ -55,8 +55,12 @@ func Selected(f File, in Inputs) (string, Profile, error) {
 	name := cmp.Or(chosen.text, f.ActiveName())
 	p, ok := f.Get(name)
 	if !ok {
+		source := chosen.source
+		if chosen.text == "" {
+			source = "active_profile"
+		}
 		return "", Profile{}, clierr.Usagef("%s: there is no profile %q: use one of %s",
-			chosen.source, name, strings.Join(f.Names(), ", "))
+			source, name, strings.Join(f.Names(), ", "))
 	}
 	return name, p, nil
 }

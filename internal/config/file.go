@@ -121,11 +121,14 @@ func checked(f File) (File, error) {
 		}
 		profiles[name] = p
 	}
-	result := File{Active: f.Active, Profiles: profiles}
-	if _, ok := result.Get(result.ActiveName()); !ok {
-		return File{}, fmt.Errorf("active_profile: there is no profile %q", result.Active)
+	// A name with no profile still loads, so that the commands that repair it can read the file;
+	// Selected reports it.
+	if f.Active != "" {
+		if err := ValidateName(f.Active); err != nil {
+			return File{}, fmt.Errorf("active_profile: %w", err)
+		}
 	}
-	return result, nil
+	return File{Active: f.Active, Profiles: profiles}, nil
 }
 
 func checkedProfile(name string, p Profile) (Profile, error) {

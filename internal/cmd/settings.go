@@ -60,9 +60,13 @@ func (s *session) load(cmd *cobra.Command) error {
 		return nil
 	}
 	in := inputs(cmd, s.streams.Getenv)
+	optional := cmd.Annotations[settingsAnnotation] == settingsOptional
 	file, err := config.Load(configPath(s.streams))
+	if err == nil && optional {
+		err = staleActive(file, in)
+	}
 	if err != nil {
-		if cmd.Annotations[settingsAnnotation] != settingsOptional {
+		if !optional {
 			return err
 		}
 		// A warning that cannot be written has nowhere else to go.
@@ -74,6 +78,16 @@ func (s *session) load(cmd *cobra.Command) error {
 	}
 	settings, err := config.Resolve(file, in)
 	return s.useOutput(settings.Output, err)
+}
+
+// staleActive reports an active_profile that names no profile, when nothing else chooses one. It is
+// a fault in the file rather than in the command line.
+func staleActive(f config.File, in config.Inputs) error {
+	if in.Profile != "" || in.Getenv("WINK_PROFILE") != "" {
+		return nil
+	}
+	_, _, err := config.Selected(f, in)
+	return err
 }
 
 func (s *session) useOutput(format string, err error) error {

@@ -264,3 +264,35 @@ func TestConfigCommandsFollowTheConfiguredOutput(t *testing.T) {
 		t.Error("reading took the write lock")
 	}
 }
+
+func TestAStaleActiveProfileCanBeRepaired(t *testing.T) {
+	const stale = "active_profile: gone\nprofiles:\n  a:\n    output: yaml\n  b:\n"
+	env := configDir(t, stale)
+	rows := decode[[]profileRow](t, wink(t, env, "config", "configurations", "list"))
+	if len(rows) != 3 || rows[0].Active || rows[1].Active || rows[2].Active {
+		t.Errorf("list = %+v", rows)
+	}
+	wink(t, env, "config", "configurations", "describe", "a")
+	wink(t, env, "config", "configurations", "delete", "b")
+	wink(t, env, "config", "set", "account", "acc", "--profile", "a")
+	for _, args := range [][]string{{"config", "list"}, {"config", "set", "output", "json"}} {
+		got := invokeWith(false, env, args...)
+		if got.code != 2 || !strings.Contains(parseError(t, got.stderr).Error.Detail, "active_profile") {
+			t.Errorf("%v: %+v", args, got)
+		}
+	}
+	// version is what someone runs when things are wrong, so it only warns.
+	if got := invokeWith(false, env, "version"); got.code != 0 || !strings.HasPrefix(got.stderr, "Warning: active_profile") {
+		t.Errorf("version: %+v", got)
+	}
+	if got := invokeWith(false, env, "version", "--profile", "a"); got.code != 0 || got.stderr != "" || !strings.Contains(got.stdout, "commit: abc") {
+		t.Errorf("version --profile: %+v", got)
+	}
+	if got := invokeWith(false, env, "version", "--profile", "nope"); got.code != 2 {
+		t.Errorf("version --profile nope: %+v", got)
+	}
+	wink(t, env, "config", "configurations", "activate", "a")
+	if got := stored(t, env).ActiveName(); got != "a" {
+		t.Errorf("active = %q", got)
+	}
+}

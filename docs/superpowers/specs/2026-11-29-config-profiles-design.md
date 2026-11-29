@@ -75,7 +75,7 @@ Each key: flag, then environment variable, then profile, then preset or built-in
 
 ## Errors
 - Exit 2: unknown key, unknown value (the message lists the valid ones), invalid host or name, unknown profile (the message lists the profiles), whether it came from a flag, an environment variable or an argument.
-- Exit 1: the file cannot be read, parsed, validated or written. The message names the file, and the key when one is at fault. Unknown keys in the file are rejected.
+- Exit 1: the file cannot be read, parsed, validated or written. The message names the file, and the key when one is at fault. Unknown keys in the file are rejected. An `active_profile` that names no profile is an unknown profile (exit 2) rather than a broken file, so that `configurations` can repair it; `wink version` warns and carries on.
 - `help`, `completion` and `--version` never read the file. `wink version` warns on stderr and carries on if it is broken.
 
 ## Also

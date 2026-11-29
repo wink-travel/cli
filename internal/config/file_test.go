@@ -72,7 +72,7 @@ func TestLoadRejects(t *testing.T) {
 		"bad value":           {"profiles:\n  a:\n    env: dev\n", []string{"a", "env", "staging"}},
 		"bad host":            {"profiles:\n  a:\n    iam_host: http://example.test\n", []string{"iam_host"}},
 		"bad name":            {"profiles:\n  A:\n    env: prod\n", []string{"profile name"}},
-		"unknown active":      {"active_profile: gone\n", []string{"active_profile", "gone"}},
+		"bad active name":     {"active_profile: Gone!\n", []string{"active_profile", "profile name"}},
 		"bad id":              {"profiles:\n  a:\n    id: me\n", []string{"id"}},
 		"shared id":           {"profiles:\n  a:\n    id: " + id1 + "\n  b:\n    id: " + id1 + "\n", []string{"id", "b"}},
 		"wrong type":          {"profiles:\n  - a\n", nil},
@@ -110,5 +110,18 @@ func TestTwoProfilesMayHaveDifferentIDs(t *testing.T) {
 	path := writeConfig(t, "profiles:\n  a:\n    id: "+id1+"\n  b:\n    id: "+id2+"\n  c:\n  d:\n")
 	if _, err := Load(path); err != nil {
 		t.Error(err)
+	}
+}
+
+// The commands that repair a stale active_profile have to be able to read the file.
+func TestAStaleActiveProfileStillLoads(t *testing.T) {
+	f, err := Load(writeConfig(t, "active_profile: gone\nprofiles:\n  a:\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _, err = Selected(f, Inputs{Getenv: env(nil)})
+	wantUsage(t, err, "active_profile", "gone", "a, default")
+	if name, _, err := Selected(f, Inputs{Profile: "a", Getenv: env(nil)}); err != nil || name != "a" {
+		t.Errorf("--profile: %q, %v", name, err)
 	}
 }

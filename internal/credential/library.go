@@ -62,27 +62,35 @@ func sessionBusAddress(getenv func(string) string, systemDir string) (string, er
 	if address := getenv(busVariable); address != "" && !strings.HasPrefix(address, "autolaunch:") {
 		return address, nil
 	}
-	if socket := busSocket(getenv("XDG_RUNTIME_DIR"), systemDir); socket != "" {
-		return "unix:path=" + dbus.EscapeBusAddressValue(socket), nil
+	seen, doubtful := busSockets(getenv("XDG_RUNTIME_DIR"), systemDir)
+	if seen != "" {
+		return socketAddress(seen), nil
 	}
 	content, err := os.ReadFile(filepath.Join(systemDir, "dbus-session")) //nolint:gosec // a fixed place under /run/user
 	if errors.Is(err, fs.ErrNotExist) {
-		return "", nil
+		return socketAddress(doubtful), nil
 	}
 	if err != nil {
 		return "", fmt.Errorf("the session bus cannot be found: %w", err)
 	}
 	address, found := strings.CutPrefix(string(content), busVariable+"=")
-	if !found {
+	if address = strings.TrimSpace(address); !found || address == "" {
 		return "", errors.New("the session bus cannot be found: dbus-session holds no address")
 	}
-	return strings.TrimRight(address, "\r\n"), nil
+	return address, nil
 }
 
-// busSocket returns the bus socket of the first directory where one can be seen. Failing that, it
-// returns one that is not certainly missing, so that connecting reports what is wrong with it.
-func busSocket(dirs ...string) string {
-	doubtful := ""
+// socketAddress is the bus address of a socket, or "" for none.
+func socketAddress(socket string) string {
+	if socket == "" {
+		return ""
+	}
+	return "unix:path=" + dbus.EscapeBusAddressValue(socket)
+}
+
+// busSockets returns the bus socket of the first directory where one can be seen, and failing that
+// the first that is not certainly missing, so that connecting can report what is wrong with it.
+func busSockets(dirs ...string) (seen, doubtful string) {
 	for _, dir := range dirs {
 		if dir == "" {
 			continue
@@ -90,12 +98,12 @@ func busSocket(dirs ...string) string {
 		socket := filepath.Join(dir, "bus")
 		switch _, err := os.Stat(socket); {
 		case err == nil:
-			return socket
+			return socket, ""
 		case !errors.Is(err, fs.ErrNotExist) && doubtful == "":
 			doubtful = socket
 		}
 	}
-	return doubtful
+	return "", doubtful
 }
 
 // call runs one library call, which cannot be stopped: a late one is abandoned and ends with the

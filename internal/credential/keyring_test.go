@@ -246,7 +246,15 @@ func TestSessionBusAddress(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(garbled, "dbus-session"), []byte("nonsense"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	for _, dir := range []string{unreadable, garbled} {
+	emptyAddress := files()
+	if err := os.WriteFile(filepath.Join(emptyAddress, "dbus-session"), []byte("DBUS_SESSION_BUS_ADDRESS=\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// A socket that is only in doubt must not hide an address that can be read.
+	if got, err := sessionBusAddress(vars2(map[string]string{"XDG_RUNTIME_DIR": notADirectory}), session); err != nil || got != "unix:abstract=/tmp/dbus-x" {
+		t.Errorf("a doubtful socket beside a session file: %q, %v", got, err)
+	}
+	for _, dir := range []string{unreadable, garbled, emptyAddress} {
 		got, err := sessionBusAddress(vars2(nil), dir)
 		if got != "" || err == nil || errors.Is(err, ErrNoKeychain) {
 			t.Errorf("%q, %v", got, err)

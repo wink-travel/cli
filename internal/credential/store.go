@@ -10,7 +10,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"time"
 
@@ -272,37 +271,6 @@ func write(path, profileID string, login Login, key []byte) error {
 	return nil
 }
 
-// Update changes the login in one step: no other process writes between reading and writing, so two
-// refreshes cannot overwrite each other. The login keeps its protection and its hosts. An error from
-// change is returned as it is.
-func (s *Store) Update(ctx context.Context, profileID string, hosts config.Hosts, change func(Login) (Login, error)) (Login, error) {
-	path, err := s.path(profileID)
-	if err != nil {
-		return Login{}, err
-	}
-	unlock, err := lock(ctx, path)
-	if err != nil {
-		return Login{}, err
-	}
-	defer unlock()
-	current, key, err := s.read(ctx, profileID, path, hosts)
-	if err != nil {
-		return Login{}, err
-	}
-	current.Scopes = slices.Clone(current.Scopes)
-	changed, err := change(current)
-	if err != nil {
-		return Login{}, err
-	}
-	if changed.Hosts != hosts {
-		return Login{}, failure("an update cannot move a login to other servers")
-	}
-	if err := write(path, profileID, changed, key); err != nil {
-		return Login{}, err
-	}
-	return changed, nil
-}
-
 // Delete removes the login of the profile and whatever earlier saves of it left: temporary files and
 // a key. For a profile that never saved a login the keychain is left alone.
 func (s *Store) Delete(ctx context.Context, profileID string) error {
@@ -322,6 +290,11 @@ func (s *Store) Delete(ctx context.Context, profileID string) error {
 		return err
 	}
 	defer unlock()
+	return s.remove(ctx, profileID, path)
+}
+
+// remove is Delete under the profile's lock.
+func (s *Store) remove(ctx context.Context, profileID, path string) error {
 	if err := removeTemporary(path); err != nil {
 		s.options.Warn(fmt.Sprintf("A temporary file of this login, which may hold a token, could not be removed: delete it by hand: %v", err))
 	}

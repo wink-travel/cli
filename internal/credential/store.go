@@ -162,11 +162,14 @@ func (s *Store) storedKey(ctx context.Context, profileID string) ([]byte, error)
 
 // lock makes the directory and holds the profile's lock, so that one process at a time changes its
 // login.
-func lock(path string) (func(), error) {
+func lock(ctx context.Context, path string) (func(), error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, failure("cannot create the credentials directory: %v", err)
 	}
-	unlock, err := fsutil.Lock(path+".lock", lockTimeout)
+	unlock, err := fsutil.Lock(ctx, path+".lock", lockTimeout)
+	if err != nil && ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
 	if err != nil {
 		return nil, failure("the login cannot be locked: %v", err)
 	}
@@ -179,7 +182,7 @@ func (s *Store) Save(ctx context.Context, profileID string, login Login) error {
 	if err != nil {
 		return err
 	}
-	unlock, err := lock(path)
+	unlock, err := lock(ctx, path)
 	if err != nil {
 		return err
 	}
@@ -277,7 +280,7 @@ func (s *Store) Update(ctx context.Context, profileID string, hosts config.Hosts
 	if err != nil {
 		return Login{}, err
 	}
-	unlock, err := lock(path)
+	unlock, err := lock(ctx, path)
 	if err != nil {
 		return Login{}, err
 	}
@@ -314,7 +317,7 @@ func (s *Store) Delete(ctx context.Context, profileID string) error {
 	if !exists(path) && !exists(path+".lock") {
 		return nil
 	}
-	unlock, err := lock(path)
+	unlock, err := lock(ctx, path)
 	if err != nil {
 		return err
 	}

@@ -1,6 +1,8 @@
 package fsutil
 
 import (
+	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -43,22 +45,47 @@ func TestReplaceFileFailures(t *testing.T) {
 	}
 }
 
-func TestLockExcludes(t *testing.T) {
+func TestLockWaitCanBeCancelled(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "f.lock")
-	unlock, err := Lock(path, time.Second)
+	unlock, err := Lock(context.Background(), path, time.Second)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Lock(path, 50*time.Millisecond); err == nil {
+	defer unlock()
+	ctx, cancel := context.WithCancel(context.Background())
+	time.AfterFunc(50*time.Millisecond, cancel)
+	started := time.Now()
+	if _, err := Lock(ctx, path, time.Minute); !errors.Is(err, context.Canceled) || time.Since(started) > 5*time.Second {
+		t.Errorf("%v after %s", err, time.Since(started))
+	}
+}
+
+func TestAFreeLockIsTakenAfterCancel(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	unlock, err := Lock(ctx, filepath.Join(t.TempDir(), "f.lock"), time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	unlock()
+}
+
+func TestLockExcludes(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "f.lock")
+	unlock, err := Lock(context.Background(), path, time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Lock(context.Background(), path, 50*time.Millisecond); err == nil {
 		t.Error("locked twice")
 	}
 	unlock()
-	again, err := Lock(path, time.Second)
+	again, err := Lock(context.Background(), path, time.Second)
 	if err != nil {
 		t.Fatal(err)
 	}
 	again()
-	if _, err := Lock(filepath.Join(t.TempDir(), "none", "f.lock"), 50*time.Millisecond); err == nil {
+	if _, err := Lock(context.Background(), filepath.Join(t.TempDir(), "none", "f.lock"), 50*time.Millisecond); err == nil {
 		t.Error("locked in a directory that does not exist")
 	}
 }

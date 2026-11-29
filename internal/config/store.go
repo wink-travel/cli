@@ -97,14 +97,19 @@ func save(path string, f File) error {
 	return nil
 }
 
+// NewID returns a new profile id.
+func NewID() string {
+	random := make([]byte, idBytes)
+	// rand.Read never fails.
+	_, _ = rand.Read(random)
+	return hex.EncodeToString(random)
+}
+
 // withIDs returns f with an id on every stored profile that has none.
 func withIDs(f File) File {
 	for _, name := range slices.Collect(maps.Keys(f.Profiles)) {
 		if p := f.Profiles[name]; p.ID == "" {
-			random := make([]byte, idBytes)
-			// rand.Read never fails.
-			_, _ = rand.Read(random)
-			p.ID = hex.EncodeToString(random)
+			p.ID = NewID()
 			f = f.WithProfile(name, p)
 		}
 	}

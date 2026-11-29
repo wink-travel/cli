@@ -5,6 +5,8 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+
+	"github.com/wink-travel/cli/internal/output"
 )
 
 const (
@@ -44,35 +46,84 @@ func (r *redactor) secret(value string) {
 	slices.SortStableFunc(r.values, func(a, b string) int { return cmp.Compare(len(b), len(a)) })
 }
 
+// text blanks every secret in s, however its letters are cased: net/http recases header names. The
+// output layer drops control and bidirectional characters, which would put together a secret that
+// they split, so such text is blanked as it will be shown.
 func (r *redactor) text(s string) string {
+	blanked := r.blank(s)
+	if shown := output.Sanitize(blanked); r.blank(shown) != shown {
+		return r.blank(shown)
+	}
+	return blanked
+}
+
+func (r *redactor) blank(s string) string {
 	for _, value := range r.values {
-		s = strings.ReplaceAll(s, value, redacted)
+		s = replaceFold(s, value, redacted)
 	}
 	return s
+}
+
+// replaceFold replaces old wherever it occurs, ignoring the case of ASCII letters.
+func replaceFold(s, old, with string) string {
+	lowered, sought := lowerASCII(s), lowerASCII(old)
+	var result strings.Builder
+	for {
+		i := strings.Index(lowered, sought)
+		if i < 0 {
+			result.WriteString(s)
+			return result.String()
+		}
+		result.WriteString(s[:i])
+		result.WriteString(with)
+		s, lowered = s[i+len(sought):], lowered[i+len(sought):]
+	}
+}
+
+// lowerASCII keeps every byte in its place, which strings.ToLower does not.
+func lowerASCII(s string) string {
+	lowered := []byte(s)
+	for i, b := range lowered {
+		if b >= 'A' && b <= 'Z' {
+			lowered[i] = b + 'a' - 'A'
+		}
+	}
+	return string(lowered)
 }
 
 // url writes u without its user information and fragment, and with secret query values blanked.
 func (r *redactor) url(u *url.URL) string {
 	shown := *u
 	shown.User, shown.Fragment, shown.RawFragment = nil, "", ""
+	// A secret may be written with escapes that none of its remembered forms use, so the decoded
+	// parts are looked at, and written again when they held one.
+	if path := r.text(shown.Path); path != shown.Path {
+		shown.Path, shown.RawPath = path, ""
+	}
+	if opaque, err := url.PathUnescape(shown.Opaque); err != nil || r.text(opaque) != opaque {
+		shown.Opaque = redacted
+	}
 	if shown.RawQuery != "" {
-		query, err := url.ParseQuery(shown.RawQuery)
-		if err != nil {
-			shown.RawQuery = redacted
-		} else {
-			for name, values := range query {
-				for i, value := range values {
-					if secretName(name) {
-						values[i] = redacted
-					} else {
-						values[i] = r.text(value)
-					}
-				}
-			}
-			shown.RawQuery = query.Encode()
-		}
+		shown.RawQuery = r.query(shown.RawQuery)
 	}
 	return r.text(shown.String())
+}
+
+func (r *redactor) query(raw string) string {
+	query, err := url.ParseQuery(raw)
+	if err != nil {
+		return redacted
+	}
+	shown := url.Values{}
+	for name, values := range query {
+		for _, value := range values {
+			if secretName(name) {
+				value = redacted
+			}
+			shown.Add(r.text(name), r.text(value))
+		}
+	}
+	return shown.Encode()
 }
 
 // header is the form of a header that may be shown.

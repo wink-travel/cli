@@ -27,7 +27,7 @@ func TestRedactor(t *testing.T) {
 			t.Errorf("%q in %q", leak, shown)
 		}
 	}
-	if !strings.Contains(shown, "page=6") || !strings.HasPrefix(shown, "https://api.test/p/[redacted]?") {
+	if !strings.Contains(shown, "page=6") || !strings.HasPrefix(shown, "https://api.test/p/%5Bredacted%5D?") {
 		t.Errorf("url = %q", shown)
 	}
 	if u.User == nil || u.Fragment == "" {

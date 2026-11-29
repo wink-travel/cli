@@ -310,6 +310,7 @@ func (c *Client) networkError(ctx context.Context, r *call, cause error) error {
 	case errors.Is(ctx.Err(), context.Canceled):
 		why = "cancelled"
 	}
-	detail := fmt.Sprintf("%s %s://%s%s: %s", r.method, r.url.Scheme, r.url.Host, r.url.EscapedPath(), why)
+	target := &url.URL{Scheme: r.url.Scheme, Host: r.url.Host, Path: r.url.Path, RawPath: r.url.RawPath}
+	detail := fmt.Sprintf("%s %s: %s", r.method, r.redactor.url(target), why)
 	return &clierr.Error{Code: clierr.General, Title: "Network error", Detail: strings.TrimSpace(r.redactor.text(detail))}
 }

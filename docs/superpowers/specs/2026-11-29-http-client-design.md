@@ -22,7 +22,7 @@ For retrying writes, **chosen:** only when the server certainly did not act. Thi
 - A request gives a method, a path, query, headers and a body held in memory, so it can be sent again.
 - The path must start with a single `/`, hold no `.` or `..` segments (encoded or not) and no backslash. Full URLs are refused. A refused path is exit 2.
 - Host: `integrations` for `/api/channel-manager/…` and `/api/managing-entity/{id}/channel-manager/…`, else `api`. A caller may name `api`, `integrations` or `iam`.
-- Headers: `Accept: application/json`, `Wink-Version: 2.0`, `User-Agent: wink-cli/<version> (<os>/<arch>)`, and `Content-Type: application/json` when there is a body. A caller may replace `Accept`, `Content-Type` and `Authorization`; `Host` cannot be set.
+- Headers: `Accept: application/json`, `Wink-Version: 2.0`, `User-Agent: wink-cli/<version> (<os>/<arch>)`, and `Content-Type: application/json` when there is a body. A caller may add or replace any header, `Accept`, `Content-Type` and `Authorization` included; only `Host` cannot be set.
 - No cookies are kept. TLS is always verified. The usual proxy variables apply.
 
 ## Tokens

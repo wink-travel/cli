@@ -1,6 +1,6 @@
 # wink auth login (#5): design
 
-Status: draft. Issue: https://github.com/wink-travel/cli/issues/5
+Status: approved 2026-11-29. Issue: https://github.com/wink-travel/cli/issues/5
 
 ## Intent
 People and agents sign in with the OAuth 2.0 device flow (RFC 8628): wink shows a code, a person approves it in a browser, wink keeps the login.

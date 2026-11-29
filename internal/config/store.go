@@ -6,7 +6,6 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
-	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
@@ -97,6 +96,9 @@ func save(path string, f File) error {
 		return fileError(path, "cannot be encoded: %v", err)
 	}
 	target, err := writeTarget(path)
+	if err == nil {
+		err = sameAsRead(path, target)
+	}
 	if err != nil {
 		return fileError(path, "cannot be written: %v", err)
 	}
@@ -135,44 +137,6 @@ func encode(f File) ([]byte, error) {
 		return nil, err
 	}
 	return content.Bytes(), nil
-}
-
-// maxLinks is how long a chain of symlinks may be.
-const maxLinks = 40
-
-// writeTarget follows a symlinked config file, so that the link survives the rename. The last link
-// may point at a file that does not exist yet.
-func writeTarget(path string) (string, error) {
-	for range maxLinks {
-		info, err := os.Lstat(path)
-		if errors.Is(err, fs.ErrNotExist) {
-			return path, nil
-		}
-		if err != nil {
-			return "", err
-		}
-		if info.Mode()&fs.ModeSymlink == 0 {
-			return path, nil
-		}
-		if path, err = linkTarget(path); err != nil {
-			return "", err
-		}
-	}
-	return "", errors.New("too many levels of symbolic links")
-}
-
-// linkTarget returns where a symlink points. A relative target starts from the real directory of the
-// link, which may itself be reached through a link.
-func linkTarget(link string) (string, error) {
-	target, err := os.Readlink(link)
-	if err != nil || filepath.IsAbs(target) {
-		return target, err
-	}
-	dir, err := filepath.EvalSymlinks(filepath.Dir(link))
-	if err != nil {
-		return "", err
-	}
-	return filepath.Join(dir, target), nil
 }
 
 // replaceFile writes a private temporary file beside path and renames it over path.

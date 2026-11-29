@@ -1,0 +1,33 @@
+package config
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestSameAsRead(t *testing.T) {
+	one, two := writeConfig(t, ""), writeConfig(t, "")
+	missing := filepath.Join(t.TempDir(), "none")
+	if err := sameAsRead(one, one); err != nil {
+		t.Error(err)
+	}
+	if err := sameAsRead(missing, two); err != nil {
+		t.Error(err)
+	}
+	for _, target := range []string{two, missing} {
+		if err := sameAsRead(one, target); err == nil {
+			t.Errorf("%s accepted for %s", target, one)
+		}
+	}
+}
+
+func TestFromRoot(t *testing.T) {
+	root := string(os.PathSeparator)
+	if dir, names := fromRoot("a/./b/../c", "/d"); dir != "/d" || len(names) != 4 {
+		t.Errorf("relative: %q %q", dir, names)
+	}
+	if dir, names := fromRoot("/a/b", "/d"); dir != root || len(names) != 2 {
+		t.Errorf("absolute: %q %q", dir, names)
+	}
+}

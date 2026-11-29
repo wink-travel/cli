@@ -238,7 +238,7 @@ func TestTimeoutCoversEverything(t *testing.T) {
 		started := time.Now()
 		_, err := do(client, Request{Path: path})
 		e := failure(t, err)
-		if e.Code != clierr.General || !strings.Contains(e.Detail, "no response within 200ms") || time.Since(started) > time.Second {
+		if e.Code != clierr.General || !strings.Contains(e.Detail, "within 200ms") || time.Since(started) > time.Second {
 			t.Errorf("%s: %v after %v", path, err, time.Since(started))
 		}
 	}

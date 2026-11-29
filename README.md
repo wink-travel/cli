@@ -109,8 +109,8 @@ The settings are kept in `config.yaml` under `$XDG_CONFIG_HOME/wink` or `~/.conf
 No command calls the platform yet. These rules apply to those that will:
 
 - `--timeout` is the time allowed for one request, with every retry and wait in it. The default is `60s`.
-- `GET` and `HEAD` are retried, up to four attempts, when the server is busy or unreachable or the connection drops.
-- `PUT` and `DELETE` are retried only when the server certainly did nothing: it was never reached, or it answered "too many requests". `POST` and `PATCH` are never retried. If a write fails otherwise, check whether it happened before running it again.
+- `GET` and `HEAD` are retried, up to four attempts, when the server is busy, the connection cannot be made, or it drops. A timeout is not retried, including a timeout while connecting.
+- `PUT` and `DELETE` are retried only when the server certainly did nothing: the connection could not be made (other than by timing out), or it answered "too many requests". `POST` and `PATCH` are never retried. If a write fails otherwise, check whether it happened before running it again.
 - Redirects are followed only for reading, and only on the same server.
 - `--debug` traces requests, responses and retries to stderr, without bodies. Tokens, cookies and values with names like `key`, `secret` or `code` are shown as `[redacted]`. A trace still shows paths and other values, so read it before sharing it.
 

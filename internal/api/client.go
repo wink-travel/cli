@@ -112,12 +112,20 @@ func (c *Client) Do(ctx context.Context, r Request) (*Response, error) {
 	request.deadline = deadline
 	for {
 		response, err := c.exchange(ctx, request)
-		if err != nil {
+		switch {
+		case response == nil:
 			if retryableError(request.method, err) && c.pause(ctx, request, 0) {
 				continue
 			}
 			return nil, c.networkError(ctx, request, err)
+		case err != nil && succeeded(response.Status):
+			// The server did what was asked, but the answer did not arrive whole.
+			if retryableError(request.method, err) && c.pause(ctx, request, 0) {
+				continue
+			}
+			return response, c.incomplete(ctx, request, response.Status, err)
 		}
+		// Otherwise the status says what happened, also when the body that explains it was cut off.
 		if retryableStatus(request.method, response.Status) && c.pause(ctx, request, askedWait(response, c.now())) {
 			continue
 		}
@@ -178,6 +186,8 @@ func (c *Client) prepare(ctx context.Context, r Request) (*call, error) {
 		return nil, err
 	}
 	red := &redactor{}
+	red.query(target.RawQuery)
+	red.cookies(header)
 	for name, values := range header {
 		if secretName(name) {
 			for _, value := range values {
@@ -210,7 +220,8 @@ func (r *call) authorize(token string) error {
 	return nil
 }
 
-// exchange sends the request once and reads the whole answer.
+// exchange sends the request once and reads the whole answer. When the body is cut off, the status
+// and headers that did arrive are returned with the error.
 func (c *Client) exchange(ctx context.Context, r *call) (*Response, error) {
 	request, err := http.NewRequestWithContext(ctx, r.method, r.url.String(), bytes.NewReader(r.body))
 	if err != nil {
@@ -232,10 +243,14 @@ func (c *Client) exchange(ctx context.Context, r *call) (*Response, error) {
 	}
 	body, err := io.ReadAll(answer.Body)
 	err = errors.Join(err, answer.Body.Close())
+	// Remembered before anything of the answer is shown.
+	for _, cookie := range answer.Cookies() {
+		r.redactor.ambient(cookie.Value)
+	}
 	r.trace.line("< ", "%s (%s)", answer.Status, time.Since(started).Round(time.Millisecond))
 	r.trace.headers("< ", answer.Header)
 	if err != nil {
-		return nil, err
+		return &Response{Status: answer.StatusCode, Header: answer.Header}, err
 	}
 	return &Response{Status: answer.StatusCode, Header: answer.Header, Body: body}, nil
 }
@@ -243,7 +258,7 @@ func (c *Client) exchange(ctx context.Context, r *call) (*Response, error) {
 // next decides what a response means: send again, fail, or done.
 func (c *Client) next(ctx context.Context, r *call, response *Response) (again bool, err error) {
 	switch {
-	case response.Status >= 200 && response.Status < 300:
+	case succeeded(response.Status):
 		return false, nil
 	case isRedirect(response):
 		return r.follow(response.Header.Get("Location"), response.Status)
@@ -260,6 +275,8 @@ func (c *Client) next(ctx context.Context, r *call, response *Response) (again b
 	}
 	return false, problemError(response, r.redactor)
 }
+
+func succeeded(status int) bool { return status >= 200 && status < 300 }
 
 func isRedirect(response *Response) bool {
 	redirects := []int{
@@ -291,6 +308,7 @@ func (r *call) follow(location string, status int) (bool, error) {
 	}
 	r.redirects++
 	r.url = target
+	r.redactor.query(target.RawQuery)
 	r.trace.line("* ", "following a redirect to %s", r.redactor.url(target))
 	return true, nil
 }
@@ -301,16 +319,32 @@ func sameServer(a, b *url.URL) bool {
 	return errFirst == nil && errSecond == nil && first == second
 }
 
-// networkError reports that no response arrived. The query is left out, as it may hold secrets.
-func (c *Client) networkError(ctx context.Context, r *call, cause error) error {
-	why := cause.Error()
+// incomplete reports a successful status whose body was lost, so that nobody takes the request for
+// one that never arrived.
+func (c *Client) incomplete(ctx context.Context, r *call, status int, cause error) error {
+	detail := fmt.Sprintf("%s answered %d %s, but the response was cut off: %s",
+		r.describe(), status, http.StatusText(status), c.reason(ctx, cause, "it was not complete within"))
+	return &clierr.Error{Code: clierr.General, Status: status, Title: "Incomplete response", Detail: r.redactor.text(detail)}
+}
+
+// describe names the request without its query, which may hold secrets.
+func (r *call) describe() string {
+	target := &url.URL{Scheme: r.url.Scheme, Host: r.url.Host, Path: r.url.Path, RawPath: r.url.RawPath}
+	return r.method + " " + r.redactor.url(target)
+}
+
+func (c *Client) reason(ctx context.Context, cause error, late string) string {
 	switch {
 	case errors.Is(ctx.Err(), context.DeadlineExceeded):
-		why = fmt.Sprintf("no response within %s", c.options.Timeout)
+		return fmt.Sprintf("%s %s", late, c.options.Timeout)
 	case errors.Is(ctx.Err(), context.Canceled):
-		why = "cancelled"
+		return "cancelled"
 	}
-	target := &url.URL{Scheme: r.url.Scheme, Host: r.url.Host, Path: r.url.Path, RawPath: r.url.RawPath}
-	detail := fmt.Sprintf("%s %s: %s", r.method, r.redactor.url(target), why)
+	return cause.Error()
+}
+
+// networkError reports that no response arrived. The query is left out, as it may hold secrets.
+func (c *Client) networkError(ctx context.Context, r *call, cause error) error {
+	detail := fmt.Sprintf("%s: %s", r.describe(), c.reason(ctx, cause, "no response within"))
 	return &clierr.Error{Code: clierr.General, Title: "Network error", Detail: strings.TrimSpace(r.redactor.text(detail))}
 }

@@ -20,7 +20,7 @@ For retrying writes, **chosen:** only when the server certainly did not act. Thi
 ## Request
 - Built from the resolved settings (#2): `api`, `integrations` and `iam` hosts.
 - A request gives a method, a path, query, headers and a body held in memory, so it can be sent again.
-- The path must start with a single `/`, hold no `.` or `..` segments (encoded or not) and no backslash. Full URLs are refused. A refused path is exit 2.
+- The path must start with a single `/`, hold no `.` or `..` segments (encoded or not) and no backslash. Full URLs are refused. A path is sent exactly as written: one that would need rewriting (a literal `é` or `{`, say) is refused, to be written as `%XX`. A refused path is exit 2, and the message leaves out any query, fragment or user information.
 - Host: `integrations` for `/api/channel-manager/…` and `/api/managing-entity/{id}/channel-manager/…`, else `api`. A caller may name `api`, `integrations` or `iam`.
 - Headers: `Accept: application/json`, `Wink-Version: 2.0`, `User-Agent: wink-cli/<version> (<os>/<arch>)`, and `Content-Type: application/json` when there is a body. A caller may add or replace any header, `Accept`, `Content-Type` and `Authorization` included; only `Host` cannot be set.
 - No cookies are kept. TLS is always verified. The usual proxy variables apply.
@@ -46,6 +46,7 @@ Followed only for `GET` and `HEAD`, only to the same scheme, host and port, at m
 
 ## Responses and errors
 - The caller gets status, headers and body, also when the status is an error.
+- When a body is cut off, the status that arrived still decides: an error status keeps its exit code and retry rule. A cut-off success is retried only for `GET` and `HEAD`, and otherwise reported as an incomplete response (exit 1) that names the status, so that the request is not taken for lost.
 - Outside 2xx the error carries the exit code of #4's mapping.
 - From a problem body: `title`, `detail`; `requestId`; `code`; and for 400 and 422 the failing fields, which the platform puts as top-level members beside `title` and `detail`. Every other string member is a field. In a body whose `detail` is `Validation failed`, `code` is a field too, since a request field may have that name. The status is the one on the response line, not the body's.
 - A body that is not a problem document is not repeated in the message; the status text is used.
@@ -53,7 +54,7 @@ Followed only for `GET` and `HEAD`, only to the same scheme, host and port, at m
 - No response, a timeout, or TLS failure: exit 1, naming method, host and path, never the query.
 
 ## Secrets in output
-The current token, any token it replaced, and a caller's `Authorization` value are blanked in traces and in error messages, server text included. (Our call) Paths are shown as given, even where they hold a share or campaign code the user typed.
+The current token, any token it replaced, and a caller's `Authorization` value are blanked in traces and in error messages, server text included. So are values of 8 characters or more from secret-named query parameters (the caller's and a redirect's) and from cookies, sent or received. (Our call) Paths are shown as given, even where they hold a share or campaign code the user typed.
 
 ## Debug
 `--debug` writes to stderr: method and URL, request headers, status, response headers, timing, and each retry, wait and redirect. No bodies.

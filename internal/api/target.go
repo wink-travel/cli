@@ -35,20 +35,24 @@ func resolveURL(hosts config.Hosts, host Host, path string, query url.Values) (*
 	if err != nil {
 		return nil, host, err
 	}
-	return &url.URL{
+	target := &url.URL{
 		Scheme:   base.Scheme,
 		Host:     base.Host,
 		Path:     "/" + strings.Join(segments, "/"),
 		RawPath:  path,
 		RawQuery: query.Encode(),
-	}, host, nil
+	}
+	// url.URL drops RawPath when it holds a character that needs escaping, and escapes the decoded
+	// path instead, which would turn an escaped ";" or "," into a delimiter.
+	if target.EscapedPath() != path {
+		return nil, host, refusePath(path, "write characters such as é, { and | as %XX escapes")
+	}
+	return target, host, nil
 }
 
 // splitPath returns the decoded segments of a path that is safe to send.
 func splitPath(path string) ([]string, error) {
-	refuse := func(why string) ([]string, error) {
-		return nil, clierr.Usagef("invalid path %q: %s", path, why)
-	}
+	refuse := func(why string) ([]string, error) { return nil, refusePath(path, why) }
 	switch {
 	case !strings.HasPrefix(path, "/") || strings.HasPrefix(path, "//"):
 		return refuse("it must start with a single /")
@@ -71,6 +75,19 @@ func splitPath(path string) ([]string, error) {
 		segments[i] = decoded
 	}
 	return segments, nil
+}
+
+// refusePath leaves out of its message what may be secret: a query, a fragment, and a whole URL
+// with user information.
+func refusePath(path, why string) error {
+	shown := path
+	if i := strings.IndexAny(shown, "?#"); i >= 0 {
+		shown = shown[:i] + "…"
+	}
+	if strings.Contains(shown, "://") && strings.Contains(shown, "@") {
+		shown = redacted
+	}
+	return clierr.Usagef("invalid path %q: %s", shown, why)
 }
 
 // route sends channel-manager calls to the integrations host: /api/channel-manager/… and

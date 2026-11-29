@@ -2,6 +2,7 @@ package api
 
 import (
 	"cmp"
+	"net/http"
 	"net/url"
 	"slices"
 	"strings"
@@ -14,6 +15,9 @@ const (
 	redacted = "[redacted]"
 	// A shorter value would blank ordinary text all over a message.
 	minSecret = 4
+	// Query values and cookies are less surely secrets than a credential: "sortKey=name" must not
+	// blank every "name".
+	minAmbientSecret = 8
 )
 
 // secretWords mark a header or query parameter whose value must not be shown.
@@ -115,12 +119,39 @@ func (r *redactor) url(u *url.URL) string {
 		shown.Opaque = redacted
 	}
 	if shown.RawQuery != "" {
-		shown.RawQuery = r.query(shown.RawQuery)
+		shown.RawQuery = r.shownQuery(shown.RawQuery)
 	}
 	return r.text(shown.String())
 }
 
-func (r *redactor) query(raw string) string {
+// ambient remembers a value from a query or a cookie.
+func (r *redactor) ambient(value string) {
+	if len(value) >= minAmbientSecret {
+		r.secret(value)
+	}
+}
+
+// query remembers the secret values of a raw query.
+func (r *redactor) query(raw string) {
+	// What cannot be parsed is never shown, so it need not be remembered.
+	values, _ := url.ParseQuery(raw)
+	for name, all := range values {
+		if secretName(name) {
+			for _, value := range all {
+				r.ambient(value)
+			}
+		}
+	}
+}
+
+// cookies remembers each cookie a request carries, which a server may repeat on its own.
+func (r *redactor) cookies(header http.Header) {
+	for _, cookie := range (&http.Request{Header: header}).Cookies() {
+		r.ambient(cookie.Value)
+	}
+}
+
+func (r *redactor) shownQuery(raw string) string {
 	query, err := url.ParseQuery(raw)
 	if err != nil {
 		return redacted

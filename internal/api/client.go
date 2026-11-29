@@ -400,5 +400,5 @@ func (c *Client) reason(ctx context.Context, cause error, late string) string {
 // networkError reports that no response arrived. The query is left out, as it may hold secrets.
 func (c *Client) networkError(ctx context.Context, r *call, cause error) error {
 	detail := fmt.Sprintf("%s: %s", r.describe(), c.reason(ctx, cause, "no response within"))
-	return &clierr.Error{Code: clierr.General, Title: "Network error", Detail: strings.TrimSpace(r.redactor.text(detail))}
+	return &clierr.Error{Code: clierr.General, Title: "Network error", Detail: strings.TrimSpace(r.redactor.text(detail)), Cause: cause}
 }

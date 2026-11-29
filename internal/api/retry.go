@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"io"
 	"net"
@@ -45,14 +46,26 @@ func retryableStatus(method string, status int) bool {
 	}
 }
 
+func noConnection(err error) bool {
+	var operation *net.OpError
+	return errors.As(err, &operation) && (operation.Op == "dial" || operation.Op == "proxyconnect")
+}
+
+// NeverSent reports a failure before which the request cannot have reached the server: no
+// connection, a certificate that was refused, or a proxy that would not connect.
+func NeverSent(err error) bool {
+	var certificate *tls.CertificateVerificationError
+	var proxy proxyRefused
+	return noConnection(err) || errors.As(err, &certificate) || errors.As(err, &proxy)
+}
+
 // retryableError reports a failure to get an answer after which method may be sent again.
 func retryableError(method string, err error) bool {
 	var timeout net.Error
 	if errors.As(err, &timeout) && timeout.Timeout() || !isRead(method) && !isIdempotentWrite(method) {
 		return false
 	}
-	var operation *net.OpError
-	if errors.As(err, &operation) && (operation.Op == "dial" || operation.Op == "proxyconnect") {
+	if noConnection(err) {
 		// No connection was made, so the server got nothing.
 		return true
 	}

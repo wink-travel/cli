@@ -57,12 +57,16 @@ func (s *Store) Probe(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	// A save and a delete leave the lock file of a login; a trial leaves nothing, however it ends.
-	defer func() { _ = os.Remove(path + ".lock") }()
-	if err := trial.Save(ctx, id, Login{Kind: Device}); err != nil {
-		return err
+	saveErr := trial.Save(ctx, id, Login{Kind: Device})
+	// A trial leaves nothing, however it ends: also when an interrupt arrived after a key was
+	// written.
+	deleteErr := trial.Delete(context.WithoutCancel(ctx), id)
+	// A save and a delete leave the lock file of a login.
+	_ = os.Remove(path + ".lock")
+	if saveErr != nil {
+		return saveErr
 	}
-	return trial.Delete(ctx, id)
+	return deleteErr
 }
 
 // Protection says how the login of the profile is kept: "keychain", "file", or "" for no login.

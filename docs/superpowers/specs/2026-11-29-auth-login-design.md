@@ -34,7 +34,7 @@ The login records the resolved `api`, `integrations` and `iam` hosts, host overr
 
 **Custom hosts.** When the resolved `iam` host is that of a preset (`prod`, `staging` or `local`) and `api` or `integrations` is not that preset's, a token from a Wink server would go elsewhere: exit 2, naming the hosts, unless `--allow-custom-hosts` is given.
 
-Before asking for a code, wink checks that a login can be saved, so that nobody approves a login that must then be thrown away: it writes and removes a trial entry, in the keychain and in the credentials directory. A failing keychain stops here (#6's rules).
+Before asking for a code, wink checks that a login can be saved, so that nobody approves a login that must then be thrown away: that `config.yaml` can be written, and a trial entry in the keychain and the credentials directory, which it removes. A failing keychain stops here (#6's rules).
 
 ## Flow
 1. `POST {iam}/oauth2/device_authorization`, form encoded: `client_id=wink-cli`, `scope`.
@@ -55,13 +55,13 @@ wink is **interactive** when stderr is a terminal.
 
 ## After approval
 1. Save the login (#6): both tokens, expiry, granted scopes, hosts, kind `device`.
-2. `GET {api}/api/profile` with the new token, to confirm it works. A 404 means the token was accepted and the user has no profile record. Any other failure exits with that error and says that the login was saved.
+2. `GET {api}/api/profile` with the new token, to confirm it works. A 404 means the token was accepted and the user has no profile record. Any other failure exits with that error and says that the login was saved: refused (401, 403) or only unchecked (anything else).
 3. Print to stdout who is logged in: username and full name (from the access token's claims, for display only), profile, environment, granted scopes, expiry and where it is kept (`keychain` or `file`). Text and the other formats follow #4. No token is printed.
 
 **Remembered consent.** The platform approves a later device request without asking, so the browser's signed-in user is who the profile gets. wink therefore names the user plainly on stderr too, and when the profile already had a login of a different user (by the token's `user_id`), warns of the change and that the profile's `account` setting was kept.
 
 ## Ctrl-C
-The first interrupt cancels the work in progress and exits 1; a second one ends the process at once. This applies to every command. For login: before tokens arrive it says the login was cancelled; saving the login and the profile is not interrupted by the first; during `/api/profile` it says that the login was saved.
+The first interrupt cancels the work in progress and exits 1; a second one ends the process at once. Programs wink starts (the keychain tool, the browser) are in their own process groups, so the terminal's interrupt does not reach them. Tokens that have already arrived are kept. This applies to every command. For login: before tokens arrive it says the login was cancelled; saving the login and the profile is not interrupted by the first; during `/api/profile` it says that the login was saved.
 
 ## Errors and secrets
 The device code, user's tokens and refresh token never appear in output, traces or errors, also when the server repeats them. Server text is sanitized (#4).

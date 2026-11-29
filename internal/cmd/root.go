@@ -54,7 +54,7 @@ func checkTimeout(cmd *cobra.Command) error {
 }
 
 // addGlobalFlags declares the flags every command accepts. --debug and --timeout apply to commands
-// that call the platform, of which there are none yet.
+// that call the platform, such as "auth login".
 func addGlobalFlags(root *cobra.Command) {
 	flags := root.PersistentFlags()
 	flags.String("profile", "", "named configuration to use")

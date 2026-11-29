@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"maps"
 	"os"
 	"path/filepath"
@@ -41,6 +42,41 @@ func (f File) Without(name string) File {
 // WithActive returns f with name as the active profile.
 func (f File) WithActive(name string) File {
 	return File{Active: name, Profiles: f.Profiles}
+}
+
+// CheckWritable reports whether Update could write the file, without writing it, so that nothing
+// is started that would end in a change that cannot be made.
+func CheckWritable(path string) error {
+	var checked error
+	err := Update(path, func(f File) (File, error) {
+		checked = probeWrite(path)
+		return f, errNotWritten
+	})
+	if errors.Is(err, errNotWritten) {
+		return checked
+	}
+	return err
+}
+
+// errNotWritten keeps Update from writing.
+var errNotWritten = errors.New("only checking")
+
+// probeWrite creates and removes a file where save would create its temporary one.
+func probeWrite(path string) error {
+	target, err := writeTarget(path)
+	if err == nil {
+		err = os.MkdirAll(filepath.Dir(target), 0o700)
+	}
+	if err == nil {
+		var trial *os.File
+		if trial, err = os.CreateTemp(filepath.Dir(target), "check-*.tmp"); err == nil {
+			err = errors.Join(trial.Close(), os.Remove(trial.Name()))
+		}
+	}
+	if err != nil {
+		return fileError(path, "cannot be written: %v", err)
+	}
+	return nil
 }
 
 // Update changes the file in one step: no other wink process writes between reading and writing,

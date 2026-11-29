@@ -61,6 +61,8 @@ type polling struct {
 	interval time.Duration
 	// uncertain is set when an answer was lost: the server may have given out the tokens in it.
 	uncertain bool
+	// trouble is why the latest poll got no answer, or nil when it got one.
+	trouble error
 }
 
 // Poll asks for the tokens until the person has approved or refused, or the code runs out.
@@ -73,7 +75,8 @@ func Poll(ctx context.Context, c Doer, code Code, clock Clock) (Tokens, error) {
 			return Tokens{}, err
 		}
 		response, err := post(ctx, c, tokenPath, form, code.DeviceCode.Reveal())
-		if ctx.Err() != nil {
+		// Tokens that arrived are kept, whatever happened meanwhile: the code cannot be used again.
+		if err != nil && ctx.Err() != nil {
 			return Tokens{}, ctx.Err()
 		}
 		tokens, done, err := p.answer(response, err)
@@ -81,18 +84,29 @@ func Poll(ctx context.Context, c Doer, code Code, clock Clock) (Tokens, error) {
 			return tokens, err
 		}
 	}
-	return Tokens{}, denied("the code expired before it was approved: " + again)
+	return Tokens{}, p.expired()
+}
+
+// expired explains a code that ran out. When wink could not ask, that is the reason to give.
+func (p *polling) expired() error {
+	if p.trouble == nil {
+		return denied("the code expired before it was approved: " + again)
+	}
+	return denied("the code expired while wink could not get an answer (" + p.withoutCode(p.trouble).Error() + "): " + again)
 }
 
 // answer decides what one poll means. done is false when polling goes on.
 func (p *polling) answer(response *api.Response, err error) (tokens Tokens, done bool, failure error) {
+	p.trouble = nil
 	switch {
 	case err == nil:
 		tokens, failure = p.tokens(response)
 		return tokens, true, failure
 	case response == nil || response.Status < http.StatusMultipleChoices || response.Status >= http.StatusInternalServerError:
-		// No answer, one cut off, or a fault of the server.
-		p.uncertain = true
+		// No answer, one cut off, or a fault of the server. A request that never left cannot have
+		// used up the code.
+		p.uncertain = p.uncertain || !api.NeverSent(err)
+		p.trouble = err
 		return Tokens{}, false, nil
 	case response.Status == http.StatusTooManyRequests:
 		return Tokens{}, false, nil

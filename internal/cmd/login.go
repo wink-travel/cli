@@ -9,7 +9,6 @@ import (
 	"io"
 	"net/http"
 	"runtime"
-	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -106,6 +105,10 @@ func (l *loginRun) prepare(ctx context.Context) error {
 		return clierr.Usagef("profile %q holds a login for other servers (%s): use another profile, or %s",
 			l.plan.name, l.previous.Hosts.IAM, store.Remains(l.plan.stored.ID))
 	}
+	// Every login writes a new id to the profile, so that has to be possible too.
+	if err := config.CheckWritable(configPath(l.session.streams)); err != nil {
+		return err
+	}
 	return store.Probe(ctx)
 }
 
@@ -146,7 +149,12 @@ func (l *loginRun) authorize(ctx context.Context) (auth.Tokens, error) {
 	if err := l.show(code); err != nil {
 		return auth.Tokens{}, err
 	}
-	return auth.Poll(ctx, client, code, loginClock)
+	tokens, err := auth.Poll(ctx, client, code, loginClock)
+	// A server may leave the scopes out when they are the ones asked for.
+	if err == nil && len(tokens.Scopes) == 0 {
+		tokens.Scopes = scopes
+	}
+	return tokens, err
 }
 
 // show tells the person, or the agent that has to tell them, where to approve.
@@ -237,7 +245,12 @@ func (l *loginRun) confirm(ctx context.Context, tokens auth.Tokens) error {
 		return fmt.Errorf("the login was saved, but could not be checked: %w", err)
 	}
 	failed := *typed
-	failed.Detail = "the login was saved, but the platform did not accept a request with it: " + typed.Error()
+	// Only these say anything about the login itself.
+	why := "could not check it"
+	if typed.Status == http.StatusUnauthorized || typed.Status == http.StatusForbidden {
+		why = "the platform did not accept a request with it"
+	}
+	failed.Detail = "the login was saved, but " + why + ": " + typed.Error()
 	return &failed
 }
 
@@ -256,11 +269,20 @@ func nameOf(who auth.Identity) string {
 	return cmp.Or(who.FullName, who.Username, "an unknown user")
 }
 
+// describe is the name with the username after it, when that adds anything.
+func describe(who auth.Identity) string {
+	name := nameOf(who)
+	if who.Username == "" || who.Username == name {
+		return name
+	}
+	return name + " (" + who.Username + ")"
+}
+
 // announce says plainly who signed in. The platform may approve a request without asking, for
 // whoever the browser was.
 func (l *loginRun) announce(tokens auth.Tokens) {
 	who := auth.IdentityOf(tokens.AccessToken.Reveal())
-	say(l.cmd, "Signed in as %s (%s).", nameOf(who), who.Username)
+	say(l.cmd, "Signed in as %s.", describe(who))
 	if !l.hasPrevious {
 		return
 	}
@@ -284,6 +306,6 @@ func (l *loginRun) report(tokens auth.Tokens, profileID string) error {
 			Scopes: append([]string{}, tokens.Scopes...), ExpiresAt: tokens.Expiry.UTC().Format(time.RFC3339),
 			Storage: l.store.Protection(profileID),
 		},
-		Line: strings.TrimSpace(fmt.Sprintf("Logged in as %s (%s) on %s.", nameOf(who), who.Username, l.plan.settings.Env)),
+		Line: fmt.Sprintf("Logged in as %s on %s.", describe(who), l.plan.settings.Env),
 	})
 }

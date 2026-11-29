@@ -9,6 +9,8 @@ import (
 	"os/exec"
 	"strings"
 	"time"
+
+	"github.com/wink-travel/cli/internal/procgroup"
 )
 
 const (
@@ -32,6 +34,8 @@ func runner(path string, leading ...string) programRunner {
 		var stdout, stderr bytes.Buffer
 		command.Stdin, command.Stdout, command.Stderr = strings.NewReader(stdin), &stdout, &stderr
 		command.WaitDelay = time.Second
+		// An interrupt typed while a login is being saved must not reach the tool.
+		procgroup.Detach(command)
 		err := command.Run()
 		var exit *exec.ExitError
 		if errors.As(err, &exit) {

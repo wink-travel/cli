@@ -7,8 +7,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/spf13/cobra"
 
 	"github.com/wink-travel/cli/internal/credential"
+	"github.com/wink-travel/cli/internal/fsutil"
 )
 
 // fakeKeyring stands in for the system keychain in every test of this package.
@@ -40,7 +44,11 @@ func (f *fakeKeyring) Set(_ context.Context, account, value string) error {
 	return f.fail
 }
 
-func (f *fakeKeyring) Delete(_ context.Context, account string) error {
+func (f *fakeKeyring) Delete(ctx context.Context, account string) error {
+	// A real keychain call does nothing for a command that has been stopped.
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	f.deleted = append(f.deleted, account)
 	if f.fail == nil {
 		delete(f.items, account)
@@ -121,5 +129,34 @@ func TestABadInsecureStorageValueStopsBeforeAnythingIsDeleted(t *testing.T) {
 	}
 	if _, ok := stored(t, env).Get("p"); !ok {
 		t.Error("the profile was deleted")
+	}
+}
+
+// A profile is deleted only once, so an interrupt must leave nothing of its login behind: not while
+// another process still holds the login, and not in the keychain.
+func TestDeletingALoginSurvivesAnInterrupt(t *testing.T) {
+	dir := t.TempDir()
+	store := credential.NewStore(credential.Options{Dir: dir, Keyring: testKeyring})
+	if err := store.Save(context.Background(), loginID, credential.Login{Kind: credential.Device}); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, loginID)
+	unlock, err := fsutil.Lock(context.Background(), file+".lock", time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.AfterFunc(200*time.Millisecond, unlock)
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	var said strings.Builder
+	command := &cobra.Command{}
+	command.SetContext(cancelled)
+	command.SetErr(&said)
+	deleteLogin(command, store, loginID)
+	if _, err := os.Stat(file); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the login is still there: %v", err)
+	}
+	if _, kept := testKeyring.items[loginID]; kept || said.Len() != 0 {
+		t.Errorf("key kept %v, said %q", kept, said.String())
 	}
 }

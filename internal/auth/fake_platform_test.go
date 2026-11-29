@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"cmp"
 	"context"
 	"io"
 	"net/http"
@@ -39,6 +40,8 @@ type rotating struct {
 	apiRequests       int
 	// status, when set, is answered by the token endpoint instead of tokens.
 	status int
+	// refusal replaces the body sent with status.
+	refusal string
 	// answer replaces the body of a successful exchange.
 	answer    string
 	expiresIn int
@@ -76,7 +79,7 @@ func (p *rotating) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case p.status != 0:
 		w.WriteHeader(p.status)
-		_, _ = io.WriteString(w, "{}")
+		_, _ = io.WriteString(w, cmp.Or(p.refusal, "{}"))
 	case r.PostFormValue("refresh_token") != refresh(p.generation):
 		p.reused++
 		w.WriteHeader(http.StatusBadRequest)

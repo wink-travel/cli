@@ -148,8 +148,8 @@ func TestARefusalWithoutAReasonKeepsTheLogin(t *testing.T) {
 func TestATimeoutAfterAFailedExchangeSaysWhatFailed(t *testing.T) {
 	s := newSession(t, expiring(30*time.Second))
 	s.platform.status = http.StatusInternalServerError
-	s.platform.during = func() { time.Sleep(100 * time.Millisecond) }
-	limited, cancel := context.WithTimeout(bg, 20*time.Millisecond)
+	s.platform.during = func() { time.Sleep(800 * time.Millisecond) }
+	limited, cancel := context.WithTimeout(bg, 500*time.Millisecond)
 	defer cancel()
 	got, err := s.source.Token(limited)
 	wantFailure(t, err, clierr.ServerError, "")
@@ -196,9 +196,9 @@ func TestOtherHostsGetNoToken(t *testing.T) {
 
 func TestShortTimeoutStillSaves(t *testing.T) {
 	s := newSession(t, expiring(0))
-	s.platform.during = func() { time.Sleep(100 * time.Millisecond) }
+	s.platform.during = func() { time.Sleep(800 * time.Millisecond) }
 	s.source = s.newSource(api.Options{Hosts: s.platform.hosts(), Timeout: 10 * time.Millisecond})
-	limited, cancel := context.WithTimeout(bg, 20*time.Millisecond)
+	limited, cancel := context.WithTimeout(bg, 500*time.Millisecond)
 	defer cancel()
 	_, err := s.source.Token(limited)
 	wantFailure(t, err, clierr.General, "run the command again")
@@ -283,4 +283,39 @@ func TestShortLivedTokensDoNotLoop(t *testing.T) {
 	s.platform.expiresIn = 30
 	wantToken(t, s, access(2), 1)
 	wantToken(t, s, access(3), 2)
+}
+
+func TestAStoppedCommandSendsNothing(t *testing.T) {
+	cancelled, cancel := context.WithCancel(bg)
+	cancel()
+	expired, done := context.WithDeadline(bg, time.Unix(0, 0))
+	defer done()
+	s := newSession(t, expiring(30*time.Second))
+	for _, rejected := range []string{"", access(1)} {
+		renew := func(ctx context.Context) (string, error) {
+			if rejected == "" {
+				return s.source.Token(ctx)
+			}
+			return s.source.Refresh(ctx, rejected)
+		}
+		if got, err := renew(cancelled); got != "" || !errors.Is(err, context.Canceled) {
+			t.Errorf("cancelled: %q, %v", got, err)
+		}
+		got, err := renew(expired)
+		wantFailure(t, err, clierr.General, "before the login could be refreshed")
+		if got != "" || !errors.Is(err, context.DeadlineExceeded) {
+			t.Errorf("expired: %q, %v", got, err)
+		}
+	}
+	if s.platform.exchanges != 0 || len(s.warnings) != 0 {
+		t.Errorf("%d exchanges, %v", s.platform.exchanges, s.warnings)
+	}
+}
+
+func TestARateLimitedRefreshSaysSo(t *testing.T) {
+	s := newSession(t, expiring(-time.Second))
+	s.platform.status = http.StatusTooManyRequests
+	s.platform.refusal = `{"error":"Too Many Requests"}`
+	_, err := s.source.Token(bg)
+	wantFailure(t, err, clierr.RateLimited, "")
 }

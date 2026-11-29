@@ -93,8 +93,9 @@ type attempt struct {
 	// held is the login as last seen.
 	held credential.Login
 	// locked says that the lock was had and the login read, obtained that new tokens arrived, and
-	// ended that the server no longer takes the refresh token.
-	locked, obtained, ended bool
+	// ended that the server no longer takes the refresh token. unsent says that the command was
+	// stopped before anything was sent.
+	locked, obtained, ended, unsent bool
 }
 
 // renew reads the login again under its lock, since another process may have refreshed it, and
@@ -109,6 +110,11 @@ func (s *Source) renew(ctx context.Context, before credential.Login, rejected st
 			}
 			// Nothing is sent when the answer could not be kept.
 			if err := s.options.Store.CanSave(s.options.ProfileID); err != nil {
+				return current, err
+			}
+			// The last moment at which an interrupt or the time limit can still stop the exchange.
+			if err := ctx.Err(); err != nil {
+				try.unsent = true
 				return current, err
 			}
 			next, err := s.exchanged(ctx, current)
@@ -172,6 +178,8 @@ func timedOut(try attempt, err error) error {
 	detail := "the login is up to date, but no time was left for the request: run the command again"
 	switch {
 	case err == nil:
+	case try.unsent:
+		detail = "the time ran out before the login could be refreshed: run the command again"
 	case !try.locked && errors.Is(err, context.DeadlineExceeded):
 		detail = "another wink process was still refreshing the login when the time ran out: run the command again"
 	default:

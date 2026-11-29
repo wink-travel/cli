@@ -73,8 +73,11 @@ func (s *Store) discard(ctx context.Context, profileID, path string, reason erro
 		Detail: fmt.Sprintf("%v. %v. If anything is left of the login, %s.", reason, err, s.Remains(profileID))}
 }
 
-// CanSave reports whether a login of the profile could be written, by making and removing a
-// temporary file where a save would.
+// trialSize is more than a login takes, tokens and all.
+const trialSize = 16 << 10
+
+// CanSave reports whether a login of the profile could be written, by writing and removing a
+// temporary file where a save would. A full disk can still make empty files, so it is not empty.
 func (s *Store) CanSave(profileID string) error {
 	path, err := s.path(profileID)
 	if err != nil {
@@ -82,7 +85,11 @@ func (s *Store) CanSave(profileID string) error {
 	}
 	trial, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+"-*.tmp")
 	if err == nil {
-		err = errors.Join(trial.Close(), fsutil.Remove(trial.Name()))
+		_, err = trial.Write(make([]byte, trialSize))
+		if err == nil {
+			err = trial.Sync()
+		}
+		err = errors.Join(err, trial.Close(), fsutil.Remove(trial.Name()))
 	}
 	if err != nil {
 		return failure("the login cannot be saved: %v", err)

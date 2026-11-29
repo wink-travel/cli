@@ -20,21 +20,22 @@ Anti-goals: a token or device code in output, traces or errors; one environment'
 The profile is chosen as in #2 and must exist (`default` always does). The environment is `--env`, then `WINK_ENV`, then the profile's, then `prod`.
 
 When it differs from the profile's environment (its `env`, or `prod` when unset):
+- (Our call) Only `--env` can claim a profile. A differing `WINK_ENV` alone is exit 2, so that a variable left in a shell does not turn a profile into another environment for good.
 - A profile that is **unused** — no `env`, `account` or host stored, and no login — takes the environment, which is saved with the login.
 - Otherwise exit 2, showing the commands that create a profile for that environment and log in to it.
 
-The login records the resolved `api`, `integrations` and `iam` hosts, host overrides included. A new login replaces the profile's old one.
+The login records the resolved `api`, `integrations` and `iam` hosts, host overrides included. A new login replaces the profile's old one only when that was made against the same three hosts; otherwise exit 2, naming the way out (another profile, or delete this one). (Our call) Hosts given only by environment variable are used and recorded but not saved to the profile, and wink says that later commands need them too.
 
-Nothing in `config.yaml` or the credential store changes until tokens have arrived. Then the profile is written (so it has an id), after checking again that the rule above still allows it.
+`config.yaml` and the profile's stored login do not change until tokens have arrived. (Our call) Then the login is saved first, under the profile's id or a new one made for it, and only then is the profile written. If the profile cannot be written, or has meanwhile been deleted, re-created or changed so that the rule above refuses it, the new login is removed again and the command fails.
 
-Before asking for a code, wink checks that a login can be saved, so that nobody approves a login that must then be thrown away: a failing keychain stops here (#6's rules).
+Before asking for a code, wink checks that a login can be saved, so that nobody approves a login that must then be thrown away: it writes and removes a trial entry, in the keychain and in the credentials directory. A failing keychain stops here (#6's rules).
 
 ## Flow
 1. `POST {iam}/oauth2/device_authorization`, form encoded: `client_id=wink-cli`, `scope`.
 2. Show the code (below).
 3. `POST {iam}/oauth2/token` with the `device_code` grant, every `interval` seconds (5 when the server names none), until `expires_in` runs out.
 
-Polling answers: `authorization_pending` continues; `slow_down` adds 5s; `access_denied` and `invalid_grant` exit 3; `expired_token`, or running out of time, exits 3 and suggests running the command again. Any other OAuth error exits 1 with its name and description. A 429, a 5xx or no answer is passed over: wink keeps polling until the code expires.
+Polling answers: `authorization_pending` continues; `slow_down` adds 5s; `access_denied` and `invalid_grant` exit 3; `expired_token`, or running out of time, exits 3 and suggests running the command again. Any other OAuth error exits 1 with its name and description. A 429, a 5xx or no answer is passed over: wink keeps polling until the code expires. A device code works only once, so after a poll whose answer never arrived whole, a later `access_denied` or `invalid_grant` says that the approval may have gone through and to run the command again, not that it was denied.
 
 **Scopes.** By default `<section>.read`, `.write` and `.remove` for `account`, `inventory`, `booking`, `marketing`, `content`, `analytics`, `integrations`, `payment`, `accounting`. `--scopes` replaces the list; the server judges the names. `openid` is removed with a warning, and an empty list is exit 2.
 
@@ -48,11 +49,11 @@ wink is **interactive** when stderr is a terminal.
 
 ## After approval
 1. Save the login (#6): both tokens, expiry, granted scopes, hosts, kind `device`.
-2. `GET {api}/api/profile` with the new token, to confirm it works. If it fails, exit with that error and say that the login was saved.
+2. `GET {api}/api/profile` with the new token, to confirm it works. A 404 means the token was accepted and the user has no profile record. Any other failure exits with that error and says that the login was saved.
 3. Print to stdout who is logged in: username and full name (from the access token's claims, for display only), profile, environment, granted scopes, expiry and where it is kept (`keychain` or `file`). Text and the other formats follow #4. No token is printed.
 
 ## Ctrl-C
-The first interrupt cancels the work in progress and exits 1 saying the login was cancelled; a second one ends the process at once. This applies to every command.
+The first interrupt cancels the work in progress and exits 1; a second one ends the process at once. This applies to every command. For login: before tokens arrive it says the login was cancelled; saving the login and the profile is not interrupted by the first; during `/api/profile` it says that the login was saved.
 
 ## Errors and secrets
 The device code, user's tokens and refresh token never appear in output, traces or errors, also when the server repeats them. Server text is sanitized (#4).

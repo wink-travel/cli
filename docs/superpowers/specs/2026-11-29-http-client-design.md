@@ -5,7 +5,7 @@ Status: draft. Issue: https://github.com/wink-travel/cli/issues/3
 ## Intent
 Every command that calls the platform goes through one HTTP layer, so headers, hosts, retries, errors and tracing are right in one place.
 
-Goals: #3's scope and acceptance criteria.
+Goals: #3's scope and acceptance criteria, except the retrying of writes (below).
 Non-goals: logging in, storing or refreshing tokens (#5-#9); `wink api` and pagination (#11); choosing an account (#10).
 Anti-goals: a token sent anywhere but the `api` and `integrations` hosts of the resolved settings; a token or secret in a trace or error message; a request that changes data being repeated.
 
@@ -14,6 +14,8 @@ No command calls the platform yet, so tests against a fake server are the proof.
 ## Approaches
 - **Chosen:** our own `internal/api` package on `net/http`.
 - Rejected: `hashicorp/go-retryablehttp`. It retries `POST` by default, and we would override its methods, waits and logging while adding dependencies to a program that handles tokens.
+
+For retrying writes, **chosen:** only when the server certainly did not act. This departs from #3, because not every platform `PUT` is safe to repeat: the rate update's `deltaQuantity` adds to the stored count and its idempotency key is optional. Rejected: retrying `PUT` and `DELETE` on every listed failure; letting each endpoint declare itself safe (more machinery, and `wink api` still needs a default).
 
 ## Request
 - Built from the resolved settings (#2): `api`, `integrations` and `iam` hosts.
@@ -26,12 +28,16 @@ No command calls the platform yet, so tests against a fake server are the proof.
 ## Tokens
 A token source is an interface: give the current token (or none), and replace a rejected one. #3 ships only the empty source.
 - The token goes to `api` and `integrations` only. Requests to `iam` never carry it (the OAuth calls of #5 and #7 send their own credentials).
-- On 401, the source is asked once for a new token; if it gives one, the request is sent once more, whatever its method, since a rejected request was not processed.
+- On a 401 to a request that carried the source's token, the source is asked once for a new one; if it gives one, the request is sent once more. (Our call) This applies to every method, on the premise that the platform rejects a bad token before doing any work. A caller's own `Authorization`, and requests to `iam`, get the 401 back unchanged.
 - #6 must give a token only when the resolved hosts match the ones the login was made against (#2).
 
 ## Time and retries
 - `--timeout` (new global flag, default `60s`, must be positive) is the total for one request: every attempt, wait, redirect and token refresh. Connecting is limited to 10s per attempt.
-- Retried: `GET`, `HEAD`, `PUT`, `DELETE` only, on 429, 502, 503, 504, a reset connection, or a connection closed before any response.
+- Nothing but this layer repeats a request: `net/http`'s own replay of requests carrying `Idempotency-Key` is prevented.
+- `GET` and `HEAD` are retried on 429, 502, 503, 504, no connection, a reset connection, or a connection closed before any response.
+- `PUT` and `DELETE` are retried only on 429, or when no connection was made.
+- `POST`, `PATCH` and other methods are never retried.
+- A TLS failure or a timeout is not retried.
 - At most 4 attempts. Waits double from 0.5s up to 8s, with jitter. `Retry-After` (seconds or date) is used on 429 and 503.
 - If the wait would pass the deadline, wink stops at once with that response's error (429 exits 6).
 
@@ -46,9 +52,12 @@ Followed only for `GET` and `HEAD`, only to the same scheme, host and port, at m
 - `json` and `yaml` errors gain `code`, `requestId` and `fields` when present. Text errors list each field on its own indented line. Server strings are sanitized as in #4.
 - No response, a timeout, or TLS failure: exit 1, naming method, host and path, never the query.
 
+## Secrets in output
+The current token, any token it replaced, and a caller's `Authorization` value are blanked in traces and in error messages, server text included. (Our call) Paths are shown as given, even where they hold a share or campaign code the user typed.
+
 ## Debug
 `--debug` writes to stderr: method and URL, request headers, status, response headers, timing, and each retry, wait and redirect. No bodies.
-Redacted: `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, and any header or query parameter whose name holds `token`, `secret`, `password`, `key`, `auth`, `session`, `sig` or `code`, including inside `Location`. The current token is also replaced wherever else it appears. Lines are sanitized. The format is not a contract.
+Redacted: `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, and any header or query parameter whose name holds `token`, `secret`, `password`, `key`, `auth`, `session`, `sig` or `code`, including inside `Location`. Redirect targets are shown without user information or fragment. Lines are sanitized. The format is not a contract.
 
 ## Left to the builder
 Type and file names, the exact trace layout, message wording.

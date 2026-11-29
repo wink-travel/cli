@@ -340,7 +340,7 @@ func TestNoSecretInTraceOrError(t *testing.T) {
 		w.Header().Set("Location", "/next?access_token="+sent)
 		w.Header().Set("Content-Type", "application/problem+json")
 		w.WriteHeader(http.StatusBadRequest)
-		_, _ = w.Write([]byte(`{"title":"` + sent + `","detail":"got ` + fakeToken + ` then ` + sent + `","code":"` + sent + `","requestId":"` + sent + `","` + sent + `":"` + sent + `"}`))
+		_, _ = w.Write([]byte(`{"title":"` + sent + `","detail":"got ` + fakeToken + ` then ` + sent + `","code":"` + sent + `","requestId":"` + sent + `","` + sent + `":"` + sent + `"}`)) //nolint:gosec // a test server echoing on purpose
 	}
 	server := serve(t, echo)
 	var trace bytes.Buffer

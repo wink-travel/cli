@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -33,5 +34,19 @@ func TestFromRoot(t *testing.T) {
 	}
 	if dir, names := fromRoot("/a/b", "/d"); dir != root || len(names) != 2 {
 		t.Errorf("absolute: %q %q", dir, names)
+	}
+}
+
+// "D:cfg" is cfg in the current directory of drive D, not of the current drive.
+func TestADriveRelativePathKeepsItsDrive(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("drive letters exist only on Windows")
+	}
+	dir, names := fromRoot(`D:cfg\config.yaml`, ".")
+	if dir != "D:." || len(names) != 2 {
+		t.Errorf("%q %q", dir, names)
+	}
+	if got := up("D:."); got != "D:.." {
+		t.Errorf("up = %q", got)
 	}
 }

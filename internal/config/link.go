@@ -61,7 +61,7 @@ func writeTarget(path string) (string, error) {
 
 // up returns the parent of a directory that holds no links. Above ".", only ".." can say it.
 func up(dir string) string {
-	if dir == "." || filepath.Base(dir) == ".." {
+	if dir[len(filepath.VolumeName(dir)):] == "." || filepath.Base(dir) == ".." {
 		return filepath.Join(dir, "..")
 	}
 	return filepath.Dir(dir)
@@ -83,6 +83,10 @@ func fromRoot(path, dir string) (string, []string) {
 			volume = filepath.VolumeName(dir)
 		}
 		dir = volume + string(filepath.Separator)
+	}
+	if volume != "" && (rest == "" || !os.IsPathSeparator(rest[0])) {
+		// A drive with no root, as in "D:cfg", is the current directory of that drive.
+		dir = volume + "."
 	}
 	names := strings.Split(filepath.ToSlash(rest), "/")
 	return dir, slices.DeleteFunc(names, func(name string) bool { return name == "" || name == "." })

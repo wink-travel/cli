@@ -1,6 +1,6 @@
 # Config, profiles and environment presets (#2): design
 
-Status: draft. Issue: https://github.com/wink-travel/cli/issues/2
+Status: approved 2026-11-29. Issue: https://github.com/wink-travel/cli/issues/2
 
 ## Intent
 People and agents switch between production, staging, local and several logins. Named profiles keep those contexts apart, so a staging token never ends up calling production.

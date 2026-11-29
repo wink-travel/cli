@@ -3,7 +3,7 @@
 ![status: work in progress](https://img.shields.io/badge/status-work%20in%20progress-orange)
 
 > [!WARNING]
-> **Work in progress: not ready for use.** There is no release yet, and of the commands on this page only `wink config` exists (with `wink version`). This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
+> **Work in progress: not ready for use.** There is no release yet, and of the commands on this page only `wink config` and `wink auth login` exist (with `wink version`). This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
 
 `wink` is the command-line interface for the [Wink Platform](https://wink.travel). With it you can sign in, choose the account you work in, and call any platform operation from a terminal, a CI job, or an AI agent.
 
@@ -58,7 +58,24 @@ Generated commands follow `wink <group> <resource> <verb> [flags]`. Path paramet
 | Machine client (`client_credentials`) | CI and unattended agents | create an application in **My Account → Applications**, then set `WINK_CLIENT_ID` / `WINK_CLIENT_SECRET` |
 | Pre-issued token | Anything that already holds a bearer token | `WINK_TOKEN=…` |
 
-- Logging in is planned. Where a login will be kept is already built:
+```bash
+wink auth login                 # production
+wink auth login --env staging   # on a profile not yet used for another environment
+```
+
+wink shows a code and an address, opens your browser, and waits for you to approve. Then it keeps the login and says who you are. **A login lasts one hour for now:** refreshing it is planned.
+
+- The platform remembers that you approved wink, so a browser that is already signed in may approve without asking. Check the name wink prints.
+- `--env` turns a profile with no environment, account, hosts or login into that environment. Any other profile needs a matching one: `wink config configurations create staging --env staging`, then `wink auth login --profile staging`.
+- `--no-browser` (or an empty `BROWSER`) leaves the browser alone; a non-empty `BROWSER` names the program to use.
+- When stderr is not a terminal, as for an agent, wink writes one JSON line to stderr (`user_code`, `verification_uri`, `verification_uri_complete`, `expires_in`) to pass on to a person, and waits.
+- `--scopes booking.read,inventory.read` asks for less than everything.
+- If your hosts send a Wink sign-in to other servers, wink stops unless you pass `--allow-custom-hosts`.
+- A login is replaced only by one for the same servers.
+- `--insecure-storage` keeps the login in an unencrypted file.
+
+Where a login is kept:
+
   - Each profile's login is a file encrypted with a key that is in the OS keychain (macOS Keychain, Windows Credential Manager or Linux Secret Service). It lives in `credentials` beside `config.yaml`; on Windows, under `%LocalAppData%\wink` unless `WINK_CONFIG_DIR` is set.
   - Where there is no keychain at all, as on a headless Linux machine or in a container, the login is saved in an unencrypted `0600` file with a warning. A keychain that exists but fails is an error. `WINK_INSECURE_STORAGE=1` asks for the plain file.
   - A login is only used with the servers it was made against.

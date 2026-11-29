@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/tls"
 	"errors"
@@ -81,8 +82,20 @@ func newTransport(tlsConfig *tls.Config) *http.Transport {
 		ForceAttemptHTTP2:   true,
 		// A copy each: turning on HTTP/2 changes the configuration.
 		TLSClientConfig: tlsConfig.Clone(),
+		// A proxy's refusal comes before anything is sent, so it may always be quoted.
+		OnProxyConnectResponse: func(_ context.Context, _ *url.URL, _ *http.Request, response *http.Response) error {
+			if response.StatusCode != http.StatusOK {
+				return proxyRefused(response.Status)
+			}
+			return nil
+		},
 	}
 }
+
+// proxyRefused is the status with which a proxy declined to connect.
+type proxyRefused string
+
+func (p proxyRefused) Error() string { return "the proxy answered " + string(p) }
 
 // call is one request in progress.
 type call struct {
@@ -249,11 +262,17 @@ func (c *Client) exchange(ctx context.Context, r *call) (*Response, error) {
 		r.trace.line("* ", "no response after %s: %v", time.Since(started).Round(time.Millisecond), err)
 		return nil, err
 	}
-	body, err := io.ReadAll(answer.Body)
-	err = errors.Join(err, answer.Body.Close())
-	if err != nil && r.secretResponse {
-		err = unquoted(err)
+	body, readErr := io.ReadAll(answer.Body)
+	closeErr := answer.Body.Close()
+	// Each on its own, so that a plain end of the connection is still recognised.
+	if r.secretResponse && readErr != nil {
+		readErr = unquoted(readErr)
 	}
+	if r.secretResponse && closeErr != nil {
+		closeErr = unquoted(closeErr)
+	}
+	// A failed close after a failed read says nothing new.
+	err = cmp.Or(readErr, closeErr)
 	// Remembered before anything of the answer is shown.
 	for _, cookie := range answer.Cookies() {
 		r.redactor.ambient(cookie.Value)
@@ -277,8 +296,9 @@ func unquoted(err error) error {
 	var certificate *tls.CertificateVerificationError
 	var record tls.RecordHeaderError
 	var timeout net.Error
+	var proxy proxyRefused
 	switch {
-	case errors.As(err, &operation), errors.As(err, &certificate), errors.As(err, &record),
+	case errors.As(err, &operation), errors.As(err, &certificate), errors.As(err, &record), errors.As(err, &proxy),
 		errors.As(err, &timeout) && timeout.Timeout(),
 		errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
 		return err

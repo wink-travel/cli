@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -85,6 +86,36 @@ func TestACutOffSecretBodyIsNotQuoted(t *testing.T) {
 	client := New(Options{Hosts: config.Hosts{IAM: server.URL}, Debug: &trace})
 	_, err := do(client, Request{Method: "POST", Path: "/t", Host: IAMHost, SecretResponse: true})
 	if err == nil || strings.Contains(err.Error()+trace.String(), leaked) {
+		t.Errorf("%v", err)
+	}
+}
+
+func TestASecretRequestStillSaysThatAProxyRefused(t *testing.T) {
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusProxyAuthRequired)
+	}))
+	defer proxy.Close()
+	address, err := url.Parse(proxy.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := New(Options{Hosts: config.Hosts{IAM: "https://sign-in.test"}})
+	transport, ok := client.writes.(*http.Transport)
+	if !ok {
+		t.Fatal("not a transport")
+	}
+	transport.Proxy = http.ProxyURL(address)
+	_, err = do(client, Request{Method: "POST", Path: "/t", Host: IAMHost, SecretResponse: true})
+	if err == nil || !strings.Contains(err.Error(), "Proxy Authentication Required") {
+		t.Errorf("%v", err)
+	}
+}
+
+func TestACutOffSecretBodyStillSaysSo(t *testing.T) {
+	server := serve(t, cutOff(200))
+	client := clientFor(server, nil)
+	_, err := do(client, Request{Method: "POST", Path: "/t", SecretResponse: true})
+	if err == nil || !strings.Contains(err.Error(), "unexpected EOF") {
 		t.Errorf("%v", err)
 	}
 }

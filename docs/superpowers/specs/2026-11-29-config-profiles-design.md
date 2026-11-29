@@ -65,7 +65,7 @@ Each key: flag, then environment variable, then profile, then preset or built-in
 **Output:** a configured format (`WINK_OUTPUT` or the profile's) applies only when none of `-o`, `--jq`, `--template` and `--columns` is given, so it can never make a valid command line fail. It also applies to piped output and to error messages.
 
 ## Commands
-- `wink config configurations create <name>`: takes `--env` and `--account` as initial values. Does not activate. An existing name is an error.
+- `wink config configurations create <name>`: takes `--env` and `--account` as initial values. Does not activate; if `active_profile` already names the new profile, it is active from the start and wink says so. An existing name is an error.
 - `wink config configurations activate <name>`: warns on stderr if `WINK_PROFILE` would override it.
 - `wink config configurations list`: name, active, env, account.
 - `wink config configurations describe <name>`: the stored values and the hosts that profile alone resolves to.

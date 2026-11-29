@@ -56,7 +56,8 @@ func (s *session) create(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if active {
-		say(cmd, "Created profile %s. It is now in use: active_profile already named it.", name)
+		say(cmd, "Created profile %s. It is now the active one: active_profile already named it.", name)
+		s.warnIfOverridden(cmd, name)
 		return nil
 	}
 	say(cmd, "Created profile %s. To use it: wink config configurations activate %s", name, name)
@@ -73,10 +74,15 @@ func (s *session) activate(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	say(cmd, "Activated profile %s.", name)
+	s.warnIfOverridden(cmd, name)
+	return nil
+}
+
+// warnIfOverridden says when WINK_PROFILE keeps the active profile name from being the one used.
+func (s *session) warnIfOverridden(cmd *cobra.Command, name string) {
 	if chosen := s.streams.Getenv("WINK_PROFILE"); chosen != "" && chosen != name {
 		say(cmd, "Warning: WINK_PROFILE is %q, which takes precedence over the active profile.", chosen)
 	}
-	return nil
 }
 
 type profileSummary struct {

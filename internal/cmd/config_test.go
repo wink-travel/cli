@@ -308,3 +308,11 @@ func TestCreatingTheMissingActiveProfileSaysItIsActive(t *testing.T) {
 		t.Errorf("%q", got.stderr)
 	}
 }
+
+func TestCreatingTheMissingActiveProfileWarnsAboutWinkProfile(t *testing.T) {
+	env := configDir(t, "active_profile: gone\nprofiles:\n  a:\n")
+	got := wink(t, plus(env, "WINK_PROFILE", "a"), "config", "configurations", "create", "gone")
+	if !strings.Contains(got.stderr, "Warning: WINK_PROFILE") {
+		t.Errorf("%q", got.stderr)
+	}
+}

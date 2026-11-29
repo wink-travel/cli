@@ -79,3 +79,42 @@ func TestUpdateThroughALinkedDirectory(t *testing.T) {
 		t.Errorf("%+v, %v", f, err)
 	}
 }
+
+// ".." from a working directory reached through a link goes up from the real directory.
+func TestUpdateWithARelativePathFromALinkedWorkingDirectory(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlinks need privileges on Windows")
+	}
+	dir := t.TempDir()
+	bystander := filepath.Join(dir, "home", "cfg", "config.yaml")
+	err := errors.Join(
+		os.MkdirAll(filepath.Join(dir, "real", "work"), 0o700),
+		os.MkdirAll(filepath.Dir(bystander), 0o700),
+		os.Symlink("../real/work", filepath.Join(dir, "home", "work")),
+		os.WriteFile(bystander, []byte("profiles:\n  victim:\n"), 0o600),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(filepath.Join(dir, "home", "work"))
+	f := mustUpdate(t, "../cfg/config.yaml", addProfile("a", Profile{}))
+	if _, ok := f.Get("a"); !ok {
+		t.Errorf("the change was not read back: %+v", f)
+	}
+	if other, err := Load(bystander); err != nil || len(other.Profiles) != 1 {
+		t.Errorf("another config was replaced: %+v, %v", other, err)
+	}
+}
+
+func TestUpdateRefusesALinkToADirectoryName(t *testing.T) {
+	for _, target := range []string{"../newdir/", "../newdir/."} {
+		dir, path := tree(t, target)
+		err := Update(path, addProfile("a", Profile{}))
+		if err == nil || clierr.CodeOf(err) != clierr.General {
+			t.Errorf("%s: %v", target, err)
+		}
+		if _, err := os.Stat(filepath.Join(dir, "newdir")); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("%s: created %v", target, err)
+		}
+	}
+}

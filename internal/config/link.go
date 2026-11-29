@@ -17,11 +17,9 @@ const maxLinks = 40
 // after a link goes up from where the link points. The file itself, and the directories after the
 // last link, need not exist yet.
 func writeTarget(path string) (string, error) {
-	absolute, err := filepath.Abs(path)
-	if err != nil {
-		return "", err
-	}
-	resolved, names := fromRoot(absolute, "")
+	// A relative path is walked from ".": making it absolute would go by the name of the working
+	// directory, which may itself be reached through a link.
+	resolved, names := fromRoot(path, ".")
 	links, missing := 0, false
 	for len(names) > 0 {
 		name := names[0]
@@ -30,7 +28,7 @@ func writeTarget(path string) (string, error) {
 			if missing {
 				return "", errors.New("a link goes up from a directory that does not exist")
 			}
-			resolved = filepath.Dir(resolved)
+			resolved = up(resolved)
 			continue
 		}
 		next := filepath.Join(resolved, name)
@@ -50,12 +48,28 @@ func writeTarget(path string) (string, error) {
 			if err != nil {
 				return "", err
 			}
+			if len(names) == 0 && namesADirectory(target) {
+				return "", errors.New("it links to a directory, not a file")
+			}
 			var rest []string
 			resolved, rest = fromRoot(target, resolved)
 			names = slices.Concat(rest, names)
 		}
 	}
 	return resolved, nil
+}
+
+// up returns the parent of a directory that holds no links. Above ".", only ".." can say it.
+func up(dir string) string {
+	if dir == "." || filepath.Base(dir) == ".." {
+		return filepath.Join(dir, "..")
+	}
+	return filepath.Dir(dir)
+}
+
+func namesADirectory(target string) bool {
+	slashed := filepath.ToSlash(target)
+	return strings.HasSuffix(slashed, "/") || strings.HasSuffix(slashed, "/.")
 }
 
 // fromRoot splits path into the directory to start from and the names to follow from there. A
@@ -77,16 +91,20 @@ func fromRoot(path, dir string) (string, []string) {
 // sameAsRead refuses to write anywhere but the file that was read, whatever the system makes of the
 // links on the way to it.
 func sameAsRead(path, target string) error {
+	unsure := errors.New("cannot tell which file its links lead to")
 	read, err := os.Stat(path)
 	if errors.Is(err, fs.ErrNotExist) {
+		// Nothing was read, so there must be nothing to replace.
+		if _, err := os.Lstat(target); !errors.Is(err, fs.ErrNotExist) {
+			return unsure
+		}
 		return nil
 	}
 	if err != nil {
 		return err
 	}
-	write, err := os.Stat(target)
-	if err != nil || !os.SameFile(read, write) {
-		return errors.New("cannot tell which file its links lead to")
+	if write, err := os.Stat(target); err != nil || !os.SameFile(read, write) {
+		return unsure
 	}
 	return nil
 }

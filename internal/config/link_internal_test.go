@@ -12,8 +12,12 @@ func TestSameAsRead(t *testing.T) {
 	if err := sameAsRead(one, one); err != nil {
 		t.Error(err)
 	}
-	if err := sameAsRead(missing, two); err != nil {
+	if err := sameAsRead(missing, filepath.Join(t.TempDir(), "other")); err != nil {
 		t.Error(err)
+	}
+	// Nothing was read, so nothing may be replaced.
+	if err := sameAsRead(missing, two); err == nil {
+		t.Error("would replace a file that was not read")
 	}
 	for _, target := range []string{two, missing} {
 		if err := sameAsRead(one, target); err == nil {

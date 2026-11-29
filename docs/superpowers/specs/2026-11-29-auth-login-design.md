@@ -49,7 +49,7 @@ Polling answers: `authorization_pending` continues; `slow_down` adds 5s; `access
 
 ## Showing the code and opening a browser
 wink is **interactive** when stderr is a terminal.
-- Interactive: the address and code, plainly, on stderr.
+- Interactive: when wink opens a browser, it says so, shows the code, and gives the address and code to use if the browser does not open (the browser itself is not asked for the code). Otherwise: the address and code, plainly. On stderr.
 - Not interactive: one JSON line on stderr with `user_code`, `verification_uri`, `verification_uri_complete` and `expires_in`, for an agent to relay. wink then waits.
 - The browser opens `verification_uri_complete` only when interactive, without `--no-browser`, and `BROWSER` is not set to an empty value. A non-empty `BROWSER` names the program; otherwise the system opener is used. No shell is involved. A browser that cannot be opened is mentioned and the login goes on.
 
@@ -58,7 +58,7 @@ wink is **interactive** when stderr is a terminal.
 2. `GET {api}/api/profile` with the new token, to confirm it works. A 404 means the token was accepted and the user has no profile record. Any other failure exits with that error and says that the login was saved: refused (401, 403) or only unchecked (anything else).
 3. Print to stdout who is logged in: username and full name (from the access token's claims, for display only), profile, environment, granted scopes, expiry and where it is kept (`keychain` or `file`). Text and the other formats follow #4. No token is printed.
 
-**Remembered consent.** The platform approves a later device request without asking, so the browser's signed-in user is who the profile gets. wink therefore names the user plainly on stderr too, and when the profile already had a login of a different user (by the token's `user_id`), warns of the change and that the profile's `account` setting was kept.
+**Remembered consent.** The platform approves a later device request without asking, so the browser's signed-in user is who the profile gets. wink therefore names the user plainly, on stderr whenever the result will not show the name on a terminal, and when the profile already had a login of a different user (by the token's `user_id`), warns of the change and that the profile's `account` setting was kept.
 
 ## Ctrl-C
 The first interrupt cancels the work in progress and exits 1; a second one ends the process at once. Programs wink starts (the keychain tool, the browser) are in their own process groups, so the terminal's interrupt does not reach them. Tokens that have already arrived are kept. This applies to every command. For login: before tokens arrive it says the login was cancelled; saving the login and the profile is not interrupted by the first; during `/api/profile` it says that the login was saved.

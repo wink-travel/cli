@@ -58,8 +58,13 @@ func (l *loginRun) run(ctx context.Context) error {
 		return err
 	}
 	// Said before anything else can fail: whoever the browser was signed in as is who this is.
-	l.announce(tokens)
-	if err := l.confirm(ctx, tokens); err != nil {
+	l.warnOfAnotherUser(tokens)
+	err = l.confirm(ctx, tokens)
+	// The name is left to the result when that will show it on the terminal.
+	if err != nil || !l.resultNamesTheUser() {
+		say(l.cmd, "Signed in as %s.", describe(auth.IdentityOf(tokens.AccessToken.Reveal())))
+	}
+	if err != nil {
 		return err
 	}
 	return l.report(tokens, profileID)
@@ -171,14 +176,27 @@ func (l *loginRun) show(code auth.Code) error {
 		_, err = fmt.Fprintf(l.cmd.ErrOrStderr(), "%s\n", line)
 		return err
 	}
-	say(l.cmd, "To log in, open %s and enter the code %s", code.VerificationURI, code.UserCode)
-	if !l.options.noBrowser {
-		if err := browser.Open(runtime.GOOS, lookupEnv, code.VerificationURIComplete, openBrowser); err != nil {
-			say(l.cmd, "Could not open a browser: %v", err)
-		}
+	if l.open(code) {
+		// The address the browser was given holds the code, so nobody is asked to type it.
+		say(l.cmd, "Opening your browser to approve the login (code %s).", code.UserCode)
+		say(l.cmd, "If it does not open, go to %s and enter the code.", code.VerificationURI)
+	} else {
+		say(l.cmd, "To log in, open %s and enter the code %s", code.VerificationURI, code.UserCode)
 	}
 	say(l.cmd, "Waiting for the approval...")
 	return nil
+}
+
+// open starts a browser on the approval page, when one is wanted, and reports whether it did.
+func (l *loginRun) open(code auth.Code) bool {
+	if _, _, wanted := browser.Command(runtime.GOOS, lookupEnv, code.VerificationURIComplete); !wanted || l.options.noBrowser {
+		return false
+	}
+	if err := browser.Open(runtime.GOOS, lookupEnv, code.VerificationURIComplete, openBrowser); err != nil {
+		say(l.cmd, "Could not open a browser: %v", err)
+		return false
+	}
+	return true
 }
 
 // commit saves the login and then the profile, so that a profile never changes for a login that was
@@ -278,14 +296,19 @@ func describe(who auth.Identity) string {
 	return name + " (" + who.Username + ")"
 }
 
-// announce says plainly who signed in. The platform may approve a request without asking, for
-// whoever the browser was.
-func (l *loginRun) announce(tokens auth.Tokens) {
-	who := auth.IdentityOf(tokens.AccessToken.Reveal())
-	say(l.cmd, "Signed in as %s.", describe(who))
+// resultNamesTheUser reports whether the result is the line of text, read on a terminal.
+func (l *loginRun) resultNamesTheUser() bool {
+	o := l.session.options(l.cmd)
+	return l.session.streams.TTY && (o.Format == "" || o.Format == output.Text) && o.JQ == "" && o.Template == "" && len(o.Columns) == 0
+}
+
+// warnOfAnotherUser says when the profile has changed hands. The platform may approve a request
+// without asking, for whoever the browser was.
+func (l *loginRun) warnOfAnotherUser(tokens auth.Tokens) {
 	if !l.hasPrevious {
 		return
 	}
+	who := auth.IdentityOf(tokens.AccessToken.Reveal())
 	before := auth.IdentityOf(l.previous.AccessToken.Reveal())
 	if before.UserID == "" || before.UserID == who.UserID {
 		return

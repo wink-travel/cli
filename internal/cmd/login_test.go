@@ -168,7 +168,7 @@ func TestLoginOnATerminal(t *testing.T) {
 	if got.code != 0 {
 		t.Fatalf("%+v", got)
 	}
-	if !strings.Contains(got.stderr, p.URL+"/activate") || !strings.Contains(got.stderr, "BCDF-GHJK") || !strings.Contains(got.stderr, "Signed in as Alice") {
+	if !strings.Contains(got.stderr, p.URL+"/activate") || !strings.Contains(got.stderr, "BCDF-GHJK") {
 		t.Errorf("stderr = %q", got.stderr)
 	}
 	if got.stdout != "Logged in as Alice (Alice@example.test) on prod.\n" {

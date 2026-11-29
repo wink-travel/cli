@@ -88,7 +88,7 @@ func TestNoEmptyBracketsWithoutAUsername(t *testing.T) {
 			p.access = "h." + "eyJ1c2VyX2lkIjoidSJ9" + ".s"
 		}
 		got := login(ctxb, true, p.env(t, ""), "--no-browser")
-		if got.stdout != want+"\n" || strings.Contains(got.stderr, "()") || !strings.Contains(got.stderr, "Signed in as an unknown user.") {
+		if got.stdout != want+"\n" || strings.Contains(got.stderr, "()") {
 			t.Errorf("%q: %q %q", claims, got.stdout, got.stderr)
 		}
 	}

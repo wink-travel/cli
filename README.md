@@ -55,8 +55,8 @@ Generated commands follow `wink <group> <resource> <verb> [flags]`. Path paramet
 | Method | When to use it | How |
 |---|---|---|
 | Device flow ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)) | People, and agents on a developer machine | `wink auth login` |
-| Machine client (`client_credentials`) | CI and unattended agents | create an application in **My Account → Applications**, then set `WINK_CLIENT_ID` / `WINK_CLIENT_SECRET` |
-| Pre-issued token | Anything that already holds a bearer token | `WINK_TOKEN=…` |
+| Machine client (`client_credentials`) | CI and unattended agents | planned: create an application in **My Account → Applications**, then set `WINK_CLIENT_ID` / `WINK_CLIENT_SECRET` |
+| Pre-issued token | Anything that already holds a bearer token | planned: `WINK_TOKEN=…` |
 
 ```bash
 wink auth login                 # production
@@ -76,13 +76,16 @@ wink shows a code and an address, opens your browser, and waits for you to appro
 
 Where a login is kept:
 
-  - Each profile's login is a file encrypted with a key that is in the OS keychain (macOS Keychain, Windows Credential Manager or Linux Secret Service). It lives in `credentials` beside `config.yaml`; on Windows, under `%LocalAppData%\wink` unless `WINK_CONFIG_DIR` is set.
-  - Where there is no keychain at all, as on a headless Linux machine or in a container, the login is saved in an unencrypted `0600` file with a warning. A keychain that exists but fails is an error. `WINK_INSECURE_STORAGE=1` asks for the plain file.
-  - A login is only used with the servers it was made against.
-  - On macOS, other programs running as you can read the key with Apple's `security` tool without being asked.
-  - On Windows a plain file is protected only by the permissions of its directory.
-  - Do not share a config directory between machines or containers: the key stays where it was made.
-  - Deleting a profile deletes its login.
+- Each profile's login is a file encrypted with a key that is in the OS keychain (macOS Keychain, Windows Credential Manager or Linux Secret Service). It lives in `credentials` beside `config.yaml`; on Windows, under `%LocalAppData%\wink` unless `WINK_CONFIG_DIR` is set.
+- Where there is no keychain at all, as on a headless Linux machine or in a container, the login is saved in an unencrypted `0600` file with a warning. A keychain that exists but fails is an error. `WINK_INSECURE_STORAGE=1` asks for the plain file.
+- A login is only used with the servers it was made against.
+- On macOS, other programs running as you can read the key with Apple's `security` tool without being asked.
+- On Windows a plain file is protected only by the permissions of its directory.
+- Do not share a config directory between machines or containers: the key stays where it was made.
+- Deleting a profile deletes its login.
+
+Planned:
+
 - Access tokens refresh by themselves; refresh tokens rotate.
 - `wink auth status` shows who you are signed in as.
 - `wink auth token` prints the current access token so you can pass it to other tools.

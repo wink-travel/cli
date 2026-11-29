@@ -41,10 +41,18 @@ func (r *redactor) secret(value string) {
 		forms = append(forms, strings.TrimSpace(value[i:]))
 	}
 	for _, form := range forms {
-		for _, written := range []string{form, url.QueryEscape(form), url.PathEscape(form)} {
-			if len(written) >= minSecret && !slices.Contains(r.values, written) {
-				r.values = append(r.values, written)
-			}
+		r.remember(form, minSecret)
+	}
+}
+
+// remember keeps a value of at least minimum characters, in every form it takes inside a URL.
+func (r *redactor) remember(value string, minimum int) {
+	if len(value) < minimum {
+		return
+	}
+	for _, written := range []string{value, url.QueryEscape(value), url.PathEscape(value)} {
+		if !slices.Contains(r.values, written) {
+			r.values = append(r.values, written)
 		}
 	}
 	// Longest first, so that no part of a longer secret is left behind.
@@ -124,24 +132,32 @@ func (r *redactor) url(u *url.URL) string {
 	return r.text(shown.String())
 }
 
-// ambient remembers a value from a query or a cookie.
+// ambient remembers a value from a query or a cookie. Only the whole of it counts: its words are
+// not secrets by themselves.
 func (r *redactor) ambient(value string) {
-	if len(value) >= minAmbientSecret {
-		r.secret(value)
+	r.remember(strings.TrimSpace(value), minAmbientSecret)
+}
+
+// query remembers the secret values of a raw query, as sent and decoded. It splits the query itself:
+// url.ParseQuery drops pairs it dislikes, which are still sent and may be echoed.
+func (r *redactor) query(raw string) {
+	for pair := range strings.SplitSeq(raw, "&") {
+		name, value, _ := strings.Cut(pair, "=")
+		if !secretName(unescaped(name)) {
+			continue
+		}
+		r.ambient(value)
+		r.ambient(unescaped(value))
 	}
 }
 
-// query remembers the secret values of a raw query.
-func (r *redactor) query(raw string) {
-	// What cannot be parsed is never shown, so it need not be remembered.
-	values, _ := url.ParseQuery(raw)
-	for name, all := range values {
-		if secretName(name) {
-			for _, value := range all {
-				r.ambient(value)
-			}
-		}
+// unescaped decodes a part of a query, or leaves it as it is when it cannot be.
+func unescaped(part string) string {
+	decoded, err := url.QueryUnescape(part)
+	if err != nil {
+		return part
 	}
+	return decoded
 }
 
 // cookies remembers each cookie a request carries, which a server may repeat on its own.

@@ -124,3 +124,43 @@ func TestSecretsFromQueriesAndCookiesStayHidden(t *testing.T) {
 		t.Errorf("%q", failure(t, err).Detail)
 	}
 }
+
+// Only the whole value of a query parameter or cookie is a secret, and only when it is long.
+func TestAmbientValuesDoNotBlankOrdinaryWords(t *testing.T) {
+	r := &redactor{}
+	r.query("sortKey=lastName+desc&searchKey=hotel+with+pool&otherKey=name++++")
+	r.cookies(http.Header{"Cookie": {`c="sort name"`}})
+	const text = "The description of the name, with pool and sort"
+	if got := r.text(text); got != text {
+		t.Errorf("%q", got)
+	}
+	if got := r.text("lastName desc / hotel with pool / sort name"); got != "[redacted] / [redacted] / [redacted]" {
+		t.Errorf("%q", got)
+	}
+}
+
+// url.ParseQuery drops a pair holding ";", but it is sent as written.
+func TestAQuerySecretHoldingASemicolonIsRemembered(t *testing.T) {
+	r := &redactor{}
+	r.query("signature=redirsecret123;v=1&flag&api%5Fkey=escaped%20secret&token=%zzbroken-secret")
+	for _, secret := range []string{"redirsecret123;v=1", "escaped secret", "escaped%20secret", "%zzbroken-secret"} {
+		if got := r.text("bad " + secret); got != "bad [redacted]" {
+			t.Errorf("%q: %q", secret, got)
+		}
+	}
+}
+
+func TestARefusedAddressDoesNotRepeatUserInformation(t *testing.T) {
+	for _, path := range []string{
+		"//u:hunter2secret@evil.test/x", "u:hunter2secret@evil.test/x", "https:/u:hunter2secret@evil.test/x",
+		"https://u:hunter2secret#x@evil.test/", "https://u:hunter2secret?x@evil.test/",
+	} {
+		_, _, err := resolveURL(testHosts, AutoHost, path, nil)
+		if err == nil || strings.Contains(err.Error(), "hunter2") {
+			t.Errorf("%q: %v", path, err)
+		}
+	}
+	if _, _, err := resolveURL(testHosts, AutoHost, "/users/a@b/ c", nil); err == nil || !strings.Contains(err.Error(), "a@b") {
+		t.Errorf("an ordinary path should be shown: %v", err)
+	}
+}

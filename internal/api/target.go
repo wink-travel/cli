@@ -81,11 +81,13 @@ func splitPath(path string) ([]string, error) {
 // with user information.
 func refusePath(path, why string) error {
 	shown := path
-	if i := strings.IndexAny(shown, "?#"); i >= 0 {
-		shown = shown[:i] + "…"
-	}
-	if strings.Contains(shown, "://") && strings.Contains(shown, "@") {
+	// Anything but a path may be an address with a password in it. This looks before cutting, since a
+	// ? or # inside the password would take the @ away.
+	isAddress := !strings.HasPrefix(path, "/") || strings.HasPrefix(path, "//")
+	if isAddress && strings.Contains(path, "@") {
 		shown = redacted
+	} else if i := strings.IndexAny(shown, "?#"); i >= 0 {
+		shown = shown[:i] + "…"
 	}
 	return clierr.Usagef("invalid path %q: %s", shown, why)
 }

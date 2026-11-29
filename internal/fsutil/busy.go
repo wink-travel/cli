@@ -1,4 +1,5 @@
-package config
+// Package fsutil holds the file handling that keeps wink's own files private and whole.
+package fsutil
 
 import (
 	"errors"

@@ -181,8 +181,16 @@ func (s *session) deleteProfile(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	name := args[0]
-	err := config.Update(configPath(s.streams), func(f config.File) (config.File, error) {
-		switch _, err := existing(f, name); {
+	// Made first, so that a mistake in the environment stops the command before anything is deleted.
+	store, err := s.credentials(cmd)
+	if err != nil {
+		return err
+	}
+	var loginID string
+	err = config.Update(configPath(s.streams), func(f config.File) (config.File, error) {
+		p, err := existing(f, name)
+		loginID = p.ID
+		switch {
 		case err != nil:
 			return f, err
 		case name == config.DefaultProfile:
@@ -196,5 +204,6 @@ func (s *session) deleteProfile(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	say(cmd, "Deleted profile %s.", name)
+	deleteLogin(cmd, store, loginID)
 	return nil
 }

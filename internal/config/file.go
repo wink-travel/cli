@@ -7,15 +7,14 @@ import (
 	"io"
 	"io/fs"
 	"maps"
-	"os"
 	"regexp"
-	"runtime"
 	"slices"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
 
 	"github.com/wink-travel/cli/internal/clierr"
+	"github.com/wink-travel/cli/internal/fsutil"
 	"github.com/wink-travel/cli/internal/output"
 )
 
@@ -61,11 +60,7 @@ func Load(path string) (File, error) {
 	if path == "" {
 		return File{}, nil
 	}
-	var content []byte
-	err := whileBusy(runtime.GOOS, busyTimeout, func() (err error) {
-		content, err = os.ReadFile(path) //nolint:gosec // the path is the user's own choice
-		return err
-	})
+	content, err := fsutil.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return File{}, nil
 	}

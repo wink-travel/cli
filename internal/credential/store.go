@@ -184,7 +184,8 @@ func (s *Store) Save(ctx context.Context, profileID string, login Login) error {
 		return err
 	}
 	defer unlock()
-	removeTemporary(path)
+	// What cannot be cleared away now is tried again when the profile is deleted.
+	_ = removeTemporary(path)
 	data, err := content(path)
 	if err != nil {
 		return err
@@ -318,7 +319,9 @@ func (s *Store) Delete(ctx context.Context, profileID string) error {
 		return err
 	}
 	defer unlock()
-	removeTemporary(path)
+	if err := removeTemporary(path); err != nil {
+		s.options.Warn(fmt.Sprintf("A temporary file of this login, which may hold a token, could not be removed: delete it by hand: %v", err))
+	}
 	data, err := content(path)
 	if err != nil {
 		return err
@@ -335,7 +338,8 @@ func (s *Store) Delete(ctx context.Context, profileID string) error {
 	case protected:
 		return failure("the login was removed, but its key is still in the keychain: %v", err)
 	case !errors.Is(err, ErrNoKeychain):
-		s.options.Warn(fmt.Sprintf("An old key of this login could not be looked for in the keychain: %v", err))
+		s.options.Warn(fmt.Sprintf("An old key of this login could not be looked for in the keychain: %v. If there is one, "+
+			"remove the entry of service %s, account %s, by hand.", err, keychainService, profileID))
 	}
 	return nil
 }
@@ -352,17 +356,19 @@ func exists(path string) bool {
 }
 
 // removeTemporary removes what a save that was interrupted left beside path: a plain one holds a
-// token. It is called under the lock, so no save is under way. A file that cannot be removed is not
-// worth failing for.
-func removeTemporary(path string) {
+// token. It is called under the lock, so no save is under way. The error names each file left.
+func removeTemporary(path string) error {
 	entries, err := os.ReadDir(filepath.Dir(path))
 	if err != nil {
-		return
+		return err
 	}
 	prefix := filepath.Base(path) + "-"
+	var left []error
 	for _, entry := range entries {
 		if name := entry.Name(); strings.HasPrefix(name, prefix) && strings.HasSuffix(name, ".tmp") {
-			_ = fsutil.Remove(filepath.Join(filepath.Dir(path), name))
+			// The error of a removal names the file.
+			left = append(left, fsutil.Remove(filepath.Join(filepath.Dir(path), name)))
 		}
 	}
+	return errors.Join(left...)
 }

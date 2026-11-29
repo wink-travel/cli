@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/zalando/go-keyring"
@@ -176,5 +177,28 @@ func TestALoginSwitchedWhileItIsReadIsStillFound(t *testing.T) {
 	got, err := NewStore(Options{Dir: f.dir, Keyring: k}).Load(ctx, profileA, testHosts)
 	if err != nil || !sameLogin(got, testLogin()) {
 		t.Errorf("%v", err)
+	}
+}
+
+// After a profile is gone nothing can find these again, so the warning has to say what they are.
+func TestDeleteNamesWhatItCouldNotRemove(t *testing.T) {
+	f := newFixture(t)
+	if err := f.store(true).Save(ctx, profileA, testLogin()); err != nil {
+		t.Fatal(err)
+	}
+	// A directory with something in it stands for a file that cannot be removed.
+	temporary := filepath.Join(f.dir, profileA+"-1.tmp")
+	if err := os.MkdirAll(filepath.Join(temporary, "held"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	f.keyring.fail = errors.New("locked")
+	if err := f.store(false).Delete(ctx, profileA); err != nil {
+		t.Fatal(err)
+	}
+	shown := strings.Join(f.warnings, "\n")
+	for _, part := range []string{temporary, "by hand", "service wink-cli", "account " + profileA} {
+		if !strings.Contains(shown, part) {
+			t.Errorf("%q does not mention %q", shown, part)
+		}
 	}
 }

@@ -28,7 +28,7 @@ func NewRootCommand(info version.Info, streams output.IO) *cobra.Command {
 	}
 	root.SetVersionTemplate(info.String() + "\n")
 	addGlobalFlags(root)
-	root.AddCommand(newVersionCommand(info, s), newExitCodesTopic())
+	root.AddCommand(newConfigCommand(s), newVersionCommand(info, s), newExitCodesTopic())
 	return root
 }
 

@@ -70,8 +70,8 @@ func TestUpdateKeepsIDs(t *testing.T) {
 	if a.ID != still.ID || a.ID == b.ID || b.ID == "" {
 		t.Errorf("a %q then %q, b %q", a.ID, still.ID, b.ID)
 	}
-	recreated := mustUpdate(t, path, func(f File) (File, error) { return f.Without("a"), nil })
-	recreated = mustUpdate(t, path, addProfile("a", Profile{}))
+	mustUpdate(t, path, func(f File) (File, error) { return f.Without("a"), nil })
+	recreated := mustUpdate(t, path, addProfile("a", Profile{}))
 	if again, _ := recreated.Get("a"); again.ID == a.ID {
 		t.Error("a re-created profile got the old id")
 	}
@@ -176,9 +176,9 @@ func TestUpdateFailures(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, path := range map[string]string{
-		"no path":                 "",
-		"directory under a file":  filepath.Join(plainFile, "config.yaml"),
-		"broken file":             broken,
+		"no path":                "",
+		"directory under a file": filepath.Join(plainFile, "config.yaml"),
+		"broken file":            broken,
 		"a directory in the way": filepath.Join(occupied, "config.yaml"),
 	} {
 		err := Update(path, addProfile("a", Profile{}))

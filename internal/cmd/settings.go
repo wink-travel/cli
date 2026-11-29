@@ -15,6 +15,8 @@ const (
 	settingsAnnotation = "wink.settings"
 	// settingsOptional commands warn about a broken file and carry on.
 	settingsOptional = "optional"
+	// settingsFile commands work on the config file and resolve nothing before they run.
+	settingsFile = "file"
 )
 
 // session is what one invocation of wink learned before running its command.
@@ -66,6 +68,9 @@ func (s *session) load(cmd *cobra.Command) error {
 		// A warning that cannot be written has nowhere else to go.
 		_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "Warning: %s\n", output.Sanitize(err.Error()))
 		return s.useOutput(config.ConfiguredOutput(config.File{}, in))
+	}
+	if cmd.Annotations[settingsAnnotation] == settingsFile {
+		return s.useOutput(config.ConfiguredOutput(file, in))
 	}
 	settings, err := config.Resolve(file, in)
 	return s.useOutput(settings.Output, err)

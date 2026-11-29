@@ -107,3 +107,39 @@ func TestAnEncodedTokenInALocationStaysHidden(t *testing.T) {
 		}
 	}
 }
+
+// Characters that take no room on screen would let a token be read, and copied, through the blanking.
+func TestATokenSplitByInvisibleCharactersStaysHidden(t *testing.T) {
+	for _, split := range []string{"\u200b", "\u200e", "\u061c", "\u00ad", "\u2060", "\ufeff", "\ufe0f", "\u034f", "\u115f"} {
+		r := &redactor{}
+		r.secret(mixedToken)
+		got := r.text("got " + mixedToken[:6] + split + mixedToken[6:] + " back")
+		if got != "got [redacted] back" {
+			t.Errorf("%q: %q", split, got)
+		}
+	}
+	r := &redactor{}
+	r.secret(mixedToken)
+	if kept := "family \U0001F468\u200d\U0001F469"; r.text(kept) != kept {
+		t.Errorf("text without a secret changed: %q", r.text(kept))
+	}
+}
+
+func TestASplitSecretHoldingAShorterOneIsBlankedWhole(t *testing.T) {
+	r := &redactor{}
+	r.secret("abcdef-123456-uvwxyz")
+	r.secret("123456")
+	if got := r.text("abcdef-\x01123456-uvwxyz"); got != "[redacted]" {
+		t.Errorf("%q", got)
+	}
+}
+
+func TestACredentialAfterATabIsRemembered(t *testing.T) {
+	for _, value := range []string{"Bearer\tcaller-secret-1", "Bearer  \t caller-secret-1"} {
+		r := &redactor{}
+		r.secret(value)
+		if got := r.text("echo caller-secret-1"); got != "echo [redacted]" {
+			t.Errorf("%q: %q", value, got)
+		}
+	}
+}

@@ -2,6 +2,8 @@
 package main
 
 import (
+	"io"
+	"log"
 	"os"
 
 	"golang.org/x/term"
@@ -11,7 +13,12 @@ import (
 	"github.com/wink-travel/cli/internal/version"
 )
 
+// silenceStandardLog stops the standard library from printing on its own: net/http logs bytes a
+// server sends out of turn, which could hold a token. wink reports through its own streams.
+func silenceStandardLog() { log.SetOutput(io.Discard) }
+
 func main() {
+	silenceStandardLog()
 	streams := output.IO{
 		Out:    os.Stdout,
 		Err:    os.Stderr,

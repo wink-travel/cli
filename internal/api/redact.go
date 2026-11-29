@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/wink-travel/cli/internal/output"
 )
@@ -32,8 +33,8 @@ type redactor struct{ values []string }
 func (r *redactor) secret(value string) {
 	value = strings.TrimSpace(value)
 	forms := []string{value}
-	if _, credential, found := strings.Cut(value, " "); found {
-		forms = append(forms, strings.TrimSpace(credential))
+	if i := strings.IndexFunc(value, unicode.IsSpace); i >= 0 {
+		forms = append(forms, strings.TrimSpace(value[i:]))
 	}
 	for _, form := range forms {
 		for _, written := range []string{form, url.QueryEscape(form), url.PathEscape(form)} {
@@ -46,15 +47,25 @@ func (r *redactor) secret(value string) {
 	slices.SortStableFunc(r.values, func(a, b string) int { return cmp.Compare(len(b), len(a)) })
 }
 
-// text blanks every secret in s, however its letters are cased: net/http recases header names. The
-// output layer drops control and bidirectional characters, which would put together a secret that
-// they split, so such text is blanked as it will be shown.
+// text blanks every secret in s, however its letters are cased: net/http recases header names. A
+// secret split by characters that are dropped on the way to the screen, or take no room there, is
+// looked for as it will be read. That is done first, so that a shorter secret inside a split longer
+// one cannot hide the rest of it.
 func (r *redactor) text(s string) string {
-	blanked := r.blank(s)
-	if shown := output.Sanitize(blanked); r.blank(shown) != shown {
+	if shown := visible(s); r.blank(shown) != shown {
 		return r.blank(shown)
 	}
-	return blanked
+	return r.blank(s)
+}
+
+// visible is s without what a reader would not see.
+func visible(s string) string {
+	return strings.Map(func(c rune) rune {
+		if unicode.In(c, unicode.Cf, unicode.Other_Default_Ignorable_Code_Point, unicode.Variation_Selector) {
+			return -1
+		}
+		return c
+	}, output.Sanitize(s))
 }
 
 func (r *redactor) blank(s string) string {

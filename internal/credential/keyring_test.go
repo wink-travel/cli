@@ -232,7 +232,7 @@ func TestKeychainCallsAreLimited(t *testing.T) {
 }
 
 // TestHelperProcess stands in for /usr/bin/security when the tests run it as a program.
-func TestHelperProcess(t *testing.T) {
+func TestHelperProcess(_ *testing.T) {
 	switch os.Getenv("WINK_HELPER") {
 	case "hang":
 		time.Sleep(time.Minute)

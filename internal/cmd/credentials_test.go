@@ -1,0 +1,73 @@
+package cmd
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/wink-travel/cli/internal/credential"
+)
+
+// fakeKeyring stands in for the system keychain in every test of this package.
+type fakeKeyring struct {
+	fail    error
+	deleted []string
+}
+
+func (f *fakeKeyring) Get(context.Context, string) (string, error) { return "", credential.ErrNoEntry }
+func (f *fakeKeyring) Set(context.Context, string, string) error   { return f.fail }
+func (f *fakeKeyring) Delete(_ context.Context, account string) error {
+	f.deleted = append(f.deleted, account)
+	return f.fail
+}
+
+var testKeyring = &fakeKeyring{}
+
+// No test may reach the real keychain of whoever runs it.
+func TestMain(m *testing.M) {
+	systemKeyring = func(string, func(string) string) credential.Keyring { return testKeyring }
+	os.Exit(m.Run())
+}
+
+const loginID = "0123456789abcdef0123456789abcdef"
+
+func TestDeletingAProfileDeletesItsLogin(t *testing.T) {
+	for _, fail := range []error{nil, errors.New("locked")} {
+		testKeyring.fail, testKeyring.deleted = fail, nil
+		env := configDir(t, "profiles:\n  p:\n    id: "+loginID+"\n")
+		file := filepath.Join(env["WINK_CONFIG_DIR"], "credentials", loginID)
+		if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(file, []byte(`{"version":1,"protection":"keychain","nonce":"AAAA","data":"AAAA"}`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		got := wink(t, env, "config", "configurations", "delete", "p")
+		if _, err := os.Stat(file); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("the login is still there: %v", err)
+		}
+		if len(testKeyring.deleted) != 1 || testKeyring.deleted[0] != loginID {
+			t.Errorf("keychain: %v", testKeyring.deleted)
+		}
+		if warned := strings.Contains(got.stderr, "Warning: "); warned != (fail != nil) {
+			t.Errorf("fail %v: %q", fail, got.stderr)
+		}
+		if _, ok := stored(t, env).Get("p"); ok {
+			t.Error("the profile is still there")
+		}
+	}
+	testKeyring.fail = nil
+}
+
+func TestDeletingAProfileWithoutALoginLeavesTheKeychainAlone(t *testing.T) {
+	testKeyring.deleted = nil
+	env := configDir(t, "profiles:\n  p:\n  q:\n    id: "+loginID+"\n")
+	wink(t, env, "config", "configurations", "delete", "p")
+	wink(t, env, "config", "configurations", "delete", "q")
+	if len(testKeyring.deleted) != 0 {
+		t.Errorf("%v", testKeyring.deleted)
+	}
+}

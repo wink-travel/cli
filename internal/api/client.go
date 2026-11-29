@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net"
 	"net/http"
 	"net/url"
@@ -42,8 +43,14 @@ type Options struct {
 // Client sends requests to the platform. It keeps no cookies and follows only the redirects it
 // allows itself.
 type Client struct {
-	options   Options
-	transport http.RoundTripper
+	options Options
+	// reads may reuse connections. writes use a fresh HTTP/1.1 connection each time, so that
+	// net/http never sends one again by itself.
+	reads, writes http.RoundTripper
+
+	now    func() time.Time
+	sleep  func(context.Context, time.Duration) error
+	jitter func() float64
 }
 
 // New returns a Client.
@@ -54,7 +61,15 @@ func New(options Options) *Client {
 	if options.Timeout <= 0 {
 		options.Timeout = DefaultTimeout
 	}
-	return &Client{options: options, transport: newTransport(options.TLS)}
+	writes := newTransport(options.TLS)
+	writes.DisableKeepAlives = true
+	writes.ForceAttemptHTTP2 = false
+	writes.TLSNextProto = map[string]func(string, *tls.Conn) http.RoundTripper{}
+	return &Client{
+		options: options, reads: newTransport(options.TLS), writes: writes,
+		// Jitter only spreads retries out; it needs no secrecy.
+		now: time.Now, sleep: sleep, jitter: rand.Float64, //nolint:gosec
+	}
 }
 
 // newTransport is Go's default, proxy variables included, with a bound on connecting.
@@ -64,7 +79,8 @@ func newTransport(tlsConfig *tls.Config) *http.Transport {
 		DialContext:         (&net.Dialer{Timeout: connectTimeout}).DialContext,
 		TLSHandshakeTimeout: connectTimeout,
 		ForceAttemptHTTP2:   true,
-		TLSClientConfig:     tlsConfig,
+		// A copy each: turning on HTTP/2 changes the configuration.
+		TLSClientConfig: tlsConfig.Clone(),
 	}
 }
 
@@ -78,6 +94,8 @@ type call struct {
 	token     string // the token taken from the source, if one is attached
 	refreshed bool
 	redirects int
+	attempts  int
+	deadline  time.Time
 	redactor  *redactor
 	trace     tracer
 }
@@ -86,14 +104,22 @@ type call struct {
 func (c *Client) Do(ctx context.Context, r Request) (*Response, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.options.Timeout)
 	defer cancel()
+	deadline := c.now().Add(c.options.Timeout)
 	request, err := c.prepare(ctx, r)
 	if err != nil {
 		return nil, err
 	}
+	request.deadline = deadline
 	for {
 		response, err := c.exchange(ctx, request)
 		if err != nil {
+			if retryableError(request.method, err) && c.pause(ctx, request, 0) {
+				continue
+			}
 			return nil, c.networkError(ctx, request, err)
+		}
+		if retryableStatus(request.method, response.Status) && c.pause(ctx, request, askedWait(response, c.now())) {
+			continue
 		}
 		again, err := c.next(ctx, request, response)
 		if err != nil {
@@ -103,6 +129,36 @@ func (c *Client) Do(ctx context.Context, r Request) (*Response, error) {
 			return response, nil
 		}
 	}
+}
+
+// askedWait is how long the server asked to be left alone, or 0.
+func askedWait(response *Response, now time.Time) time.Duration {
+	if response.Status != http.StatusTooManyRequests && response.Status != http.StatusServiceUnavailable {
+		return 0
+	}
+	return retryAfter(response.Header, now)
+}
+
+// pause waits before another attempt and reports whether to make it. asked is the server's own wait,
+// or 0 for the backoff. A wait that would pass the deadline is not started.
+func (c *Client) pause(ctx context.Context, r *call, asked time.Duration) bool {
+	if r.attempts+1 >= maxAttempts || ctx.Err() != nil {
+		return false
+	}
+	wait := asked
+	if wait == 0 {
+		wait = backoff(r.attempts, c.jitter())
+	}
+	if !c.now().Add(wait).Before(r.deadline) {
+		r.trace.line("* ", "not waiting %s: it would pass the timeout", wait)
+		return false
+	}
+	r.trace.line("* ", "trying again in %s", wait)
+	if c.sleep(ctx, wait) != nil {
+		return false
+	}
+	r.attempts++
+	return true
 }
 
 func (c *Client) prepare(ctx context.Context, r Request) (*call, error) {
@@ -165,7 +221,11 @@ func (c *Client) exchange(ctx context.Context, r *call) (*Response, error) {
 	r.trace.headers("> ", request.Header)
 	started := time.Now()
 	// RoundTrip rather than http.Client: no cookies, and no redirect is looked at but by next.
-	answer, err := c.transport.RoundTrip(request)
+	transport := c.writes
+	if isRead(r.method) {
+		transport = c.reads
+	}
+	answer, err := transport.RoundTrip(request)
 	if err != nil {
 		r.trace.line("* ", "no response after %s: %v", time.Since(started).Round(time.Millisecond), err)
 		return nil, err

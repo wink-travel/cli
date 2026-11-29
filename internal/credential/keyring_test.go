@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -190,26 +191,73 @@ func TestNoBusMeansNoKeychainAndNothingIsStarted(t *testing.T) {
 	}
 }
 
-func TestLinuxBusDetection(t *testing.T) {
-	dir := t.TempDir()
-	if err := os.WriteFile(dir+"/bus", nil, 0o600); err != nil {
-		t.Fatal(err)
+// The address is looked for where the library would look, and handed to it, so that it never gets as
+// far as starting a bus of its own.
+func TestSessionBusAddress(t *testing.T) {
+	files := func(names ...string) string {
+		dir := t.TempDir()
+		for _, name := range names {
+			content := ""
+			if name == "dbus-session" {
+				content = "DBUS_SESSION_BUS_ADDRESS=unix:abstract=/tmp/dbus-x\n"
+			}
+			if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return dir
 	}
+	xdg, system, session, empty := files("bus"), files("bus"), files("dbus-session"), files()
+	socket := func(dir string) string { return "unix:path=" + dbus.EscapeBusAddressValue(dir+"/bus") }
 	tests := []struct {
-		vars map[string]string
-		want bool
+		name      string
+		vars      map[string]string
+		systemDir string
+		want      string
 	}{
-		{map[string]string{"DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/x"}, true},
-		{map[string]string{"XDG_RUNTIME_DIR": dir}, true},
-		{map[string]string{"XDG_RUNTIME_DIR": t.TempDir()}, false},
-		{map[string]string{"DBUS_SESSION_BUS_ADDRESS": "autolaunch:"}, false},
-		{nil, false},
+		{"the variable", map[string]string{"DBUS_SESSION_BUS_ADDRESS": "unix:path=/x", "XDG_RUNTIME_DIR": xdg}, system, "unix:path=/x"},
+		{"an unusual runtime directory", map[string]string{"XDG_RUNTIME_DIR": xdg}, system, socket(xdg)},
+		{"autolaunch is not followed", map[string]string{"DBUS_SESSION_BUS_ADDRESS": "autolaunch:", "XDG_RUNTIME_DIR": xdg}, empty, socket(xdg)},
+		{"the system's directory without XDG", nil, system, socket(system)},
+		{"an older session file", map[string]string{"XDG_RUNTIME_DIR": empty}, session, "unix:abstract=/tmp/dbus-x"},
+		{"nothing", map[string]string{"XDG_RUNTIME_DIR": empty}, empty, ""},
+		{"only autolaunch", map[string]string{"DBUS_SESSION_BUS_ADDRESS": "autolaunch:"}, empty, ""},
+		{"a session file without an address", nil, files("other"), ""},
 	}
 	for _, tt := range tests {
-		if got := hasSessionBus(func(name string) string { return tt.vars[name] }); got != tt.want {
-			t.Errorf("%v = %v", tt.vars, got)
+		if got := sessionBusAddress(vars2(tt.vars), tt.systemDir); got != tt.want {
+			t.Errorf("%s: %q, want %q", tt.name, got, tt.want)
 		}
 	}
+}
+
+func TestTheLibraryIsHandedTheBusThatWasFound(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "bus"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	set := map[string]string{}
+	setenv := func(name, value string) error { set[name] = value; return nil }
+	if !useSessionBus(vars2(map[string]string{"XDG_RUNTIME_DIR": dir}), setenv, t.TempDir()) {
+		t.Fatal("not found")
+	}
+	if set["DBUS_SESSION_BUS_ADDRESS"] != "unix:path="+dbus.EscapeBusAddressValue(dir+"/bus") {
+		t.Errorf("%v", set)
+	}
+	set = map[string]string{}
+	if !useSessionBus(vars2(map[string]string{"DBUS_SESSION_BUS_ADDRESS": "unix:path=/x"}), setenv, t.TempDir()) || len(set) != 0 {
+		t.Errorf("%v", set)
+	}
+	if useSessionBus(vars2(nil), setenv, t.TempDir()) || len(set) != 0 {
+		t.Errorf("%v", set)
+	}
+	if useSessionBus(vars2(map[string]string{"XDG_RUNTIME_DIR": dir}), func(string, string) error { return errors.New("no") }, t.TempDir()) {
+		t.Error("a bus that cannot be handed over was used")
+	}
+}
+
+func vars2(values map[string]string) func(string) string {
+	return func(name string) string { return values[name] }
 }
 
 func TestKeychainCallsAreLimited(t *testing.T) {
@@ -261,9 +309,8 @@ func TestSystemChoosesTheBackend(t *testing.T) {
 	if _, ok := System("darwin", none).(*securityKeyring); !ok {
 		t.Error("darwin")
 	}
-	linux, ok := System("linux", none).(*libraryKeyring)
-	if !ok || linux.available() {
-		t.Error("linux without a bus")
+	if _, ok := System("linux", none).(*libraryKeyring); !ok {
+		t.Error("linux")
 	}
 	windows, ok := System("windows", none).(*libraryKeyring)
 	if !ok || !windows.available() {

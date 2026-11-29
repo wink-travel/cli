@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -13,7 +15,10 @@ import (
 	"github.com/zalando/go-keyring"
 )
 
-const serviceUnknown = "org.freedesktop.DBus.Error.ServiceUnknown"
+const (
+	serviceUnknown = "org.freedesktop.DBus.Error.ServiceUnknown"
+	busVariable    = "DBUS_SESSION_BUS_ADDRESS"
+)
 
 // libraryKeyring is the Windows Credential Manager or the Linux Secret Service.
 type libraryKeyring struct {
@@ -27,23 +32,46 @@ type libraryKeyring struct {
 func newLibraryKeyring(goos string, getenv func(string) string) *libraryKeyring {
 	available := func() bool { return true }
 	if goos == "linux" {
-		available = func() bool { return hasSessionBus(getenv) }
+		available = func() bool { return useSessionBus(getenv, os.Setenv, "/run/user/"+strconv.Itoa(os.Getuid())) }
 	}
 	return &libraryKeyring{get: keyring.Get, set: keyring.Set, remove: keyring.Delete, available: available, limit: keychainLimit}
 }
 
-// hasSessionBus reports whether a D-Bus session bus is already running. Without this check the
-// library would start one.
-func hasSessionBus(getenv func(string) string) bool {
-	if address := getenv("DBUS_SESSION_BUS_ADDRESS"); address != "" && !strings.HasPrefix(address, "autolaunch:") {
-		return true
-	}
-	runtimeDir := getenv("XDG_RUNTIME_DIR")
-	if runtimeDir == "" {
+// useSessionBus finds the running D-Bus session bus and hands its address to the library, which
+// would otherwise look in fewer places and then start a bus of its own.
+func useSessionBus(getenv func(string) string, setenv func(name, value string) error, systemDir string) bool {
+	address := sessionBusAddress(getenv, systemDir)
+	if address == "" {
 		return false
 	}
-	_, err := os.Stat(filepath.Join(runtimeDir, "bus"))
-	return err == nil
+	return address == getenv(busVariable) || setenv(busVariable, address) == nil
+}
+
+// sessionBusAddress looks where a running bus is announced: the variable, the runtime directory, and
+// then the places godbus knows under systemDir, which is /run/user/<uid>.
+func sessionBusAddress(getenv func(string) string, systemDir string) string {
+	if address := getenv(busVariable); address != "" && !strings.HasPrefix(address, "autolaunch:") {
+		return address
+	}
+	for _, dir := range []string{getenv("XDG_RUNTIME_DIR"), systemDir} {
+		if dir == "" {
+			continue
+		}
+		socket := filepath.Join(dir, "bus")
+		// As in godbus, only a socket that is certainly missing counts as missing.
+		if _, err := os.Stat(socket); !errors.Is(err, fs.ErrNotExist) {
+			return "unix:path=" + dbus.EscapeBusAddressValue(socket)
+		}
+	}
+	content, err := os.ReadFile(filepath.Join(systemDir, "dbus-session")) //nolint:gosec // a fixed place under /run/user
+	if err != nil {
+		return ""
+	}
+	address, found := strings.CutPrefix(string(content), busVariable+"=")
+	if !found {
+		return ""
+	}
+	return strings.TrimRight(address, "\r\n")
 }
 
 // call runs one library call, which cannot be stopped: a late one is abandoned and ends with the

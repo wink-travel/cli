@@ -1,6 +1,6 @@
 # Secure credential storage (#6): design
 
-Status: draft. Issue: https://github.com/wink-travel/cli/issues/6
+Status: approved 2026-11-29. Issue: https://github.com/wink-travel/cli/issues/6
 
 ## Intent
 A refresh token lives for 30 days. It is protected by the operating system's keychain, kept apart per profile, and never printed or logged.

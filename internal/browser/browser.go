@@ -2,6 +2,7 @@
 package browser
 
 import (
+	"context"
 	"net/url"
 	"os/exec"
 )
@@ -42,7 +43,8 @@ func Open(goos string, lookupEnv func(string) (string, bool), address string, st
 // Start runs a program without waiting for it, so that a browser outlives wink. What it prints is
 // dropped.
 func Start(name string, args ...string) error {
-	command := exec.Command(name, args...) //nolint:gosec // the person's own BROWSER, or the system opener
+	// Not tied to wink's context: the browser must not be closed when wink is done or interrupted.
+	command := exec.CommandContext(context.Background(), name, args...) //nolint:gosec // the person's own BROWSER, or the system opener
 	if err := command.Start(); err != nil {
 		return err
 	}

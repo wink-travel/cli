@@ -1,0 +1,272 @@
+package cmd
+
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"runtime"
+	"strings"
+	"time"
+
+	"github.com/spf13/cobra"
+
+	"github.com/wink-travel/cli/internal/api"
+	"github.com/wink-travel/cli/internal/auth"
+	"github.com/wink-travel/cli/internal/browser"
+	"github.com/wink-travel/cli/internal/clierr"
+	"github.com/wink-travel/cli/internal/config"
+	"github.com/wink-travel/cli/internal/credential"
+	"github.com/wink-travel/cli/internal/output"
+	"github.com/wink-travel/cli/internal/version"
+)
+
+const profilePath = "/api/profile"
+
+// loginRun is one "wink auth login".
+type loginRun struct {
+	cmd     *cobra.Command
+	session *session
+	info    version.Info
+	options loginOptions
+
+	in    config.Inputs
+	store *credential.Store
+	plan  loginPlan
+	// previous is the login this one replaces, when there is one.
+	previous    credential.Login
+	hasPrevious bool
+}
+
+func cancelled() error {
+	return &clierr.Error{Code: clierr.General, Title: "Cancelled", Detail: "login cancelled"}
+}
+
+func (l *loginRun) run(ctx context.Context) error {
+	if err := l.prepare(ctx); err != nil {
+		return interrupted(ctx, err)
+	}
+	tokens, err := l.authorize(ctx)
+	if err != nil {
+		return interrupted(ctx, err)
+	}
+	// The platform has given the tokens out; the first interrupt must not lose them.
+	profileID, err := l.commit(context.WithoutCancel(ctx), tokens)
+	if err != nil {
+		return err
+	}
+	if err := l.confirm(ctx, tokens); err != nil {
+		return err
+	}
+	return l.report(tokens, profileID)
+}
+
+// interrupted names an error that is really the person's own interrupt.
+func interrupted(ctx context.Context, err error) error {
+	if ctx.Err() != nil {
+		return cancelled()
+	}
+	return err
+}
+
+// prepare settles everything that can be settled before a person is asked to approve.
+func (l *loginRun) prepare(ctx context.Context) error {
+	if err := refuseFlags(l.cmd, "account"); err != nil {
+		return err
+	}
+	store, err := l.session.credentials(l.cmd)
+	if err != nil {
+		return err
+	}
+	if l.options.insecureStorage {
+		store = store.Insecure()
+	}
+	l.store, l.in = store, inputs(l.cmd, l.session.streams.Getenv)
+	file, err := config.Load(configPath(l.session.streams))
+	if err != nil {
+		return err
+	}
+	if l.plan, err = planLogin(ctx, file, l.in, store); err != nil {
+		return err
+	}
+	if !l.options.allowCustomHosts {
+		if err := checkCustomHosts(l.plan.settings.Hosts); err != nil {
+			return err
+		}
+	}
+	if l.previous, l.hasPrevious, err = store.Inspect(ctx, l.plan.stored.ID); err != nil {
+		return err
+	}
+	if l.hasPrevious && l.previous.Hosts != l.plan.settings.Hosts {
+		return clierr.Usagef("profile %q holds a login for other servers (%s): use another profile, or delete this one first",
+			l.plan.name, l.previous.Hosts.IAM)
+	}
+	return store.Probe(ctx)
+}
+
+func (l *loginRun) client(tokens api.TokenSource) *api.Client {
+	flags := l.cmd.Flags()
+	timeout, _ := flags.GetDuration("timeout")
+	var debug io.Writer
+	if on, _ := flags.GetBool("debug"); on {
+		debug = l.cmd.ErrOrStderr()
+	}
+	return api.New(api.Options{
+		Hosts: l.plan.settings.Hosts, Version: l.info.Version, Tokens: tokens, Timeout: timeout, Debug: debug,
+	})
+}
+
+func (l *loginRun) scopes() ([]string, error) {
+	if !l.cmd.Flags().Changed("scopes") {
+		return auth.DefaultScopes(), nil
+	}
+	scopes, droppedOpenID, err := auth.CleanScopes(l.options.scopes)
+	if droppedOpenID {
+		say(l.cmd, "Warning: openid is left out: a device login has no id token.")
+	}
+	return scopes, err
+}
+
+// authorize gets a code, shows it and waits for the person.
+func (l *loginRun) authorize(ctx context.Context) (auth.Tokens, error) {
+	scopes, err := l.scopes()
+	if err != nil {
+		return auth.Tokens{}, err
+	}
+	client := l.client(api.NoToken{})
+	code, err := auth.RequestCode(ctx, client, l.plan.settings.Hosts.IAM, scopes)
+	if err != nil {
+		return auth.Tokens{}, err
+	}
+	if err := l.show(code); err != nil {
+		return auth.Tokens{}, err
+	}
+	return auth.Poll(ctx, client, code, loginClock)
+}
+
+// show tells the person, or the agent that has to tell them, where to approve.
+func (l *loginRun) show(code auth.Code) error {
+	// wink is interactive when someone can read its messages as they come.
+	if !l.session.streams.ErrTTY {
+		line, err := json.Marshal(map[string]any{
+			"user_code": code.UserCode, "verification_uri": code.VerificationURI,
+			"verification_uri_complete": code.VerificationURIComplete, "expires_in": int(code.ExpiresIn / time.Second),
+		})
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Fprintf(l.cmd.ErrOrStderr(), "%s\n", line)
+		return err
+	}
+	say(l.cmd, "To log in, open %s and enter the code %s", code.VerificationURI, code.UserCode)
+	if !l.options.noBrowser {
+		if err := browser.Open(runtime.GOOS, lookupEnv, code.VerificationURIComplete, openBrowser); err != nil {
+			say(l.cmd, "Could not open a browser: %v", err)
+		}
+	}
+	say(l.cmd, "Waiting for the approval...")
+	return nil
+}
+
+// commit saves the login and then the profile, so that a profile never changes for a login that was
+// not kept. It returns the profile's id.
+func (l *loginRun) commit(ctx context.Context, tokens auth.Tokens) (string, error) {
+	id := cmp.Or(l.plan.stored.ID, config.NewID())
+	login := credential.Login{
+		Kind: credential.Device, AccessToken: tokens.AccessToken, RefreshToken: tokens.RefreshToken,
+		Expiry: tokens.Expiry, Scopes: tokens.Scopes, Hosts: l.plan.settings.Hosts,
+	}
+	if err := l.store.Save(ctx, id, login); err != nil {
+		return "", err
+	}
+	err := config.Update(configPath(l.session.streams), func(f config.File) (config.File, error) {
+		p, ok := f.Get(l.plan.name)
+		if !ok || !sameTie(p, l.plan.stored) {
+			return f, &clierr.Error{Code: clierr.General, Title: "Login failed", Detail: fmt.Sprintf(
+				"profile %q was changed while you were approving, so the login was not kept: run the command again", l.plan.name)}
+		}
+		changed := p
+		changed.ID = id
+		if l.plan.claim {
+			changed.Env = l.plan.settings.Env
+		}
+		if changed == p {
+			return f, errUnchanged
+		}
+		return f.WithProfile(l.plan.name, changed), nil
+	})
+	if err != nil && !errors.Is(err, errUnchanged) {
+		if deleteErr := l.store.Delete(ctx, id); deleteErr != nil {
+			say(l.cmd, "Warning: %v. If anything is left of the login, %s.", deleteErr, l.store.Remains(id))
+		}
+		return "", err
+	}
+	if l.session.streams.Getenv("WINK_API_HOST")+l.session.streams.Getenv("WINK_INTEGRATIONS_HOST")+l.session.streams.Getenv("WINK_IAM_HOST") != "" {
+		say(l.cmd, "Hosts given by environment variable are not saved in the profile: later commands need the same variables.")
+	}
+	return id, nil
+}
+
+// fixed gives the new token, and has none to replace it with.
+type fixed struct{ token credential.Secret }
+
+func (f fixed) Token(context.Context) (string, error)         { return f.token.Reveal(), nil }
+func (fixed) Refresh(context.Context, string) (string, error) { return "", nil }
+
+// confirm tries the new token. A user without a profile record is answered 404, which still means
+// the token was accepted.
+func (l *loginRun) confirm(ctx context.Context, tokens auth.Tokens) error {
+	_, err := l.client(fixed{tokens.AccessToken}).Do(ctx, api.Request{Path: profilePath})
+	var typed *clierr.Error
+	switch {
+	case err == nil, errors.As(err, &typed) && typed.Status == http.StatusNotFound:
+		return nil
+	case ctx.Err() != nil:
+		return &clierr.Error{Code: clierr.General, Title: "Cancelled", Detail: "interrupted: the login was saved but not checked"}
+	case typed == nil:
+		return fmt.Errorf("the login was saved, but could not be checked: %w", err)
+	}
+	failed := *typed
+	failed.Detail = "the login was saved, but the platform did not accept a request with it: " + typed.Error()
+	return &failed
+}
+
+type loginResult struct {
+	UserID    string   `json:"userId"`
+	Username  string   `json:"username"`
+	Name      string   `json:"name"`
+	Profile   string   `json:"profile"`
+	Env       string   `json:"env"`
+	Scopes    []string `json:"scopes"`
+	ExpiresAt string   `json:"expiresAt"`
+	Storage   string   `json:"storage"`
+}
+
+// report says who is logged in. The platform may sign in whoever the browser was, without asking,
+// so the name is said plainly.
+func (l *loginRun) report(tokens auth.Tokens, profileID string) error {
+	who := auth.IdentityOf(tokens.AccessToken.Reveal())
+	name := cmp.Or(who.FullName, who.Username, "an unknown user")
+	say(l.cmd, "Signed in as %s (%s).", name, who.Username)
+	if l.hasPrevious {
+		before := auth.IdentityOf(l.previous.AccessToken.Reveal())
+		if before.UserID != "" && before.UserID != who.UserID {
+			kept := ""
+			if account := l.plan.stored.Account; account != "" {
+				kept = "; its account setting " + account + " was kept"
+			}
+			say(l.cmd, "Warning: this profile was logged in as %s, and is now %s%s.", cmp.Or(before.FullName, before.Username), name, kept)
+		}
+	}
+	return l.session.render(l.cmd, output.Result{
+		Data: loginResult{
+			UserID: who.UserID, Username: who.Username, Name: who.FullName, Profile: l.plan.name, Env: l.plan.settings.Env,
+			Scopes: append([]string{}, tokens.Scopes...), ExpiresAt: tokens.Expiry.UTC().Format(time.RFC3339),
+			Storage: l.store.Protection(profileID),
+		},
+		Line: strings.TrimSpace(fmt.Sprintf("Logged in as %s (%s) on %s.", name, who.Username, l.plan.settings.Env)),
+	})
+}

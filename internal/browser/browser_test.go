@@ -47,7 +47,7 @@ func TestCommand(t *testing.T) {
 
 func TestOpen(t *testing.T) {
 	var started []string
-	start := func(name string, args ...string) error {
+	start := func(name string, _ ...string) error {
 		started = append(started, name)
 		return nil
 	}

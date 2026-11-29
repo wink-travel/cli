@@ -14,21 +14,46 @@ import (
 // fakeKeyring stands in for the system keychain in every test of this package.
 type fakeKeyring struct {
 	fail    error
+	items   map[string]string
 	deleted []string
+	// onSet runs when a key is written.
+	onSet func()
 }
 
-func (f *fakeKeyring) Get(context.Context, string) (string, error) { return "", credential.ErrNoEntry }
-func (f *fakeKeyring) Set(context.Context, string, string) error   { return f.fail }
-func (f *fakeKeyring) Delete(_ context.Context, account string) error {
-	f.deleted = append(f.deleted, account)
+func (f *fakeKeyring) Get(_ context.Context, account string) (string, error) {
+	if f.fail != nil {
+		return "", f.fail
+	}
+	if value, ok := f.items[account]; ok {
+		return value, nil
+	}
+	return "", credential.ErrNoEntry
+}
+
+func (f *fakeKeyring) Set(_ context.Context, account, value string) error {
+	if f.onSet != nil {
+		f.onSet()
+	}
+	if f.fail == nil {
+		f.items[account] = value
+	}
 	return f.fail
 }
 
-var testKeyring = &fakeKeyring{}
+func (f *fakeKeyring) Delete(_ context.Context, account string) error {
+	f.deleted = append(f.deleted, account)
+	if f.fail == nil {
+		delete(f.items, account)
+	}
+	return f.fail
+}
 
-// No test may reach the real keychain of whoever runs it.
+var testKeyring = &fakeKeyring{items: map[string]string{}}
+
+// No test may reach the real keychain of whoever runs it, or open a real browser.
 func TestMain(m *testing.M) {
 	systemKeyring = func(string, func(string) string) credential.Keyring { return testKeyring }
+	openBrowser = func(string, ...string) error { return errors.New("a test did not replace the browser") }
 	os.Exit(m.Run())
 }
 

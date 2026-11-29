@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	tokenPath   = "/oauth2/token"
+	tokenPath   = "/oauth2/token" //nolint:gosec // a path, not a credential
 	deviceGrant = "urn:ietf:params:oauth:grant-type:device_code"
 	slowDownBy  = 5 * time.Second
 	// defaultLife is assumed of an access token whose answer names none.

@@ -1,0 +1,272 @@
+package credential
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/godbus/dbus/v5"
+	"github.com/zalando/go-keyring"
+)
+
+const fakeValue = "c2VjcmV0LWtleS1ieXRlcw=="
+
+type securityCall struct {
+	stdin string
+	args  []string
+}
+
+// fakeSecurity answers like /usr/bin/security, from memory.
+type fakeSecurity struct {
+	items    map[string]string
+	calls    []securityCall
+	exit     int
+	stderr   string
+	err      error
+	ignoreWr bool
+}
+
+func (f *fakeSecurity) run(_ context.Context, stdin string, args ...string) (programResult, error) {
+	f.calls = append(f.calls, securityCall{stdin, args})
+	if f.err != nil {
+		return programResult{}, f.err
+	}
+	if f.exit != 0 {
+		return programResult{exit: f.exit, stderr: f.stderr, stdout: fakeValue}, nil
+	}
+	if args[0] == "-i" {
+		fields := strings.Fields(stdin)
+		if !f.ignoreWr {
+			f.items[fields[5]] = fields[7]
+		}
+		return programResult{}, nil
+	}
+	account := args[4]
+	value, ok := f.items[account]
+	if !ok {
+		return programResult{exit: 44, stderr: "The specified item could not be found in the keychain."}, nil
+	}
+	if args[0] == "delete-generic-password" {
+		delete(f.items, account)
+		return programResult{}, nil
+	}
+	return programResult{stdout: value + "\n"}, nil
+}
+
+func newFakeSecurity() (*fakeSecurity, Keyring) {
+	f := &fakeSecurity{items: map[string]string{}}
+	return f, &securityKeyring{run: f.run, limit: time.Second}
+}
+
+func TestSecurityBackend(t *testing.T) {
+	ctx := context.Background()
+	f, k := newFakeSecurity()
+	if _, err := k.Get(ctx, profileA); !errors.Is(err, ErrNoEntry) {
+		t.Errorf("missing: %v", err)
+	}
+	if err := k.Set(ctx, profileA, fakeValue); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := k.Get(ctx, profileA); err != nil || got != fakeValue {
+		t.Errorf("%q, %v", got, err)
+	}
+	for _, call := range f.calls {
+		if strings.Contains(strings.Join(call.args, " "), fakeValue) {
+			t.Errorf("the key is in the arguments: %v", call.args)
+		}
+	}
+	set := f.calls[1]
+	if strings.Join(set.args, " ") != "-i" || set.stdin != "add-generic-password -U -s wink-cli -a "+profileA+" -w "+fakeValue+"\n" {
+		t.Errorf("set = %+v", set)
+	}
+	if got := strings.Join(f.calls[0].args, " "); got != "find-generic-password -s wink-cli -a "+profileA+" -w" {
+		t.Errorf("get = %q", got)
+	}
+	if err := k.Delete(ctx, profileA); err != nil {
+		t.Error(err)
+	}
+	if err := k.Delete(ctx, profileA); !errors.Is(err, ErrNoEntry) {
+		t.Errorf("delete missing: %v", err)
+	}
+}
+
+func TestSecurityBackendFailures(t *testing.T) {
+	ctx := context.Background()
+	// A write that exits 0 and stores nothing is noticed by reading back.
+	f, k := newFakeSecurity()
+	f.ignoreWr = true
+	if err := k.Set(ctx, profileA, fakeValue); err == nil || errors.Is(err, ErrNoEntry) || strings.Contains(err.Error(), fakeValue) {
+		t.Errorf("silent write: %v", err)
+	}
+
+	f, k = newFakeSecurity()
+	f.exit, f.stderr = 36, "User interaction is not allowed.\n"
+	_, getErr := k.Get(ctx, profileA)
+	for name, err := range map[string]error{"get": getErr, "set": k.Set(ctx, profileA, fakeValue), "delete": k.Delete(ctx, profileA)} {
+		if err == nil || errors.Is(err, ErrNoEntry) || errors.Is(err, ErrNoKeychain) || !strings.Contains(err.Error(), "36") || strings.Contains(err.Error(), fakeValue) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	if !strings.Contains(getErr.Error(), "User interaction is not allowed.") {
+		t.Errorf("no reason: %v", getErr)
+	}
+
+	f, k = newFakeSecurity()
+	f.err = &fs.PathError{Op: "fork/exec", Path: securityPath, Err: fs.ErrNotExist}
+	if _, err := k.Get(ctx, profileA); !errors.Is(err, ErrNoKeychain) {
+		t.Errorf("no program: %v", err)
+	}
+
+	// Nothing that could change the command reaches it.
+	f, k = newFakeSecurity()
+	for _, bad := range [][2]string{{"x y", fakeValue}, {profileA, "a b"}, {profileA, "a\ndelete-keychain"}, {profileA, ""}, {"", fakeValue}} {
+		if err := k.Set(ctx, bad[0], bad[1]); err == nil {
+			t.Errorf("%q accepted", bad)
+		}
+	}
+	if _, err := k.Get(ctx, "-x"); err == nil {
+		t.Error("account accepted")
+	}
+	if err := k.Delete(ctx, "-x"); err == nil || len(f.calls) != 0 {
+		t.Errorf("%v, %d calls", err, len(f.calls))
+	}
+}
+
+func library(get func() (string, error)) *libraryKeyring {
+	return &libraryKeyring{
+		get:       func(string, string) (string, error) { return get() },
+		set:       func(string, string, string) error { _, err := get(); return err },
+		remove:    func(string, string) error { _, err := get(); return err },
+		available: func() bool { return true },
+		limit:     time.Second,
+	}
+}
+
+func TestLibraryBackend(t *testing.T) {
+	ctx := context.Background()
+	unknown := dbus.Error{Name: "org.freedesktop.DBus.Error.ServiceUnknown"}
+	locked := errors.New("failed to unlock correct collection")
+	tests := []struct {
+		name string
+		err  error
+		want error
+	}{
+		{"missing", keyring.ErrNotFound, ErrNoEntry},
+		{"unsupported", keyring.ErrUnsupportedPlatform, ErrNoKeychain},
+		{"no secret service", fmt.Errorf("session: %w", unknown), ErrNoKeychain},
+		{"another bus error", dbus.Error{Name: "org.freedesktop.DBus.Error.NoReply"}, nil},
+		{"locked", locked, nil},
+	}
+	for _, tt := range tests {
+		k := library(func() (string, error) { return "", tt.err })
+		_, getErr := k.Get(ctx, profileA)
+		for call, err := range map[string]error{"get": getErr, "set": k.Set(ctx, profileA, fakeValue), "delete": k.Delete(ctx, profileA)} {
+			known := errors.Is(err, ErrNoEntry) || errors.Is(err, ErrNoKeychain)
+			if err == nil || tt.want != nil && !errors.Is(err, tt.want) || tt.want == nil && known {
+				t.Errorf("%s %s: %v", tt.name, call, err)
+			}
+		}
+	}
+	k := library(func() (string, error) { return fakeValue, nil })
+	if got, err := k.Get(ctx, profileA); err != nil || got != fakeValue || k.Set(ctx, profileA, got) != nil || k.Delete(ctx, profileA) != nil {
+		t.Errorf("%q, %v", got, err)
+	}
+}
+
+func TestNoBusMeansNoKeychainAndNothingIsStarted(t *testing.T) {
+	k := library(func() (string, error) { t.Error("the library was called"); return "", nil })
+	k.available = func() bool { return false }
+	_, getErr := k.Get(context.Background(), profileA)
+	for _, err := range []error{getErr, k.Set(context.Background(), profileA, fakeValue), k.Delete(context.Background(), profileA)} {
+		if !errors.Is(err, ErrNoKeychain) {
+			t.Errorf("%v", err)
+		}
+	}
+}
+
+func TestLinuxBusDetection(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(dir+"/bus", nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		vars map[string]string
+		want bool
+	}{
+		{map[string]string{"DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/x"}, true},
+		{map[string]string{"XDG_RUNTIME_DIR": dir}, true},
+		{map[string]string{"XDG_RUNTIME_DIR": t.TempDir()}, false},
+		{map[string]string{"DBUS_SESSION_BUS_ADDRESS": "autolaunch:"}, false},
+		{nil, false},
+	}
+	for _, tt := range tests {
+		if got := hasSessionBus(func(name string) string { return tt.vars[name] }); got != tt.want {
+			t.Errorf("%v = %v", tt.vars, got)
+		}
+	}
+}
+
+func TestKeychainCallsAreLimited(t *testing.T) {
+	release := make(chan struct{})
+	defer close(release)
+	k := library(func() (string, error) { <-release; return "", nil })
+	k.limit = 30 * time.Millisecond
+	started := time.Now()
+	if _, err := k.Get(context.Background(), profileA); err == nil || errors.Is(err, ErrNoKeychain) || errors.Is(err, ErrNoEntry) ||
+		!strings.Contains(err.Error(), "did not answer") || time.Since(started) > time.Second {
+		t.Errorf("%v after %v", err, time.Since(started))
+	}
+	// The program behind the macOS backend is stopped.
+	s := &securityKeyring{limit: 100 * time.Millisecond, run: runner(os.Args[0], "-test.run=TestHelperProcess", "--")}
+	t.Setenv("WINK_HELPER", "hang")
+	started = time.Now()
+	if _, err := s.Get(context.Background(), profileA); err == nil || !strings.Contains(err.Error(), "did not answer") || time.Since(started) > 5*time.Second {
+		t.Errorf("%v after %v", err, time.Since(started))
+	}
+}
+
+// TestHelperProcess stands in for /usr/bin/security when the tests run it as a program.
+func TestHelperProcess(t *testing.T) {
+	switch os.Getenv("WINK_HELPER") {
+	case "hang":
+		time.Sleep(time.Minute)
+	case "echo":
+		input, _ := io.ReadAll(os.Stdin)
+		fmt.Print("out:" + string(input))
+		fmt.Fprint(os.Stderr, "err:"+os.Args[len(os.Args)-1])
+		os.Exit(3)
+	}
+}
+
+func TestRunnerReportsOutputAndStatus(t *testing.T) {
+	t.Setenv("WINK_HELPER", "echo")
+	got, err := runner(os.Args[0], "-test.run=TestHelperProcess", "--")(context.Background(), "in", "last")
+	if err != nil || got.exit != 3 || got.stdout != "out:in" || got.stderr != "err:last" {
+		t.Errorf("%+v, %v", got, err)
+	}
+	if _, err := runner("/nonexistent/security")(context.Background(), ""); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("%v", err)
+	}
+}
+
+// System only chooses; nothing here calls a real keychain.
+func TestSystemChoosesTheBackend(t *testing.T) {
+	none := func(string) string { return "" }
+	if _, ok := System("darwin", none).(*securityKeyring); !ok {
+		t.Error("darwin")
+	}
+	linux, ok := System("linux", none).(*libraryKeyring)
+	if !ok || linux.available() {
+		t.Error("linux without a bus")
+	}
+	windows, ok := System("windows", none).(*libraryKeyring)
+	if !ok || !windows.available() {
+		t.Error("windows")
+	}
+}

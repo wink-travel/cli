@@ -1,6 +1,6 @@
 # Vendoring the OpenAPI specs (#12): design
 
-Status: draft. Issue: https://github.com/wink-travel/cli/issues/12
+Status: approved 2026-11-30. Issue: https://github.com/wink-travel/cli/issues/12
 
 ## Intent
 Generated commands (#13, #14) are only as current as the specs they come from. The repository keeps a copy of the platform's published specs, says which version it is, and is told daily when the platform has moved on.
@@ -52,9 +52,11 @@ It names the old and new version, and says so when no operation changed (descrip
 
 **Unproven, to be tried first with the real account:** that the commits come out signed, that requests of this size are accepted, and that the organisation lets the token open a pull request.
 
-## Decision needed: whose token publishes
+## Whose token publishes
+**Decided: A.** The choice was between these.
+
 Zero approvals are needed on `master` (an organisation ruleset with no bypass, which `release.bash` relies on to merge its own pull request). A token with write access to `wink-travel/cli` could therefore merge open pull requests and also replace the files of published releases.
-- **A. A bot account with no rights on `cli` (recommended).** It pushes to its own fork and opens the pull request from there, like any outside contributor. If the token leaks, it can do no more to `cli` than a stranger can. It needs a new GitHub account and a classic token with `public_repo`.
+- **A. A bot account with no rights on `cli` (chosen).** It pushes to its own fork and opens the pull request from there, like any outside contributor. If the token leaks, it can do no more to `cli` than a stranger can. It needs a new GitHub account and a classic token with `public_repo`.
 - **B. No token.** The daily plan only checks, and fails (which emails) when the platform has moved on; a maintainer runs `make specs` and opens the pull request. The issue's "scheduled pull request" is not met.
 - **C. A token with write access to `cli`.** Closest to how releases work, with the exposure above.
 

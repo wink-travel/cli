@@ -50,12 +50,20 @@ func (s *session) showAnswer(cmd *cobra.Command, response *api.Response) error {
 	} else {
 		shown, err = s.asItCame(cmd, response.Body)
 	}
-	if err != nil {
-		return &clierr.Error{Code: clierr.General, Title: "Answer not shown", Detail: fmt.Sprintf(
-			"the request was sent and answered %d, but its answer could not be shown: %v", response.Status, err)}
+	if err == nil {
+		_, err = cmd.OutOrStdout().Write(shown)
 	}
-	_, err = cmd.OutOrStdout().Write(shown)
-	return err
+	if err != nil {
+		return notShown(response.Status, err)
+	}
+	return nil
+}
+
+// notShown is a failure after the platform answered, so that nobody takes it for a request that was
+// not carried out.
+func notShown(status int, err error) error {
+	return &clierr.Error{Code: clierr.General, Title: "Answer not shown", Detail: fmt.Sprintf(
+		"the request was sent and answered %d, but its answer could not be shown: %v", status, err)}
 }
 
 func isJSON(response *api.Response) bool {

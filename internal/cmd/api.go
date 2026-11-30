@@ -1,11 +1,13 @@
 package cmd
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/spf13/cobra"
 
 	"github.com/wink-travel/cli/internal/api"
+	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/paginate"
 	"github.com/wink-travel/cli/internal/version"
 )
@@ -47,18 +49,32 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 		return err
 	}
 	if f.paginate {
-		return s.everyPage(cmd, call)
+		return interruptedWrite(cmd, call, s.everyPage(cmd, call))
 	}
 	response, err := call.client.Do(cmd.Context(), call.request)
+	var unwritten error
 	if f.include && response != nil {
-		if err := includeHead(cmd.OutOrStdout(), response); err != nil {
-			return err
-		}
+		unwritten = includeHead(cmd.OutOrStdout(), response)
 	}
-	if err != nil {
-		return err
+	switch {
+	// The platform's refusal says more than a failure to print its headers.
+	case err != nil:
+		return interruptedWrite(cmd, call, err)
+	case unwritten != nil:
+		return notShown(response.Status, unwritten)
 	}
 	return s.showAnswer(cmd, response)
+}
+
+// interruptedWrite says of a request that changes data that an interrupt may have come too late to
+// stop it.
+func interruptedWrite(cmd *cobra.Command, call preparedCall, err error) error {
+	method := call.request.Method
+	if err == nil || cmd.Context().Err() == nil || method == http.MethodGet || method == http.MethodHead {
+		return err
+	}
+	return &clierr.Error{Code: clierr.General, Title: "Cancelled", Detail: fmt.Sprintf(
+		"cancelled: the %s may have reached the platform, so check what it did before sending it again", method)}
 }
 
 // everyPage shows the pages of a list as one answer, once the last has arrived.

@@ -42,7 +42,7 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 		}
 		number, known := asked.number(current.size)
 		if !known || current.number != number {
-			return nil, 0, onPage(count, cannotFollow("the server did not answer with the page that was asked for"))
+			return nil, 0, onPage(count, stopped(first.Method, response.Status, "the server did not answer with the page that was asked for"))
 		}
 		run.items = append(run.items, current.items...)
 		run.total = current.totalElements
@@ -54,7 +54,8 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 		case current.size < 1:
 			return nil, 0, onPage(count, notAPage(first.Method, response.Status))
 		case count == MaxPages:
-			return nil, 0, cannotFollow(fmt.Sprintf("there are still more after %d pages: narrow the search", MaxPages))
+			return nil, 0, stopped(first.Method, response.Status,
+				fmt.Sprintf("there are still more after %d pages: narrow the search", MaxPages))
 		case ctx.Err() != nil:
 			return nil, 0, ctx.Err()
 		}
@@ -89,18 +90,18 @@ func (c collected) merge() ([]byte, error) {
 	return encode(result)
 }
 
-func cannotFollow(why string) error {
-	return &clierr.Error{Code: clierr.General, Title: "Cannot follow the pages", Detail: why}
+// stopped says why the pages cannot be followed, and what became of the request. A POST may have
+// been a write, so nobody is told to send it again.
+func stopped(method string, status int, why string) error {
+	detail := fmt.Sprintf("the request was sent and answered %d, but %s", status, why)
+	if method == http.MethodPost {
+		detail += "; if the request changes data, it has done so, so do not send it again to find out"
+	}
+	return &clierr.Error{Code: clierr.General, Title: "Cannot follow the pages", Detail: detail}
 }
 
-// notAPage says what became of a request whose answer cannot be followed. A POST may have been a
-// write, so nobody is told to send it again.
 func notAPage(method string, status int) error {
-	why := fmt.Sprintf("the request was sent and answered %d, but --paginate cannot follow the answer: it is not a page", status)
-	if method == http.MethodPost {
-		why += "; if the request changes data, it has done so, so do not send it again to find out"
-	}
-	return cannotFollow(why)
+	return stopped(method, status, "--paginate cannot follow the answer: it is not a page")
 }
 
 // onPage says which page a failure was on, and keeps everything else about it.

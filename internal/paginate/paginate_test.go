@@ -246,12 +246,16 @@ func TestNotAPage(t *testing.T) {
 
 func TestIgnoredPage(t *testing.T) {
 	s := &server{answer: func(int) (*api.Response, error, bool) { return pageOf(5, 0, 2), nil, true }}
-	refused(t, s, api.Request{}, 2, "page 2")
+	refused(t, s, api.Request{}, 2, "page 2", "sent", "200")
+	s.sent = nil
+	refused(t, s, post(`{"size":2}`), 2, "page 2", "sent", "200", "do not send it again")
 }
 
 func TestNeverEnding(t *testing.T) {
 	s := &server{answer: func(n int) (*api.Response, error, bool) { return pageOf(2*n+2, n-1, 2), nil, true }}
-	refused(t, s, api.Request{}, MaxPages, "10000")
+	refused(t, s, api.Request{}, MaxPages, "10000", "sent", "200")
+	s.sent = nil
+	refused(t, s, post(`{"size":2}`), MaxPages, "10000", "do not send it again")
 }
 
 func TestAPageFails(t *testing.T) {

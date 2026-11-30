@@ -57,6 +57,7 @@ Everything wink can check, it checks before sending: flags, fields, files, path,
 - An empty answer prints nothing.
 - If an answer cannot be shown (a `--jq` that fails on it, `--jq` on a CSV), exit 1, and the message says that the request was sent and answered with that status.
 - An error status exits with its mapped code and prints the usual error; the body is not copied to standard output.
+- A request that changes data and is interrupted says that it may have reached the platform.
 
 ## `--paginate`
 - Allowed for a `GET`, and for a `POST` whose body is a JSON object with `page` or `size`, or `skip` or `take`. Anything else is exit 2 before sending, as are `-i` and a non-empty `group` with it.

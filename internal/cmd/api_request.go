@@ -33,7 +33,10 @@ type preparedCall struct {
 
 // arguments are what the command line says, read and checked without sending anything.
 type arguments struct {
-	request api.Request
+	// request holds only the query written in the path: placeholders are filled in there and
+	// nowhere else. queryFields join it afterwards.
+	request     api.Request
+	queryFields []apiargs.Field
 	// usedStdin says that standard input was read, so nobody can be asked anything on it.
 	usedStdin bool
 }
@@ -63,6 +66,7 @@ func (s *session) prepareCall(cmd *cobra.Command, info version.Info, path string
 		}
 		request.Path, request.Query = apiargs.Fill(request.Path, request.Query, id)
 	}
+	request.Query = apiargs.AddTo(request.Query, read.queryFields)
 	return preparedCall{request: request, client: client}, nil
 }
 
@@ -122,16 +126,18 @@ func (s *session) readArguments(cmd *cobra.Command, arg string, f apiFlags) (arg
 	}
 	request.Method, request.Body = method, body
 	// Fields are the body, unless there is one already or the method only reads.
-	switch {
-	case hasInput || method == http.MethodGet || method == http.MethodHead:
-		request.Query = apiargs.AddTo(request.Query, fields)
-	default:
+	var queryFields []apiargs.Field
+	if hasInput || method == http.MethodGet || method == http.MethodHead {
+		queryFields = fields
+	} else {
 		request.Body = apiargs.Body(fields)
 	}
-	if err := checkPaging(f, request); err != nil {
+	whole := request
+	whole.Query = apiargs.AddTo(request.Query, queryFields)
+	if err := checkPaging(f, whole); err != nil {
 		return none, err
 	}
-	return arguments{request: request, usedStdin: in.used}, nil
+	return arguments{request: request, queryFields: queryFields, usedStdin: in.used}, nil
 }
 
 func checkPaging(f apiFlags, request api.Request) error {

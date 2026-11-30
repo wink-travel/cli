@@ -154,3 +154,9 @@ func TestAdviceOverridesAnotherWinkEnv(t *testing.T) {
 	got = authRun(ctxb, false, plus(env, "WINK_ENV", "staging"), "status", "--profile", "ci", "--env", "prod")
 	advised(t, "--env", got, 3, `run "wink auth login --profile ci --env prod"`)
 }
+
+func TestAdviceWhenNobodyIsSignedIn(t *testing.T) {
+	env := authEnv(t, "http://127.0.0.1:1", "")
+	got := statusOf(plus(env, "WINK_ENV", "staging"), "--all")
+	advised(t, "status all", got, 3, "no profile is signed in", `run "wink auth login --profile default --env prod"`)
+}

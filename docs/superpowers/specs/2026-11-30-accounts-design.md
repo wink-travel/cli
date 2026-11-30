@@ -1,6 +1,6 @@
 # Accounts (#10): design
 
-Status: draft 2026-11-30. Issue: https://github.com/wink-travel/cli/issues/10
+Status: approved 2026-11-30. Issue: https://github.com/wink-travel/cli/issues/10
 
 ## Intent
 Almost every operation runs inside an account (a "managing entity": hotel, chain, agency, creator and so on), named by a path segment: `/api/managing-entity/{managingEntityIdentifier}/...`. A token names no account. A person or agent chooses one once per profile, can override it per command, and every later command fills it in.

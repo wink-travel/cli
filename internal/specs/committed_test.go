@@ -26,8 +26,9 @@ func TestCommittedSpecs(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, e := range entries {
-		name := strings.TrimSuffix(e.Name(), ".json")
-		if !slices.Contains(systemFiles, e.Name()) && e.Name() != sourceName && !slices.Contains(Groups, name) {
+		group, isSpec := strings.CutSuffix(e.Name(), ".json")
+		expected := e.Name() == sourceName || isSpec && slices.Contains(Groups, group) || slices.Contains(systemFiles, e.Name())
+		if !expected || !e.Type().IsRegular() {
 			t.Errorf("specs/ holds %s", e.Name())
 		}
 	}

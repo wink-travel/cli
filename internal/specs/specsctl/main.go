@@ -53,11 +53,8 @@ func run(ctx context.Context, args []string, _ func(string) string, out, errOut 
 }
 
 func fetch(ctx context.Context, dir, base, summaryFile string, out, errOut io.Writer) error {
-	// A summary from an earlier run must not pass for this one's.
-	if summaryFile != "" {
-		if err := os.Remove(summaryFile); err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return err
-		}
+	if err := clearSummary(summaryFile); err != nil {
+		return err
 	}
 	source, was, err := specs.Load(dir)
 	if err != nil {
@@ -69,9 +66,9 @@ func fetch(ctx context.Context, dir, base, summaryFile string, out, errOut io.Wr
 	if err != nil {
 		return err
 	}
-	changed, err := specs.Write(dir, base, files)
-	if err != nil {
-		return err
+	changed, written := specs.Write(dir, base, files)
+	if written != nil && !changed {
+		return written
 	}
 	version := files[0].Spec.Version
 	if !changed {
@@ -83,9 +80,28 @@ func fetch(ctx context.Context, dir, base, summaryFile string, out, errOut io.Wr
 		now[f.Group] = f.Spec
 	}
 	text := specs.Summary(source.Version, version, specs.Compare(was, now))
-	// Shown first: the specs are replaced by now, and another run would not make it again.
-	if _, err := io.WriteString(out, text); err != nil || summaryFile == "" {
+	return errors.Join(written, tell(out, summaryFile, text))
+}
+
+// clearSummary removes the summary of an earlier run, which must not pass for this one's. Only a
+// regular file is removed: a directory or a device was never a summary.
+func clearSummary(path string) error {
+	info, err := os.Lstat(path)
+	if path == "" || errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil || !info.Mode().IsRegular() {
 		return err
 	}
-	return os.WriteFile(summaryFile, []byte(text), 0o644) //nolint:gosec // Public text.
+	return os.Remove(path)
+}
+
+// tell shows the summary and writes its file, each whether or not the other worked: the specs are
+// replaced by now, and another run would not make it again.
+func tell(out io.Writer, summaryFile, text string) error {
+	_, printed := io.WriteString(out, text)
+	if summaryFile == "" {
+		return printed
+	}
+	return errors.Join(printed, os.WriteFile(summaryFile, []byte(text), 0o644)) //nolint:gosec // Public text.
 }

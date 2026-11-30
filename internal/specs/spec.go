@@ -65,11 +65,11 @@ func Read(body []byte) (Spec, error) {
 	}
 	// An operationId is unique across paths and webhooks.
 	seen := map[string]bool{}
-	operations, err := operationsOf(doc.Paths, seen)
+	operations, err := operationsOf(doc.Paths, seen, true)
 	if err != nil {
 		return Spec{}, err
 	}
-	events, err := operationsOf(doc.Webhooks, seen)
+	events, err := operationsOf(doc.Webhooks, seen, false)
 	if err != nil {
 		return Spec{}, err
 	}
@@ -80,11 +80,12 @@ func Read(body []byte) (Spec, error) {
 	return Spec{Version: doc.Info.Version, Operations: operations, Events: events}, checkRefs(whole, whole, asKeywords)
 }
 
-func operationsOf(paths items, seen map[string]bool) ([]Operation, error) {
+// operationsOf reads paths or events. extensions says that names starting with "x-" are extensions,
+// as they are under paths; an event may be called anything.
+func operationsOf(paths items, seen map[string]bool, extensions bool) ([]Operation, error) {
 	var found []Operation
 	for path, raw := range paths {
-		// An extension, such as "x-owner", is not a path.
-		if strings.HasPrefix(path, "x-") {
+		if extensions && strings.HasPrefix(path, "x-") {
 			continue
 		}
 		var item map[string]json.RawMessage

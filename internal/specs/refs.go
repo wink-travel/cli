@@ -13,8 +13,8 @@ var literals = []string{"const", "default", "enum", "example"}
 
 // Members whose own members are names chosen by the author, so none of them is a keyword.
 var nameMaps = []string{
-	"$defs", "callbacks", "content", "definitions", "encoding", "headers", "links", "parameters", "pathItems",
-	"paths", "patternProperties", "properties", "requestBodies", "responses", "schemas", "securitySchemes",
+	"$defs", "callbacks", "content", "definitions", "dependentSchemas", "encoding", "headers", "parameters",
+	"pathItems", "patternProperties", "properties", "requestBodies", "responses", "schemas", "securitySchemes",
 	"variables", "webhooks",
 }
 
@@ -24,15 +24,23 @@ type reading int
 const (
 	asKeywords reading = iota // an object of the specification
 	asNames                   // a map of names to such objects
-	asExamples                // a map of names to Example Objects, whose "value" is sample data
-	asExample                 // an Example Object
+	asPaths                   // the same for paths, which may also hold extensions
+	asExamples                // a map of names to Example Objects
+	asExample                 // an Example Object, whose "value" is sample data
+	asLinks                   // a map of names to Link Objects
+	asLink                    // a Link Object, whose "requestBody" and "parameters" are literal values
 )
+
+// isMap reports a reading under which "$ref" would be a name rather than a reference.
+func (r reading) isMap() bool {
+	return r == asNames || r == asPaths || r == asExamples || r == asLinks
+}
 
 // checkRefs reports a $ref anywhere in node that does not resolve within root.
 func checkRefs(root, node any, as reading) error {
 	switch value := node.(type) {
 	case map[string]any:
-		if ref, ok := value["$ref"].(string); ok && as != asNames && as != asExamples && !resolves(root, ref) {
+		if ref, ok := value["$ref"].(string); ok && !as.isMap() && !resolves(root, ref) {
 			return fmt.Errorf("the reference %q does not resolve", ref)
 		}
 		for name, member := range value {
@@ -54,19 +62,31 @@ func checkRefs(root, node any, as reading) error {
 	return nil
 }
 
-// within says how to read the member of that name, or that it holds sample data only.
+// within says how to read the member of that name, or that it holds free-form values only.
 func within(as reading, name string, member any) (next reading, skip bool) {
-	switch {
-	case as == asNames:
+	switch as {
+	case asNames:
 		return asKeywords, false
-	case as == asExamples:
+	case asPaths:
+		return asKeywords, strings.HasPrefix(name, "x-")
+	case asExamples:
 		return asExample, false
-	case as == asExample && name == "value", slices.Contains(literals, name):
+	case asLinks:
+		return asLink, false
+	}
+	switch {
+	case strings.HasPrefix(name, "x-"), slices.Contains(literals, name),
+		as == asExample && name == "value",
+		as == asLink && (name == "requestBody" || name == "parameters"):
 		return asKeywords, true
 	case name == "examples":
 		// In a schema it is a list of samples, elsewhere a map of Example Objects.
 		_, list := member.([]any)
 		return asExamples, list
+	case name == "paths":
+		return asPaths, false
+	case name == "links":
+		return asLinks, false
 	case slices.Contains(nameMaps, name):
 		return asNames, false
 	}

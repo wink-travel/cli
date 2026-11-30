@@ -22,6 +22,9 @@ var systemFiles = []string{".DS_Store", "Thumbs.db", "desktop.ini"}
 // rename is replaced by a test of what happens when the file system refuses.
 var rename = os.Rename
 
+// removeAll likewise.
+var removeAll = os.RemoveAll
+
 // Source records where a committed copy came from. It holds no time of fetching, so that fetching
 // the same specs again changes nothing.
 type Source struct {
@@ -92,7 +95,7 @@ func Write(dir, base string, files []File) (bool, error) {
 	if upToDate(dir, entries, source) {
 		return false, nil
 	}
-	return true, replace(dir, source, files)
+	return replace(dir, source, files)
 }
 
 // replaceable lists dir, and refuses one that holds anything but a copy of specs: it is removed as a
@@ -133,41 +136,43 @@ func upToDate(dir string, names []string, wanted Source) bool {
 	return err == nil
 }
 
-// replace builds the new copy beside dir and swaps the two.
-func replace(dir string, source Source, files []File) (err error) {
+// replace builds the new copy beside dir and swaps the two. It reports whether the new copy is in
+// place, which it may be although clearing up afterwards failed.
+func replace(dir string, source Source, files []File) (swapped bool, err error) {
 	parent := filepath.Dir(filepath.Clean(dir))
 	if err := os.MkdirAll(parent, 0o755); err != nil { //nolint:gosec // A directory of the repository.
-		return err
+		return false, err
 	}
 	work, err := os.MkdirTemp(parent, ".specs-*")
 	if err != nil {
-		return err
+		return false, err
 	}
 	// The directory is kept when it holds the only copy of what was there before.
 	keep := false
 	defer func() {
 		if !keep {
-			err = errors.Join(err, os.RemoveAll(work))
+			err = errors.Join(err, removeAll(work))
 		}
 	}()
 	next := filepath.Join(work, "next")
 	if err := fill(next, source, files); err != nil {
-		return err
+		return false, err
 	}
 	old := filepath.Join(work, "old")
 	if err := rename(dir, old); errors.Is(err, fs.ErrNotExist) {
-		return rename(next, dir)
+		err := rename(next, dir)
+		return err == nil, err
 	} else if err != nil {
-		return err
+		return false, err
 	}
 	if err := rename(next, dir); err != nil {
 		if back := rename(old, dir); back != nil {
 			keep = true
-			return fmt.Errorf("%w; the previous copy could not be put back and is in %s: %w", err, old, back)
+			return false, fmt.Errorf("%w; the previous copy could not be put back and is in %s: %w", err, old, back)
 		}
-		return err
+		return false, err
 	}
-	return nil
+	return true, nil
 }
 
 func fill(dir string, source Source, files []File) error {

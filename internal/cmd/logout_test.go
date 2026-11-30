@@ -68,6 +68,13 @@ func replying(code int) http.HandlerFunc {
 	return func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(code) }
 }
 
+func writeConfig(t *testing.T, env map[string]string, content string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(env["WINK_CONFIG_DIR"], "config.yaml"), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // authEnv is a configuration holding profiles, whose hosts are server, with an empty keychain of its
 // own.
 func authEnv(t *testing.T, server, profiles string) map[string]string {

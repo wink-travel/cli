@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/wink-travel/cli/internal/account"
+	"github.com/wink-travel/cli/internal/api"
 	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/config"
 	"github.com/wink-travel/cli/internal/output"
@@ -36,29 +38,46 @@ func (a accountCommands) selectionOf(cmd *cobra.Command) (selection, error) {
 	return selection{name, before}, err
 }
 
-func (a accountCommands) selectAccount(cmd *cobra.Command, args []string) error {
+// request is a "select" that may go ahead: what was given, where it goes and how to ask.
+type request struct {
+	value  string
+	chosen selection
+	client *api.Client
+}
+
+// prepare refuses, before anything is sent, what would store something other than what was asked.
+func (a accountCommands) prepare(cmd *cobra.Command, args []string) (request, error) {
+	var r request
 	if err := refuseFlags(cmd, "account"); err != nil {
-		return err
+		return r, err
 	}
-	var value string
+	var err error
 	if len(args) == 1 {
-		var err error
-		if value, err = named(cmd, args[0]); err != nil {
-			return err
+		if r.value, err = named(cmd, args[0]); err != nil {
+			return r, err
 		}
 	}
-	chosen, err := a.selectionOf(cmd)
-	if err != nil {
-		return err
+	if r.chosen, err = a.selectionOf(cmd); err != nil {
+		return r, err
 	}
 	client, settings, err := a.session.platform(cmd, a.info)
 	if err != nil {
+		return r, err
+	}
+	r.client = client
+	if own := environmentOf(r.chosen.before); settings.Env != own {
+		return r, clierr.Usagef("--env or WINK_ENV is %s but profile %q is for %s: leave it out, or choose another profile",
+			settings.Env, r.chosen.name, own)
+	}
+	return r, nil
+}
+
+func (a accountCommands) selectAccount(cmd *cobra.Command, args []string) error {
+	r, err := a.prepare(cmd, args)
+	if err != nil {
 		return err
 	}
-	if own := environmentOf(chosen.before); settings.Env != own {
-		return clierr.Usagef("--env or WINK_ENV is %s but profile %q is for %s: leave it out, or choose another profile",
-			settings.Env, chosen.name, own)
-	}
+	value, chosen, client := r.value, r.chosen, r.client
 	choose := a.session.chooser(cmd)
 	if value == "" && choose == nil {
 		return clierr.Usagef("say which account: wink account select <id, uniqueId or name>")
@@ -77,10 +96,19 @@ func (a accountCommands) selectAccount(cmd *cobra.Command, args []string) error 
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+	// Shown only once it is stored, but made before: a bad --jq or --columns must change nothing.
+	shown, err := a.show(cmd, selectedAccount{found, chosen.name})
+	if err != nil {
+		return err
+	}
 	if err := a.store(chosen, id); err != nil {
 		return err
 	}
-	return a.selected(cmd, selectedAccount{found, chosen.name})
+	if strings.TrimSpace(a.session.streams.Getenv("WINK_ACCOUNT")) != "" {
+		say(cmd, "Warning: WINK_ACCOUNT is set, which takes precedence over the selected account.")
+	}
+	_, err = cmd.OutOrStdout().Write(shown)
+	return err
 }
 
 // identify turns what was given, or else the person's choice among all accounts, into an id.
@@ -128,12 +156,14 @@ func (a accountCommands) store(chosen selection, id string) error {
 	return err
 }
 
-func (a accountCommands) selected(cmd *cobra.Command, result selectedAccount) error {
-	if strings.TrimSpace(a.session.streams.Getenv("WINK_ACCOUNT")) != "" {
-		say(cmd, "Warning: WINK_ACCOUNT is set, which takes precedence over the selected account.")
-	}
-	return a.session.render(cmd, output.Result{
+// show renders the result of "select" as the flags ask, without writing it yet.
+func (a accountCommands) show(cmd *cobra.Command, result selectedAccount) ([]byte, error) {
+	var shown bytes.Buffer
+	streams := a.session.streams
+	streams.Out = &shown
+	err := output.Render(streams, a.session.options(cmd), output.Result{
 		Data: result,
 		Line: fmt.Sprintf("Selected %s (%s) in profile %s.", result.Name, result.ID, result.Profile),
 	})
+	return shown.Bytes(), err
 }

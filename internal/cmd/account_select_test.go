@@ -86,6 +86,25 @@ func TestSelectChangesNothingWhenRefused(t *testing.T) {
 	}
 }
 
+// A script takes a failure to mean that nothing changed, also when only the output could not be made.
+func TestSelectChangesNothingWhenItsResultCannotBeShown(t *testing.T) {
+	a := newAccounts(t)
+	env := a.loggedIn(t, "    account: "+hotelID+"\n")
+	before := configText(t, env)
+	for _, flags := range [][]string{
+		{"--columns", "bogus"}, {"--jq", ".["}, {"--template", "{{"}, {"--jq", ".id.deeper"}, {"--template", "{{.nope.deeper}}"},
+	} {
+		got := invokeWith(false, env, append([]string{"account", "select", "fake-agency"}, flags...)...)
+		if got.code == 0 || got.stdout != "" || configText(t, env) != before {
+			t.Errorf("%v: %+v, %q", flags, got, configText(t, env))
+		}
+	}
+	got := wink(t, env, "account", "select", "fake-agency", "--jq", ".id")
+	if strings.Trim(got.stdout, "\"\n") != agencyID {
+		t.Errorf("%+v", got)
+	}
+}
+
 func TestSelectRefusesBeforeAskingTheServer(t *testing.T) {
 	a := newAccounts(t)
 	env := a.loggedIn(t, "")

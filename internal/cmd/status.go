@@ -197,15 +197,18 @@ func (r *statusRun) verdict(rows []authStatus, failures []error) error {
 }
 
 // nobody is the failure of "status --all" with no profile signed in. It advises a login of the
-// active profile.
+// active profile, or of the default one when active_profile names none.
 func (r *statusRun) nobody() error {
-	settings, err := r.ownSettings(r.file.ActiveName())
-	advice := `run "wink auth login"`
-	// An active_profile that names no profile has none to advise about.
-	if err == nil {
-		advice = r.advice(settings).login()
+	name := r.file.ActiveName()
+	if _, ok := r.file.Get(name); !ok {
+		name = config.DefaultProfile
 	}
-	return &clierr.Error{Code: clierr.AuthRequired, Title: "Not logged in", Detail: "no profile is signed in: " + advice}
+	settings, err := r.ownSettings(name)
+	if err != nil {
+		return err
+	}
+	return &clierr.Error{Code: clierr.AuthRequired, Title: "Not logged in",
+		Detail: "no profile is signed in: " + r.advice(settings).login()}
 }
 
 // advice is the advice about one profile. Of --all each has to be named.

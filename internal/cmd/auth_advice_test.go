@@ -160,3 +160,9 @@ func TestAdviceWhenNobodyIsSignedIn(t *testing.T) {
 	got := statusOf(plus(env, "WINK_ENV", "staging"), "--all")
 	advised(t, "status all", got, 3, "no profile is signed in", `run "wink auth login --profile default --env prod"`)
 }
+
+// An active_profile that names no profile would fail the login too, so the default is named.
+func TestAdviceWithABrokenActiveProfile(t *testing.T) {
+	env := authEnv(t, "http://127.0.0.1:1", "active_profile: gone\n")
+	advised(t, "status all", statusOf(env, "--all"), 3, `run "wink auth login --profile default"`)
+}

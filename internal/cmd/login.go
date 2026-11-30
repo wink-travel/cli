@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"runtime"
 	"time"
@@ -113,15 +112,9 @@ func (l *loginRun) prepare(ctx context.Context) error {
 }
 
 func (l *loginRun) client(tokens api.TokenSource) *api.Client {
-	flags := l.cmd.Flags()
-	timeout, _ := flags.GetDuration("timeout")
-	var debug io.Writer
-	if on, _ := flags.GetBool("debug"); on {
-		debug = l.cmd.ErrOrStderr()
-	}
-	return api.New(api.Options{
-		Hosts: l.plan.settings.Hosts, Version: l.info.Version, Tokens: tokens, Timeout: timeout, Debug: debug,
-	})
+	options := apiOptions(l.cmd, l.info, l.plan.settings.Hosts)
+	options.Tokens = tokens
+	return api.New(options)
 }
 
 func (l *loginRun) scopes() ([]string, error) {

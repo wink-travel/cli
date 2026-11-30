@@ -211,11 +211,11 @@ make lint       # golangci-lint
 make vuln       # govulncheck
 make ci         # everything a change must pass
 make snapshot   # cross-compiled archives in dist/
-make specs      # (planned) refresh vendored OpenAPI specs from wink-travel/docs
+make specs      # refresh the vendored OpenAPI specs in specs/
 make generate   # (planned) regenerate resource commands from the specs
 ```
 
-The OpenAPI specs are vendored from [wink-travel/docs](https://github.com/wink-travel/docs/tree/master/schemas). That repo publishes them only after a successful deploy, so generated commands always match what production serves.
+The OpenAPI specs in `specs/` are copies of the [downloads on wink.travel](https://wink.travel/api/overview/#downloads), kept byte for byte, one file for each REST group. The partner API is gRPC and is left out. `specs/SOURCE.json` records their version and a checksum of each. `make specs` fetches them again, writes nothing unless all of them pass its checks and something changed, and lists the operations that were added, removed, renamed or moved.
 
 ## Contributing and security
 

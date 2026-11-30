@@ -1,0 +1,19 @@
+{
+  "base": "https://wink.travel/api/downloads",
+  "version": "39.3.0",
+  "lastModified": "2026-11-27T16:32:03Z",
+  "files": {
+    "booking-engine": "cd16cce83895e50ca2b9fde100bbbeb62e34158bfbcb7a022faf2ddf894649b9",
+    "channel-manager": "18c9024d3e31dd2f272891be5bae14ee8b1d02dcc1c15f0745029bb3592a0e12",
+    "extranet": "3e29063c5cbeb7e6eb43c20dd28d022a6ea9edc2a439479c7a65a33212173266",
+    "link-manager": "bf0e014b9c5b0c51319c5d1e931c1cc20fe15fc7fd73e7ec018b319ed8e8761c",
+    "payment": "5c09dc38accb7dcd4461f0199d6a87a48d6761ab2788bdf9900b11706cad80fb",
+    "reference": "1b861525c626812e9b69cb46771ccea688e7098dff8178e482927701e5e2f51a",
+    "settings": "72efb36c9cbbbd42637e433cbe37a11bf7089236f6ad8f43ee90c91cde2f8bec",
+    "social": "f6fc0b0461ebc19681ff056e0497c04dae70b04dfbee43bc9feb1ac18a5f26a3",
+    "studio": "320be09f362ea13304439c036ed4f67fbca1771a51fe593dc711c40a977a861c",
+    "travel-agent": "5d3290c9afccbeecdb98f013271b90153b3e655dc48b1e780d6196725c411b16",
+    "user": "5f2026112b29db229af69fbd40be2b895a706bd96cb478c99674691455b27d38",
+    "webhooks": "e412e937f279c282be2043327dc53bb1c2d0ae708857814ac6ec3de4f29d9d26"
+  }
+}

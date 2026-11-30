@@ -19,6 +19,8 @@ make ci
 
 Commits must be signed, review threads must be resolved, and pull requests are squash-merged.
 
+Never edit `specs/` by hand: `make specs` writes it, and a test refuses a file that no longer matches its checksum.
+
 ## Continuous integration
 
 Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer either creates a plan branch for your branch or runs `make ci` locally.

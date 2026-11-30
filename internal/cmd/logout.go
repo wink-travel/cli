@@ -34,7 +34,7 @@ type logoutResult struct {
 	// Revoked says that the sign-in server confirmed the end of every token there was.
 	Revoked bool   `json:"revoked"`
 	Error   string `json:"error,omitempty"`
-	// unconfirmed says that the login was removed and it could not be seen whether there is another.
+	// unconfirmed says that it could not be seen whether there is a newer login.
 	unconfirmed bool
 }
 

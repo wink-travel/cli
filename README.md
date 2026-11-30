@@ -86,11 +86,20 @@ Where a login is kept:
 - Do not share a config directory between machines or containers: the key stays where it was made.
 - Deleting a profile deletes its login.
 
-Planned:
+Checking the login, using it elsewhere and signing out:
 
-- `wink auth status` shows who you are signed in as.
-- `wink auth token` prints the current access token so you can pass it to other tools.
-- `wink auth logout` signs you out.
+```bash
+wink auth status                # who you are, and whether the platform accepts the login
+wink auth status --all          # every profile
+curl -H "Authorization: Bearer $(wink auth token)" https://api.wink.travel/api/profile
+wink auth logout                # or --profile <name>, or --all
+```
+
+- `status` calls the platform and reports a `state`: `ok`, `rejected` (log in again), `unchecked` (it could not tell) or `signed_out`. A rejected or missing login exits 3; with `--all`, a profile that is not signed in is only listed, and exits 3 when no profile is signed in. Other failures, such as an outage, keep their own exit code, so a script does not log in again because the network was down.
+- `token` prints the access token and nothing else, refreshing it first when needed. It refuses to print to a terminal unless you pass `--force`. Anyone who has the token can act as you until it expires.
+- `logout` deletes the stored login and asks the sign-in server to revoke the refresh token. **The platform does not support that for wink yet**, so for now signing out is local only, wink says so, and a copy of the token stays usable until it expires.
+- `logout` exits 0 once the login is removed here, whether or not the server revoked it: a script that cares reads `revoked`. It exits 1 when it could not finish: the login or its key could not be removed, or a newer login of the profile remains or could not be checked for; `error` says what. An interrupt that arrives while the token is being revoked still removes the login (`revoked` is then false), and one that stops `logout` before that, or with profiles of `--all` left to do, exits 1. A temporary file or an old keychain entry that could not be cleared away is only warned about, so read the warnings.
+- `logout --all` signs out every profile without asking.
 
 ## Accounts, profiles and environments
 

@@ -189,8 +189,8 @@ func (c *Client) prepare(ctx context.Context, r Request) (*call, error) {
 	if method == "" {
 		method = http.MethodGet
 	}
-	if !isToken(method) {
-		return nil, clierr.Usagef("invalid method %q", method)
+	if err := CheckMethod(method); err != nil {
+		return nil, err
 	}
 	header, err := headers(r, c.options.Version)
 	if err != nil {

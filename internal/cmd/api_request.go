@@ -1,0 +1,167 @@
+package cmd
+
+import (
+	"cmp"
+	"io"
+	"net/http"
+	"os"
+	"strings"
+
+	"github.com/spf13/cobra"
+
+	"github.com/wink-travel/cli/internal/account"
+	"github.com/wink-travel/cli/internal/api"
+	"github.com/wink-travel/cli/internal/apiargs"
+	"github.com/wink-travel/cli/internal/clierr"
+	"github.com/wink-travel/cli/internal/config"
+	"github.com/wink-travel/cli/internal/output"
+	"github.com/wink-travel/cli/internal/version"
+)
+
+const (
+	apiAccept = "application/json, */*;q=0.8"
+	// anyID stands in for the account while the path is checked, before the account is known.
+	anyID = "00000000-0000-0000-0000-000000000000"
+)
+
+// preparedCall is a request that has passed every check, and who sends it.
+type preparedCall struct {
+	request api.Request
+	client  *api.Client
+}
+
+// arguments are what the command line says, read and checked without sending anything.
+type arguments struct {
+	request api.Request
+	// usedStdin says that standard input was read, so nobody can be asked anything on it.
+	usedStdin bool
+}
+
+// prepareCall does everything up to sending. Only looking up an account by name sends anything, and
+// that comes after every check.
+func (s *session) prepareCall(cmd *cobra.Command, info version.Info, path string, f apiFlags) (preparedCall, error) {
+	read, err := s.readArguments(cmd, path, f)
+	if err != nil {
+		return preparedCall{}, err
+	}
+	request := read.request
+	needsAccount := apiargs.NeedsAccount(request.Path, request.Query)
+	if !needsAccount && cmd.Flags().Changed("account") {
+		return preparedCall{}, clierr.Usagef("--account has nowhere to go: write {account} in the path")
+	}
+	client, settings, err := s.platform(cmd, info)
+	if err != nil {
+		return preparedCall{}, err
+	}
+	if needsAccount {
+		asking := *s
+		asking.streams.InTTY = s.streams.InTTY && !read.usedStdin
+		id, err := asking.placeholderID(cmd, client, settings, request.Header)
+		if err != nil {
+			return preparedCall{}, err
+		}
+		request.Path, request.Query = apiargs.Fill(request.Path, request.Query, id)
+	}
+	return preparedCall{request: request, client: client}, nil
+}
+
+// placeholderID is the account that placeholders stand for. With the caller's own credential it has
+// to be an id: a name would be looked up as somebody else than the request is sent as.
+func (s *session) placeholderID(cmd *cobra.Command, client account.Doer, settings config.Settings, header http.Header) (string, error) {
+	if header.Get("Authorization") != "" && settings.Account != "" && !account.IsID(settings.Account) {
+		return "", clierr.Usagef("with your own Authorization header, give the account by id")
+	}
+	return s.accountID(cmd, client, settings)
+}
+
+// stdin reads standard input, once.
+type stdin struct {
+	from io.Reader
+	used bool
+}
+
+func (in *stdin) read(name string) ([]byte, error) {
+	if name != "-" {
+		return os.ReadFile(name) //nolint:gosec // The person names the file to send.
+	}
+	switch {
+	case in.used:
+		return nil, clierr.Usagef("standard input can be read only once")
+	case in.from == nil:
+		return nil, clierr.Usagef("there is no standard input to read")
+	}
+	in.used = true
+	return io.ReadAll(in.from)
+}
+
+func (s *session) readArguments(cmd *cobra.Command, arg string, f apiFlags) (arguments, error) {
+	var none arguments
+	if err := output.Check(s.options(cmd)); err != nil {
+		return none, err
+	}
+	in := &stdin{from: s.streams.In}
+	fields, err := apiargs.ParseFields(f.raw, f.typed, in.read)
+	if err != nil {
+		return none, err
+	}
+	hasInput := cmd.Flags().Changed("input")
+	var body []byte
+	if hasInput {
+		if body, err = in.read(f.input); err != nil {
+			return none, clierr.Usagef("--input: %v", err)
+		}
+	}
+	method, err := methodOf(cmd, f, hasInput || len(fields) > 0)
+	if err != nil {
+		return none, err
+	}
+	request, err := target(cmd, arg, f)
+	if err != nil {
+		return none, err
+	}
+	request.Method, request.Body = method, body
+	// Fields are the body, unless there is one already or the method only reads.
+	switch {
+	case hasInput || method == http.MethodGet || method == http.MethodHead:
+		request.Query = apiargs.AddTo(request.Query, fields)
+	default:
+		request.Body = apiargs.Body(fields)
+	}
+	return arguments{request: request, usedStdin: in.used}, nil
+}
+
+func methodOf(cmd *cobra.Command, f apiFlags, sends bool) (string, error) {
+	if !cmd.Flags().Changed("method") {
+		if sends {
+			return http.MethodPost, nil
+		}
+		return http.MethodGet, nil
+	}
+	// The retry rules go by the exact name.
+	method := strings.ToUpper(f.method)
+	return method, api.CheckMethod(method)
+}
+
+// target is where the request goes: path, query, headers and server.
+func target(cmd *cobra.Command, arg string, f apiFlags) (api.Request, error) {
+	var none api.Request
+	path, query, err := apiargs.SplitPath(arg)
+	if err != nil {
+		return none, err
+	}
+	filled, _ := apiargs.Fill(path, nil, anyID)
+	if err := api.CheckPath(filled); err != nil {
+		return none, err
+	}
+	header, err := apiargs.ParseHeaders(f.headers)
+	if err != nil {
+		return none, err
+	}
+	header.Set("Accept", cmp.Or(header.Get("Accept"), apiAccept))
+	hosts := map[string]api.Host{"api": api.APIHost, "integrations": api.IntegrationsHost}
+	host, known := hosts[f.host]
+	if cmd.Flags().Changed("host") && !known {
+		return none, clierr.Usagef("--host must be api or integrations")
+	}
+	return api.Request{Path: path, Query: query, Header: header, Host: host}, nil
+}

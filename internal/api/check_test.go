@@ -18,6 +18,17 @@ func TestCheckPath(t *testing.T) {
 	}
 }
 
+func TestCheckMethod(t *testing.T) {
+	if err := CheckMethod("PATCH"); err != nil {
+		t.Error(err)
+	}
+	for _, bad := range []string{"", "NO METHOD"} {
+		if clierr.CodeOf(CheckMethod(bad)) != clierr.Usage {
+			t.Errorf("%q", bad)
+		}
+	}
+}
+
 func TestCheckHeaders(t *testing.T) {
 	if err := CheckHeaders(http.Header{"X-A": {"1"}}); err != nil {
 		t.Error(err)

@@ -1,6 +1,6 @@
 # Command generator (#13): design
 
-Status: draft, 2026-11-30. Issue: https://github.com/wink-travel/cli/issues/13
+Status: awaiting approval, 2026-11-30. Issue: https://github.com/wink-travel/cli/issues/13
 
 ## Intent
 A person or an agent calls a platform operation by name, such as `wink webhooks webhook list`, without knowing its path. The commands are generated from the vendored specs, so they follow what is deployed instead of drifting from it.
@@ -28,28 +28,30 @@ Command names:
 `wink <group> <resource> <verb>`. The rules, in order:
 1. group: the spec file's name.
 2. resource: the operation's tag in kebab case, without leading words that repeat the group, its last word singular (`analytics` and `settings` stay). (Our call) A resource equal to its group is left out: `wink channel-manager ping`, not `wink channel-manager channel-manager ping`.
-3. verb: the operationId without a `_N` suffix and without `-as-<group>`; the resource, or the longest ending of it, is taken out after the first word (so `load-event` of resource `webhook-event` becomes `load`).
+3. verb: the operationId without a `_N` suffix and without `-as-<group>`. The resource, or an ending of it, is taken out when it directly follows the first word (so `load-event` of resource `webhook-event` becomes `load`); a resource of two or more words also when it comes later (`create-draft-guest-room` becomes `create-draft`). Words are never taken from anywhere else, so a name may be long but does not lose its meaning (`social post show-managed-social-post`).
 4. `load` becomes `show`.
 5. `show` becomes `list` when the words taken out were plural: `show-webhooks` is `list`, `show-bookings-by-state` is `list-by-state`.
 
-Overrides are a hand-written file keyed by group and operationId, giving a resource, a verb or both. Generation fails, naming the operations, when two commands get one name, when a name clashes with a built-in command or global flag, or when an override names an operation that is gone. Nothing is renamed silently.
+Overrides are a hand-written file. Each names an operation by group and operationId, records its method and path, and gives a resource, a verb or both. Generation fails, naming the operations, when two commands get one name, when a name clashes with a built-in command or global flag, or when an override's operation is gone or has another method or path (a `_N` suffix can move between operations). Nothing is renamed silently.
 
 On today's specs the rules leave three clashes. (Our call) They are named:
 | Operation | Command |
 |---|---|
 | `DELETE /api/shopping-cart/{shoppingCartIdentifier}` | `booking-engine shopping-cart delete` |
 | `DELETE /api/shopping-cart` (all of the user's carts) | `booking-engine shopping-cart delete-all` |
-| `GET …/extranet/booking/list` | `extranet booking list-hotel` |
-| `POST …/extranet/booking/grid` | `extranet booking search-hotel` |
+| `GET …/extranet/booking/list` | `extranet booking list-hotel-bookings` |
+| `POST …/extranet/booking/grid` | `extranet booking search-hotel-bookings` |
 | `GET /api/managing-entity/name` | `settings managing-entity is-name-unique` |
 | `POST /api/managing-entity-name-check` | `settings managing-entity verify-name` |
 
-(Our call) Also overridden: names left broken by a word taken from their middle, such as `social post show-managed-social`. The full list is in the plan.
+(Our call) Only clashes are overridden. Awkward but truthful names stay, such as `webhooks webhook show-events`.
 
 ## Arguments
 - `managingEntityIdentifier` is filled from the account in force (`--account`, `WINK_ACCOUNT`, profile; names are looked up as in `wink api`). With none, exit 2. `--account` on a command without it is exit 2.
 - (Our call) The last other parameter of the path is the positional argument, also when words follow it: `wink webhooks webhook rotate-secret <id>`. The issue says "trailing"; this reads better.
 - Parameters before it are required flags, in kebab case without `-identifier` or `-id` (`--room-type`). Other accounts, such as `affiliateManagingEntityIdentifier`, are ordinary parameters.
+- (Our call) Three operations never take the account in force, because doing so could act on an account nobody named: `settings managing-entity remove` (deletes the account) and `settings manager accept-invite` and `reject-invite` (the account is the one that invited you). Their account id is the positional argument, as an id.
+- Generation fails for a `{managingEntityIdentifier}` under a path prefix it does not know (today `/api/managing-entity/`, `/api/public/`, `/api/cal/property/` and `/api/manager/invite/`), so that a new meaning is looked at.
 - A value is sent as one escaped path segment. Empty, `.`, `..` or holding a slash is exit 2.
 
 ## What works before #14

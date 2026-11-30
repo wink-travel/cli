@@ -10,6 +10,8 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/wink-travel/cli/internal/specs"
 )
@@ -91,10 +93,17 @@ func clearSummary(path string) error {
 	if path == "" || errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
-	if err != nil || !info.Mode().IsRegular() {
+	if err != nil || !removable(path, info) {
 		return err
 	}
 	return os.Remove(path)
+}
+
+// removable reports a path that may hold an old summary: a regular file, and not one of the system's
+// names under /dev, which lead to whatever the output was redirected to.
+func removable(path string, info fs.FileInfo) bool {
+	absolute, err := filepath.Abs(path)
+	return err == nil && info.Mode().IsRegular() && !strings.HasPrefix(filepath.ToSlash(absolute), "/dev/")
 }
 
 // tell shows the summary and writes its file, each whether or not the other worked: the specs are

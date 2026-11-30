@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -24,6 +25,22 @@ func TestRunWritesTheSummaryFileWhenItCannotPrint(t *testing.T) {
 	text, err := os.ReadFile(summary) //nolint:gosec // The test made it.
 	if code != 1 || err != nil || !strings.Contains(string(text), "x-1.0.0") || !strings.Contains(errOut.String(), "disk full") {
 		t.Errorf("%d %v %q %s", code, err, text, errOut.String())
+	}
+}
+
+type regular struct{ fs.FileInfo }
+
+func (regular) Mode() fs.FileMode { return 0 }
+
+// "/dev/stdout" looks like a regular file when output is redirected to one, and is not a summary.
+func TestRemovableLeavesDevicesAlone(t *testing.T) {
+	for path, want := range map[string]bool{
+		"/dev/stdout": false, "/dev/stderr": false, "/dev/fd/1": false, "/tmp/../dev/stdout": false,
+		"/tmp/summary.md": true, "summary.md": true, "/devices/summary.md": true,
+	} {
+		if got := removable(path, regular{}); got != want {
+			t.Errorf("%s: %v", path, got)
+		}
 	}
 }
 

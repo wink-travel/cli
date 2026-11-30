@@ -44,6 +44,6 @@ func newAuthCommand(info version.Info, s *session) *cobra.Command {
 	flags.BoolVar(&options.noBrowser, "no-browser", false, "do not open a browser")
 	flags.BoolVar(&options.insecureStorage, "insecure-storage", false, "keep the login in an unencrypted file")
 	flags.BoolVar(&options.allowCustomHosts, "allow-custom-hosts", false, "send a Wink login to hosts that are not Wink's own")
-	group.AddCommand(login, newLogoutCommand(info, s), newTokenCommand(info, s))
+	group.AddCommand(login, newStatusCommand(info, s), newTokenCommand(info, s), newLogoutCommand(info, s))
 	return group
 }

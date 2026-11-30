@@ -21,6 +21,8 @@ func silenceStandardLog() { log.SetOutput(io.Discard) }
 func main() {
 	silenceStandardLog()
 	streams := output.IO{
+		In:     os.Stdin,
+		InTTY:  term.IsTerminal(int(os.Stdin.Fd())),
 		Out:    os.Stdout,
 		Err:    os.Stderr,
 		TTY:    term.IsTerminal(int(os.Stdout.Fd())),

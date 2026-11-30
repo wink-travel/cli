@@ -6,7 +6,9 @@ import (
 	"testing"
 )
 
-func spec(version string, operations ...Operation) Spec { return Spec{version, operations} }
+func spec(version string, operations ...Operation) Spec {
+	return Spec{Version: version, Operations: operations}
+}
 
 func TestCompare(t *testing.T) {
 	kept, gone := Operation{"GET", "/kept", "kept"}, Operation{"GET", "/gone", "gone"}

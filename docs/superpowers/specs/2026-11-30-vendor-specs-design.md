@@ -12,7 +12,7 @@ Anti-goals: a half-updated or mixed-version copy; a pull request, or a diff, whe
 ## Constraints
 - Source: the public downloads at `https://wink.travel/api/downloads/<name>.json`, listed on https://wink.travel/api/overview/#downloads. No access to the private `docs` repository is needed. (This replaces the issue's "from `wink-travel/docs` at a given ref".)
 - Only the latest version is served; there is no ref to ask for. Every file has the same `info.version`.
-- 12 groups: `booking-engine`, `channel-manager`, `extranet`, `link-manager`, `payment`, `reference`, `settings`, `social`, `studio`, `travel-agent`, `user`, `webhooks`. About 14 MB; 562 operations at version 39.3.0.
+- `webhooks.json` also describes 70 events the platform sends, under `webhooks`. 12 groups: `booking-engine`, `channel-manager`, `extranet`, `link-manager`, `payment`, `reference`, `settings`, `social`, `studio`, `travel-agent`, `user`, `webhooks`. About 14 MB; 562 operations at version 39.3.0.
 - Builds run on Bamboo only, on a shared agent. No GitHub Actions. (This replaces the issue's "scheduled GitHub Action".)
 - `master` takes pull requests only, squash-merged, with signed commits.
 - Tests never contact wink.travel or GitHub.
@@ -23,7 +23,7 @@ Anti-goals: a half-updated or mixed-version copy; a pull request, or a diff, whe
 
 ## `make specs`
 - Downloads the 12 files over HTTPS. The base address can be overridden for tests.
-- (Our call) Each must be: JSON; `openapi` starting `3.`; an `info.version`; `paths`; an `operationId` on every operation, unique within the file; every `$ref` resolving within the file. All must carry the same `info.version`. This is what "validated" means here; #13 chooses a full parser if it needs one.
+- (Our call) Each must be: JSON; `openapi` starting `3.`; an `info.version`; `paths`; an `operationId` on every operation of `paths` and of `webhooks`, unique within the file; a version, paths and ids that a summary can quote safely (no backtick or control character); every `$ref` resolving within the file. All must carry the same `info.version`. This is what "validated" means here; #13 chooses a full parser if it needs one.
 - All or nothing: any failure writes nothing and exits non-zero, naming the file and why.
 - Files are written to `specs/<name>.json` exactly as served.
 - `specs/SOURCE.json` records the base address, `info.version`, the latest `Last-Modified` served, and a SHA-256 per file. It holds no fetch time. (Our call) If every checksum matches what is committed, nothing is written at all.
@@ -34,7 +34,7 @@ Anti-goals: a half-updated or mixed-version copy; a pull request, or a diff, whe
 
 ## What changed
 The tool writes a summary comparing the committed copy with the new one, per group:
-- added and removed operations, by method and path;
+- added and removed operations, by method and path; webhooks are compared the same way, by event name;
 - renamed: same method and path, new `operationId`;
 - moved: same `operationId`, new method or path.
 It names the old and new version, and says so when no operation changed (descriptions and examples still may have). A version older than the committed one is allowed and pointed out.

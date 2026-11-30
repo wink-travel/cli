@@ -17,6 +17,8 @@ import (
 
 const sourceName = "SOURCE.json"
 
+var systemFiles = []string{".DS_Store", "Thumbs.db", "desktop.ini"}
+
 // Source records where a committed copy came from. It holds no time of fetching, so that fetching
 // the same specs again changes nothing.
 type Source struct {
@@ -102,6 +104,10 @@ func replaceable(dir string) ([]string, error) {
 	}
 	var names []string
 	for _, e := range entries {
+		// These come from looking at the folder, and go with it.
+		if e.Type().IsRegular() && slices.Contains(systemFiles, e.Name()) {
+			continue
+		}
 		if !e.Type().IsRegular() || !strings.HasSuffix(e.Name(), ".json") {
 			return nil, fmt.Errorf("%s holds %s, so it is not a directory of specs", dir, e.Name())
 		}

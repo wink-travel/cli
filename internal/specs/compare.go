@@ -26,12 +26,22 @@ func Compare(was, now map[string]Spec) []Change {
 	slices.Sort(names)
 	var changes []Change
 	for _, name := range names {
-		c := compareGroup(name, was[name].Operations, now[name].Operations)
+		c := compareGroup(name, listed(was[name]), listed(now[name]))
 		if len(c.Added)+len(c.Removed)+len(c.Renamed)+len(c.Moved) > 0 {
 			changes = append(changes, c)
 		}
 	}
 	return changes
+}
+
+// listed is everything of a spec to compare, with events told apart from paths.
+func listed(s Spec) []Operation {
+	all := slices.Clone(s.Operations)
+	for _, event := range s.Events {
+		event.Path = "webhook " + event.Path
+		all = append(all, event)
+	}
+	return all
 }
 
 func place(o Operation) string { return o.Method + " " + o.Path }

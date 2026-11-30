@@ -37,7 +37,7 @@ The same rules apply to `select <account>`, `get <account>`, `--account`, `WINK_
 - (Our call) An account outside the list can be named only by id.
 - (Our call) Only a UUID is ever put in a request path, also when it came from the server.
 
-Precedence: `--account`, then `WINK_ACCOUNT`, then the profile (unchanged). As today, the profile's account is ignored when the environment differs from the profile's. A command that needs an account and has none exits 2: "run `wink account select`".
+Precedence: `--account`, then `WINK_ACCOUNT`, then the profile (unchanged). As today, the profile's account is ignored when the environment differs from the profile's. A command that needs an account and has none exits 2, saying what would give it one: `wink account select` (with the `--profile` or `--env` that command needs to reach the same profile) or `--account`. In another environment than the profile's it says to use a profile for that environment, as the profile's login is not used there either.
 
 `--account` and `WINK_ACCOUNT` now accept spaces (they still refuse blank values and control characters). What is stored in a profile is unchanged: no spaces.
 
@@ -57,14 +57,16 @@ All use the login of the selected profile. Without one they exit 3. Output follo
 ### `wink account select [<account>]`
 - No argument: the list to choose from when interactive, else exit 2. No accounts at all: exit 5.
 - Then `GET /api/managing-entity/{id}` confirms access: `403` exits 4, `404` exits 5, and the profile is not changed.
-- The id is stored as the profile's `account`. Result: the five list fields and `profile`.
+- The id is stored as the profile's `account`, as the server writes it. An answer about another account exits 1. Result: the five list fields and `profile`.
+- It changes nothing when interrupted before the write, or when the result cannot be shown (a bad `--jq`, `--template` or `--columns`).
+- The profile it writes and the login it uses come from one reading of the config file.
 - It exits 2, changing nothing, when `--env` or `WINK_ENV` names another environment than the profile's. Naming the profile's own environment is fine.
 - `--account` is refused (exit 2). (Our call) With `WINK_ACCOUNT` set, it still stores the choice and warns that the variable overrides it.
 
 ### `wink account current`
 - No account: exit 5.
 - Otherwise it asks the server and shows the five list fields and (our call) `source`: `flag`, `environment` or `profile`.
-- A refusal exits 4 and an unknown account 5, as from the server.
+- A refusal exits 4 and an unknown account 5, as from the server. A refusal also says what to change: `--account`, `WINK_ACCOUNT`, or the selection.
 
 ### `wink account get [<account>]`
 - The whole entity, as the server sends it, which includes managers and payout bank details.

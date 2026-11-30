@@ -29,6 +29,12 @@ func (s *session) platform(cmd *cobra.Command, info version.Info) (*api.Client, 
 	if err != nil {
 		return nil, config.Settings{}, err
 	}
+	return s.platformFrom(cmd, info, file)
+}
+
+// platformFrom is platform for a command that has read the config file already, and must go by what
+// it read.
+func (s *session) platformFrom(cmd *cobra.Command, info version.Info, file config.File) (*api.Client, config.Settings, error) {
 	settings, err := config.Resolve(file, inputs(cmd, s.streams.Getenv))
 	if err != nil {
 		return nil, config.Settings{}, err

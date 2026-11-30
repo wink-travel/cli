@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -15,7 +16,12 @@ import (
 	"github.com/wink-travel/cli/internal/version"
 )
 
-const selectHint = `"wink account select"`
+// Where the account of a run comes from.
+const (
+	fromFlag     = "flag"
+	fromVariable = "environment"
+	fromProfile  = "profile"
+)
 
 // accountCommands are "wink account" and what they share.
 type accountCommands struct {
@@ -58,7 +64,7 @@ func (s *session) chooser(cmd *cobra.Command) account.Chooser {
 // setting themselves.
 func (s *session) accountID(cmd *cobra.Command, client account.Doer, settings config.Settings) (string, error) {
 	if settings.Account == "" {
-		return "", clierr.Usagef("no account is selected: run %s, or pass --account", selectHint)
+		return "", clierr.Usagef("%s", s.noAccount(cmd, settings))
 	}
 	return account.Resolve(cmd.Context(), client, settings.Account, s.chooser(cmd))
 }
@@ -88,14 +94,38 @@ type currentAccount struct {
 	Source string `json:"source"`
 }
 
-func (a accountCommands) source(cmd *cobra.Command) string {
+func (s *session) accountSource(cmd *cobra.Command) string {
 	switch {
 	case cmd.Flags().Changed("account"):
-		return "flag"
-	case a.session.streams.Getenv("WINK_ACCOUNT") != "":
-		return "environment"
+		return fromFlag
+	case s.streams.Getenv("WINK_ACCOUNT") != "":
+		return fromVariable
 	}
-	return "profile"
+	return fromProfile
+}
+
+// selectHint is the command that selects an account in the profile of this run. A profile named by
+// flag has to be named again, and a WINK_ENV for another environment overridden again; what the
+// variables say otherwise stays in force by itself.
+func (s *session) selectHint(cmd *cobra.Command, settings config.Settings) string {
+	command := "wink account select"
+	if profile, _ := cmd.Flags().GetString("profile"); profile != "" {
+		command += " --profile " + profile
+	}
+	if env := s.streams.Getenv("WINK_ENV"); env != "" && env != settings.ProfileEnv {
+		command += " --env " + settings.ProfileEnv
+	}
+	return `"` + command + `"`
+}
+
+// noAccount says why a run has no account, and what would give it one. In another environment than
+// the profile's, neither selecting one nor naming one would do: its login is not used there either.
+func (s *session) noAccount(cmd *cobra.Command, settings config.Settings) string {
+	if settings.Env != settings.ProfileEnv {
+		return fmt.Sprintf("no account is selected for %s, because profile %q is for %s: use a profile for %s",
+			settings.Env, settings.Profile, settings.ProfileEnv, settings.Env)
+	}
+	return "no account is selected: run " + s.selectHint(cmd, settings) + ", or pass --account"
 }
 
 func (a accountCommands) current(cmd *cobra.Command, _ []string) error {
@@ -105,8 +135,7 @@ func (a accountCommands) current(cmd *cobra.Command, _ []string) error {
 	}
 	// Asked what is selected, "nothing" is an answer not found rather than a mistake in the call.
 	if settings.Account == "" {
-		return &clierr.Error{Code: clierr.NotFound, Title: "No account selected",
-			Detail: "no account is selected: run " + selectHint}
+		return &clierr.Error{Code: clierr.NotFound, Title: "No account selected", Detail: a.session.noAccount(cmd, settings)}
 	}
 	id, err := a.session.accountID(cmd, client, settings)
 	if err != nil {
@@ -114,19 +143,27 @@ func (a accountCommands) current(cmd *cobra.Command, _ []string) error {
 	}
 	found, _, err := account.Get(cmd.Context(), client, id)
 	if err != nil {
-		return suggestAnother(err)
+		return a.suggestAnother(cmd, settings, err)
 	}
-	return a.session.render(cmd, output.Result{Data: currentAccount{found, a.source(cmd)}})
+	return a.session.render(cmd, output.Result{Data: currentAccount{found, a.session.accountSource(cmd)}})
 }
 
-// suggestAnother adds to a refusal of the selected account what to do about it.
-func suggestAnother(err error) error {
+// suggestAnother adds to a refusal of the account what to do about it, which depends on where the
+// account came from.
+func (a accountCommands) suggestAnother(cmd *cobra.Command, settings config.Settings, err error) error {
 	var typed *clierr.Error
 	if !errors.As(err, &typed) || typed.Status != http.StatusForbidden {
 		return err
 	}
 	refused := *typed
-	refused.Detail = typed.Error() + ": choose another account with " + selectHint
+	advice := "choose another account with " + a.session.selectHint(cmd, settings)
+	switch a.session.accountSource(cmd) {
+	case fromFlag:
+		advice = "give another account with --account"
+	case fromVariable:
+		advice = "change or unset WINK_ACCOUNT"
+	}
+	refused.Detail = typed.Error() + ": " + advice
 	return &refused
 }
 

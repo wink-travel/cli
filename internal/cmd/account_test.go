@@ -201,7 +201,7 @@ func TestAccountCurrentWithNoneSelected(t *testing.T) {
 	failsWith(t, invokeWith(false, a.loggedIn(t, ""), "account", "current"), 5, "wink account select")
 	env := a.loggedIn(t, "    account: "+hotelID+"\n")
 	// The account of the profile belongs to its environment.
-	failsWith(t, invokeWith(false, env, "account", "current", "--env", "staging"), 5, "wink account select")
+	failsWith(t, invokeWith(false, env, "account", "current", "--env", "staging"), 5, "use a profile for staging")
 }
 
 func TestARefusedAccount(t *testing.T) {

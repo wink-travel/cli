@@ -28,12 +28,8 @@ type selection struct {
 	before config.Profile
 }
 
-// selectionOf reads the profile the choice is for.
-func (a accountCommands) selectionOf(cmd *cobra.Command) (selection, error) {
-	file, err := config.Load(configPath(a.session.streams))
-	if err != nil {
-		return selection{}, err
-	}
+// selectionOf finds the profile the choice is for.
+func (a accountCommands) selectionOf(cmd *cobra.Command, file config.File) (selection, error) {
 	name, before, err := config.Selected(file, inputs(cmd, a.session.streams.Getenv))
 	return selection{name, before}, err
 }
@@ -57,17 +53,22 @@ func (a accountCommands) prepare(cmd *cobra.Command, args []string) (request, er
 			return r, err
 		}
 	}
-	if r.chosen, err = a.selectionOf(cmd); err != nil {
+	// One reading gives the profile to write and the login that confirms access.
+	file, err := config.Load(configPath(a.session.streams))
+	if err != nil {
 		return r, err
 	}
-	client, settings, err := a.session.platform(cmd, a.info)
+	if r.chosen, err = a.selectionOf(cmd, file); err != nil {
+		return r, err
+	}
+	client, settings, err := a.session.platformFrom(cmd, a.info, file)
 	if err != nil {
 		return r, err
 	}
 	r.client = client
-	if own := environmentOf(r.chosen.before); settings.Env != own {
+	if settings.Env != settings.ProfileEnv {
 		return r, clierr.Usagef("--env or WINK_ENV is %s but profile %q is for %s: leave it out, or choose another profile",
-			settings.Env, r.chosen.name, own)
+			settings.Env, r.chosen.name, settings.ProfileEnv)
 	}
 	return r, nil
 }
@@ -87,8 +88,7 @@ func (a accountCommands) selectAccount(cmd *cobra.Command, args []string) error 
 	if err != nil {
 		return err
 	}
-	// The platform has the last word on whether this account may be used.
-	found, _, err := account.Get(ctx, client, id)
+	found, err := confirm(ctx, client, id)
 	if err != nil {
 		return err
 	}
@@ -101,7 +101,7 @@ func (a accountCommands) selectAccount(cmd *cobra.Command, args []string) error 
 	if err != nil {
 		return err
 	}
-	if err := a.store(chosen, id); err != nil {
+	if err := a.store(ctx, chosen, found.ID); err != nil {
 		return err
 	}
 	if strings.TrimSpace(a.session.streams.Getenv("WINK_ACCOUNT")) != "" {
@@ -109,6 +109,20 @@ func (a accountCommands) selectAccount(cmd *cobra.Command, args []string) error 
 	}
 	_, err = cmd.OutOrStdout().Write(shown)
 	return err
+}
+
+// confirm asks the platform, which has the last word on whether this account may be used. The
+// account returned has the id as the platform writes it, which is what gets stored.
+func confirm(ctx context.Context, client account.Doer, id string) (account.Account, error) {
+	found, _, err := account.Get(ctx, client, id)
+	if err != nil {
+		return account.Account{}, err
+	}
+	if !account.IsID(found.ID) || !strings.EqualFold(found.ID, id) {
+		return account.Account{}, &clierr.Error{Code: clierr.General, Title: "Unexpected response",
+			Detail: "the platform did not answer about the account that was asked for, so nothing was stored"}
+	}
+	return found, nil
 }
 
 // identify turns what was given, or else the person's choice among all accounts, into an id.
@@ -133,8 +147,12 @@ func sameProfile(before, now config.Profile) bool {
 		now.APIHost == before.APIHost && now.IntegrationsHost == before.IntegrationsHost && now.IAMHost == before.IAMHost
 }
 
-func (a accountCommands) store(chosen selection, id string) error {
+func (a accountCommands) store(ctx context.Context, chosen selection, id string) error {
 	err := config.Update(configPath(a.session.streams), func(f config.File) (config.File, error) {
+		// Waiting for another wink to finish writing takes time, and an interrupt may come then.
+		if err := ctx.Err(); err != nil {
+			return f, err
+		}
 		p, ok := f.Get(chosen.name)
 		if !ok || !sameProfile(chosen.before, p) {
 			return f, &clierr.Error{Code: clierr.General, Title: "Not selected", Detail: fmt.Sprintf(

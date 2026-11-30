@@ -26,6 +26,9 @@ func (in Inputs) outputVariable() value {
 // Settings are the resolved settings of one invocation.
 type Settings struct {
 	Profile, Env, Account string
+	// ProfileEnv is the environment of the profile itself, which Env may not be. The profile's
+	// account, hosts and login are used only when the two are the same.
+	ProfileEnv string
 	// Output is the configured output format, or "" when there is none.
 	Output string
 	// Hosts are canonical, so they compare exactly.
@@ -115,10 +118,11 @@ func Resolve(f File, in Inputs) (Settings, error) {
 	}
 	preset := Preset(env)
 	return Settings{
-		Profile: name,
-		Env:     env,
-		Account: p.Account,
-		Output:  p.Output,
+		Profile:    name,
+		Env:        env,
+		ProfileEnv: profileEnv,
+		Account:    p.Account,
+		Output:     p.Output,
 		Hosts: Hosts{
 			API:          cmp.Or(p.APIHost, preset.API),
 			Integrations: cmp.Or(p.IntegrationsHost, preset.Integrations),

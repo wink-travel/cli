@@ -12,12 +12,12 @@ func TestPrecedence(t *testing.T) {
 	}
 	file := File{Active: "staged", Profiles: map[string]Profile{"staged": staged, "bare": {ID: id2}}}
 	stored := Hosts{staged.APIHost, staged.IntegrationsHost, staged.IAMHost}
-	fromProfile := Settings{Profile: "staged", Env: "staging", Account: "acc-profile", Output: "table", Hosts: stored, LoginID: id1}
+	fromProfile := Settings{Profile: "staged", Env: "staging", Account: "acc-profile", ProfileEnv: "staging", Output: "table", Hosts: stored, LoginID: id1}
 	// switched is what is left of the profile in another environment.
 	switched := func(env string) Settings {
-		return Settings{Profile: "staged", Env: env, Output: "table", Hosts: Preset(env)}
+		return Settings{Profile: "staged", Env: env, ProfileEnv: "staging", Output: "table", Hosts: Preset(env)}
 	}
-	bare := Settings{Profile: "bare", Env: "prod", Hosts: Preset("prod"), LoginID: id2}
+	bare := Settings{Profile: "bare", Env: "prod", ProfileEnv: "prod", Hosts: Preset("prod"), LoginID: id2}
 	with := func(s Settings, change func(*Settings)) Settings {
 		change(&s)
 		return s
@@ -80,7 +80,7 @@ func TestAnOverrideMayBeAName(t *testing.T) {
 
 func TestResolveWithoutAFile(t *testing.T) {
 	got, err := Resolve(File{}, Inputs{Getenv: env(nil)})
-	want := Settings{Profile: "default", Env: "prod", Hosts: Preset("prod")}
+	want := Settings{Profile: "default", Env: "prod", ProfileEnv: "prod", Hosts: Preset("prod")}
 	if err != nil || got != want {
 		t.Errorf("%+v, %v", got, err)
 	}

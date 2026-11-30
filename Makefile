@@ -34,5 +34,6 @@ snapshot:
 generate:
 	@echo "generate: not implemented yet (https://github.com/wink-travel/cli/issues/13)"
 
+## The published API specs, into specs/. Nothing is touched unless something changed.
 specs:
-	@echo "specs: not implemented yet (https://github.com/wink-travel/cli/issues/12)"
+	go run ./internal/specs/specsctl fetch -dir specs

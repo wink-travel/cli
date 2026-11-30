@@ -1,0 +1,2 @@
+# Downloaded by "make specs". Kept byte for byte, so that their checksums hold on every system.
+specs/*.json linguist-generated=true -text

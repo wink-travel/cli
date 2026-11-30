@@ -27,6 +27,23 @@ func TestRunWritesTheSummaryFileWhenItCannotPrint(t *testing.T) {
 	}
 }
 
+// A link to an old summary is one too.
+func TestRunClearsALinkedSummary(t *testing.T) {
+	version, broken := "1.0.0", false
+	base := serve(t, &version, &broken)
+	folder := t.TempDir()
+	link := filepath.Join(folder, "s.md")
+	if err := os.Symlink(filepath.Join(folder, "real.md"), link); err != nil {
+		t.Skip("this system makes no links:", err)
+	}
+	args := []string{"fetch", "-dir", filepath.Join(t.TempDir(), "specs"), "-base", base, "-summary", link}
+	ctl(args...)
+	ctl(args...)
+	if content, err := os.ReadFile(link); !os.IsNotExist(err) { //nolint:gosec // The test made it.
+		t.Errorf("the old summary can still be read: %q %v", content, err)
+	}
+}
+
 // Only an old summary is cleared away.
 func TestRunRemovesOnlyAFile(t *testing.T) {
 	version, broken := "1.0.0", false

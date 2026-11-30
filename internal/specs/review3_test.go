@@ -54,6 +54,28 @@ func TestReadLeavesFreeFormValuesAlone(t *testing.T) {
 	}
 }
 
+// An operation's responses may hold extensions; the same word under components is a map of names.
+func TestReadTellsTheTwoResponsesApart(t *testing.T) {
+	if _, err := Read(withMember(`"responses":{"200":{"description":"ok"},"x-sample":{"$ref":"abc"}}`)); err != nil {
+		t.Error(err)
+	}
+	missing := `{"$ref":"#/components/schemas/Missing"}`
+	for _, components := range []string{
+		`"responses":{"x-r":` + missing + `}`, `"schemas":{"x-r":` + missing + `}`, `"links":{"x-r":{"$ref":"#/nowhere"}}`,
+		`"examples":{"one":` + missing + `}`,
+	} {
+		body := `{"openapi":"3.1.0","info":{"version":"1"},"paths":{"/a":{"get":{"operationId":"x"}}},"components":{` + components + `}}`
+		if _, err := Read([]byte(body)); err == nil {
+			t.Errorf("%s: accepted", components)
+		}
+	}
+	fine := `{"openapi":"3.1.0","info":{"version":"1"},"paths":{"/a":{"get":{"operationId":"x"}}},` +
+		`"components":{"x-top":{"$ref":"abc"},"links":{"L":{"requestBody":{"$ref":"abc"}}},"examples":{"e":{"value":{"$ref":"abc"}}}}}`
+	if _, err := Read([]byte(fine)); err != nil {
+		t.Error(err)
+	}
+}
+
 // Once the new copy is in place it has changed, whatever happens to the leftovers.
 func TestWriteSaysItChangedWhenTidyingFails(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "specs")

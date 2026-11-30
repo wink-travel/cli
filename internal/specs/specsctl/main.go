@@ -86,7 +86,8 @@ func fetch(ctx context.Context, dir, base, summaryFile string, out, errOut io.Wr
 // clearSummary removes the summary of an earlier run, which must not pass for this one's. Only a
 // regular file is removed: a directory or a device was never a summary.
 func clearSummary(path string) error {
-	info, err := os.Lstat(path)
+	// Stat follows a link, so that a link to an old summary is removed as well.
+	info, err := os.Stat(path)
 	if path == "" || errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}

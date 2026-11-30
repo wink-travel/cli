@@ -12,10 +12,18 @@ import (
 	"github.com/wink-travel/cli/internal/clierr"
 )
 
-func writeTemplate(w io.Writer, text string, data any) error {
+func parseTemplate(text string) (*template.Template, error) {
 	parsed, err := template.New("output").Funcs(comparisons()).Option("missingkey=error").Parse(text)
 	if err != nil {
-		return clierr.Usagef("invalid --template: %v", err)
+		return nil, clierr.Usagef("invalid --template: %v", err)
+	}
+	return parsed, nil
+}
+
+func writeTemplate(w io.Writer, text string, data any) error {
+	parsed, err := parseTemplate(text)
+	if err != nil {
+		return err
 	}
 	if err := parsed.Execute(w, templateValue(data)); err != nil {
 		return clierr.Usagef("--template: %s", Sanitize(err.Error()))

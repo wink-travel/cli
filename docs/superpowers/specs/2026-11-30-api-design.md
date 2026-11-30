@@ -44,7 +44,7 @@ What `--paginate` prints:
 - Fields make a flat JSON object. With `-X GET` or `HEAD` they go to the query instead. (Our call) A repeated key is exit 2. Keys are taken literally: nested bodies use `--input`.
 - `--input file|-`: the body, sent as it is. As in `gh`, fields given with it go to the query. (Our call) Standard input can be read by one of `--input` and `@-` only.
 - (Our call) `Accept` defaults to `application/json, */*;q=0.8`, so operations that answer only CSV, PDF or text work without a header.
-- `-H, --header 'Name: value'`: repeatable; replaces the defaults. `Host` is refused.
+- `-H, --header 'Name: value'`: repeatable; replaces the defaults. `Host` is refused, and so is an empty `Authorization`, which would otherwise let the profile's login be sent.
 - `--host api|integrations`: overrides the choice made from the path.
 - `-i, --include`: writes the status line and headers to standard output before the body, also for an error status. (Our call) `Set-Cookie` values are shown as `[redacted]`.
 - `--paginate`: below.
@@ -56,6 +56,7 @@ Everything wink can check, it checks before sending: flags, fields, files, path,
 - Any other answer is written as it came. To a terminal, text is made safe, and binary is refused with advice to redirect (exit 1).
 - An empty answer prints nothing.
 - If an answer cannot be shown (a `--jq` that fails on it, `--jq` on a CSV), exit 1, and the message says that the request was sent and answered with that status.
+- A request that changes data and got no answer, by timeout or a lost connection, says that it may have reached the platform, unless it certainly never left.
 - An error status exits with its mapped code and prints the usual error; the body is not copied to standard output.
 - A request that changes data and is interrupted says that it may have reached the platform.
 
@@ -66,7 +67,7 @@ Everything wink can check, it checks before sending: flags, fields, files, path,
 - Starts where the request says and goes to the last page, keeping the caller's filters, sort and page size.
 - Next request: a `GET` sets the query's `page`; a `page`/`size` body sets `page`; a grid body sets `skip` to the next page number times the answer's `size`, and `take` to that `size`.
 - It ends when `number + 1 >= totalPages`, going by the latest answer.
-- It stops with exit 1 if an answer's `number` is not the one asked for, or after (our call) 10 000 pages.
+- It stops with exit 1 if an answer's `number` is not the one asked for, or (our call) at more than 10 000 pages: at once when the first answer already shows that many.
 - A page that fails: nothing is printed, the exit code is that error's, and the message says which page.
 - Retries are unchanged: a `GET` page is retried, a `POST` page is not, so a long grid can end in exit 6.
 - `--timeout` applies to each request.

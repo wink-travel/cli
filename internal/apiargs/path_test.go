@@ -49,6 +49,20 @@ func TestPlaceholders(t *testing.T) {
 	}
 }
 
+func TestCheckPathPutsThePlaceholdersBack(t *testing.T) {
+	var checked string
+	err := CheckPath("/{account}/{managingEntityIdentifier}", func(path string) error {
+		checked = path
+		return clierr.Usagef("bad path %q", path)
+	})
+	if contains(checked, "{") || err.Error() != `bad path "/{account}/{managingEntityIdentifier}"` || clierr.CodeOf(err) != clierr.Usage {
+		t.Errorf("%q, %v", checked, err)
+	}
+	if err := CheckPath("/x", func(string) error { return nil }); err != nil {
+		t.Error(err)
+	}
+}
+
 func TestParseHeaders(t *testing.T) {
 	header, err := ParseHeaders([]string{"X-A: 1", "x-a:2", "X-B:", "Accept: text/csv"})
 	if err != nil || !slices.Equal(header["X-A"], []string{"1", "2"}) || !slices.Equal(header["X-B"], []string{""}) ||

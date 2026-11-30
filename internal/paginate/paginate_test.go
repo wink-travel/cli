@@ -274,6 +274,16 @@ func TestAPageFails(t *testing.T) {
 	}
 }
 
+// A list that cannot be finished is not started on: the first answer already says so.
+func TestTooManyPages(t *testing.T) {
+	s := &server{answer: func(int) (*api.Response, error, bool) { return pageOf(2*(MaxPages+1), 0, 2), nil, true }}
+	refused(t, s, api.Request{}, 1, "10001", "10000", "sent", "200")
+	most := &server{items: 2 * MaxPages, defaultSize: 2}
+	if _, _, err := All(context.Background(), most.send, api.Request{}); err != nil || len(most.sent) != MaxPages {
+		t.Errorf("%v after %d", err, len(most.sent))
+	}
+}
+
 func TestCancelledBetweenPages(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

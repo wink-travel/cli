@@ -51,7 +51,7 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 		return err
 	}
 	if f.paginate {
-		return interruptedWrite(call, s.everyPage(cmd, call))
+		return unfinishedWrite(call, s.everyPage(cmd, call))
 	}
 	response, err := call.client.Do(cmd.Context(), call.request)
 	var unwritten error
@@ -61,22 +61,31 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 	switch {
 	// The platform's refusal says more than a failure to print its headers.
 	case err != nil:
-		return interruptedWrite(call, err)
+		return unfinishedWrite(call, err)
 	case unwritten != nil:
 		return notShown(response.Status, unwritten)
 	}
 	return s.showAnswer(cmd, response)
 }
 
-// interruptedWrite says of a request that changes data that an interrupt may have come too late to
-// stop it. Only the interrupt itself is replaced: an error that tells what was answered is kept.
-func interruptedWrite(call preparedCall, err error) error {
+// unfinishedWrite says of a request that changes data, and that got no answer, that it may have been
+// carried out all the same. An error that tells what was answered is kept as it is.
+func unfinishedWrite(call preparedCall, err error) error {
 	method := call.request.Method
-	if !errors.Is(err, context.Canceled) || method == http.MethodGet || method == http.MethodHead {
+	if method == http.MethodGet || method == http.MethodHead {
 		return err
 	}
-	return &clierr.Error{Code: clierr.General, Title: "Cancelled", Detail: fmt.Sprintf(
-		"cancelled: the %s may have reached the platform, so check what it did before sending it again", method)}
+	warning := fmt.Sprintf("the %s may have reached the platform, so check what it did before sending it again", method)
+	if errors.Is(err, context.Canceled) && !api.NeverSent(err) {
+		return &clierr.Error{Code: clierr.General, Title: "Cancelled", Detail: "cancelled: " + warning}
+	}
+	var typed *clierr.Error
+	if !api.MayHaveArrived(err) || !errors.As(err, &typed) {
+		return err
+	}
+	warned := *typed
+	warned.Detail = typed.Error() + "; " + warning
+	return &warned
 }
 
 // everyPage shows the pages of a list as one answer, once the last has arrived.

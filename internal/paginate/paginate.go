@@ -44,6 +44,11 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 		if !known || current.number != number {
 			return nil, 0, onPage(count, stopped(first.Method, response.Status, "the server did not answer with the page that was asked for"))
 		}
+		// The first answer already tells that this could not be finished.
+		if left := current.totalPages - current.number; count == 1 && left > MaxPages {
+			return nil, 0, onPage(count, stopped(first.Method, response.Status,
+				fmt.Sprintf("there are %d pages to fetch, more than the %d wink follows: narrow the search", left, MaxPages)))
+		}
 		run.items = append(run.items, current.items...)
 		run.total = current.totalElements
 		if current.number+1 >= current.totalPages {
@@ -111,6 +116,8 @@ func onPage(count int, err error) error {
 		return err
 	}
 	named := *typed
+	// What is underneath, such as whether the request ever left, stays with it.
+	named.Cause = err
 	named.Detail = fmt.Sprintf("page %d: %s", count, typed.Error())
 	return &named
 }

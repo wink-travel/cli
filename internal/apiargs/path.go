@@ -1,6 +1,7 @@
 package apiargs
 
 import (
+	"errors"
 	"net/url"
 	"slices"
 	"strings"
@@ -39,6 +40,20 @@ func NeedsAccount(path string, query url.Values) bool {
 		}
 	}
 	return holdsPlaceholder(path)
+}
+
+// CheckPath runs check on path with ids standing in for its placeholders, which no path rule would
+// allow, and puts the placeholders back into what check says.
+func CheckPath(path string, check func(string) error) error {
+	standIns := []string{"00000000-0000-0000-0000-00000000000a", "00000000-0000-0000-0000-00000000000b"}
+	err := check(strings.NewReplacer(placeholders[0], standIns[0], placeholders[1], standIns[1]).Replace(path))
+	var typed *clierr.Error
+	if !errors.As(err, &typed) {
+		return err
+	}
+	asTyped := *typed
+	asTyped.Detail = strings.NewReplacer(standIns[0], placeholders[0], standIns[1], placeholders[1]).Replace(typed.Detail)
+	return &asTyped
 }
 
 // Fill returns the path and a new query with every placeholder replaced by id.

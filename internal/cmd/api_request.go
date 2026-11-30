@@ -1,10 +1,10 @@
 package cmd
 
 import (
-	"cmp"
 	"io"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -19,11 +19,7 @@ import (
 	"github.com/wink-travel/cli/internal/version"
 )
 
-const (
-	apiAccept = "application/json, */*;q=0.8"
-	// anyID stands in for the account while the path is checked, before the account is known.
-	anyID = "00000000-0000-0000-0000-000000000000"
-)
+const apiAccept = "application/json, */*;q=0.8"
 
 // preparedCall is a request that has passed every check, and who sends it.
 type preparedCall struct {
@@ -162,6 +158,22 @@ func methodOf(cmd *cobra.Command, f apiFlags, sends bool) (string, error) {
 	return method, api.CheckMethod(method)
 }
 
+// callHeaders are the headers of -H, with wink's Accept when none is given.
+func callHeaders(values []string) (http.Header, error) {
+	header, err := apiargs.ParseHeaders(values)
+	if err != nil {
+		return nil, err
+	}
+	// An empty one, as from an unset variable, would let the profile's login be sent instead.
+	if slices.Contains(header.Values("Authorization"), "") {
+		return nil, clierr.Usagef("the Authorization header is empty: give it a value, or leave it out to use your login")
+	}
+	if !slices.ContainsFunc(header.Values("Accept"), func(value string) bool { return value != "" }) {
+		header.Set("Accept", apiAccept)
+	}
+	return header, nil
+}
+
 // target is where the request goes: path, query, headers and server.
 func target(cmd *cobra.Command, arg string, f apiFlags) (api.Request, error) {
 	var none api.Request
@@ -169,15 +181,13 @@ func target(cmd *cobra.Command, arg string, f apiFlags) (api.Request, error) {
 	if err != nil {
 		return none, err
 	}
-	filled, _ := apiargs.Fill(path, nil, anyID)
-	if err := api.CheckPath(filled); err != nil {
+	if err := apiargs.CheckPath(path, api.CheckPath); err != nil {
 		return none, err
 	}
-	header, err := apiargs.ParseHeaders(f.headers)
+	header, err := callHeaders(f.headers)
 	if err != nil {
 		return none, err
 	}
-	header.Set("Accept", cmp.Or(header.Get("Accept"), apiAccept))
 	hosts := map[string]api.Host{"api": api.APIHost, "integrations": api.IntegrationsHost}
 	host, known := hosts[f.host]
 	if cmd.Flags().Changed("host") && !known {

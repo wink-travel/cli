@@ -1,0 +1,203 @@
+package cmd
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/spf13/cobra"
+
+	"github.com/wink-travel/cli/internal/api"
+	"github.com/wink-travel/cli/internal/auth"
+	"github.com/wink-travel/cli/internal/clierr"
+	"github.com/wink-travel/cli/internal/config"
+	"github.com/wink-travel/cli/internal/credential"
+	"github.com/wink-travel/cli/internal/output"
+	"github.com/wink-travel/cli/internal/version"
+)
+
+const (
+	// revokeLimit is the most a revocation is waited for: other wink processes of the profile wait
+	// meanwhile.
+	revokeLimit = 10 * time.Second
+	// logoutRounds is how many logins of one profile are removed before giving up on one that is
+	// logged in again each time.
+	logoutRounds = 3
+)
+
+type logoutResult struct {
+	Profile string `json:"profile"`
+	// SignedOut says that a stored login was removed.
+	SignedOut bool `json:"signedOut"`
+	// Revoked says that the sign-in server confirmed the end of every token there was.
+	Revoked bool   `json:"revoked"`
+	Error   string `json:"error,omitempty"`
+}
+
+// line is the text form of the result of one profile.
+func (r logoutResult) line() string {
+	switch {
+	case r.SignedOut && r.Revoked:
+		return fmt.Sprintf("Signed out of profile %q and revoked its token.", r.Profile)
+	case r.SignedOut:
+		return fmt.Sprintf("Signed out of profile %q.", r.Profile)
+	case r.Error != "":
+		return fmt.Sprintf("The login of profile %q could not be removed.", r.Profile)
+	}
+	return fmt.Sprintf("Profile %q was not signed in.", r.Profile)
+}
+
+// logoutRun is one "wink auth logout".
+type logoutRun struct {
+	cmd     *cobra.Command
+	session *session
+	info    version.Info
+	store   *credential.Store
+}
+
+func newLogoutCommand(info version.Info, s *session) *cobra.Command {
+	var all bool
+	command := &cobra.Command{
+		Use:   "logout",
+		Short: "Sign out and delete the stored login",
+		Args:  cobra.NoArgs,
+		// It removes the login of a profile, whatever its settings resolve to.
+		Annotations: map[string]string{settingsAnnotation: settingsFile},
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return (&logoutRun{cmd: cmd, session: s, info: info}).run(cmd.Context(), all)
+		},
+	}
+	command.Flags().BoolVar(&all, "all", false, "sign out of every profile")
+	return command
+}
+
+// profiles are the names to sign out of. Everything is checked here, before anything is removed.
+func (l *logoutRun) profiles(all bool) ([]string, error) {
+	if err := refuseFlags(l.cmd, "env", "account"); err != nil {
+		return nil, err
+	}
+	if all && l.cmd.Flags().Changed("profile") {
+		return nil, clierr.Usagef("--all and --profile cannot be combined")
+	}
+	if err := output.Check(l.session.options(l.cmd)); err != nil {
+		return nil, err
+	}
+	store, err := l.session.credentials(l.cmd)
+	if err != nil {
+		return nil, err
+	}
+	l.store = store
+	file, err := config.Load(configPath(l.session.streams))
+	if err != nil || all {
+		return file.Names(), err
+	}
+	name, _, err := config.Selected(file, inputs(l.cmd, l.session.streams.Getenv))
+	return []string{name}, err
+}
+
+func (l *logoutRun) run(ctx context.Context, all bool) error {
+	names, err := l.profiles(all)
+	if err != nil {
+		return err
+	}
+	var results []logoutResult
+	var failures []string
+	var stopped error
+	for _, name := range names {
+		// An interrupt ends the profile it arrived in, and leaves the ones after it.
+		if len(results) > 0 && ctx.Err() != nil {
+			stopped = ctx.Err()
+			break
+		}
+		result, err := l.profile(ctx, name)
+		if errors.Is(err, context.Canceled) {
+			stopped = err
+			break
+		}
+		if err != nil {
+			result.Error = err.Error()
+			failures = append(failures, fmt.Sprintf("profile %q: %v", name, err))
+		}
+		results = append(results, result)
+	}
+	if err := l.report(all, results); err != nil {
+		return err
+	}
+	if len(failures) > 0 {
+		return &clierr.Error{Code: clierr.General, Title: "Logout failed", Detail: strings.Join(failures, "; ")}
+	}
+	return stopped
+}
+
+func (l *logoutRun) report(all bool, results []logoutResult) error {
+	switch {
+	case all:
+		return l.session.render(l.cmd, output.Result{Data: results})
+	case len(results) == 0:
+		return nil
+	}
+	return l.session.render(l.cmd, output.Result{Data: results[0], Line: results[0].line()})
+}
+
+// loginID is the id the login of the profile is kept under now, or "" for none.
+func (l *logoutRun) loginID(name string) (string, error) {
+	file, err := config.Load(configPath(l.session.streams))
+	if err != nil {
+		return "", err
+	}
+	p, _ := file.Get(name)
+	return p.ID, nil
+}
+
+// profile signs out of one profile. The config file is read again after each login removed: an
+// "auth login" that finished meanwhile points the profile at another one.
+func (l *logoutRun) profile(ctx context.Context, name string) (logoutResult, error) {
+	result := logoutResult{Profile: name}
+	asked, revoked, previous := false, true, ""
+	for round := 0; ; round++ {
+		id, err := l.loginID(name)
+		if err != nil || id == "" || id == previous {
+			result.Revoked = asked && revoked
+			return result, err
+		}
+		if round == logoutRounds {
+			return result, fmt.Errorf("the profile was given a new login every time one was removed: run the command again")
+		}
+		found, removed, err := l.store.End(ctx, id, func(login credential.Login, unread error) {
+			asked = true
+			revoked = l.revoke(ctx, name, login, unread) && revoked
+		})
+		previous = id
+		result.SignedOut = result.SignedOut || removed
+		if err != nil {
+			result.Revoked = asked && revoked
+			// Nothing was touched while waiting for the lock.
+			if !found && errors.Is(err, context.Canceled) {
+				return result, err
+			}
+			return result, fmt.Errorf("%w. If anything is left of its login, %s", err, l.store.Remains(id))
+		}
+	}
+}
+
+// revoke ends the login on the server it came from, and says what stays usable when it cannot.
+func (l *logoutRun) revoke(ctx context.Context, name string, login credential.Login, unread error) bool {
+	if unread != nil {
+		say(l.cmd, "Warning: the login of profile %q could not be read, so its token was not revoked (%v).", name, unread)
+		return false
+	}
+	if login.RefreshToken == "" {
+		say(l.cmd, "Warning: the login of profile %q has no refresh token to revoke: its access token stays usable until it expires.", name)
+		return false
+	}
+	options := apiOptions(l.cmd, l.info, login.Hosts)
+	options.Tokens, options.Timeout = api.NoToken{}, min(options.Timeout, revokeLimit)
+	if err := auth.Revoke(ctx, api.New(options), login.RefreshToken); err != nil {
+		say(l.cmd, "Warning: the sign-in server did not revoke the token of profile %q (%v), so this was local only. "+
+			"A copy of it stays usable until it expires.", name, err)
+		return false
+	}
+	return true
+}

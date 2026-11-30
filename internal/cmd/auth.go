@@ -27,7 +27,7 @@ type loginOptions struct {
 
 // newAuthCommand returns "wink auth".
 func newAuthCommand(info version.Info, s *session) *cobra.Command {
-	group := &cobra.Command{Use: "auth", Short: "Log in to the Wink Platform"}
+	group := &cobra.Command{Use: "auth", Short: "Sign in, check who you are, and sign out"}
 	var options loginOptions
 	login := &cobra.Command{
 		Use:   "login",
@@ -44,6 +44,6 @@ func newAuthCommand(info version.Info, s *session) *cobra.Command {
 	flags.BoolVar(&options.noBrowser, "no-browser", false, "do not open a browser")
 	flags.BoolVar(&options.insecureStorage, "insecure-storage", false, "keep the login in an unencrypted file")
 	flags.BoolVar(&options.allowCustomHosts, "allow-custom-hosts", false, "send a Wink login to hosts that are not Wink's own")
-	group.AddCommand(login)
+	group.AddCommand(login, newLogoutCommand(info, s))
 	return group
 }

@@ -15,6 +15,7 @@ import (
 	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/config"
 	"github.com/wink-travel/cli/internal/output"
+	"github.com/wink-travel/cli/internal/paginate"
 	"github.com/wink-travel/cli/internal/version"
 )
 
@@ -127,7 +128,20 @@ func (s *session) readArguments(cmd *cobra.Command, arg string, f apiFlags) (arg
 	default:
 		request.Body = apiargs.Body(fields)
 	}
+	if err := checkPaging(f, request); err != nil {
+		return none, err
+	}
 	return arguments{request: request, usedStdin: in.used}, nil
+}
+
+func checkPaging(f apiFlags, request api.Request) error {
+	switch {
+	case !f.paginate:
+		return nil
+	case f.include:
+		return clierr.Usagef("--include cannot be used with --paginate, which has an answer per page")
+	}
+	return paginate.Check(request)
 }
 
 func methodOf(cmd *cobra.Command, f apiFlags, sends bool) (string, error) {

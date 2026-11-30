@@ -1,8 +1,12 @@
 package cmd
 
 import (
+	"net/http"
+
 	"github.com/spf13/cobra"
 
+	"github.com/wink-travel/cli/internal/api"
+	"github.com/wink-travel/cli/internal/paginate"
 	"github.com/wink-travel/cli/internal/version"
 )
 
@@ -10,7 +14,7 @@ import (
 type apiFlags struct {
 	method, input, host string
 	raw, typed, headers []string
-	include             bool
+	include, paginate   bool
 }
 
 // newAPICommand returns "wink api".
@@ -33,6 +37,7 @@ func newAPICommand(info version.Info, s *session) *cobra.Command {
 	flags.StringVar(&f.input, "input", "", "file holding the request body, or - for standard input")
 	flags.StringVar(&f.host, "host", "", "server to call: api or integrations (by default it follows from the path)")
 	flags.BoolVarP(&f.include, "include", "i", false, "show the status and headers of the answer")
+	flags.BoolVar(&f.paginate, "paginate", false, "fetch every page of a list or grid and merge them into one")
 	return command
 }
 
@@ -40,6 +45,9 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 	call, err := s.prepareCall(cmd, info, path, f)
 	if err != nil {
 		return err
+	}
+	if f.paginate {
+		return s.everyPage(cmd, call)
 	}
 	response, err := call.client.Do(cmd.Context(), call.request)
 	if f.include && response != nil {
@@ -51,4 +59,14 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 		return err
 	}
 	return s.showAnswer(cmd, response)
+}
+
+// everyPage shows the pages of a list as one answer, once the last has arrived.
+func (s *session) everyPage(cmd *cobra.Command, call preparedCall) error {
+	merged, status, err := paginate.All(cmd.Context(), call.client.Do, call.request)
+	if err != nil {
+		return err
+	}
+	header := http.Header{"Content-Type": {"application/json"}}
+	return s.showAnswer(cmd, &api.Response{Status: status, Header: header, Body: merged})
 }

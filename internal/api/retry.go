@@ -51,12 +51,14 @@ func noConnection(err error) bool {
 	return errors.As(err, &operation) && (operation.Op == "dial" || operation.Op == "proxyconnect")
 }
 
-// NeverSent reports a failure before which the request cannot have reached the server: no
-// connection, a certificate that was refused, or a proxy that would not connect.
+// NeverSent reports a failure after which the server certainly did not carry the request out: it was
+// never ready to be sent, there was no connection, a certificate was refused, a proxy would not
+// connect, or it was refused and could not be sent again.
 func NeverSent(err error) bool {
+	var early unsent
 	var certificate *tls.CertificateVerificationError
 	var proxy proxyRefused
-	return noConnection(err) || errors.As(err, &certificate) || errors.As(err, &proxy)
+	return errors.As(err, &early) || noConnection(err) || errors.As(err, &certificate) || errors.As(err, &proxy)
 }
 
 // retryableError reports a failure to get an answer after which method may be sent again.

@@ -3,7 +3,7 @@
 ![status: work in progress](https://img.shields.io/badge/status-work%20in%20progress-orange)
 
 > [!WARNING]
-> **Work in progress: not ready for use.** There is no release yet, and of the commands on this page only `wink config`, `wink auth login` and `wink account` exist (with `wink version`). This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
+> **Work in progress: not ready for use.** There is no release yet, and of the commands on this page only `wink config`, `wink auth login`, `wink account` and `wink api` exist (with `wink version`). This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
 
 `wink` is the command-line interface for the [Wink Platform](https://wink.travel). With it you can sign in, choose the account you work in, and call any platform operation from a terminal, a CI job, or an AI agent.
 
@@ -141,6 +141,27 @@ Environments are kept apart:
 - A login will only ever be used with the servers it was made against.
 
 The settings are kept in `config.yaml` under `$XDG_CONFIG_HOME/wink` or `~/.config/wink` (Windows: `%AppData%\wink`); `WINK_CONFIG_DIR` overrides the directory. The file holds no secrets. Comments added by hand are lost when wink next writes it.
+
+## Calling the API
+
+`wink api <path>` calls any platform operation with your login, much like `gh api`.
+
+```bash
+wink api /api/managing-entity/{account}/webhook/list          # {account} is the selected account
+wink api '/api/booking/list?size=50' --paginate               # every page of a list
+wink api /api/managing-entity/{account}/extranet/booking/grid -F take=100 --paginate   # of a grid
+wink api <path> -f name="My hook" -F active=true              # a POST with a JSON body
+wink api <path> -X PUT --input body.json                      # a body from a file, or - for stdin
+```
+
+- **Nothing asks for confirmation.** A request that changes data is sent as soon as you run it.
+- `{account}` and `{managingEntityIdentifier}` work in the path and in a query written in it.
+- `-f` sends a string; `-F` sends `true`, `false`, `null` and numbers as such, and `@file` as the file's text. With `-X GET`, or with `--input`, fields go to the query. Nested values need `--input`.
+- `-H 'Name: value'` sets a header, `--host api|integrations` the server, and `-i` shows the status and headers.
+- Output is JSON, also on a terminal, unless a flag or setting says otherwise. Other kinds of answer, such as CSV or PDF, are written as they come.
+- `--paginate` follows a `GET`, or a `POST` whose body has `page`/`size` or `skip`/`take`, and prints one page object with every item in `content`, so `--jq '.content[]'` works with or without it. If any page fails, nothing is printed. A `POST` page is never sent twice, so a long grid can end in exit 6.
+- If an answer cannot be shown, for example with a `--jq` that does not fit it, the error says that the request was sent: check before running a write again.
+- Answers are printed as the platform sends them and **may hold secrets or personal data**: take care where they go.
 
 ## Requests
 

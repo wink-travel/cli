@@ -27,18 +27,17 @@ func TestRevoke(t *testing.T) {
 }
 
 // revoking asks a server that answers with handler, and returns what went wrong and the trace.
-func revoking(t *testing.T, handler http.HandlerFunc) (error, string, []string) {
+func revoking(t *testing.T, handler http.HandlerFunc) (trace string, asked []string, err error) {
 	t.Helper()
-	var asked []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		asked = append(asked, r.Method+" "+r.URL.Path)
 		handler(w, r)
 	}))
 	t.Cleanup(server.Close)
-	var trace bytes.Buffer
-	client := api.New(api.Options{Hosts: config.Hosts{API: server.URL, Integrations: server.URL, IAM: server.URL}, Debug: &trace})
-	err := Revoke(context.Background(), client, oldRefresh)
-	return err, trace.String(), asked
+	var traced bytes.Buffer
+	client := api.New(api.Options{Hosts: config.Hosts{API: server.URL, Integrations: server.URL, IAM: server.URL}, Debug: &traced})
+	err = Revoke(context.Background(), client, oldRefresh)
+	return traced.String(), asked, err
 }
 
 func TestRevokeRefused(t *testing.T) {
@@ -60,7 +59,7 @@ func TestRevokeRefused(t *testing.T) {
 		{"redirect to a sign-in page", 302, "", "redirect"},
 	}
 	for _, tt := range tests {
-		err, trace, asked := revoking(t, func(w http.ResponseWriter, _ *http.Request) {
+		trace, asked, err := revoking(t, func(w http.ResponseWriter, _ *http.Request) {
 			if tt.status == http.StatusFound {
 				w.Header().Set("Location", "/login")
 			}

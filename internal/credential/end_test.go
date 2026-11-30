@@ -154,7 +154,8 @@ func TestEndHoldsTheLock(t *testing.T) {
 			updated <- err
 		}()
 		select {
-		case <-updated:
+		case err := <-updated:
+			updated <- err
 			t.Error("an update ran while the login was being ended")
 		case <-time.After(200 * time.Millisecond):
 		}

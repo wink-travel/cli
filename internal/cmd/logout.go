@@ -34,23 +34,37 @@ type logoutResult struct {
 	// Revoked says that the sign-in server confirmed the end of every token there was.
 	Revoked bool   `json:"revoked"`
 	Error   string `json:"error,omitempty"`
+	// unconfirmed says that the login was removed and it could not be seen whether there is another.
+	unconfirmed bool
 }
 
 // line is the text form of the result of one profile.
 func (r logoutResult) line() string {
+	if r.Error != "" {
+		return r.failed()
+	}
 	switch {
-	case r.Error != "" && r.SignedOut && r.Revoked:
-		return fmt.Sprintf("The login of profile %q was removed, but not everything of it. Its token was revoked.", r.Profile)
-	case r.Error != "" && r.SignedOut:
-		return fmt.Sprintf("The login of profile %q was removed, but not everything of it.", r.Profile)
-	case r.Error != "":
-		return fmt.Sprintf("Could not sign out of profile %q.", r.Profile)
 	case r.SignedOut && r.Revoked:
 		return fmt.Sprintf("Signed out of profile %q and revoked its token.", r.Profile)
 	case r.SignedOut:
 		return fmt.Sprintf("Signed out of profile %q.", r.Profile)
 	}
 	return fmt.Sprintf("Profile %q was not signed in.", r.Profile)
+}
+
+// failed is the line of a logout that failed. What was revoked is said also then.
+func (r logoutResult) failed() string {
+	text := "Could not sign out of profile %q."
+	switch {
+	case r.unconfirmed:
+		text = "Removed the login of profile %q, but could not check for a newer one."
+	case r.SignedOut:
+		text = "The login of profile %q was removed, but not everything of it."
+	}
+	if r.Revoked {
+		text += " Its token was revoked."
+	}
+	return fmt.Sprintf(text, r.Profile)
 }
 
 // logoutRun is one "wink auth logout".
@@ -178,6 +192,7 @@ func (l *logoutRun) profile(ctx context.Context, name string) (logoutResult, err
 		switch {
 		// Only the first read failing says that nothing was done.
 		case err != nil && round > 0:
+			result.unconfirmed = true
 			return result, fmt.Errorf("could not check whether the profile has a newer login: %w", err)
 		case err != nil || id == "" || id == previous:
 			result.Revoked = asked && revoked
@@ -202,7 +217,10 @@ func (l *logoutRun) profile(ctx context.Context, name string) (logoutResult, err
 			return stillThere(result, "interrupted: run the command again")
 		}
 		why := fmt.Sprintf("%v. If anything is left of its login, %s", err, l.store.Remains(id))
-		if l.relogged(name, id) || round > 0 && !removed {
+		if l.relogged(name, id) {
+			return stillThere(result, fmt.Sprintf("run the command again to sign out of it. Of the login before it: %s", why))
+		}
+		if round > 0 && !removed {
 			return stillThere(result, why)
 		}
 		return result, errors.New(why)

@@ -129,7 +129,8 @@ func TestLogoutANewerLoginAfterAFailedRemoval(t *testing.T) {
 	got := logout(env)
 	result := decode[logoutResult](t, got)
 	if got.code != 1 || result.SignedOut || result.Revoked || !strings.Contains(result.Error, "newer login") ||
-		!strings.Contains(result.Error, "keychain") {
+		!strings.Contains(result.Error, "keychain") || !strings.Contains(result.Error, "run the command again") ||
+		!strings.Contains(result.Error, "the login before it:") {
 		t.Errorf("%+v", got)
 	}
 }
@@ -153,6 +154,35 @@ func TestLogoutStillSaysThatTheTokenWasRevoked(t *testing.T) {
 	_, env := signedIn(t, func(_ http.ResponseWriter, _ *http.Request) { testKeyring.fail = os.ErrPermission })
 	got := authRun(ctxb, true, env, "logout")
 	if got.code != 1 || !strings.Contains(got.stdout, "Its token was revoked.") {
+		t.Errorf("%+v", got)
+	}
+}
+
+func TestLogoutTheLinesOfAFailure(t *testing.T) {
+	for _, tt := range []struct {
+		result logoutResult
+		line   string
+	}{
+		{logoutResult{Profile: "p", Error: "x"}, `Could not sign out of profile "p".`},
+		{logoutResult{Profile: "p", Error: "x", Revoked: true}, `Could not sign out of profile "p". Its token was revoked.`},
+		{logoutResult{Profile: "p", Error: "x", SignedOut: true}, `The login of profile "p" was removed, but not everything of it.`},
+		{logoutResult{Profile: "p", Error: "x", SignedOut: true, unconfirmed: true},
+			`Removed the login of profile "p", but could not check for a newer one.`},
+		{logoutResult{Profile: "p", Error: "x", SignedOut: true, Revoked: true, unconfirmed: true},
+			`Removed the login of profile "p", but could not check for a newer one. Its token was revoked.`},
+	} {
+		if got := tt.result.line(); got != tt.line {
+			t.Errorf("%+v: %q", tt.result, got)
+		}
+	}
+}
+
+func TestLogoutDoesNotSpeakOfLeftoversItCouldNotLookFor(t *testing.T) {
+	_, env := signedIn(t, nil)
+	server := newRecording(t, func(_ http.ResponseWriter, _ *http.Request) { writeConfig(t, env, "nonsense: [") })
+	keep(t, env, idA, aLogin(server.URL))
+	got := authRun(ctxb, true, env, "logout")
+	if got.code != 1 || !strings.Contains(got.stdout, "could not check for a newer one") || strings.Contains(got.stdout, "not everything") {
 		t.Errorf("%+v", got)
 	}
 }

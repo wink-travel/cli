@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Fields are what the person typed or the content of their files, so nothing in them is filled in.
@@ -64,6 +65,28 @@ func TestAPIAnAnswerThatCannotBeWritten(t *testing.T) {
 				t.Errorf("%d %v: %q does not mention %q", tt.status, tt.args, stderr, part)
 			}
 		}
+	}
+}
+
+// An error that says what the platform answered is worth more than "may have reached".
+func TestAPIAnInterruptKeepsWhatIsKnown(t *testing.T) {
+	e := newEcho(t)
+	env := e.loggedIn(t, "")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	e.answer = func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Length", "100")
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte("part"))
+		_ = http.NewResponseController(w).Flush()
+		// Long enough for the status to have arrived.
+		time.Sleep(200 * time.Millisecond)
+		cancel()
+		<-r.Context().Done()
+	}
+	got := answering(ctx, env, strings.NewReader(""), "api", "/api/x", "-X", "DELETE")
+	if got.code != 1 || !strings.Contains(got.stderr, "201") {
+		t.Errorf("%+v", got)
 	}
 }
 

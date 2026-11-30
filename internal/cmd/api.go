@@ -1,6 +1,8 @@
 package cmd
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"net/http"
 
@@ -49,7 +51,7 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 		return err
 	}
 	if f.paginate {
-		return interruptedWrite(cmd, call, s.everyPage(cmd, call))
+		return interruptedWrite(call, s.everyPage(cmd, call))
 	}
 	response, err := call.client.Do(cmd.Context(), call.request)
 	var unwritten error
@@ -59,7 +61,7 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 	switch {
 	// The platform's refusal says more than a failure to print its headers.
 	case err != nil:
-		return interruptedWrite(cmd, call, err)
+		return interruptedWrite(call, err)
 	case unwritten != nil:
 		return notShown(response.Status, unwritten)
 	}
@@ -67,10 +69,10 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 }
 
 // interruptedWrite says of a request that changes data that an interrupt may have come too late to
-// stop it.
-func interruptedWrite(cmd *cobra.Command, call preparedCall, err error) error {
+// stop it. Only the interrupt itself is replaced: an error that tells what was answered is kept.
+func interruptedWrite(call preparedCall, err error) error {
 	method := call.request.Method
-	if err == nil || cmd.Context().Err() == nil || method == http.MethodGet || method == http.MethodHead {
+	if !errors.Is(err, context.Canceled) || method == http.MethodGet || method == http.MethodHead {
 		return err
 	}
 	return &clierr.Error{Code: clierr.General, Title: "Cancelled", Detail: fmt.Sprintf(

@@ -95,10 +95,10 @@ curl -H "Authorization: Bearer $(wink auth token)" https://api.wink.travel/api/p
 wink auth logout                # or --profile <name>, or --all
 ```
 
-- `status` calls the platform and reports a `state`: `ok`, `rejected` (log in again), `unchecked` (it could not tell) or `signed_out`. A rejected or missing login exits 3. Other failures, such as an outage, keep their own exit code, so a script does not log in again because the network was down.
+- `status` calls the platform and reports a `state`: `ok`, `rejected` (log in again), `unchecked` (it could not tell) or `signed_out`. A rejected or missing login exits 3; with `--all`, a profile that is not signed in is only listed, and exits 3 when no profile is signed in. Other failures, such as an outage, keep their own exit code, so a script does not log in again because the network was down.
 - `token` prints the access token and nothing else, refreshing it first when needed. It refuses to print to a terminal unless you pass `--force`. Anyone who has the token can act as you until it expires.
 - `logout` deletes the stored login and asks the sign-in server to revoke the refresh token. **The platform does not support that for wink yet**, so for now signing out is local only, wink says so, and a copy of the token stays usable until it expires.
-- `logout` exits 0 once the local login is gone, whether or not the server revoked it: a script that cares reads `revoked`.
+- `logout` exits 0 once nothing of the login is left here, whether or not the server revoked it: a script that cares reads `revoked`. It exits 1 when something could not be removed or checked, and `error` says what.
 - `logout --all` signs out every profile without asking.
 
 ## Accounts, profiles and environments

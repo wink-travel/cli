@@ -2,25 +2,14 @@ package cmd
 
 import (
 	"fmt"
-	"time"
 
 	"github.com/spf13/cobra"
 
 	"github.com/wink-travel/cli/internal/auth"
 	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/config"
-	"github.com/wink-travel/cli/internal/credential"
 	"github.com/wink-travel/cli/internal/version"
 )
-
-// loginAdvice is the command that logs in to the profile of this run.
-func loginAdvice(cmd *cobra.Command) string {
-	command := "wink auth login"
-	if profile, _ := cmd.Flags().GetString("profile"); profile != "" {
-		command += " --profile " + profile
-	}
-	return `run "` + command + `"`
-}
 
 func newTokenCommand(info version.Info, s *session) *cobra.Command {
 	var force bool
@@ -71,22 +60,9 @@ func (s *session) currentToken(cmd *cobra.Command, info version.Info) (string, e
 	token, err := auth.NewSource(auth.SourceOptions{
 		Store: store, ProfileID: settings.LoginID, API: apiOptions(cmd, info, settings.Hosts),
 		Warn: func(warning string) { say(cmd, "Warning: %s", warning) },
-	}).Token(cmd.Context())
+	}).Unexpired(cmd.Context())
 	if err != nil {
-		return "", err
+		return "", adviceFor(cmd, store, settings).explained(cmd.Context(), err)
 	}
-	return token, unexpired(cmd, store, settings, token)
-}
-
-// unexpired refuses a token that has run out. Only a login with nothing to refresh it with gives
-// one: any other failed to refresh, and said so.
-func unexpired(cmd *cobra.Command, store *credential.Store, settings config.Settings, token string) error {
-	login, err := store.Load(cmd.Context(), settings.LoginID, settings.Hosts)
-	if err != nil {
-		return err
-	}
-	if login.AccessToken.Reveal() != token || login.Expiry.After(time.Now()) {
-		return nil
-	}
-	return &clierr.Error{Code: clierr.AuthRequired, Title: "Not logged in", Detail: "the login has expired: " + loginAdvice(cmd)}
+	return token, nil
 }

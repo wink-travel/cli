@@ -140,11 +140,15 @@ func (l *logoutRun) run(ctx context.Context, all bool) error {
 		}
 		results = append(results, result)
 	}
-	if err := l.report(all, results); err != nil {
-		return err
+	printed := l.report(all, results)
+	if printed != nil && len(failures) > 0 {
+		failures = append(failures, fmt.Sprintf("the result could not be printed: %v", printed))
 	}
-	if len(failures) > 0 {
+	switch {
+	case len(failures) > 0:
 		return &clierr.Error{Code: clierr.General, Title: "Logout failed", Detail: strings.Join(failures, "; ")}
+	case printed != nil:
+		return printed
 	}
 	return stopped
 }
@@ -200,7 +204,7 @@ func (l *logoutRun) profile(ctx context.Context, name string) (logoutResult, err
 		case round == logoutRounds:
 			return stillThere(result, "the profile was given a new login every time one was removed: run the command again")
 		}
-		found, removed, err := l.store.End(ctx, id, func(login credential.Login, unread error) {
+		_, removed, err := l.store.End(ctx, id, func(login credential.Login, unread error) {
 			asked = true
 			revoked = l.revoke(ctx, name, login, unread) && revoked
 		})
@@ -211,7 +215,7 @@ func (l *logoutRun) profile(ctx context.Context, name string) (logoutResult, err
 		case err == nil:
 			continue
 		// Nothing was touched while waiting for the lock of the first.
-		case round == 0 && !found && errors.Is(err, context.Canceled):
+		case round == 0 && !asked && errors.Is(err, context.Canceled):
 			return result, err
 		case round > 0 && errors.Is(err, context.Canceled):
 			return stillThere(result, "interrupted: run the command again")

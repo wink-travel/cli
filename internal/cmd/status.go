@@ -117,8 +117,12 @@ func (r *statusRun) one(ctx context.Context) error {
 		return err
 	}
 	status, failure := r.check(ctx, settings)
-	// With nothing stored there is nothing to show, and an interrupt says nothing about the login.
-	if status.State == stateSignedOut || ctx.Err() != nil {
+	// An interrupt says nothing about the login, however far the check got.
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	// With nothing stored there is nothing to show.
+	if status.State == stateSignedOut {
 		return failure
 	}
 	if err := r.session.render(r.cmd, output.Result{Data: status}); err != nil {
@@ -192,15 +196,11 @@ func (r *statusRun) verdict(rows []authStatus, failures []error) error {
 	return nil
 }
 
-// advice says how to get a working login for the settings.
-func (r *statusRun) advice(settings config.Settings) string {
-	if settings.Env != settings.ProfileEnv {
-		return fmt.Sprintf("profile %q is for %s: use a profile for %s", settings.Profile, settings.ProfileEnv, settings.Env)
-	}
-	if r.all {
-		return `run "wink auth login --profile ` + settings.Profile + `"`
-	}
-	return loginAdvice(r.cmd)
+// advice is the advice about one profile. Of --all each has to be named.
+func (r *statusRun) advice(settings config.Settings) profileAdvice {
+	advice := adviceFor(r.cmd, r.store, settings)
+	advice.named = advice.named || r.all
+	return advice
 }
 
 // check finds the state of the login for the settings, and what to fail with when it is not ok.
@@ -218,9 +218,7 @@ func (r *statusRun) check(ctx context.Context, settings config.Settings) (authSt
 		}
 	case clierr.CodeOf(err) == clierr.AuthRequired && !r.store.Stored(settings.LoginID):
 		status.State = stateSignedOut
-		err = &clierr.Error{Code: clierr.AuthRequired, Title: "Not logged in",
-			Detail: fmt.Sprintf("profile %q is not signed in: %s", settings.Profile, r.advice(settings))}
-		return status, err
+		return status, r.advice(settings).explained(ctx, err)
 	}
 	switch {
 	case err == nil:
@@ -231,20 +229,20 @@ func (r *statusRun) check(ctx context.Context, settings config.Settings) (authSt
 	default:
 		status.State = stateUnchecked
 	}
-	err = r.advised(settings, err)
+	err = r.advised(ctx, settings, err)
 	status.Error = err.Error()
 	return status, err
 }
 
-// advised adds what to do to the platform's own refusal, which does not know of wink.
-func (r *statusRun) advised(settings config.Settings, err error) error {
+// advised adds what to do to a refusal. The platform's own does not know of wink.
+func (r *statusRun) advised(ctx context.Context, settings config.Settings, err error) error {
 	var typed *clierr.Error
 	// A 401 of the sign-in server to a refresh is not the platform's, and keeps another code.
 	if !errors.As(err, &typed) || typed.Status != http.StatusUnauthorized || typed.Code != clierr.AuthRequired {
-		return err
+		return r.advice(settings).explained(ctx, err)
 	}
 	refused := *typed
-	refused.Detail = "the platform does not accept the login (" + typed.Error() + "): " + r.advice(settings)
+	refused.Detail = "the platform does not accept the login (" + typed.Error() + "): " + r.advice(settings).login()
 	return &refused
 }
 

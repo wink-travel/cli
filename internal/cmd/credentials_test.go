@@ -20,11 +20,14 @@ type fakeKeyring struct {
 	fail    error
 	items   map[string]string
 	deleted []string
-	// onSet runs when a key is written.
-	onSet func()
+	// onSet runs when a key is written, and onGet before one is read.
+	onSet, onGet, onDelete func()
 }
 
 func (f *fakeKeyring) Get(_ context.Context, account string) (string, error) {
+	if f.onGet != nil {
+		f.onGet()
+	}
 	if f.fail != nil {
 		return "", f.fail
 	}
@@ -48,6 +51,9 @@ func (f *fakeKeyring) Delete(ctx context.Context, account string) error {
 	// A real keychain call does nothing for a command that has been stopped.
 	if err := ctx.Err(); err != nil {
 		return err
+	}
+	if f.onDelete != nil {
+		f.onDelete()
 	}
 	f.deleted = append(f.deleted, account)
 	if f.fail == nil {

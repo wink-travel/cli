@@ -17,6 +17,12 @@ const (
 	refreshLimit = 30 * time.Second
 )
 
+// Why there is no token, for a caller that words its own advice.
+var (
+	ErrEnded   = errors.New("the login has ended")
+	ErrExpired = errors.New("the login has expired")
+)
+
 // SourceOptions configure a Source.
 type SourceOptions struct {
 	Store     *credential.Store
@@ -61,6 +67,24 @@ func (s *Source) Token(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	return s.tokenOf(ctx, login)
+}
+
+// Unexpired is Token, but fails rather than give an expired one: a login with nothing to refresh it
+// with is otherwise given as it is.
+func (s *Source) Unexpired(ctx context.Context) (string, error) {
+	login, err := s.load(ctx)
+	if err != nil {
+		return "", err
+	}
+	if login.RefreshToken == "" && !login.Expiry.After(s.options.Now()) {
+		return "", &clierr.Error{Code: clierr.AuthRequired, Title: "Not logged in",
+			Detail: `the login has expired: run "wink auth login"`, Cause: ErrExpired}
+	}
+	return s.tokenOf(ctx, login)
+}
+
+func (s *Source) tokenOf(ctx context.Context, login credential.Login) (string, error) {
 	if s.settled(login, "") {
 		return login.AccessToken.Reveal(), nil
 	}
@@ -121,7 +145,7 @@ func (s *Source) renew(ctx context.Context, before credential.Login, rejected st
 			if errors.Is(err, errSpent) {
 				try.ended = true
 				return current, credential.Discard(&clierr.Error{Code: clierr.AuthRequired, Title: "Not logged in",
-					Detail: `the login has ended: run "wink auth login"`})
+					Detail: `the login has ended: run "wink auth login"`, Cause: ErrEnded})
 			}
 			try.obtained = err == nil
 			return next, err

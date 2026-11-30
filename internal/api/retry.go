@@ -51,8 +51,9 @@ func noConnection(err error) bool {
 	return errors.As(err, &operation) && (operation.Op == "dial" || operation.Op == "proxyconnect")
 }
 
-// NeverSent reports a failure before which the request cannot have reached the server: it was never
-// ready to be sent, there was no connection, a certificate was refused, or a proxy would not connect.
+// NeverSent reports a failure after which the server certainly did not carry the request out: it was
+// never ready to be sent, there was no connection, a certificate was refused, a proxy would not
+// connect, or it was refused and could not be sent again.
 func NeverSent(err error) bool {
 	var early unsent
 	var certificate *tls.CertificateVerificationError

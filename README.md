@@ -3,7 +3,7 @@
 ![status: work in progress](https://img.shields.io/badge/status-work%20in%20progress-orange)
 
 > [!WARNING]
-> **Work in progress: not ready for use.** There is no release yet, and of the commands on this page only `wink config` and `wink auth login` exist (with `wink version`). This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
+> **Work in progress: not ready for use.** There is no release yet, and of the commands on this page only `wink config`, `wink auth login` and `wink account` exist (with `wink version`). This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
 
 `wink` is the command-line interface for the [Wink Platform](https://wink.travel). With it you can sign in, choose the account you work in, and call any platform operation from a terminal, a CI job, or an AI agent.
 
@@ -63,7 +63,7 @@ wink auth login                 # production
 wink auth login --env staging   # on a profile not yet used for another environment
 ```
 
-wink shows a code and an address, opens your browser, and waits for you to approve. Then it keeps the login and says who you are. An access token lasts one hour; wink refreshes the login by itself when a command calls the platform (no command does yet).
+wink shows a code and an address, opens your browser, and waits for you to approve. Then it keeps the login and says who you are. An access token lasts one hour; wink refreshes the login by itself when a command calls the platform.
 
 - The platform remembers that you approved wink, so a browser that is already signed in may approve without asking. Check the name wink prints.
 - `--env` turns a profile with no environment, account, hosts or login into that environment. Any other profile needs a matching one: `wink config configurations create staging --env staging`, then `wink auth login --profile staging`.
@@ -94,15 +94,25 @@ Planned:
 
 ## Accounts, profiles and environments
 
-Most platform operations are scoped to an **account** (a managing entity: a hotel, chain, agency, creator, …). Selecting one by name, and the commands that use it, are planned:
+Most platform operations are scoped to an **account** (a managing entity: a hotel, chain, agency, creator, …). Choose one per profile, and later commands will fill it in:
 
 ```bash
-wink account select <id-or-name>                 # planned
-wink account current                             # planned
-wink extranet property get --account <other-id>  # planned
+wink account list                     # your accounts: id, name, uniqueId, type, status
+wink account list --type HOTEL
+wink account select "Hotel Example"   # or its id or uniqueId; no argument asks which
+wink account current                  # the selected account, and what selected it
+wink account get                      # everything about it
+wink account get <account>            # or about another one
 ```
 
-Named **profiles** work like gcloud configurations. Each one keeps its own environment, account, output format and, once `wink auth` exists, its own login:
+- An account is named by its id, its `uniqueId` or its whole name, ignoring case. Partial names never match.
+- A name that fits several accounts asks which one you mean at a terminal; otherwise wink lists them and exits 2.
+- `select` checks your access and stores the id. A refused account exits 4 and changes nothing.
+- `--account` and `WINK_ACCOUNT` act on another account for one command.
+- `get` prints all the platform sends, **including managers and payout bank details**: take care where that output goes, such as a log or an agent's transcript.
+- `current` exits 5 when no account is selected.
+
+Named **profiles** work like gcloud configurations. Each one keeps its own environment, account, output format and login:
 
 ```bash
 wink config configurations create staging --env staging
@@ -116,7 +126,7 @@ wink config configurations describe staging
 | Setting | Values | Environment variable | Flag |
 |---|---|---|---|
 | `env` | `prod` (default), `staging`, `local` | `WINK_ENV` | `--env` |
-| `account` | an account id | `WINK_ACCOUNT` | `--account` |
+| `account` | an account id or `uniqueId`; the flag and variable also take a name | `WINK_ACCOUNT` | `--account` |
 | `output` | `json`, `yaml`, `table`, `text` | `WINK_OUTPUT` | `-o` |
 | `api_host` | `https://host[:port]` | `WINK_API_HOST` | |
 | `integrations_host` | `https://host[:port]` | `WINK_INTEGRATIONS_HOST` | |
@@ -134,7 +144,7 @@ The settings are kept in `config.yaml` under `$XDG_CONFIG_HOME/wink` or `~/.conf
 
 ## Requests
 
-No command calls the platform yet. These rules apply to those that will:
+These rules apply to the requests commands send to the platform, with two exceptions for signing in: while `wink auth login` waits for you, it keeps asking the sign-in server, also after a failed or timed-out answer, until the code expires; and refreshing a login has its own 30-second limit, whatever `--timeout` says, and a refresh that fails may be tried again later in the same command.
 
 - `--timeout` is the time allowed for one request, with every retry and wait in it. The default is `60s`.
 - `GET` and `HEAD` are retried, up to four attempts, when the server is busy, the connection cannot be made, or it drops. A timeout is not retried, including a timeout while connecting.

@@ -24,6 +24,9 @@ var formats = []Format{JSON, YAML, Table, Text}
 
 // IO is where output goes and what is known about that place.
 type IO struct {
+	// In is where answers to questions come from; nil when there is nowhere.
+	In       io.Reader
+	InTTY    bool
 	Out, Err io.Writer
 	// TTY and ErrTTY report whether Out and Err are terminals.
 	TTY    bool

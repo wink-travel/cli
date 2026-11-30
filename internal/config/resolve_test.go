@@ -12,12 +12,12 @@ func TestPrecedence(t *testing.T) {
 	}
 	file := File{Active: "staged", Profiles: map[string]Profile{"staged": staged, "bare": {ID: id2}}}
 	stored := Hosts{staged.APIHost, staged.IntegrationsHost, staged.IAMHost}
-	fromProfile := Settings{Profile: "staged", Env: "staging", Account: "acc-profile", Output: "table", Hosts: stored, LoginID: id1}
+	fromProfile := Settings{Profile: "staged", Env: "staging", Account: "acc-profile", ProfileEnv: "staging", Output: "table", Hosts: stored, LoginID: id1}
 	// switched is what is left of the profile in another environment.
 	switched := func(env string) Settings {
-		return Settings{Profile: "staged", Env: env, Output: "table", Hosts: Preset(env)}
+		return Settings{Profile: "staged", Env: env, ProfileEnv: "staging", Output: "table", Hosts: Preset(env)}
 	}
-	bare := Settings{Profile: "bare", Env: "prod", Hosts: Preset("prod"), LoginID: id2}
+	bare := Settings{Profile: "bare", Env: "prod", ProfileEnv: "prod", Hosts: Preset("prod"), LoginID: id2}
 	with := func(s Settings, change func(*Settings)) Settings {
 		change(&s)
 		return s
@@ -65,9 +65,22 @@ func TestPrecedence(t *testing.T) {
 	}
 }
 
+func TestAnOverrideMayBeAName(t *testing.T) {
+	const name = "Fake Hotel One"
+	for _, in := range []Inputs{
+		{Account: name, Getenv: env(nil)},
+		{Getenv: env(map[string]string{"WINK_ACCOUNT": name})},
+	} {
+		got, err := Resolve(File{}, in)
+		if err != nil || got.Account != name {
+			t.Errorf("%q, %v", got.Account, err)
+		}
+	}
+}
+
 func TestResolveWithoutAFile(t *testing.T) {
 	got, err := Resolve(File{}, Inputs{Getenv: env(nil)})
-	want := Settings{Profile: "default", Env: "prod", Hosts: Preset("prod")}
+	want := Settings{Profile: "default", Env: "prod", ProfileEnv: "prod", Hosts: Preset("prod")}
 	if err != nil || got != want {
 		t.Errorf("%+v, %v", got, err)
 	}
@@ -91,8 +104,11 @@ func TestResolveRejects(t *testing.T) {
 		{Inputs{}, map[string]string{"WINK_PROFILE": "nope"}, []string{"WINK_PROFILE", "nope"}},
 		{Inputs{}, map[string]string{"WINK_ENV": "dev"}, []string{"WINK_ENV", "staging"}},
 		{Inputs{Env: "dev"}, nil, []string{"--env", "staging"}},
-		{Inputs{Account: "a b"}, nil, []string{"--account"}},
-		{Inputs{}, map[string]string{"WINK_ACCOUNT": "a b"}, []string{"WINK_ACCOUNT"}},
+		{Inputs{Account: "a\x01b"}, nil, []string{"--account"}},
+		{Inputs{Account: "   "}, nil, []string{"--account", "blank"}},
+		{Inputs{Account: "a\xffb"}, nil, []string{"--account"}},
+		{Inputs{}, map[string]string{"WINK_ACCOUNT": "a\x01b"}, []string{"WINK_ACCOUNT"}},
+		{Inputs{}, map[string]string{"WINK_ACCOUNT": "   "}, []string{"WINK_ACCOUNT", "blank"}},
 		{Inputs{}, map[string]string{"WINK_API_HOST": "http://example.test"}, []string{"WINK_API_HOST"}},
 		{Inputs{}, map[string]string{"WINK_INTEGRATIONS_HOST": "nope"}, []string{"WINK_INTEGRATIONS_HOST"}},
 		{Inputs{}, map[string]string{"WINK_IAM_HOST": "nope"}, []string{"WINK_IAM_HOST"}},

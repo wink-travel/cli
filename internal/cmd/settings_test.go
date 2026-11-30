@@ -104,7 +104,7 @@ func TestBadSettingsExitTwo(t *testing.T) {
 	}{
 		{env, []string{"version", "--env", "dev"}, "staging"},
 		{env, []string{"version", "--profile", "nope"}, "default"},
-		{env, []string{"version", "--account", "a b"}, "--account"},
+		{env, []string{"version", "--account", "a\x01b"}, "--account"},
 		{plus(env, "WINK_OUTPUT", "xml"), []string{"version"}, "WINK_OUTPUT"},
 		{plus(env, "WINK_ENV", "dev"), []string{"version"}, "WINK_ENV"},
 	}

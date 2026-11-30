@@ -49,10 +49,13 @@ func list[T any](out *strings.Builder, title string, items []T, line func(T) str
 	}
 }
 
-// older compares versions by their dot-separated numbers; what follows a "-" is not looked at.
+// older compares versions by their dot-separated numbers; what follows a "-" or "+" is not looked at.
 func older(a, b string) bool {
 	numbers := func(version string) []int {
-		core, _, _ := strings.Cut(version, "-")
+		core := version
+		if i := strings.IndexAny(version, "-+"); i >= 0 {
+			core = version[:i]
+		}
 		var result []int
 		for _, part := range strings.Split(core, ".") {
 			n, _ := strconv.Atoi(part)

@@ -24,9 +24,11 @@ Anti-goals: a half-updated or mixed-version copy; a pull request, or a diff, whe
 ## `make specs`
 - Downloads the 12 files over HTTPS. The base address can be overridden for tests.
 - (Our call) Each must be: JSON; `openapi` starting `3.`; an `info.version`; `paths`; an `operationId` on every operation of `paths` and of `webhooks`, unique within the file; a version, paths and ids that a summary can quote safely (no backtick or control character); every `$ref` resolving within the file. All must carry the same `info.version`. This is what "validated" means here; #13 chooses a full parser if it needs one.
+- A network fault or a busy server (5xx, 429) is tried again, up to three attempts per file. An answer that is not a spec is not.
+- A path that takes its operations from a `$ref` is refused until wink follows it.
 - All or nothing: any failure writes nothing and exits non-zero, naming the file and why.
 - Files are written to `specs/<name>.json` exactly as served.
-- `specs/SOURCE.json` records the base address, `info.version`, the latest `Last-Modified` served, and a SHA-256 per file. It holds no fetch time. (Our call) If every checksum matches what is committed, nothing is written at all.
+- `specs/SOURCE.json` records the base address, `info.version`, the latest `Last-Modified` served, and a SHA-256 per file. It holds no fetch time. (Our call) If every checksum, the address and the version match what is committed, nothing is written at all.
 - A file in `specs/` for a group no longer listed is removed.
 - (Our call) The list of groups is written in the tool, not read from the web page. A new group needs a code change.
 - A test fails if a committed spec does not match its checksum in `SOURCE.json`, or does not pass the checks above. This stands in for the issue's "the same ref produces the same bytes".

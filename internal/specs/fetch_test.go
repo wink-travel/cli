@@ -24,6 +24,9 @@ func specFor(version, group string) string {
 
 func newSite(t *testing.T) *site {
 	t.Helper()
+	realPause := pause
+	t.Cleanup(func() { pause = realPause })
+	pause = func(ctx context.Context, _ time.Duration) error { return ctx.Err() }
 	s := &site{}
 	s.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		group := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/d/"), ".json")

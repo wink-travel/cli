@@ -58,6 +58,29 @@ func TestRunFetch(t *testing.T) {
 	}
 }
 
+// The summary is what a person reads, so it is not lost with its file, and an old one is not left to
+// pass for new.
+func TestRunSummaryFile(t *testing.T) {
+	version, broken := "1.0.0", false
+	base := serve(t, &version, &broken)
+	dir := filepath.Join(t.TempDir(), "specs")
+	summary := filepath.Join(t.TempDir(), "summary.md")
+	code, out, _ := ctl("fetch", "-dir", dir, "-base", base, "-summary", filepath.Join(dir+"-missing", "s.md"))
+	if code != 1 || !strings.Contains(out, "x-1.0.0") {
+		t.Errorf("%d %q", code, out)
+	}
+	for _, again := range []string{"unchanged", "failed"} {
+		if err := os.WriteFile(summary, []byte("from the last run"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		broken = again == "failed"
+		ctl("fetch", "-dir", dir, "-base", base, "-summary", summary)
+		if _, err := os.Stat(summary); !os.IsNotExist(err) {
+			t.Errorf("%s: the old summary is still there: %v", again, err)
+		}
+	}
+}
+
 func TestRunRefuses(t *testing.T) {
 	for _, args := range [][]string{nil, {"bogus"}, {"fetch", "-nope"}, {"fetch", "extra"}} {
 		if code, _, errOut := ctl(args...); code != 2 || errOut == "" {

@@ -19,7 +19,20 @@ const (
 	maxSize        = 64 << 20
 	requestTimeout = 2 * time.Minute
 	maxRedirects   = 5
+	// attempts is how often one spec is asked for while the failure may pass.
+	attempts  = 3
+	firstWait = time.Second
 )
+
+// pause waits, unless ctx ends first. Tests replace it.
+var pause = func(ctx context.Context, d time.Duration) error {
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-time.After(d):
+		return nil
+	}
+}
 
 // File is one downloaded spec.
 type File struct {
@@ -39,7 +52,7 @@ func Fetch(ctx context.Context, client *http.Client, base string) ([]File, error
 	bound := bounded(client)
 	var files []File
 	for _, group := range Groups {
-		file, err := download(ctx, bound, address.JoinPath(group+".json").String())
+		file, err := persevere(ctx, bound, address.JoinPath(group+".json").String())
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", group, err)
 		}
@@ -65,6 +78,30 @@ func checkedBase(base string) (*url.URL, error) {
 	return nil, fmt.Errorf("the base address %q must be an https address", base)
 }
 
+// transient marks a failure that another attempt may not meet.
+type transient struct{ error }
+
+func (t transient) Unwrap() error { return t.error }
+
+var errRedirect = errors.New("refused a redirect to another server, or one too many")
+
+// persevere downloads one spec, again after a failure that may pass: a network fault or a busy
+// server. What the server did answer, such as a page that is not a spec, is final.
+func persevere(ctx context.Context, client *http.Client, address string) (File, error) {
+	wait := firstWait
+	for attempt := 1; ; attempt++ {
+		file, err := download(ctx, client, address)
+		var passing transient
+		if err == nil || attempt == attempts || !errors.As(err, &passing) {
+			return file, err
+		}
+		if stopped := pause(ctx, wait); stopped != nil {
+			return File{}, stopped
+		}
+		wait *= 2
+	}
+}
+
 // bounded is client with a time limit and redirects kept to the same server.
 func bounded(client *http.Client) *http.Client {
 	var result http.Client
@@ -75,7 +112,7 @@ func bounded(client *http.Client) *http.Client {
 	result.CheckRedirect = func(next *http.Request, via []*http.Request) error {
 		first := via[0].URL
 		if next.URL.Scheme != first.Scheme || next.URL.Host != first.Host || len(via) >= maxRedirects {
-			return errors.New("refused a redirect to another server, or one too many")
+			return errRedirect
 		}
 		return nil
 	}
@@ -89,17 +126,24 @@ func download(ctx context.Context, client *http.Client, address string) (File, e
 	}
 	request.Header.Set("Accept", "application/json")
 	response, err := client.Do(request)
-	if err != nil {
+	switch {
+	case errors.Is(err, errRedirect):
 		return File{}, err
+	case err != nil:
+		return File{}, transient{err}
 	}
 	defer func() { _ = response.Body.Close() }()
 	if response.StatusCode != http.StatusOK {
-		return File{}, fmt.Errorf("the server answered %s", response.Status)
+		err := fmt.Errorf("the server answered %s", response.Status)
+		if response.StatusCode >= http.StatusInternalServerError || response.StatusCode == http.StatusTooManyRequests {
+			return File{}, transient{err}
+		}
+		return File{}, err
 	}
 	// A body shorter than its Content-Length is an error here, so nothing is quietly cut short.
 	body, err := io.ReadAll(io.LimitReader(response.Body, maxSize+1))
 	if err != nil {
-		return File{}, err
+		return File{}, transient{err}
 	}
 	if len(body) > maxSize {
 		return File{}, errors.New("the answer is too large to be a spec")

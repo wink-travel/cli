@@ -4,9 +4,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 
 	"github.com/wink-travel/cli/internal/specs"
@@ -51,6 +53,12 @@ func run(ctx context.Context, args []string, _ func(string) string, out, errOut 
 }
 
 func fetch(ctx context.Context, dir, base, summaryFile string, out, errOut io.Writer) error {
+	// A summary from an earlier run must not pass for this one's.
+	if summaryFile != "" {
+		if err := os.Remove(summaryFile); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+	}
 	source, was, err := specs.Load(dir)
 	if err != nil {
 		// Fetching again puts it right.
@@ -75,11 +83,9 @@ func fetch(ctx context.Context, dir, base, summaryFile string, out, errOut io.Wr
 		now[f.Group] = f.Spec
 	}
 	text := specs.Summary(source.Version, version, specs.Compare(was, now))
-	if summaryFile != "" {
-		if err := os.WriteFile(summaryFile, []byte(text), 0o644); err != nil { //nolint:gosec // Public text.
-			return err
-		}
+	// Shown first: the specs are replaced by now, and another run would not make it again.
+	if _, err := io.WriteString(out, text); err != nil || summaryFile == "" {
+		return err
 	}
-	_, err = io.WriteString(out, text)
-	return err
+	return os.WriteFile(summaryFile, []byte(text), 0o644) //nolint:gosec // Public text.
 }

@@ -19,6 +19,9 @@ const sourceName = "SOURCE.json"
 
 var systemFiles = []string{".DS_Store", "Thumbs.db", "desktop.ini"}
 
+// rename is replaced by a test of what happens when the file system refuses.
+var rename = os.Rename
+
 // Source records where a committed copy came from. It holds no time of fetching, so that fetching
 // the same specs again changes nothing.
 type Source struct {
@@ -86,7 +89,7 @@ func Write(dir, base string, files []File) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if upToDate(dir, entries, source.Files) {
+	if upToDate(dir, entries, source) {
 		return false, nil
 	}
 	return true, replace(dir, source, files)
@@ -119,9 +122,11 @@ func replaceable(dir string) ([]string, error) {
 	return names, nil
 }
 
-func upToDate(dir string, names []string, wanted map[string]string) bool {
+// upToDate reports a copy that holds these files and says so. The date alone is not a change.
+func upToDate(dir string, names []string, wanted Source) bool {
 	recorded, err := readSource(dir)
-	if err != nil || !maps.Equal(recorded.Files, wanted) || len(names) != len(wanted)+1 {
+	if err != nil || !maps.Equal(recorded.Files, wanted.Files) || recorded.Base != wanted.Base ||
+		recorded.Version != wanted.Version || len(names) != len(wanted.Files)+1 {
 		return false
 	}
 	_, _, err = Load(dir)
@@ -138,17 +143,29 @@ func replace(dir string, source Source, files []File) (err error) {
 	if err != nil {
 		return err
 	}
-	defer func() { err = errors.Join(err, os.RemoveAll(work)) }()
+	// The directory is kept when it holds the only copy of what was there before.
+	keep := false
+	defer func() {
+		if !keep {
+			err = errors.Join(err, os.RemoveAll(work))
+		}
+	}()
 	next := filepath.Join(work, "next")
 	if err := fill(next, source, files); err != nil {
 		return err
 	}
 	old := filepath.Join(work, "old")
-	if err := os.Rename(dir, old); err != nil && !errors.Is(err, fs.ErrNotExist) {
+	if err := rename(dir, old); errors.Is(err, fs.ErrNotExist) {
+		return rename(next, dir)
+	} else if err != nil {
 		return err
 	}
-	if err := os.Rename(next, dir); err != nil {
-		return errors.Join(err, os.Rename(old, dir))
+	if err := rename(next, dir); err != nil {
+		if back := rename(old, dir); back != nil {
+			keep = true
+			return fmt.Errorf("%w; the previous copy could not be put back and is in %s: %w", err, old, back)
+		}
+		return err
 	}
 	return nil
 }

@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/wink-travel/cli/internal/output"
@@ -41,8 +40,8 @@ type openAPI struct {
 	Webhooks items                    `json:"webhooks"`
 }
 
-// items are the methods of each path or event.
-type items map[string]map[string]json.RawMessage
+// items are the paths or events, each normally an object of its methods.
+type items map[string]json.RawMessage
 
 // What a summary quotes: nothing in these can end a code span or start a line of its own.
 var versionShape = regexp.MustCompile(`^[0-9A-Za-z.+-]+$`)
@@ -78,12 +77,24 @@ func Read(body []byte) (Spec, error) {
 	if err := json.Unmarshal(body, &whole); err != nil {
 		return Spec{}, err
 	}
-	return Spec{Version: doc.Info.Version, Operations: operations, Events: events}, checkRefs(whole, whole)
+	return Spec{Version: doc.Info.Version, Operations: operations, Events: events}, checkRefs(whole, whole, asKeywords)
 }
 
 func operationsOf(paths items, seen map[string]bool) ([]Operation, error) {
 	var found []Operation
-	for path, item := range paths {
+	for path, raw := range paths {
+		// An extension, such as "x-owner", is not a path.
+		if strings.HasPrefix(path, "x-") {
+			continue
+		}
+		var item map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &item); err != nil {
+			return nil, fmt.Errorf("%q is not an object of operations", path)
+		}
+		// Passing over it would lose the operations behind it without a word.
+		if _, shared := item["$ref"]; shared {
+			return nil, fmt.Errorf("%q takes its operations from a $ref, which wink does not follow yet", path)
+		}
 		for _, method := range methods {
 			raw, ok := item[method]
 			if !ok {
@@ -112,53 +123,4 @@ func operationsOf(paths items, seen map[string]bool) ([]Operation, error) {
 
 func byPlace(a, b Operation) int {
 	return cmp.Or(cmp.Compare(a.Path, b.Path), cmp.Compare(a.Method, b.Method))
-}
-
-// checkRefs reports a $ref anywhere in node that does not resolve within root.
-func checkRefs(root, node any) error {
-	switch value := node.(type) {
-	case map[string]any:
-		if ref, ok := value["$ref"].(string); ok && !resolves(root, ref) {
-			return fmt.Errorf("the reference %q does not resolve", ref)
-		}
-		for _, member := range value {
-			if err := checkRefs(root, member); err != nil {
-				return err
-			}
-		}
-	case []any:
-		for _, item := range value {
-			if err := checkRefs(root, item); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
-}
-
-// resolves follows a JSON pointer such as "#/components/schemas/A".
-func resolves(root any, ref string) bool {
-	pointer, ok := strings.CutPrefix(ref, "#/")
-	if !ok {
-		return false
-	}
-	unescape := strings.NewReplacer("~1", "/", "~0", "~")
-	current := root
-	for _, part := range strings.Split(pointer, "/") {
-		switch value := current.(type) {
-		case map[string]any:
-			if current, ok = value[unescape.Replace(part)]; !ok {
-				return false
-			}
-		case []any:
-			i, err := strconv.Atoi(part)
-			if err != nil || i < 0 || i >= len(value) {
-				return false
-			}
-			current = value[i]
-		default:
-			return false
-		}
-	}
-	return true
 }

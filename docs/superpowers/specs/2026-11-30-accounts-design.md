@@ -6,7 +6,7 @@ Status: approved 2026-11-30. Issue: https://github.com/wink-travel/cli/issues/10
 Almost every operation runs inside an account (a "managing entity": hotel, chain, agency, creator and so on), named by a path segment: `/api/managing-entity/{managingEntityIdentifier}/...`. A token names no account. A person or agent chooses one once per profile, can override it per command, and every later command fills it in.
 
 Goals: #10's commands and acceptance criteria, and one account lookup that #11, #13 and #15 reuse.
-Non-goals: the account-scoped commands of those issues; `{account}` in `wink api` (#15); partial name matching; a local cache of accounts.
+Non-goals: the account-scoped commands of those issues; `{account}` in `wink api` (#11); partial name matching; a local cache of accounts.
 Anti-goals: a command acting on an account other than the one named; wink guessing between two accounts; a script left waiting at a prompt.
 
 ## Constraints

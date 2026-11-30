@@ -125,7 +125,7 @@ func (c *Client) Do(ctx context.Context, r Request) (*Response, error) {
 	}
 	request.deadline = deadline
 	for {
-		response, err := c.exchange(ctx, request)
+		response, err := c.attempt(ctx, request)
 		switch {
 		case response == nil:
 			if retryableError(request.method, err) && c.pause(ctx, request, 0) {
@@ -319,7 +319,8 @@ func (c *Client) next(ctx context.Context, r *call, response *Response) (again b
 		r.refreshed = true
 		token, err := c.options.Tokens.Refresh(ctx, r.token)
 		if err != nil {
-			return false, err
+			// The request was refused, so it changed nothing, however the refresh failed.
+			return false, unsent{err}
 		}
 		if token != "" && token != r.token {
 			r.trace.line("* ", "the token was rejected: sending again with a new one")

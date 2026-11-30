@@ -80,7 +80,7 @@ func TestAPIAWriteThatNeverLeft(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if got := answering(ctx, env, strings.NewReader(""), "api", "/api/x", "-H", ownAuth); strings.Contains(got.stderr, "may have") {
+	if got := answering(ctx, env, strings.NewReader(""), "api", "/api/x", "-X", "POST", "-H", ownAuth); strings.Contains(got.stderr, "may have") {
 		t.Errorf("%+v", got)
 	}
 }

@@ -39,6 +39,8 @@ type logoutResult struct {
 // line is the text form of the result of one profile.
 func (r logoutResult) line() string {
 	switch {
+	case r.Error != "" && r.SignedOut && r.Revoked:
+		return fmt.Sprintf("The login of profile %q was removed, but not everything of it. Its token was revoked.", r.Profile)
 	case r.Error != "" && r.SignedOut:
 		return fmt.Sprintf("The login of profile %q was removed, but not everything of it.", r.Profile)
 	case r.Error != "":
@@ -153,6 +155,12 @@ func (l *logoutRun) loginID(name string) (string, error) {
 	return p.ID, nil
 }
 
+// relogged reports a login of the profile other than the one of id.
+func (l *logoutRun) relogged(name, id string) bool {
+	now, err := l.loginID(name)
+	return err == nil && now != id && l.store.Stored(now)
+}
+
 // stillThere is the result when a newer login of the profile stays: nothing is claimed then. why is
 // only put into words, so that an interrupt here does not pass for one that found nothing done.
 func stillThere(result logoutResult, why string) (logoutResult, error) {
@@ -168,8 +176,9 @@ func (l *logoutRun) profile(ctx context.Context, name string) (logoutResult, err
 	for round := 0; ; round++ {
 		id, err := l.loginID(name)
 		switch {
+		// Only the first read failing says that nothing was done.
 		case err != nil && round > 0:
-			return stillThere(result, err.Error())
+			return result, fmt.Errorf("could not check whether the profile has a newer login: %w", err)
 		case err != nil || id == "" || id == previous:
 			result.Revoked = asked && revoked
 			return result, err
@@ -193,7 +202,7 @@ func (l *logoutRun) profile(ctx context.Context, name string) (logoutResult, err
 			return stillThere(result, "interrupted: run the command again")
 		}
 		why := fmt.Sprintf("%v. If anything is left of its login, %s", err, l.store.Remains(id))
-		if round > 0 && !removed {
+		if l.relogged(name, id) || round > 0 && !removed {
 			return stillThere(result, why)
 		}
 		return result, errors.New(why)

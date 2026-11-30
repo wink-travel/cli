@@ -110,7 +110,49 @@ func TestLogoutSaysWhenSomethingIsLeft(t *testing.T) {
 	_, env := signedIn(t, func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "") })
 	testKeyring.fail = os.ErrPermission
 	got := authRun(ctxb, true, env, "logout")
-	if got.code != 1 || strings.Contains(got.stdout, "Signed out") || !strings.Contains(got.stdout, "not everything") {
+	if got.code != 1 || strings.Contains(got.stdout, "Signed out") || !strings.Contains(got.stdout, "not everything") ||
+		strings.Contains(got.stdout, "revoked") {
+		t.Errorf("%+v", got)
+	}
+}
+
+// A newer login is looked for also when removing the old one failed.
+func TestLogoutANewerLoginAfterAFailedRemoval(t *testing.T) {
+	server := newRecording(t, nil)
+	env := authEnv(t, server.URL, oneProfile)
+	keep(t, env, idA, aLogin(server.URL))
+	server.answer = func(_ http.ResponseWriter, _ *http.Request) {
+		keep(t, env, idB, aLogin(server.URL))
+		pointAt(t, env, idB)
+		testKeyring.fail = os.ErrPermission
+	}
+	got := logout(env)
+	result := decode[logoutResult](t, got)
+	if got.code != 1 || result.SignedOut || result.Revoked || !strings.Contains(result.Error, "newer login") ||
+		!strings.Contains(result.Error, "keychain") {
+		t.Errorf("%+v", got)
+	}
+}
+
+// A config file that cannot be read afterwards is no sign of a newer login.
+func TestLogoutWhenTheConfigCannotBeReadAfterwards(t *testing.T) {
+	server := newRecording(t, nil)
+	env := authEnv(t, server.URL, oneProfile)
+	keep(t, env, idA, aLogin(server.URL))
+	server.answer = func(_ http.ResponseWriter, _ *http.Request) { writeConfig(t, env, "nonsense: [") }
+	got := logout(env)
+	result := decode[logoutResult](t, got)
+	if got.code != 1 || !result.SignedOut || !result.Revoked || !strings.Contains(result.Error, "could not check") ||
+		strings.Contains(result.Error, "remains") {
+		t.Errorf("%+v", got)
+	}
+}
+
+func TestLogoutStillSaysThatTheTokenWasRevoked(t *testing.T) {
+	// The keychain works until the login has been read.
+	_, env := signedIn(t, func(_ http.ResponseWriter, _ *http.Request) { testKeyring.fail = os.ErrPermission })
+	got := authRun(ctxb, true, env, "logout")
+	if got.code != 1 || !strings.Contains(got.stdout, "Its token was revoked.") {
 		t.Errorf("%+v", got)
 	}
 }

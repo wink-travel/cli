@@ -1,6 +1,6 @@
 # `wink api` (#11): design
 
-Status: draft. Issue: https://github.com/wink-travel/cli/issues/11
+Status: approved 2026-11-30. Issue: https://github.com/wink-travel/cli/issues/11
 
 ## Intent
 A person or an agent can call any platform operation today, before generated commands exist, and fall back on it later for anything a generated command gets wrong. It is modelled on `gh api`, which agents already know.

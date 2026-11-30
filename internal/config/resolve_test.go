@@ -65,6 +65,19 @@ func TestPrecedence(t *testing.T) {
 	}
 }
 
+func TestAnOverrideMayBeAName(t *testing.T) {
+	const name = "Fake Hotel One"
+	for _, in := range []Inputs{
+		{Account: name, Getenv: env(nil)},
+		{Getenv: env(map[string]string{"WINK_ACCOUNT": name})},
+	} {
+		got, err := Resolve(File{}, in)
+		if err != nil || got.Account != name {
+			t.Errorf("%q, %v", got.Account, err)
+		}
+	}
+}
+
 func TestResolveWithoutAFile(t *testing.T) {
 	got, err := Resolve(File{}, Inputs{Getenv: env(nil)})
 	want := Settings{Profile: "default", Env: "prod", Hosts: Preset("prod")}
@@ -91,8 +104,11 @@ func TestResolveRejects(t *testing.T) {
 		{Inputs{}, map[string]string{"WINK_PROFILE": "nope"}, []string{"WINK_PROFILE", "nope"}},
 		{Inputs{}, map[string]string{"WINK_ENV": "dev"}, []string{"WINK_ENV", "staging"}},
 		{Inputs{Env: "dev"}, nil, []string{"--env", "staging"}},
-		{Inputs{Account: "a b"}, nil, []string{"--account"}},
-		{Inputs{}, map[string]string{"WINK_ACCOUNT": "a b"}, []string{"WINK_ACCOUNT"}},
+		{Inputs{Account: "a\x01b"}, nil, []string{"--account"}},
+		{Inputs{Account: "   "}, nil, []string{"--account", "blank"}},
+		{Inputs{Account: "a\xffb"}, nil, []string{"--account"}},
+		{Inputs{}, map[string]string{"WINK_ACCOUNT": "a\x01b"}, []string{"WINK_ACCOUNT"}},
+		{Inputs{}, map[string]string{"WINK_ACCOUNT": "   "}, []string{"WINK_ACCOUNT", "blank"}},
 		{Inputs{}, map[string]string{"WINK_API_HOST": "http://example.test"}, []string{"WINK_API_HOST"}},
 		{Inputs{}, map[string]string{"WINK_INTEGRATIONS_HOST": "nope"}, []string{"WINK_INTEGRATIONS_HOST"}},
 		{Inputs{}, map[string]string{"WINK_IAM_HOST": "nope"}, []string{"WINK_IAM_HOST"}},

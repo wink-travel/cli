@@ -52,7 +52,13 @@ func override(p Profile, key string, v value) (Profile, error) {
 	if v.text == "" {
 		return p, nil
 	}
-	changed, err := p.With(key, v.text)
+	var changed Profile
+	var err error
+	if key == "account" {
+		changed, err = overrideAccount(p, v.text)
+	} else {
+		changed, err = p.With(key, v.text)
+	}
 	if err != nil {
 		return Profile{}, clierr.Usagef("%s: %s", v.source, err.Error())
 	}

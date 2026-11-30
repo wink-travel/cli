@@ -101,6 +101,20 @@ func checkAccount(value string) (string, error) {
 	return value, nil
 }
 
+// overrideAccount returns p with the account of one run, which unlike a stored one may be a name,
+// spaces and all.
+func overrideAccount(p Profile, value string) (Profile, error) {
+	if strings.TrimSpace(value) == "" {
+		return Profile{}, clierr.Usagef("the account is blank")
+	}
+	if !utf8.ValidString(value) || output.Sanitize(value) != value {
+		return Profile{}, clierr.Usagef("invalid account %q: it cannot hold control characters", value)
+	}
+	// p is a copy, so the caller's profile stays as it was.
+	p.Account = value
+	return p, nil
+}
+
 var profileName = regexp.MustCompile(`^[a-z][a-z0-9-]{0,62}$`)
 
 // ValidateName checks the name of a profile.

@@ -239,7 +239,8 @@ func (r *statusRun) check(ctx context.Context, settings config.Settings) (authSt
 // advised adds what to do to the platform's own refusal, which does not know of wink.
 func (r *statusRun) advised(settings config.Settings, err error) error {
 	var typed *clierr.Error
-	if !errors.As(err, &typed) || typed.Status != http.StatusUnauthorized {
+	// A 401 of the sign-in server to a refresh is not the platform's, and keeps another code.
+	if !errors.As(err, &typed) || typed.Status != http.StatusUnauthorized || typed.Code != clierr.AuthRequired {
 		return err
 	}
 	refused := *typed
@@ -255,9 +256,9 @@ func (r *statusRun) confirm(ctx context.Context, settings config.Settings) error
 		Store: r.store, ProfileID: settings.LoginID, API: options,
 		Warn: func(warning string) { say(r.cmd, "Warning: %s", warning) },
 	})
-	_, err := api.New(options).Do(ctx, api.Request{Path: profilePath})
-	var typed *clierr.Error
-	if errors.As(err, &typed) && typed.Status == http.StatusNotFound {
+	response, err := api.New(options).Do(ctx, api.Request{Path: profilePath})
+	// Only the platform's own answer: a refresh that failed keeps the status of the sign-in server.
+	if response != nil && response.Status == http.StatusNotFound {
 		return nil
 	}
 	return err

@@ -39,12 +39,14 @@ type logoutResult struct {
 // line is the text form of the result of one profile.
 func (r logoutResult) line() string {
 	switch {
+	case r.Error != "" && r.SignedOut:
+		return fmt.Sprintf("The login of profile %q was removed, but not everything of it.", r.Profile)
+	case r.Error != "":
+		return fmt.Sprintf("Could not sign out of profile %q.", r.Profile)
 	case r.SignedOut && r.Revoked:
 		return fmt.Sprintf("Signed out of profile %q and revoked its token.", r.Profile)
 	case r.SignedOut:
 		return fmt.Sprintf("Signed out of profile %q.", r.Profile)
-	case r.Error != "":
-		return fmt.Sprintf("The login of profile %q could not be removed.", r.Profile)
 	}
 	return fmt.Sprintf("Profile %q was not signed in.", r.Profile)
 }
@@ -151,6 +153,13 @@ func (l *logoutRun) loginID(name string) (string, error) {
 	return p.ID, nil
 }
 
+// stillThere is the result when a newer login of the profile stays: nothing is claimed then. why is
+// only put into words, so that an interrupt here does not pass for one that found nothing done.
+func stillThere(result logoutResult, why string) (logoutResult, error) {
+	result.SignedOut, result.Revoked = false, false
+	return result, fmt.Errorf("a newer login of this profile remains: %s", why)
+}
+
 // profile signs out of one profile. The config file is read again after each login removed: an
 // "auth login" that finished meanwhile points the profile at another one.
 func (l *logoutRun) profile(ctx context.Context, name string) (logoutResult, error) {
@@ -158,12 +167,14 @@ func (l *logoutRun) profile(ctx context.Context, name string) (logoutResult, err
 	asked, revoked, previous := false, true, ""
 	for round := 0; ; round++ {
 		id, err := l.loginID(name)
-		if err != nil || id == "" || id == previous {
+		switch {
+		case err != nil && round > 0:
+			return stillThere(result, err.Error())
+		case err != nil || id == "" || id == previous:
 			result.Revoked = asked && revoked
 			return result, err
-		}
-		if round == logoutRounds {
-			return result, fmt.Errorf("the profile was given a new login every time one was removed: run the command again")
+		case round == logoutRounds:
+			return stillThere(result, "the profile was given a new login every time one was removed: run the command again")
 		}
 		found, removed, err := l.store.End(ctx, id, func(login credential.Login, unread error) {
 			asked = true
@@ -171,14 +182,21 @@ func (l *logoutRun) profile(ctx context.Context, name string) (logoutResult, err
 		})
 		previous = id
 		result.SignedOut = result.SignedOut || removed
-		if err != nil {
-			result.Revoked = asked && revoked
-			// Nothing was touched while waiting for the lock.
-			if !found && errors.Is(err, context.Canceled) {
-				return result, err
-			}
-			return result, fmt.Errorf("%w. If anything is left of its login, %s", err, l.store.Remains(id))
+		result.Revoked = asked && revoked
+		switch {
+		case err == nil:
+			continue
+		// Nothing was touched while waiting for the lock of the first.
+		case round == 0 && !found && errors.Is(err, context.Canceled):
+			return result, err
+		case round > 0 && errors.Is(err, context.Canceled):
+			return stillThere(result, "interrupted: run the command again")
 		}
+		why := fmt.Sprintf("%v. If anything is left of its login, %s", err, l.store.Remains(id))
+		if round > 0 && !removed {
+			return stillThere(result, why)
+		}
+		return result, errors.New(why)
 	}
 }
 

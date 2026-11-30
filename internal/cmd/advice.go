@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -19,20 +20,22 @@ type profileAdvice struct {
 	settings config.Settings
 	// named says that a command has to name the profile to act on it.
 	named bool
+	// shellEnv is WINK_ENV, which "auth login" goes by unless told otherwise.
+	shellEnv string
 }
 
 // adviceFor is the advice about the profile of this run, naming it when the command line did.
-func adviceFor(cmd *cobra.Command, store *credential.Store, settings config.Settings) profileAdvice {
-	return profileAdvice{store: store, settings: settings, named: cmd.Flags().Changed("profile")}
+func (s *session) adviceFor(cmd *cobra.Command, store *credential.Store, settings config.Settings) profileAdvice {
+	return profileAdvice{store: store, settings: settings, named: cmd.Flags().Changed("profile"), shellEnv: s.streams.Getenv("WINK_ENV")}
 }
 
-// command is a "wink auth" command about the profile, quoted.
-func (a profileAdvice) command(name string) string {
-	command := "wink auth " + name
+// command is a "wink auth" command about the profile, with any further arguments, quoted.
+func (a profileAdvice) command(name string, args ...string) string {
+	words := []string{"wink", "auth", name}
 	if a.named {
-		command += " --profile " + a.settings.Profile
+		words = append(words, "--profile", a.settings.Profile)
 	}
-	return `"` + command + `"`
+	return `"` + strings.Join(append(words, args...), " ") + `"`
 }
 
 // login says how to get a working login. In another environment than the profile's, logging in would
@@ -40,6 +43,9 @@ func (a profileAdvice) command(name string) string {
 func (a profileAdvice) login() string {
 	if a.settings.Env != a.settings.ProfileEnv {
 		return fmt.Sprintf("profile %q is for %s: use a profile for %s", a.settings.Profile, a.settings.ProfileEnv, a.settings.Env)
+	}
+	if a.shellEnv != "" && a.shellEnv != a.settings.ProfileEnv {
+		return "run " + a.command("login", "--env", a.settings.ProfileEnv)
 	}
 	return "run " + a.command("login")
 }
@@ -54,10 +60,9 @@ func (a profileAdvice) explained(ctx context.Context, err error) error {
 		return &clierr.Error{Code: clierr.AuthRequired, Title: "Not logged in", Detail: detail, Cause: err}
 	}
 	switch {
-	case errors.Is(err, auth.ErrEnded):
-		return say("the login has ended: " + a.login())
-	case errors.Is(err, auth.ErrExpired):
-		return say("the login has expired: " + a.login())
+	case errors.Is(err, auth.ErrEnded), errors.Is(err, auth.ErrExpired):
+		// Only the advice is reworded: what follows it may say what is left to remove by hand.
+		return say(strings.Replace(err.Error(), `run "wink auth login"`, a.login(), 1))
 	case !a.store.Stored(a.settings.LoginID):
 		return say(fmt.Sprintf("profile %q is not signed in: %s", a.settings.Profile, a.login()))
 	}

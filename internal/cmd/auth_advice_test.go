@@ -122,3 +122,35 @@ func TestAdviceOfTokenNamesTheProfile(t *testing.T) {
 	advised(t, "signed out", token(env, "--profile", "ci"), 3, "not signed in", `run "wink auth login --profile ci"`)
 	advised(t, "another environment", token(env, "--profile", "ci", "--env", "staging"), 3, `profile "ci" is for prod`)
 }
+
+// What could not be removed of an ended login is still said, and the advice still names the profile.
+func TestAdviceKeepsWhatIsLeftOfAnEndedLogin(t *testing.T) {
+	for name, args := range map[string][]string{
+		"status": {"status", "--profile", "ci"}, "status all": {"status", "--all"}, "token": {"token", "--profile", "ci"},
+	} {
+		server := newRecording(t, func(w http.ResponseWriter, _ *http.Request) {
+			testKeyring.onDelete = func() { testKeyring.fail = os.ErrPermission }
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = io.WriteString(w, `{"error":"invalid_grant"}`)
+		})
+		env := authEnv(t, server.URL, stagingProfile)
+		login := aLogin(server.URL)
+		login.Expiry = time.Now().Add(-time.Minute)
+		keep(t, env, idA, login)
+		got := authRun(ctxb, false, env, args...)
+		advised(t, name, got, 3, "the login has ended", `run "wink auth login --profile ci"`, "still in the keychain", "by hand", idA)
+	}
+}
+
+// --all looks past WINK_ENV, which "auth login" does not.
+func TestAdviceOverridesAnotherWinkEnv(t *testing.T) {
+	server := newRecording(t, replying(http.StatusUnauthorized))
+	env := authEnv(t, server.URL, stagingProfile)
+	login := aLogin(server.URL)
+	login.RefreshToken = ""
+	keep(t, env, idA, login)
+	got := authRun(ctxb, false, plus(env, "WINK_ENV", "staging"), "status", "--all")
+	advised(t, "status all", got, 3, `run "wink auth login --profile ci --env prod"`)
+	got = authRun(ctxb, false, plus(env, "WINK_ENV", "staging"), "status", "--profile", "ci", "--env", "prod")
+	advised(t, "--env", got, 3, `run "wink auth login --profile ci --env prod"`)
+}

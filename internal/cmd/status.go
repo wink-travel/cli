@@ -198,7 +198,7 @@ func (r *statusRun) verdict(rows []authStatus, failures []error) error {
 
 // advice is the advice about one profile. Of --all each has to be named.
 func (r *statusRun) advice(settings config.Settings) profileAdvice {
-	advice := adviceFor(r.cmd, r.store, settings)
+	advice := r.session.adviceFor(r.cmd, r.store, settings)
 	advice.named = advice.named || r.all
 	return advice
 }

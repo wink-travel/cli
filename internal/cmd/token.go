@@ -62,7 +62,7 @@ func (s *session) currentToken(cmd *cobra.Command, info version.Info) (string, e
 		Warn: func(warning string) { say(cmd, "Warning: %s", warning) },
 	}).Unexpired(cmd.Context())
 	if err != nil {
-		return "", adviceFor(cmd, store, settings).explained(cmd.Context(), err)
+		return "", s.adviceFor(cmd, store, settings).explained(cmd.Context(), err)
 	}
 	return token, nil
 }

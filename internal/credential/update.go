@@ -69,7 +69,7 @@ func (s *Store) discard(ctx context.Context, profileID, path string, reason erro
 	if err == nil {
 		return reason
 	}
-	return &clierr.Error{Code: clierr.CodeOf(reason), Title: "Not logged in",
+	return &clierr.Error{Code: clierr.CodeOf(reason), Title: "Not logged in", Cause: reason,
 		Detail: fmt.Sprintf("%v. %v. If anything is left of the login, %s.", reason, err, s.Remains(profileID))}
 }
 

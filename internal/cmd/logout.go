@@ -56,7 +56,7 @@ func (r logoutResult) line() string {
 func (r logoutResult) failed() string {
 	text := "Could not sign out of profile %q."
 	switch {
-	case r.unconfirmed:
+	case r.unconfirmed && r.SignedOut:
 		text = "Removed the login of profile %q, but could not check for a newer one."
 	case r.SignedOut:
 		text = "The login of profile %q was removed, but not everything of it."

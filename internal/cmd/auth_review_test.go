@@ -164,6 +164,8 @@ func TestLogoutTheLinesOfAFailure(t *testing.T) {
 		line   string
 	}{
 		{logoutResult{Profile: "p", Error: "x"}, `Could not sign out of profile "p".`},
+		// Nothing was there to remove, so no removal is spoken of.
+		{logoutResult{Profile: "p", Error: "x", unconfirmed: true}, `Could not sign out of profile "p".`},
 		{logoutResult{Profile: "p", Error: "x", Revoked: true}, `Could not sign out of profile "p". Its token was revoked.`},
 		{logoutResult{Profile: "p", Error: "x", SignedOut: true}, `The login of profile "p" was removed, but not everything of it.`},
 		{logoutResult{Profile: "p", Error: "x", SignedOut: true, unconfirmed: true},

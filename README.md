@@ -144,7 +144,7 @@ The settings are kept in `config.yaml` under `$XDG_CONFIG_HOME/wink` or `~/.conf
 
 ## Requests
 
-No command calls the platform yet. These rules apply to those that will:
+These rules apply to the requests commands send to the platform, with two exceptions for signing in: while `wink auth login` waits for you, it keeps asking the sign-in server, also after a failed or timed-out answer, until the code expires; and refreshing a login has its own 30-second limit, whatever `--timeout` says, and a refresh that fails may be tried again later in the same command.
 
 - `--timeout` is the time allowed for one request, with every retry and wait in it. The default is `60s`.
 - `GET` and `HEAD` are retried, up to four attempts, when the server is busy, the connection cannot be made, or it drops. A timeout is not retried, including a timeout while connecting.

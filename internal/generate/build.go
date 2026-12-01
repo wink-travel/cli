@@ -21,6 +21,12 @@ var (
 	nameShape = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 )
 
+// ReservedCommands are the names a group cannot have.
+func ReservedCommands() []string { return slices.Clone(reservedCommands) }
+
+// ReservedFlags are the names a flag of an operation cannot have.
+func ReservedFlags() []string { return slices.Clone(reservedFlags) }
+
 // Build turns one spec per group into the operations, one command each, sorted by name. overrides
 // name those the rules cannot. Nothing is dropped or renamed to make way: it is an error.
 func Build(specs map[string][]byte, overrides []Override) ([]operation.Operation, error) {

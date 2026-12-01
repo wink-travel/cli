@@ -53,9 +53,14 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 	if f.paginate {
 		return unfinishedWrite(call, s.everyPage(cmd, call))
 	}
+	return s.sendAndShow(cmd, call, f.include)
+}
+
+// sendAndShow sends one request and shows its answer, with the status and headers when include says.
+func (s *session) sendAndShow(cmd *cobra.Command, call preparedCall, include bool) error {
 	response, err := call.client.Do(cmd.Context(), call.request)
 	var unwritten error
-	if f.include && response != nil {
+	if include && response != nil {
 		unwritten = includeHead(cmd.OutOrStdout(), response)
 	}
 	switch {

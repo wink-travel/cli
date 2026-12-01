@@ -1,6 +1,6 @@
 # Command generator (#13): design
 
-Status: awaiting approval, 2026-11-30. Issue: https://github.com/wink-travel/cli/issues/13
+Status: approved, 2026-12-01. Issue: https://github.com/wink-travel/cli/issues/13
 
 ## Intent
 A person or an agent calls a platform operation by name, such as `wink webhooks webhook list`, without knowing its path. The commands are generated from the vendored specs, so they follow what is deployed instead of drifting from it.

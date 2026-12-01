@@ -31,8 +31,9 @@ ci: build vet lint test vuln
 snapshot:
 	$(TOOL) goreleaser release --snapshot --clean
 
+## The resource commands, from specs/ into internal/cmd/generated/.
 generate:
-	@echo "generate: not implemented yet (https://github.com/wink-travel/cli/issues/13)"
+	go run ./internal/generate/genctl -specs specs -out internal/cmd/generated
 
 ## The published API specs, into specs/. Nothing is touched unless something changed.
 specs:

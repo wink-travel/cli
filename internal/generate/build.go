@@ -58,6 +58,9 @@ func Build(specs map[string][]byte, overrides []Override) ([]operation.Operation
 	for _, key := range slices.Sorted(maps.Keys(names)) {
 		failures = append(failures, fmt.Errorf("the override of %s names an operation that is gone", key))
 	}
+	if _, read := specs[accountGroup]; read {
+		failures = append(failures, goneExceptions(found)...)
+	}
 	slices.SortStableFunc(found, byName)
 	if err := errors.Join(append(failures, clashes(found)...)...); err != nil {
 		return nil, err

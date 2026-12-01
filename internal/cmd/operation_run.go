@@ -26,7 +26,7 @@ func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operatio
 		return err
 	}
 	if unsupported(o) {
-		return refusal(cmd, o)
+		return refusal(cmd, o, s.streams.Getenv)
 	}
 	values, err := givenValues(cmd, o, args)
 	if err != nil {

@@ -37,6 +37,25 @@ func TestRefusals(t *testing.T) {
 	refusedUnsent(t, e, env, "takes no account", "widgets", "widget", "search", "--account", hotelID)
 }
 
+// What the variables chose is part of the call as well: it may be run where they are not set.
+func TestRefusalCarriesTheVariables(t *testing.T) {
+	env := configDir(t, "profiles:\n  fake-profile:\n    id: "+loginID+"\n")
+	env["WINK_ACCOUNT"], env["WINK_ENV"], env["WINK_PROFILE"] = "fake-one", "staging", "fake-profile"
+	env["WINK_OUTPUT"] = "text"
+	for args, want := range map[string]string{
+		"widgets widget create": "--input body.json --account 'fake-one' --env 'staging' --profile 'fake-profile'",
+		// A flag wins over the variable.
+		"widgets widget create --account other --env prod": "--account 'other' --env 'prod' --profile 'fake-profile'",
+		// This call has no {account}, and "wink api" would refuse --account.
+		"widgets widget search": "size=<size>' --env 'staging' --profile 'fake-profile'",
+	} {
+		got := runTable(env, strings.Fields(args)...)
+		if got.code != 2 || !strings.Contains(got.stderr, want) {
+			t.Errorf("%s: %+v does not mention %q", args, got, want)
+		}
+	}
+}
+
 // A refused command asks for no login and looks nothing up.
 func TestRefusalNeedsNothing(t *testing.T) {
 	got := runTable(configDir(t, ""), "widgets", "widget", "create", "--account", "fake-one")

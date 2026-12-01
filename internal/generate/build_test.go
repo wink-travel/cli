@@ -3,6 +3,7 @@ package generate
 import (
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -157,6 +158,18 @@ func TestAccountExceptions(t *testing.T) {
 	}
 }
 
+// A spec that moves one of these operations must not quietly hand it the account in force.
+func TestAccountExceptionGone(t *testing.T) {
+	invite := "/api/manager/invite/{managingEntityIdentifier}"
+	body := doc(`"` + me + `/remove":{"delete":{"tags":["Managing Entity"],"operationId":"remove-managing-entity"}},` +
+		`"` + invite + `/accept":{"post":{"tags":["Manager"],"operationId":"accept-manager-invite"}},` +
+		`"` + invite + `/reject":{"delete":{"tags":["Manager"],"operationId":"reject-invite"}}`)
+	_, err := Build(map[string][]byte{"settings": body}, nil)
+	if err == nil || !strings.Contains(err.Error(), "DELETE "+me+" is gone") {
+		t.Errorf("%v", err)
+	}
+}
+
 // The committed specs give every operation exactly one command, with the committed names.
 func TestBuildCommittedSpecs(t *testing.T) {
 	_, loaded, err := specs.Load("../../specs")
@@ -179,7 +192,11 @@ func TestBuildCommittedSpecs(t *testing.T) {
 		t.Fatal(err)
 	}
 	places, names, refused := map[string]bool{}, map[string]string{}, 0
+	var given []string
 	for _, o := range got {
+		if o.PositionalIsAccount {
+			given = append(given, strings.TrimSpace(o.Group+" "+o.Resource+" "+o.Verb))
+		}
 		places[o.Group+" "+o.Method+" "+o.Path] = true
 		names[o.Group+" "+o.ID] = o.Verb
 		if o.Body || o.Upload || len(o.Query) > 0 {
@@ -193,6 +210,10 @@ func TestBuildCommittedSpecs(t *testing.T) {
 		if o.Verb != "" && names[o.Group+" "+o.OperationID] != o.Verb {
 			t.Errorf("%s %s is not %q", o.Group, o.OperationID, o.Verb)
 		}
+	}
+	want := []string{"settings manager accept-invite", "settings manager reject-invite", "settings managing-entity remove"}
+	if !slices.Equal(given, want) {
+		t.Errorf("commands that are given their account: %v, want %v", given, want)
 	}
 	t.Logf("%d operations, %d of them need more than a path", total, refused)
 }

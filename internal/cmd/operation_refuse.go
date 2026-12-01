@@ -33,13 +33,19 @@ func lacking(o operation.Operation) string {
 }
 
 // refusal says that nothing was sent and how to send it instead.
-func refusal(cmd *cobra.Command, o operation.Operation) error {
-	return clierr.Usagef("wink cannot send %s yet (%s). Use: %s", lacking(o), moreThanAPath, apiCall(cmd, o))
+func refusal(cmd *cobra.Command, o operation.Operation, getenv func(string) string) error {
+	return clierr.Usagef("wink cannot send %s yet (%s). Use: %s", lacking(o), moreThanAPath, apiCall(cmd, o, getenv))
+}
+
+// selections are the flags that say who acts and where, and the variables that stand in for them.
+var selections = []struct{ flag, variable string }{
+	{"account", "WINK_ACCOUNT"}, {"env", "WINK_ENV"}, {"profile", "WINK_PROFILE"},
 }
 
 // apiCall is the "wink api" command line that does what the operation does, with <names> for what a
-// person fills in. It acts on the account, environment and profile the command line named.
-func apiCall(cmd *cobra.Command, o operation.Operation) string {
+// person fills in. It names the account, environment and profile that flags or variables chose, as
+// it may be run where the variables are not set.
+func apiCall(cmd *cobra.Command, o operation.Operation, getenv func(string) string) string {
 	words := []string{"wink", "api", quoted(apiPath(o))}
 	sends := o.Body || o.Upload
 	// Without -X, "wink api" uses POST when there is something to send.
@@ -52,9 +58,17 @@ func apiCall(cmd *cobra.Command, o operation.Operation) string {
 	case o.Body:
 		words = append(words, "--input", "body.json")
 	}
-	for _, name := range []string{"account", "env", "profile"} {
-		if flag := cmd.Flags().Lookup(name); flag != nil && flag.Changed {
-			words = append(words, "--"+name, quoted(flag.Value.String()))
+	for _, s := range selections {
+		value := ""
+		switch flag := cmd.Flags().Lookup(s.flag); {
+		case flag != nil && flag.Changed:
+			value = flag.Value.String()
+		// "wink api" refuses --account where there is no {account} for it.
+		case s.flag != "account" || o.Account != "":
+			value = getenv(s.variable)
+		}
+		if value != "" {
+			words = append(words, "--"+s.flag, quoted(value))
 		}
 	}
 	return strings.Join(words, " ")

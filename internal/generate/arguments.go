@@ -10,14 +10,17 @@ import (
 	"github.com/wink-travel/cli/internal/operation"
 )
 
-// accountParameter is the path parameter that stands for a managing entity.
-const accountParameter = "managingEntityIdentifier"
+const (
+	// accountParameter is the path parameter that stands for a managing entity.
+	accountParameter = "managingEntityIdentifier"
+	accountGroup     = "settings"
+)
 
 var (
 	pathShape = regexp.MustCompile(`^[A-Za-z0-9/._~{}-]+$`)
 	template  = regexp.MustCompile(`^\{([^{}]+)\}$`)
 
-	// accountIsNamed are the operations whose account is not the one in force: one deletes it, and in
+	// accountIsNamed are the operations of accountGroup whose account is not the one in force: one deletes it, and in
 	// the others it is the account that sent an invitation. Filling it in could act on an account
 	// nobody named.
 	accountIsNamed = []string{
@@ -45,6 +48,26 @@ func parametersOf(path string) ([]string, error) {
 		names = append(names, match[1])
 	}
 	return names, nil
+}
+
+// goneExceptions are the entries of accountIsNamed that no operation of their group matches. Moved
+// elsewhere, such an operation could take the account in force, so that has to be looked at.
+func goneExceptions(found []operation.Operation) []error {
+	there := map[string]bool{}
+	for _, o := range found {
+		if o.Group == accountGroup {
+			there[o.Method+" "+o.Path] = true
+		}
+	}
+	var failures []error
+	for _, place := range accountIsNamed {
+		if !there[place] {
+			failures = append(failures, fmt.Errorf(
+				"%s is gone from %s: it never takes the account in force, so find where it went and say so in the generator",
+				place, accountGroup))
+		}
+	}
+	return failures
 }
 
 // arguments says where each parameter of the path comes from.

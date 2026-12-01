@@ -50,6 +50,19 @@ func TestEveryOperationHasOneCommand(t *testing.T) {
 	}
 }
 
+// Deleting an account, or answering for one, never falls to the account in force.
+func TestAccountMustBeNamed(t *testing.T) {
+	e := newEcho(t)
+	env := e.loggedIn(t, "    account: "+hotelID+"\n")
+	env["WINK_ACCOUNT"] = hotelID
+	for _, command := range []string{"managing-entity remove", "manager accept-invite", "manager reject-invite"} {
+		got := invokeWith(false, env, append([]string{"settings"}, strings.Fields(command)...)...)
+		if got.code != 2 || len(e.seen) != 0 {
+			t.Errorf("%s: %+v, %d sent", command, got, len(e.seen))
+		}
+	}
+}
+
 // The generator keeps its own list of the names that are taken, so it must be the true one.
 func TestReservedNames(t *testing.T) {
 	streams, _, _ := testIO(false)

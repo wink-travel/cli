@@ -170,6 +170,18 @@ func TestAccountExceptionGone(t *testing.T) {
 	}
 }
 
+// A resource that an override gives is taken as it is, so that it can tell two commands apart. Only
+// the group's own name is left out.
+func TestOverrideResourceIsKept(t *testing.T) {
+	for given, want := range map[string]string{"widget-thing": "widget-thing", "widget": "widget", "widgets": ""} {
+		override := []Override{{Group: "widgets", OperationID: "load-a", Method: "GET", Path: "/api/a", Resource: given}}
+		got, err := Build(map[string][]byte{"widgets": doc(get("/api/a", "load-a", ""))}, override)
+		if err != nil || len(got) != 1 || got[0].Resource != want {
+			t.Errorf("%s: %+v, %v; want %q", given, got, err, want)
+		}
+	}
+}
+
 // An operation that fails another check is still there: nothing says it is gone.
 func TestFailureIsNotAbsence(t *testing.T) {
 	needsHeader := `,"parameters":[{"name":"X","in":"header","required":true}]`

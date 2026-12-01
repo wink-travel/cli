@@ -17,7 +17,8 @@ type Param struct{ Name, Label string }
 
 // Operation is one command: "wink <Group> <Resource> <Verb>".
 type Operation struct {
-	// Resource is empty when it is the same as Group.
+	// Resource is the operation's tag without the words that Group says already, and empty when
+	// nothing is left.
 	Group, Resource, Verb string
 	// Path is the path of the spec, with {names} for its parameters.
 	ID, Method, Path string

@@ -33,7 +33,7 @@ Command names:
 5. `show` becomes `list` when the words taken out were plural: `show-webhooks` is `list`, `show-bookings-by-state` is `list-by-state`.
 6. After the verb is worked out, leading words of the resource that say the group again, singular or plural, are left out: `wink channel-manager ping`, `wink webhooks list`, `wink webhooks event show`. (Changed 2026-12-01, after approval, at the maintainer's request.)
 
-Overrides are a hand-written file. Each names an operation by group and operationId, records its method and path, and gives a resource, a verb or both. Generation fails, naming the operations, when two commands get one name, when a name clashes with a built-in command or global flag, or when an override's operation is gone or has another method or path (a `_N` suffix can move between operations). Nothing is renamed silently.
+Overrides are a hand-written file. Each names an operation by group and operationId, records its method and path, and gives a resource, a verb or both. A resource given there is not shortened by rule 6. Generation fails, naming the operations, when two commands get one name, when a name clashes with a built-in command or global flag, or when an override's operation is gone or has another method or path (a `_N` suffix can move between operations). Nothing is renamed silently.
 
 On today's specs the rules leave three clashes. (Our call) They are named:
 | Operation | Command |

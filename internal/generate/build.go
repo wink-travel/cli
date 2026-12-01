@@ -106,18 +106,25 @@ func describe(group string, host operation.Host, raw rawOperation, override *Ove
 func name(o *operation.Operation, tag string, override *Override) error {
 	resource := resourceName(o.Group, tag)
 	verb := verbName(o.Group, resource, o.ID)
+	shown := shownResource(o.Group, resource)
 	if override != nil {
 		if override.Method != o.Method || override.Path != o.Path {
 			return fmt.Errorf("its override is for %s %s", override.Method, override.Path)
 		}
-		resource, verb = cmp.Or(override.Resource, resource), cmp.Or(override.Verb, verb)
+		verb = cmp.Or(override.Verb, verb)
+		if override.Resource != "" {
+			resource, shown = override.Resource, override.Resource
+		}
+	}
+	if shown == o.Group {
+		shown = ""
 	}
 	for _, word := range []string{resource, verb} {
 		if !nameShape.MatchString(word) {
 			return fmt.Errorf("%q cannot name a command", word)
 		}
 	}
-	o.Resource, o.Verb = shownResource(o.Group, resource), verb
+	o.Resource, o.Verb = shown, verb
 	return nil
 }
 

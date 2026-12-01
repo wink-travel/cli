@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 
 	"github.com/wink-travel/cli/internal/specs"
 )
@@ -66,9 +65,12 @@ func Write(dir string, files map[string][]byte) error {
 	return nil
 }
 
-// systemFile reports a hidden file, such as .DS_Store: the system's own, which Go and git pass over.
+// systemFiles are what a file manager drops into a directory, as in package specs.
+var systemFiles = []string{".DS_Store", "Thumbs.db", "desktop.ini"}
+
+// systemFile reports one of them: it is neither refused nor touched.
 func systemFile(e os.DirEntry) bool {
-	return e.Type().IsRegular() && strings.HasPrefix(e.Name(), ".")
+	return e.Type().IsRegular() && slices.Contains(systemFiles, e.Name())
 }
 
 // generatedFiles lists dir, which may be absent.

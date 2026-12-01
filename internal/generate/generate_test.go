@@ -70,17 +70,29 @@ func TestWrite(t *testing.T) {
 // A file the system drops there, such as .DS_Store, is neither refused nor touched.
 func TestWriteLeavesSystemFiles(t *testing.T) {
 	dir := t.TempDir()
-	dropped := filepath.Join(dir, ".DS_Store")
-	if err := os.WriteFile(dropped, []byte("x"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	for range 2 {
-		if err := Write(dir, map[string][]byte{"a.go": []byte(header + "a")}); err != nil {
+	dropped := []string{".DS_Store", "Thumbs.db", "desktop.ini"}
+	for _, name := range dropped {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("x"), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if content, err := os.ReadFile(dropped); err != nil || string(content) != "x" { //nolint:gosec // The test's own file.
-		t.Errorf("%q, %v", content, err)
+	files := map[string][]byte{"a.go": []byte(header + "a")}
+	for range 2 {
+		if err := Write(dir, files); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range dropped {
+		if content, err := os.ReadFile(filepath.Join(dir, name)); err != nil || string(content) != "x" { //nolint:gosec // The test's own file.
+			t.Errorf("%s: %q, %v", name, content, err)
+		}
+	}
+	// Any other hidden file is not the system's.
+	if err := os.WriteFile(filepath.Join(dir, ".notes"), []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := Write(dir, files); err == nil || !strings.Contains(err.Error(), ".notes") {
+		t.Errorf("%v", err)
 	}
 }
 

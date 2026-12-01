@@ -25,6 +25,9 @@ func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operatio
 	if err := checkAccountFlag(cmd, o); err != nil {
 		return err
 	}
+	if unsupported(o) {
+		return refusal(cmd, o)
+	}
 	values, err := givenValues(cmd, o, args)
 	if err != nil {
 		return err

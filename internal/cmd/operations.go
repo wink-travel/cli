@@ -55,10 +55,20 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 	}
 	for _, p := range o.Flags {
 		command.Flags().String(p.Label, "", p.Label+" of the path")
-		// The flag was declared on the line above, so this cannot fail.
-		_ = command.MarkFlagRequired(p.Label)
 	}
 	command.Example = example(o)
+	if unsupported(o) {
+		// The refusal is what there is to say, so nothing is asked for first.
+		command.Long += "\n\nNot usable yet: wink cannot send " + lacking(o) + " (" + moreThanAPath + ")."
+		if o.Positional.Name != "" {
+			command.Args = cobra.MaximumNArgs(1)
+		}
+		return command
+	}
+	for _, p := range o.Flags {
+		// The flag was declared above, so this cannot fail.
+		_ = command.MarkFlagRequired(p.Label)
+	}
 	return command
 }
 

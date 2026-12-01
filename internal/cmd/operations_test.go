@@ -42,7 +42,19 @@ func widgetTable() []operation.Operation {
 	destroy.PositionalIsAccount = true
 	sync := op("", "sync", "GET", "/api/channel-manager/sync")
 	sync.Host = operation.Integrations
-	return []operation.Operation{destroy, op("", "ping", "GET", "/api/ping"), sync, list, remove, show, part}
+	create := op("widget", "create", "POST", ofAccount+"/widget")
+	create.Body = true
+	upload := op("widget", "upload", "PUT", ofAccount+"/widget/{widgetIdentifier}/image")
+	upload.Positional, upload.Upload, upload.Body = widgetParam, true, true
+	search := op("widget", "search", "GET", "/api/widget/search")
+	search.Query = []string{"q", "size"}
+	replace := op("widget-part", "replace", "POST", ofAccount+"/widget/{widgetIdentifier}/part/{partIdentifier}")
+	replace.Positional, replace.Flags = partParam, []operation.Param{widgetParam}
+	replace.Body, replace.Query = true, []string{"mode"}
+	purge := op("account", "purge", "GET", ofAccount)
+	purge.Positional, purge.PositionalIsAccount, purge.Body = destroy.Positional, true, true
+	return []operation.Operation{destroy, op("", "ping", "GET", "/api/ping"), sync, list, remove, show, part,
+		create, upload, search, replace, purge}
 }
 
 // runTable runs wink with the made-up table in place of the platform's.

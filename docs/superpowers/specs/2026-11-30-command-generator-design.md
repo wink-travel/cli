@@ -1,9 +1,9 @@
 # Command generator (#13): design
 
-Status: approved, 2026-12-01. Issue: https://github.com/wink-travel/cli/issues/13
+Status: approved, 2026-12-01; rule 6 of Names added the same day. Issue: https://github.com/wink-travel/cli/issues/13
 
 ## Intent
-A person or an agent calls a platform operation by name, such as `wink webhooks webhook list`, without knowing its path. The commands are generated from the vendored specs, so they follow what is deployed instead of drifting from it.
+A person or an agent calls a platform operation by name, such as `wink webhooks list`, without knowing its path. The commands are generated from the vendored specs, so they follow what is deployed instead of drifting from it.
 
 Goals: every operation in `specs/` is exactly one command; names that read well; a spec update shows in a diff which commands appear, go or are renamed.
 Non-goals: query options, request bodies, uploads, `--paginate` and request headers (#14); shortcuts (#15); the command catalog (#16); `--dry-run` and confirmation (#17); completion (#21); MCP names (#18).
@@ -27,10 +27,11 @@ Command names:
 ## Names
 `wink <group> <resource> <verb>`. The rules, in order:
 1. group: the spec file's name.
-2. resource: the operation's tag in kebab case, without leading words that repeat the group, its last word singular (`analytics` and `settings` stay). (Our call) A resource equal to its group is left out: `wink channel-manager ping`, not `wink channel-manager channel-manager ping`.
+2. resource: the operation's tag in kebab case, without leading words that repeat the group, its last word singular (`analytics` and `settings` stay).
 3. verb: the operationId without a `_N` suffix and without `-as-<group>`. The resource, or an ending of it, is taken out when it directly follows the first word (so `load-event` of resource `webhook-event` becomes `load`); a resource of two or more words also when it comes later (`create-draft-guest-room` becomes `create-draft`). Words are never taken from anywhere else, so a name may be long but does not lose its meaning (`social post show-managed-social-post`).
 4. `load` becomes `show`.
 5. `show` becomes `list` when the words taken out were plural: `show-webhooks` is `list`, `show-bookings-by-state` is `list-by-state`.
+6. After the verb is worked out, leading words of the resource that say the group again, singular or plural, are left out: `wink channel-manager ping`, `wink webhooks list`, `wink webhooks event show`. (Changed 2026-12-01, after approval, at the maintainer's request.)
 
 Overrides are a hand-written file. Each names an operation by group and operationId, records its method and path, and gives a resource, a verb or both. Generation fails, naming the operations, when two commands get one name, when a name clashes with a built-in command or global flag, or when an override's operation is gone or has another method or path (a `_N` suffix can move between operations). Nothing is renamed silently.
 
@@ -44,11 +45,11 @@ On today's specs the rules leave three clashes. (Our call) They are named:
 | `GET /api/managing-entity/name` | `settings managing-entity is-name-unique` |
 | `POST /api/managing-entity-name-check` | `settings managing-entity verify-name` |
 
-(Our call) Only clashes are overridden. Awkward but truthful names stay, such as `webhooks webhook show-events`.
+(Our call) Only clashes are overridden. Awkward but truthful names stay, such as `webhooks show-events`.
 
 ## Arguments
 - `managingEntityIdentifier` is filled from the account in force (`--account`, `WINK_ACCOUNT`, profile; names are looked up as in `wink api`). With none, exit 2. `--account` on a command without it is exit 2.
-- (Our call) The last other parameter of the path is the positional argument, also when words follow it: `wink webhooks webhook rotate-secret <id>`. The issue says "trailing"; this reads better.
+- (Our call) The last other parameter of the path is the positional argument, also when words follow it: `wink webhooks rotate-secret <id>`. The issue says "trailing"; this reads better.
 - Parameters before it are required flags, in kebab case without `-identifier` or `-id` (`--room-type`). Other accounts, such as `affiliateManagingEntityIdentifier`, are ordinary parameters.
 - (Our call) Three operations never take the account in force, because doing so could act on an account nobody named: `settings managing-entity remove` (deletes the account) and `settings manager accept-invite` and `reject-invite` (the account is the one that invited you). Their account id is the positional argument, as an id.
 - Generation fails for a `{managingEntityIdentifier}` under a path prefix it does not know (today `/api/managing-entity/`, `/api/public/`, `/api/cal/property/` and `/api/manager/invite/`), so that a new meaning is looked at.
@@ -74,7 +75,7 @@ On today's specs the rules leave three clashes. (Our call) They are named:
 - Golden tests on a small fixture spec cover naming, arguments, refusals and files.
 - A test runs generated commands against a fake server, including account filling and escaping.
 - The README documents the commands and what does not work yet.
-- By hand, by a maintainer: `wink webhooks webhook list` against staging. (The issue says `settings webhook list`; webhooks have their own group.)
+- By hand, by a maintainer: `wink webhooks list` against staging. (The issue says `settings webhook list`; webhooks have their own group.)
 
 ## Left to the builder
 Package layout and types, the overrides file's format, how the table is split into files, and how the command tree is built without slowing startup noticeably.

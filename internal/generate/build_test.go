@@ -35,20 +35,20 @@ func fixtureOperations() []operation.Operation {
 	one := me + "/widget/{widgetIdentifier}"
 	onWidget := func(o *operation.Operation) { o.Positional = widget }
 	return []operation.Operation{
-		entry("widget", "create", "create-widget", "POST", me+"/widget", "Creates a widget", "Creates a widget.",
+		entry("", "create", "create-widget", "POST", me+"/widget", "Creates a widget", "Creates a widget.",
 			func(o *operation.Operation) { o.Body = true }),
-		entry("widget", "list", "show-widgets", "GET", me+"/widget/list", "Lists the widgets", "Lists the widgets. Newest first.",
+		entry("", "list", "show-widgets", "GET", me+"/widget/list", "Lists the widgets", "Lists the widgets. Newest first.",
 			func(*operation.Operation) {}),
-		entry("widget", "remove", "remove-widget", "DELETE", one, "(deprecated) Removes a widget",
+		entry("", "remove", "remove-widget", "DELETE", one, "(deprecated) Removes a widget",
 			"Deprecated by the platform.\n\nRemoves a widget.",
 			func(o *operation.Operation) { o.Positional, o.Deprecated = widget, true }),
-		entry("widget", "search", "search-widgets", "GET", "/api/widget/search", "Finds widgets, e.g. blue ones",
+		entry("", "search", "search-widgets", "GET", "/api/widget/search", "Finds widgets, e.g. blue ones",
 			"Finds widgets, e.g. blue ones. At most 50.",
 			func(o *operation.Operation) { o.Account, o.Query = "", []string{"q"} }),
-		entry("widget", "show", "load-widget", "GET", one, "Returns one widget", "Returns one widget.", onWidget),
-		entry("widget", "upload-image", "upload-widget-image", "POST", one+"/image", "Call the operation", "",
+		entry("", "show", "load-widget", "GET", one, "Returns one widget", "Returns one widget.", onWidget),
+		entry("", "upload-image", "upload-widget-image", "POST", one+"/image", "Call the operation", "",
 			func(o *operation.Operation) { o.Positional, o.Upload = widget, true }),
-		entry("widget-part", "show", "load-widget-part", "GET", one+"/part/{partIdentifier}",
+		entry("part", "show", "load-widget-part", "GET", one+"/part/{partIdentifier}",
 			"Returns one part of a widget", "Returns one part of a widget.", func(o *operation.Operation) {
 				o.Positional = operation.Param{Name: "partIdentifier", Label: "part"}
 				o.Flags = []operation.Param{widget}

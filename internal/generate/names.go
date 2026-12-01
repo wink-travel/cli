@@ -90,14 +90,22 @@ func cut(words, part []string, i int) (rest []string, plural, found bool) {
 	return slices.Concat(words[:i], words[end:]), words[end-1] != part[len(part)-1], true
 }
 
-// commandName is the resource and verb of an operation. A resource equal to its group is left out.
+// shownResource is the resource as the command has it: without the words that the group has just
+// said, singular or plural. It is empty when nothing is left, as for the webhooks of "webhooks".
+func shownResource(group, resource string) string {
+	said, words := strings.Split(group, "-"), strings.Split(resource, "-")
+	same := func(a, b string) bool { return singular(a) == singular(b) }
+	if len(words) < len(said) || !slices.EqualFunc(words[:len(said)], said, same) {
+		return resource
+	}
+	return strings.Join(words[len(said):], "-")
+}
+
+// commandName is the resource and verb of an operation. The verb is worked out from the whole
+// resource, and the resource shown may be shorter.
 func commandName(group, tag, operationID string) (resource, verb string) {
 	resource = resourceName(group, tag)
-	verb = verbName(group, resource, operationID)
-	if resource == group {
-		resource = ""
-	}
-	return resource, verb
+	return shownResource(group, resource), verbName(group, resource, operationID)
 }
 
 // flagLabel is what a path parameter is called as a flag or an argument.

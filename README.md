@@ -33,7 +33,7 @@ wink account list
 wink account select "Hotel Example"
 
 # call generated commands; the selected account is filled in for you
-wink webhooks webhook list -o json
+wink webhooks list -o json
 wink extranet rate-plan list --jq '.[].name'
 
 # or call any endpoint directly, gh-api style
@@ -50,13 +50,13 @@ wink api /api/managing-entity/{account}/webhook/list
 
 ## Resource commands
 
-Every operation of the [published REST specs](#development) has a command, `wink <group> <resource> <verb>`:
+Every operation of the [published REST specs](#development) has a command, `wink <group> <resource> <verb>`. Where the resource only repeats the group it is left out, as in `wink webhooks list`:
 
 ```bash
-wink webhooks webhook list                              # of the selected account
+wink webhooks list                                      # of the selected account
 wink extranet guest-room show <room-type>               # the last id of the path is the argument
 wink extranet rate-plan list --account "Hotel Example"  # another account, for this command
-wink webhooks webhook --help                            # what there is to do with webhooks
+wink webhooks --help                                    # what there is to do with webhooks
 ```
 
 - Discover them with `--help`: on a group, on a resource, and on a command, where it shows the description, the method and path, and what to give.

@@ -117,10 +117,7 @@ func name(o *operation.Operation, tag string, override *Override) error {
 			return fmt.Errorf("%q cannot name a command", word)
 		}
 	}
-	if resource != o.Group {
-		o.Resource = resource
-	}
-	o.Verb = verb
+	o.Resource, o.Verb = shownResource(o.Group, resource), verb
 	return nil
 }
 

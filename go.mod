@@ -3,7 +3,7 @@ module github.com/wink-travel/cli
 go 1.26
 
 require (
-	github.com/godbus/dbus/v5 v5.2.2
+	github.com/godbus/dbus/v5 v5.2.4
 	github.com/gofrs/flock v0.13.0
 	github.com/itchyny/gojq v0.12.20
 	github.com/spf13/cobra v1.10.2

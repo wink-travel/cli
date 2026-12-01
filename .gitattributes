@@ -1,2 +1,5 @@
 # Downloaded by "make specs". Kept byte for byte, so that their checksums hold on every system.
 specs/*.json linguist-generated=true -text
+# Written by "make generate" and compared byte for byte, so the line ends are the same on every system.
+internal/cmd/generated/*.go text eol=lf
+internal/generate/testdata/golden/* text eol=lf

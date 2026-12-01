@@ -1,0 +1,286 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.wink.travel"
+    }
+  ],
+  "paths": {
+    "/api/managing-entity/{managingEntityIdentifier}/widget/list": {
+      "get": {
+        "tags": [
+          "Widget"
+        ],
+        "operationId": "show-widgets",
+        "description": "Lists the widgets. Newest first.",
+        "parameters": [
+          {
+            "name": "managingEntityIdentifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Wink-Version",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/api/managing-entity/{managingEntityIdentifier}/widget/{widgetIdentifier}": {
+      "get": {
+        "tags": [
+          "Widget"
+        ],
+        "operationId": "load-widget",
+        "description": "Returns one widget.",
+        "parameters": [
+          {
+            "name": "managingEntityIdentifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "widgetIdentifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Wink-Version",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Widget"
+        ],
+        "operationId": "remove-widget",
+        "description": "Removes a widget.",
+        "parameters": [
+          {
+            "name": "managingEntityIdentifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "widgetIdentifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Wink-Version",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/api/managing-entity/{managingEntityIdentifier}/widget/{widgetIdentifier}/part/{partIdentifier}": {
+      "get": {
+        "tags": [
+          "Widget Part"
+        ],
+        "operationId": "load-widget-part",
+        "description": "Returns one part of a widget.",
+        "parameters": [
+          {
+            "name": "managingEntityIdentifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "widgetIdentifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "partIdentifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Wink-Version",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/api/managing-entity/{managingEntityIdentifier}/widget": {
+      "post": {
+        "tags": [
+          "Widget"
+        ],
+        "operationId": "create-widget",
+        "description": "Creates a widget.",
+        "parameters": [
+          {
+            "name": "managingEntityIdentifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Wink-Version",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/widget/search": {
+      "get": {
+        "tags": [
+          "Widget"
+        ],
+        "operationId": "search-widgets",
+        "description": "Finds widgets, e.g. blue ones. At most 50.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true
+          },
+          {
+            "name": "size",
+            "in": "query"
+          },
+          {
+            "name": "If-Match",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/api/managing-entity/{managingEntityIdentifier}/widget/{widgetIdentifier}/image": {
+      "post": {
+        "tags": [
+          "Widget"
+        ],
+        "operationId": "upload-widget-image",
+        "description": "",
+        "parameters": [
+          {
+            "name": "managingEntityIdentifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "widgetIdentifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Wink-Version",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

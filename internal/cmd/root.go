@@ -6,12 +6,19 @@ import (
 
 	"github.com/wink-travel/cli/internal/api"
 	"github.com/wink-travel/cli/internal/clierr"
+	"github.com/wink-travel/cli/internal/cmd/generated"
+	"github.com/wink-travel/cli/internal/operation"
 	"github.com/wink-travel/cli/internal/output"
 	"github.com/wink-travel/cli/internal/version"
 )
 
 // NewRootCommand returns the "wink" command with all of its subcommands.
 func NewRootCommand(info version.Info, streams output.IO) *cobra.Command {
+	return newRootCommand(info, streams, generated.Operations())
+}
+
+// newRootCommand is NewRootCommand with a table of platform operations.
+func newRootCommand(info version.Info, streams output.IO, table []operation.Operation) *cobra.Command {
 	s := &session{streams: streams}
 	root := &cobra.Command{
 		Use:           "wink",
@@ -37,6 +44,7 @@ func NewRootCommand(info version.Info, streams output.IO) *cobra.Command {
 	root.SetVersionTemplate(info.String() + "\n")
 	addGlobalFlags(root)
 	root.AddCommand(newAccountCommand(info, s), newAPICommand(info, s), newAuthCommand(info, s), newConfigCommand(s), newVersionCommand(info, s), newExitCodesTopic())
+	root.AddCommand(newOperationCommands(info, s, table)...)
 	return root
 }
 

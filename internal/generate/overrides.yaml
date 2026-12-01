@@ -1,0 +1,35 @@
+# Names for the operations that the rules would give one name. Only clashes belong here.
+# "make generate" fails when an operation named here is gone, or has another method or path.
+
+- group: booking-engine
+  operationId: delete-cart
+  method: DELETE
+  path: /api/shopping-cart/{shoppingCartIdentifier}
+  verb: delete
+- group: booking-engine
+  operationId: delete-carts
+  method: DELETE
+  path: /api/shopping-cart
+  verb: delete-all
+
+- group: extranet
+  operationId: show-hotel-bookings_1
+  method: GET
+  path: /api/managing-entity/{managingEntityIdentifier}/extranet/booking/list
+  verb: list-hotel-bookings
+- group: extranet
+  operationId: show-hotel-bookings
+  method: POST
+  path: /api/managing-entity/{managingEntityIdentifier}/extranet/booking/grid
+  verb: search-hotel-bookings
+
+- group: settings
+  operationId: is-name-unique
+  method: GET
+  path: /api/managing-entity/name
+  verb: is-name-unique
+- group: settings
+  operationId: is-managing-entity-name-unique
+  method: POST
+  path: /api/managing-entity-name-check
+  verb: verify-name

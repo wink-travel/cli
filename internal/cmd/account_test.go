@@ -83,9 +83,15 @@ func newAccounts(t *testing.T) *accounts {
 // profile.
 func (a *accounts) loggedIn(t *testing.T, settings string) map[string]string {
 	t.Helper()
+	return a.loggedInWith(t, a.URL, settings)
+}
+
+// loggedInWith is loggedIn with another integrations server.
+func (a *accounts) loggedInWith(t *testing.T, integrations, settings string) map[string]string {
+	t.Helper()
 	newSeams(t)
 	env := configDir(t, "profiles:\n  default:\n    id: "+loginID+"\n    api_host: "+a.URL+
-		"\n    integrations_host: "+a.URL+"\n    iam_host: "+a.URL+"\n"+settings)
+		"\n    integrations_host: "+integrations+"\n    iam_host: "+a.URL+"\n"+settings)
 	hosts := stored(t, env).Profiles["default"]
 	store := credential.NewStore(credential.Options{
 		Dir: filepath.Join(env["WINK_CONFIG_DIR"], "credentials"), Keyring: testKeyring,

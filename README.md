@@ -3,7 +3,7 @@
 ![status: work in progress](https://img.shields.io/badge/status-work%20in%20progress-orange)
 
 > [!WARNING]
-> **Work in progress: not ready for use.** There is no release yet, and of the commands on this page only `wink config`, `wink auth login`, `wink account` and `wink api` exist (with `wink version`). This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
+> **Work in progress: not ready for use.** There is no release yet, and of the commands on this page only `wink config`, `wink auth`, `wink account`, `wink api`, `wink version` and the [resource commands](#resource-commands) exist. This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
 
 `wink` is the command-line interface for the [Wink Platform](https://wink.travel). With it you can sign in, choose the account you work in, and call any platform operation from a terminal, a CI job, or an AI agent.
 
@@ -33,7 +33,7 @@ wink account list
 wink account select "Hotel Example"
 
 # call generated commands; the selected account is filled in for you
-wink settings webhook list -o json
+wink webhooks webhook list -o json
 wink extranet rate-plan list --jq '.[].name'
 
 # or call any endpoint directly, gh-api style
@@ -48,7 +48,24 @@ wink api /api/managing-entity/{account}/webhook/list
 | Resource groups | `extranet`, `booking-engine`, `settings`, `studio`, `link-manager`, `social`, `payment`, `travel-agent`, `user`, `reference`, `webhooks`, `channel-manager` | generated from the platform's OpenAPI specs |
 | Shortcuts | `booking`, `property`, `rate`, `webhook`, `analytics` | hand-written wrappers over the most common flows |
 
-Generated commands follow `wink <group> <resource> <verb> [flags]`. Path parameters become flags. Request bodies come from `--data @file.json`, from stdin (`--data -`), or from typed flags when the body is simple.
+## Resource commands
+
+Every operation of the [published REST specs](#development) has a command, `wink <group> <resource> <verb>`:
+
+```bash
+wink webhooks webhook list                              # of the selected account
+wink extranet guest-room show <room-type>               # the last id of the path is the argument
+wink extranet rate-plan list --account "Hotel Example"  # another account, for this command
+wink webhooks webhook --help                            # what there is to do with webhooks
+```
+
+- Discover them with `--help`: on a group, on a resource, and on a command, where it shows the description, the method and path, and what to give.
+- The account in force fills the account in the path (`--account`, `WINK_ACCOUNT` or the profile). The last other id of the path is the argument, and ids before it are required flags.
+- Three commands never use the selected account, so that they cannot act on one you did not name: `wink settings managing-entity remove`, `wink settings manager accept-invite` and `reject-invite` take the account id as their argument.
+- **Not usable yet:** operations that require a request body or query parameters, or take an upload. Such a command sends nothing, exits 2 and shows the `wink api` call to use ([#14](https://github.com/wink-travel/cli/issues/14)). Optional bodies and query parameters cannot be given either; use `wink api` for them.
+- **Nothing asks for confirmation.** A `delete` or `remove` runs as soon as you run it ([#17](https://github.com/wink-travel/cli/issues/17)).
+- Output, errors, retries and exit codes are those of `wink api`. The `channel-manager` commands go to the integrations server.
+- Names follow the specs. An update of the specs can add, remove or rename commands.
 
 ## Authentication
 
@@ -201,7 +218,7 @@ These rules apply to the requests commands send to the platform, with two except
 | 6 | rate limited |
 | 7 | server error |
 
-## Using `wink` from agents
+## Using `wink` from agents (planned)
 
 - `wink commands --json` returns the full command catalog, and `wink schema <command>` returns a JSON Schema for the command's inputs. Together they are the CLI's counterpart to MCP `tools/list`.
 - `--dry-run` prints the HTTP request a command would send, without sending it.
@@ -221,7 +238,7 @@ make vuln       # govulncheck
 make ci         # everything a change must pass
 make snapshot   # cross-compiled archives in dist/
 make specs      # refresh the vendored OpenAPI specs in specs/
-make generate   # (planned) regenerate resource commands from the specs
+make generate   # rewrite the resource commands in internal/cmd/generated/ from specs/
 ```
 
 The OpenAPI specs in `specs/` are copies of the [downloads on wink.travel](https://wink.travel/api/overview/#downloads), kept byte for byte, one file for each REST group. The partner API is gRPC and is left out. `specs/SOURCE.json` records their version and a checksum of each. `make specs` fetches them again, writes nothing unless all of them pass its checks and something changed, and lists the operations that were added, removed, renamed or moved.

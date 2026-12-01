@@ -21,6 +21,8 @@ Commits must be signed, review threads must be resolved, and pull requests are s
 
 Never edit `specs/` by hand: `make specs` writes it, and a test refuses a file that no longer matches its checksum.
 
+Never edit `internal/cmd/generated/` by hand either: `make generate` writes it from `specs/`, and a test fails when the two differ. So `make specs` is followed by `make generate`, and the diff of the generated table is where a reviewer sees commands appear, go or be renamed. When two operations would get one name, generation fails: name them in `internal/generate/overrides.yaml`.
+
 ## Continuous integration
 
 Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer either creates a plan branch for your branch or runs `make ci` locally.

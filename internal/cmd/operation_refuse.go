@@ -34,7 +34,8 @@ func lacking(o operation.Operation) string {
 
 // refusal says that nothing was sent and how to send it instead.
 func refusal(cmd *cobra.Command, o operation.Operation, getenv func(string) string) error {
-	return clierr.Usagef("wink cannot send %s yet (%s). Use: %s", lacking(o), moreThanAPath, apiCall(cmd, o, getenv))
+	return clierr.Usagef("wink cannot send %s yet (%s). Use, in a Unix-style shell: %s", lacking(o), moreThanAPath,
+		apiCall(cmd, o, getenv))
 }
 
 // selections are the flags that say who acts and where, and the variables that stand in for them.

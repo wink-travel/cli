@@ -50,15 +50,9 @@ func parametersOf(path string) ([]string, error) {
 	return names, nil
 }
 
-// goneExceptions are the entries of accountIsNamed that no operation of their group matches. Moved
-// elsewhere, such an operation could take the account in force, so that has to be looked at.
-func goneExceptions(found []operation.Operation) []error {
-	there := map[string]bool{}
-	for _, o := range found {
-		if o.Group == accountGroup {
-			there[o.Method+" "+o.Path] = true
-		}
-	}
+// goneExceptions are the entries of accountIsNamed that are not among the places of their group.
+// Moved elsewhere, such an operation could take the account in force, so that has to be looked at.
+func goneExceptions(there map[string]bool) []error {
 	var failures []error
 	for _, place := range accountIsNamed {
 		if !there[place] {

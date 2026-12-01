@@ -170,6 +170,24 @@ func TestAccountExceptionGone(t *testing.T) {
 	}
 }
 
+// An operation that fails another check is still there: nothing says it is gone.
+func TestFailureIsNotAbsence(t *testing.T) {
+	needsHeader := `,"parameters":[{"name":"X","in":"header","required":true}]`
+	override := []Override{{Group: "widgets", OperationID: "load-a", Method: "GET", Path: "/api/a", Verb: "other"}}
+	_, err := Build(map[string][]byte{"widgets": doc(get("/api/a", "load-a", needsHeader))}, override)
+	if err == nil || !strings.Contains(err.Error(), "load-a") || strings.Contains(err.Error(), "gone") {
+		t.Errorf("an override: %v", err)
+	}
+	invite := "/api/manager/invite/{managingEntityIdentifier}"
+	body := doc(`"` + me + `":{"delete":{"tags":["Managing Entity"],"operationId":"remove-managing-entity"` + needsHeader + `}},` +
+		`"` + invite + `/accept":{"post":{"tags":["Manager"],"operationId":"accept-manager-invite"}},` +
+		`"` + invite + `/reject":{"delete":{"tags":["Manager"],"operationId":"reject-invite"}}`)
+	_, err = Build(map[string][]byte{"settings": body}, nil)
+	if err == nil || strings.Contains(err.Error(), "gone") {
+		t.Errorf("an account exception: %v", err)
+	}
+}
+
 // The committed specs give every operation exactly one command, with the committed names.
 func TestBuildCommittedSpecs(t *testing.T) {
 	_, loaded, err := specs.Load("../../specs")

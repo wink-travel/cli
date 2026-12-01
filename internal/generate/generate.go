@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/wink-travel/cli/internal/specs"
 )
@@ -65,6 +66,11 @@ func Write(dir string, files map[string][]byte) error {
 	return nil
 }
 
+// systemFile reports a hidden file, such as .DS_Store: the system's own, which Go and git pass over.
+func systemFile(e os.DirEntry) bool {
+	return e.Type().IsRegular() && strings.HasPrefix(e.Name(), ".")
+}
+
 // generatedFiles lists dir, which may be absent.
 func generatedFiles(dir string) ([]string, error) {
 	entries, err := os.ReadDir(dir)
@@ -76,6 +82,9 @@ func generatedFiles(dir string) ([]string, error) {
 	}
 	var names []string
 	for _, e := range entries {
+		if systemFile(e) {
+			continue
+		}
 		var content []byte
 		if e.Type().IsRegular() {
 			if content, err = os.ReadFile(filepath.Join(dir, e.Name())); err != nil { //nolint:gosec // As above.

@@ -18,6 +18,9 @@ func contents(t *testing.T, dir string) map[string][]byte {
 	}
 	found := map[string][]byte{}
 	for _, e := range entries {
+		if systemFile(e) {
+			continue
+		}
 		if found[e.Name()], err = os.ReadFile(filepath.Join(dir, e.Name())); err != nil { //nolint:gosec // The test's own files.
 			t.Fatal(err)
 		}
@@ -61,6 +64,23 @@ func TestWrite(t *testing.T) {
 	}
 	if got := contents(t, dir); !maps.EqualFunc(got, before, bytes.Equal) {
 		t.Errorf("changed: %q", got)
+	}
+}
+
+// A file the system drops there, such as .DS_Store, is neither refused nor touched.
+func TestWriteLeavesSystemFiles(t *testing.T) {
+	dir := t.TempDir()
+	dropped := filepath.Join(dir, ".DS_Store")
+	if err := os.WriteFile(dropped, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := Write(dir, map[string][]byte{"a.go": []byte(header + "a")}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if content, err := os.ReadFile(dropped); err != nil || string(content) != "x" { //nolint:gosec // The test's own file.
+		t.Errorf("%q, %v", content, err)
 	}
 }
 

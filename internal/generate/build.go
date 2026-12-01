@@ -36,6 +36,8 @@ func Build(specs map[string][]byte, overrides []Override) ([]operation.Operation
 	}
 	var found []operation.Operation
 	var failures []error
+	// read are the places of accountGroup, whether or not their operations pass the checks.
+	read := map[string]bool{}
 	for _, group := range slices.Sorted(maps.Keys(specs)) {
 		if slices.Contains(reservedCommands, group) {
 			return nil, fmt.Errorf("the group %q is a command of wink already", group)
@@ -46,20 +48,23 @@ func Build(specs map[string][]byte, overrides []Override) ([]operation.Operation
 		}
 		for _, raw := range raws {
 			key := group + " " + raw.ID
+			if group == accountGroup {
+				read[raw.method+" "+raw.path] = true
+			}
 			o, err := describe(group, host, raw, names[key])
+			delete(names, key)
 			if err != nil {
 				failures = append(failures, fmt.Errorf("%s (%s %s): %w", key, raw.method, raw.path, err))
 				continue
 			}
-			delete(names, key)
 			found = append(found, o)
 		}
 	}
 	for _, key := range slices.Sorted(maps.Keys(names)) {
 		failures = append(failures, fmt.Errorf("the override of %s names an operation that is gone", key))
 	}
-	if _, read := specs[accountGroup]; read {
-		failures = append(failures, goneExceptions(found)...)
+	if _, given := specs[accountGroup]; given {
+		failures = append(failures, goneExceptions(read)...)
 	}
 	slices.SortStableFunc(found, byName)
 	if err := errors.Join(append(failures, clashes(found)...)...); err != nil {

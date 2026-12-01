@@ -16,14 +16,14 @@ func TestRefusals(t *testing.T) {
 	env["WINK_OUTPUT"] = "text"
 	of := "/api/managing-entity/{account}"
 	for args, want := range map[string]string{
-		"widgets widget create": "a request body yet (" + issue14 + "). Use: wink api '" + of + "/widget' -X POST --input body.json",
-		"widgets widget upload": "an upload yet (" + issue14 + "). Use: wink api '" + of + "/widget/<widget>/image' -X PUT " +
+		"widgets widget create": "a request body yet (" + issue14 + "). Use, in a Unix-style shell: wink api '" + of + "/widget' -X POST --input body.json",
+		"widgets widget upload": "an upload yet (" + issue14 + "). Use, in a Unix-style shell: wink api '" + of + "/widget/<widget>/image' -X PUT " +
 			"-H 'Content-Type: multipart/form-data; boundary=<boundary>' --input form.txt",
-		"widgets widget search": "query parameters yet (" + issue14 + "). Use: wink api '/api/widget/search?q=<q>&size=<size>'",
-		"widgets widget-part replace p1 --widget w1": "a request body and query parameters yet (" + issue14 + "). Use: wink api '" +
+		"widgets widget search": "query parameters yet (" + issue14 + "). Use, in a Unix-style shell: wink api '/api/widget/search?q=<q>&size=<size>'",
+		"widgets widget-part replace p1 --widget w1": "a request body and query parameters yet (" + issue14 + "). Use, in a Unix-style shell: wink api '" +
 			of + "/widget/<widget>/part/<part>?mode=<mode>' -X POST --input body.json",
 		// Without -X, "wink api" would send a body with POST.
-		"widgets account purge": "Use: wink api '/api/managing-entity/<account-id>' -X GET --input body.json",
+		"widgets account purge": "Use, in a Unix-style shell: wink api '/api/managing-entity/<account-id>' -X GET --input body.json",
 		// Copied, the call must act on the same account of the same environment.
 		"widgets widget create --account fake-one --env staging --profile default": "--input body.json " +
 			"--account 'fake-one' --env 'staging' --profile 'default'",

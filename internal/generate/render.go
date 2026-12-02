@@ -150,6 +150,11 @@ func entryOf(o operation.Operation) string {
 	}
 	flag("Deprecated", o.Deprecated)
 	flag("Destructive", o.Destructive)
+	flag("IfMatch", o.IfMatch)
+	flag("Paged", o.Paged)
+	if len(o.Columns) > 0 {
+		fmt.Fprintf(&out, "Columns: []string{%s},\n", quotedList(o.Columns))
+	}
 	out.WriteString("},\n")
 	return out.String()
 }
@@ -172,13 +177,18 @@ func queryAsSource(q operation.Query) string {
 		out += ", Required: true"
 	}
 	if len(q.Values) > 0 {
-		quoted := make([]string, len(q.Values))
-		for i, v := range q.Values {
-			quoted[i] = strconv.Quote(v)
-		}
-		out += ", Values: []string{" + strings.Join(quoted, ", ") + "}"
+		out += ", Values: []string{" + quotedList(q.Values) + "}"
 	}
 	return out + "}"
+}
+
+// quotedList is the strings as Go source, separated by commas.
+func quotedList(values []string) string {
+	quoted := make([]string, len(values))
+	for i, v := range values {
+		quoted[i] = strconv.Quote(v)
+	}
+	return strings.Join(quoted, ", ")
 }
 
 func paramOf(p operation.Param) string {

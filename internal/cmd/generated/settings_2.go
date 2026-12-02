@@ -6,6 +6,17 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var settings2 = []operation.Operation{
 	{
+		Group:    "settings",
+		Resource: "manager",
+		Verb:     "show-invite-list",
+		ID:       "show-manager-invite-list",
+		Method:   "GET",
+		Path:     "/api/manager/invite/list",
+		Short:    "List the pending manager invitations addressed to the authenticated user across all accounts",
+		Long:     "List the pending manager invitations addressed to the authenticated user across all accounts.",
+		Host:     operation.API,
+	},
+	{
 		Group:       "settings",
 		Resource:    "manager",
 		Verb:        "update-grants",
@@ -19,6 +30,7 @@ var settings2 = []operation.Operation{
 		Positional:  operation.Param{Name: "managerUserIdentifier", Label: "manager-user"},
 		Body:        operation.RequiredBody,
 		Destructive: true,
+		IfMatch:     true,
 	},
 	{
 		Group:    "settings",
@@ -32,6 +44,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:    "settings",
@@ -173,6 +186,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:    "settings",
@@ -186,6 +200,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:    "settings",
@@ -199,6 +214,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:       "settings",
@@ -213,6 +229,7 @@ var settings2 = []operation.Operation{
 		Account:     "managingEntityIdentifier",
 		Body:        operation.RequiredBody,
 		Destructive: true,
+		IfMatch:     true,
 	},
 	{
 		Group:    "settings",
@@ -226,6 +243,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:       "settings",
@@ -253,6 +271,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:    "settings",
@@ -266,6 +285,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:    "settings",
@@ -372,5 +392,6 @@ var settings2 = []operation.Operation{
 		Positional:  operation.Param{Name: "revolutPayoutAccountIdentifier", Label: "revolut-payout-account"},
 		Body:        operation.RequiredBody,
 		Destructive: true,
+		IfMatch:     true,
 	},
 }

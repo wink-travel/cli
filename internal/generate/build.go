@@ -18,7 +18,9 @@ var (
 	reservedCommands = []string{"account", "api", "auth", "completion", "config", "exit-codes", "help", "version"}
 	reservedFlags    = []string{"account", "columns", "debug", "env", "help", "jq", "no-color", "output", "profile",
 		"template", "timeout", "version", "yes"}
-	nameShape = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+	// ownOptions are the options that a command declares itself, so that nothing else can be called that.
+	ownOptions = []string{"data", "dry-run", "if-match", "paginate"}
+	nameShape  = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 )
 
 // ReservedCommands are the names a group cannot have.

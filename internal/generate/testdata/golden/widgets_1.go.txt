@@ -73,6 +73,7 @@ var widgets1 = []operation.Operation{
 			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"OPEN", "CLOSED"}},
 			{Name: "ref", Label: "ref", Kind: operation.Text},
 		},
+		IfMatch: true,
 	},
 	{
 		Group:      "widgets",

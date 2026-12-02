@@ -93,8 +93,8 @@ func arguments(o *operation.Operation) error {
 
 // labelled makes the last parameter the argument and those before it flags.
 func labelled(o *operation.Operation, names []string) error {
-	// --data is declared by the command itself, so no path argument can be called that.
-	used := append(slices.Clone(reservedFlags), "data", "dry-run")
+	// --data and the like are declared by the command itself, so no path argument can be called that.
+	used := slices.Concat(reservedFlags, ownOptions)
 	params := make([]operation.Param, len(names))
 	for i, name := range names {
 		label := flagLabel(name)
@@ -127,6 +127,9 @@ func needs(o *operation.Operation, raw rawOperation) error {
 	for _, f := range o.Flags {
 		taken = append(taken, f.Label)
 	}
+	o.IfMatch = slices.ContainsFunc(raw.Parameters, func(p parameter) bool {
+		return p.In == "header" && strings.EqualFold(p.Name, "If-Match")
+	})
 	query, err := queryOptions(raw, taken)
 	if err != nil {
 		return err

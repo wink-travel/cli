@@ -299,6 +299,7 @@ var studio1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "studio",
@@ -313,6 +314,7 @@ var studio1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "studio",
@@ -327,6 +329,7 @@ var studio1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "studio",
@@ -341,6 +344,7 @@ var studio1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:       "studio",

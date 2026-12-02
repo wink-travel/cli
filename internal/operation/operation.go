@@ -73,4 +73,10 @@ type Operation struct {
 	// Destructive marks an operation that asks before it is sent: every DELETE, and those that
 	// destructive.yaml names.
 	Destructive bool
+	// IfMatch marks an operation that takes the header If-Match, offered as --if-match.
+	IfMatch bool
+	// Paged marks an operation whose answer is a page of a list, which --paginate follows.
+	Paged bool
+	// Columns are the fields of an item of the answer that a table shows by default, in order.
+	Columns []string
 }

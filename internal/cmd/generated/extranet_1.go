@@ -55,6 +55,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -69,6 +70,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -83,6 +85,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -97,6 +100,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -111,6 +115,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -125,6 +130,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -139,6 +145,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -153,6 +160,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -167,6 +175,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -181,6 +190,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:       "extranet",
@@ -234,6 +244,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -313,6 +324,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -327,6 +339,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -341,6 +354,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -355,6 +369,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -369,19 +384,6 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
 		Body:       operation.RequiredBody,
-	},
-	{
-		Group:      "extranet",
-		Resource:   "add-on",
-		Verb:       "patch-restrictions",
-		ID:         "patch-add-on-restrictions",
-		Method:     "PATCH",
-		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/add-on/{addOnIdentifier}/restrictions",
-		Short:      "Incrementally updates only the restrictions section (date-range availability restrictions and min/max group size; empty or omitted date ranges means available on every date, 0 min/max pax means no restriction) of an add-on",
-		Long:       "Incrementally updates only the restrictions section (date-range availability restrictions and min/max group size; empty or omitted date ranges means available on every date, 0 min/max pax means no restriction) of an add-on. Draft-friendly. Send the add-on's current version as If-Match for optimistic concurrency. Requires INVENTORY:WRITE.",
-		Host:       operation.API,
-		Account:    "managingEntityIdentifier",
-		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
-		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 }

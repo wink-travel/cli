@@ -38,6 +38,8 @@ type Options struct {
 	Debug io.Writer
 	// TLS is nil outside tests.
 	TLS *tls.Config
+	// DryRun makes Do send nothing, and never ask Tokens for a token: it returns a *WouldSend.
+	DryRun bool
 }
 
 // Client sends requests to the platform. It keeps no cookies and follows only the redirects it
@@ -112,6 +114,8 @@ type call struct {
 	trace     tracer
 	// secretResponse keeps what the server sends out of the trace and of transport errors.
 	secretResponse bool
+	// placeholder says that, in a dry run, the login's token would have gone into Authorization.
+	placeholder bool
 }
 
 // Do sends a request. The response is returned whenever one arrived, also with an error.
@@ -122,6 +126,9 @@ func (c *Client) Do(ctx context.Context, r Request) (*Response, error) {
 	request, err := c.prepare(ctx, r)
 	if err != nil {
 		return nil, unsent{err}
+	}
+	if c.options.DryRun {
+		return nil, request.wouldSend()
 	}
 	request.deadline = deadline
 	for {
@@ -218,6 +225,10 @@ func (c *Client) prepare(ctx context.Context, r Request) (*call, error) {
 	}
 	// The sign-in server never gets the token, and a caller's own credential is left as it is.
 	if host == IAMHost || header.Get("Authorization") != "" {
+		return request, nil
+	}
+	if c.options.DryRun {
+		request.placeholder = true
 		return request, nil
 	}
 	token, err := c.options.Tokens.Token(ctx)

@@ -11,6 +11,7 @@ import (
 	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/operation"
 	"github.com/wink-travel/cli/internal/output"
+	"github.com/wink-travel/cli/internal/paginate"
 	"github.com/wink-travel/cli/internal/version"
 )
 
@@ -33,12 +34,23 @@ func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operatio
 	if err != nil {
 		return err
 	}
+	call.shape = answerShape{columns: o.Columns, paged: o.Paged}
+	every := wantsEveryPage(cmd)
+	if every {
+		if err := paginate.Check(call.request); err != nil {
+			return err
+		}
+	}
 	if mustAsk {
 		if err := s.ask(cmd, confirmation(cmd, call)); err != nil {
 			return err
 		}
 	}
-	status, err := s.sendAndShow(cmd, call, false)
+	send := func() (int, error) { return s.sendAndShow(cmd, call, false) }
+	if every {
+		send = func() (int, error) { return s.sendEveryPage(cmd, call) }
+	}
+	status, err := send()
 	if status != 0 && changes(o.Method) {
 		transcript(cmd, call, status)
 	}

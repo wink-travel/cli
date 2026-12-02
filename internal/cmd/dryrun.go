@@ -79,7 +79,7 @@ func (s *session) showDryRun(cmd *cobra.Command, would *api.WouldSend, meta call
 	if err := encoder.Encode(object); err != nil {
 		return err
 	}
-	shown, err := s.rendered(cmd, data.Bytes())
+	shown, err := s.rendered(cmd, data.Bytes(), answerShape{})
 	if err != nil {
 		return err
 	}

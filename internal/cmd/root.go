@@ -76,6 +76,7 @@ func addGlobalFlags(root *cobra.Command) {
 	flags.Bool("no-color", false, "never use colour")
 	flags.Bool("debug", false, "trace requests to stderr")
 	flags.Duration("timeout", api.DefaultTimeout, "time allowed for one request, such as 30s or 2m")
+	flags.Bool(yesOption, false, "say yes to the question before a command that is hard to undo")
 }
 
 // outputOptions reads the output flags. The flags are declared above, so reading them cannot fail.

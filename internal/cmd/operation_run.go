@@ -17,7 +17,8 @@ import (
 var operationHosts = map[operation.Host]api.Host{operation.API: api.APIHost, operation.Integrations: api.IntegrationsHost}
 
 // runOperation sends the request of an operation. Everything given is checked before anything is
-// sent; only looking up an account by name sends anything before the request itself.
+// sent; only looking up an account by name sends anything before the request itself. A destructive
+// command is asked about first.
 func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operation.Operation, args []string) error {
 	if err := output.Check(s.options(cmd)); err != nil {
 		return err
@@ -28,42 +29,61 @@ func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operatio
 	if unsupported(o) {
 		return refusal(cmd, o, s.streams.Getenv)
 	}
-	values, err := givenValues(cmd, o, args)
+	call, in, err := s.operationCall(cmd, info, o, args)
 	if err != nil {
 		return err
 	}
+	if o.Destructive && !dryRunOn(cmd) {
+		if err := s.confirmed(cmd, in, confirmation(cmd, call)); err != nil {
+			return err
+		}
+	}
+	status, err := s.sendAndShow(cmd, call, false)
+	if err == nil && status != 0 && changes(o.Method) {
+		transcript(cmd, call, status)
+	}
+	return err
+}
+
+// operationCall is the request of an operation, with everything it needs checked. in is standard input,
+// which --data may have taken.
+func (s *session) operationCall(cmd *cobra.Command, info version.Info, o operation.Operation, args []string) (preparedCall, *stdin, error) {
+	values, err := givenValues(cmd, o, args)
+	if err != nil {
+		return preparedCall{}, nil, err
+	}
 	query, err := queryValues(cmd, o.Query)
 	if err != nil {
-		return err
+		return preparedCall{}, nil, err
 	}
 	in := &stdin{from: s.streams.In}
 	data, err := readData(cmd, in)
 	if err != nil {
-		return err
+		return preparedCall{}, nil, err
 	}
 	header, err := callHeaders(nil)
 	if err != nil {
-		return err
+		return preparedCall{}, nil, err
 	}
 	client, settings, err := s.platform(cmd, info)
 	if err != nil {
-		return err
+		return preparedCall{}, nil, err
 	}
+	meta := callMeta{destructive: &o.Destructive}
 	if o.Account != "" {
 		if values[o.Account], err = s.accountIDFor(cmd, client, settings, header, in.used); err != nil {
-			return err
+			return preparedCall{}, nil, err
 		}
+		meta.account, meta.accountID = settings.Account, values[o.Account]
+	} else if o.PositionalIsAccount {
+		meta.accountID = values[o.Positional.Name]
 	}
 	path, err := operationPath(o, values)
 	if err != nil {
-		return err
+		return preparedCall{}, nil, err
 	}
 	request := api.Request{Method: o.Method, Path: path, Query: query, Body: data, Header: header, Host: operationHosts[o.Host]}
-	call := preparedCall{request: request, client: client, meta: callMeta{destructive: &o.Destructive}}
-	if o.Account != "" {
-		call.meta.account = settings.Account
-	}
-	return s.sendAndShow(cmd, call, false)
+	return preparedCall{request: request, client: client, meta: meta}, in, nil
 }
 
 // checkAccountFlag refuses --account where it would be passed over without a word.

@@ -62,14 +62,16 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 		}
 		return unfinishedWrite(call, err)
 	}
-	return s.sendAndShow(cmd, call, f.include)
+	_, err = s.sendAndShow(cmd, call, f.include)
+	return err
 }
 
 // sendAndShow sends one request and shows its answer, with the status and headers when include says.
-func (s *session) sendAndShow(cmd *cobra.Command, call preparedCall, include bool) error {
+// It returns the status of the answer, or 0 when nothing was sent (a dry run) or it failed.
+func (s *session) sendAndShow(cmd *cobra.Command, call preparedCall, include bool) (int, error) {
 	response, err := call.client.Do(cmd.Context(), call.request)
 	if would, dry := wouldSend(err); dry {
-		return s.showDryRun(cmd, would, call.meta)
+		return 0, s.showDryRun(cmd, would, call.meta)
 	}
 	var unwritten error
 	if include && response != nil {
@@ -78,11 +80,14 @@ func (s *session) sendAndShow(cmd *cobra.Command, call preparedCall, include boo
 	switch {
 	// The platform's refusal says more than a failure to print its headers.
 	case err != nil:
-		return unfinishedWrite(call, err)
+		return 0, unfinishedWrite(call, err)
 	case unwritten != nil:
-		return notShown(response.Status, unwritten)
+		return 0, notShown(response.Status, unwritten)
 	}
-	return s.showAnswer(cmd, response)
+	if err := s.showAnswer(cmd, response); err != nil {
+		return 0, err
+	}
+	return response.Status, nil
 }
 
 // unfinishedWrite says of a request that changes data, and that got no answer, that it may have been

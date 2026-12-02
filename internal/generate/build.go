@@ -17,7 +17,7 @@ import (
 var (
 	reservedCommands = []string{"account", "api", "auth", "completion", "config", "exit-codes", "help", "version"}
 	reservedFlags    = []string{"account", "columns", "debug", "env", "help", "jq", "no-color", "output", "profile",
-		"template", "timeout", "version"}
+		"template", "timeout", "version", "yes"}
 	nameShape = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 )
 

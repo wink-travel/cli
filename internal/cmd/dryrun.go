@@ -33,6 +33,8 @@ func dryRunOn(cmd *cobra.Command) bool {
 type callMeta struct {
 	// account is the account setting as it was given, or empty when the call has no account.
 	account string
+	// accountID is the id of the account the call is for, or empty.
+	accountID string
 	// destructive is set for the generated commands only.
 	destructive *bool
 	// note says something about the request that the request does not.

@@ -94,7 +94,7 @@ func arguments(o *operation.Operation) error {
 // labelled makes the last parameter the argument and those before it flags.
 func labelled(o *operation.Operation, names []string) error {
 	// --data is declared by the command itself, so no path argument can be called that.
-	used := append(slices.Clone(reservedFlags), "data")
+	used := append(slices.Clone(reservedFlags), "data", "dry-run")
 	params := make([]operation.Param, len(names))
 	for i, name := range names {
 		label := flagLabel(name)

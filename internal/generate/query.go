@@ -18,7 +18,7 @@ var queryName = regexp.MustCompile(`^_?[A-Za-z][A-Za-z0-9]*$`)
 // have. A parameter that cannot be offered as an option is an error: the command would send a
 // request without it, or send what the spec does not allow.
 func queryOptions(raw rawOperation, taken []string) ([]operation.Query, error) {
-	used := slices.Concat(reservedFlags, []string{"data"}, taken)
+	used := slices.Concat(reservedFlags, []string{"data", "dry-run"}, taken)
 	var found []operation.Query
 	for _, p := range raw.Parameters {
 		if p.In != "query" {

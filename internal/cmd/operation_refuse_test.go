@@ -89,7 +89,7 @@ func TestEveryOperationRuns(t *testing.T) {
 	e := newEcho(t)
 	env := e.loggedIn(t, "")
 	for _, o := range generated.Operations() {
-		args := commandArgs(o, hotelID)
+		args := append(commandArgs(o, hotelID), "--yes")
 		e.seen = nil
 		got := invokeWith(false, env, args...)
 		switch {

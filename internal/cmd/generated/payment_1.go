@@ -28,6 +28,10 @@ var payment1 = []operation.Operation{
 		Long:     "Returns a page of ledger entries for the given managing entity, ordered newest first. Entries include debits (payouts), credits (commissions/adjustments), and the associated metadata. Supports pagination via page and size parameters (defaults 0 and 20).",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Query: []operation.Query{
+			{Name: "page", Label: "page", Kind: operation.Integer},
+			{Name: "size", Label: "size", Kind: operation.Integer},
+		},
 	},
 	{
 		Group:    "payment",
@@ -52,6 +56,10 @@ var payment1 = []operation.Operation{
 		Long:     "Returns total aggregate funds for the managing entity, optionally filtered by financial state; when accountFundsOnly is true only funds earned by this account as a beneficiary are summed, otherwise the full booking amounts it participated in.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Query: []operation.Query{
+			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"UPCOMING", "ACTIVE", "COMPLETED", "REQUESTING_REFUND", "FUNDS_AVAILABLE"}},
+			{Name: "accountFundsOnly", Label: "account-funds-only", Kind: operation.Boolean},
+		},
 	},
 	{
 		Group:    "payment",
@@ -88,7 +96,10 @@ var payment1 = []operation.Operation{
 		Long:     "Returns a paged grid of the managing entity's bookings together with aggregate funds, driven by the supplied pageable/filter state and optionally narrowed to a financial state.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
+		Query: []operation.Query{
+			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"UPCOMING", "ACTIVE", "COMPLETED", "REQUESTING_REFUND", "FUNDS_AVAILABLE"}},
+		},
 	},
 	{
 		Group:    "payment",
@@ -101,7 +112,10 @@ var payment1 = []operation.Operation{
 		Long:     "Calculates the fee breakdown for a full-balance withdrawal to the chosen payout destination. Returns gross amount, transfer fee, FX fee (if applicable), and net payout amount. This is a read-only preview — no funds are moved and no withdrawal is initiated.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Query:    []string{"destinationIdentifier", "destinationKind"},
+		Query: []operation.Query{
+			{Name: "destinationIdentifier", Label: "destination-identifier", Kind: operation.Text, Required: true},
+			{Name: "destinationKind", Label: "destination-kind", Kind: operation.Text, Required: true, Values: []string{"BANK_ACCOUNT", "REVOLUT_PAYOUT_ACCOUNT"}},
+		},
 	},
 	{
 		Group:      "payment",
@@ -139,6 +153,9 @@ var payment1 = []operation.Operation{
 		Long:     "Initiates a full-balance withdrawal to the chosen payout destination on the given managing entity. The user must specify which destination (BankAccount or RevolutPayoutAccount) to send funds to. Processed via Revolut Business; the beneficiary will receive funds within 1-3 business days for bank rails or instantly for Revolut-to-Revolut. Initial status is PENDING; the withdrawal transitions to PROCESSING once Revolut confirms, and COMPLETED when the payout arrives.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Query:    []string{"destinationIdentifier", "destinationKind"},
+		Query: []operation.Query{
+			{Name: "destinationIdentifier", Label: "destination-identifier", Kind: operation.Text, Required: true},
+			{Name: "destinationKind", Label: "destination-kind", Kind: operation.Text, Required: true, Values: []string{"BANK_ACCOUNT", "REVOLUT_PAYOUT_ACCOUNT"}},
+		},
 	},
 }

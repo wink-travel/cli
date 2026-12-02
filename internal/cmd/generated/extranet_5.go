@@ -145,7 +145,7 @@ var extranet5 = []operation.Operation{
 		Long:     "Replaces the property's assigned lifestyle types with the supplied selection. See [supported lifestyles](#operation/showLifestyles). Send the property's current version as If-Match for optimistic concurrency (409 on conflict).",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -171,7 +171,7 @@ var extranet5 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -198,7 +198,7 @@ var extranet5 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -211,7 +211,7 @@ var extranet5 = []operation.Operation{
 		Long:     "Attach a single image or video record to the property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -224,7 +224,9 @@ var extranet5 = []operation.Operation{
 		Long:     "Remove several media records from the property in one call, given their identifiers.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Query:    []string{"multimediaIdentifiers"},
+		Query: []operation.Query{
+			{Name: "multimediaIdentifiers", Label: "multimedia-identifiers", Kind: operation.List, Required: true},
+		},
 	},
 	{
 		Group:      "extranet",
@@ -262,7 +264,7 @@ var extranet5 = []operation.Operation{
 		Long:     "Save the property's full media collection in one call, creating or updating each entry. Send the property's current version as If-Match for optimistic concurrency (409 on conflict).",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -276,7 +278,7 @@ var extranet5 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "multimediaIdentifier", Label: "multimedia"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -302,7 +304,7 @@ var extranet5 = []operation.Operation{
 		Long:     "Persists a new meeting room for the property and returns the created record.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -340,7 +342,7 @@ var extranet5 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "meetingRoomIdentifier", Label: "meeting-room"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -354,7 +356,7 @@ var extranet5 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "meetingRoomIdentifier", Label: "meeting-room"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -368,7 +370,7 @@ var extranet5 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "meetingRoomIdentifier", Label: "meeting-room"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -382,6 +384,6 @@ var extranet5 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "meetingRoomIdentifier", Label: "meeting-room"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 }

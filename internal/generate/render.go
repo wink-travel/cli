@@ -137,10 +137,16 @@ func entryOf(o operation.Operation) string {
 		}
 		out.WriteString("},\n")
 	}
-	flag("Body", o.Body)
+	if o.Body != operation.NoBody {
+		fmt.Fprintf(&out, "Body: %s,\n", bodyNames[o.Body])
+	}
 	flag("Upload", o.Upload)
 	if len(o.Query) > 0 {
-		fmt.Fprintf(&out, "Query: %#v,\n", o.Query)
+		out.WriteString("Query: []operation.Query{\n")
+		for _, q := range o.Query {
+			out.WriteString(queryAsSource(q) + ",\n")
+		}
+		out.WriteString("},\n")
 	}
 	flag("Deprecated", o.Deprecated)
 	out.WriteString("},\n")
@@ -148,6 +154,31 @@ func entryOf(o operation.Operation) string {
 }
 
 var hostNames = map[operation.Host]string{operation.API: "operation.API", operation.Integrations: "operation.Integrations"}
+
+var bodyNames = map[operation.Body]string{
+	operation.OptionalBody: "operation.OptionalBody", operation.RequiredBody: "operation.RequiredBody",
+}
+
+var kindNames = map[operation.Kind]string{
+	operation.Text: "operation.Text", operation.Integer: "operation.Integer", operation.Boolean: "operation.Boolean",
+	operation.List: "operation.List", operation.Date: "operation.Date", operation.DateTime: "operation.DateTime",
+}
+
+// queryAsSource is one query parameter as Go source.
+func queryAsSource(q operation.Query) string {
+	out := fmt.Sprintf("{Name: %s, Label: %s, Kind: %s", strconv.Quote(q.Name), strconv.Quote(q.Label), kindNames[q.Kind])
+	if q.Required {
+		out += ", Required: true"
+	}
+	if len(q.Values) > 0 {
+		quoted := make([]string, len(q.Values))
+		for i, v := range q.Values {
+			quoted[i] = strconv.Quote(v)
+		}
+		out += ", Values: []string{" + strings.Join(quoted, ", ") + "}"
+	}
+	return out + "}"
+}
 
 func paramOf(p operation.Param) string {
 	return fmt.Sprintf("{Name: %s, Label: %s}", strconv.Quote(p.Name), strconv.Quote(p.Label))

@@ -16,7 +16,7 @@ var social1 = []operation.Operation{
 		Long:     "Disconnects the specified social platform from the managing entity's managed social settings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "social",
@@ -29,7 +29,7 @@ var social1 = []operation.Operation{
 		Long:     "Creates a new managed social post for the account, recording the authenticated user as its author.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "social",
@@ -55,7 +55,7 @@ var social1 = []operation.Operation{
 		Long:     "Returns the account's posts falling within the requested date range for calendar display.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "social",
@@ -68,7 +68,7 @@ var social1 = []operation.Operation{
 		Long:     "Returns a paginated page of scheduled posts for the account driven by the supplied search/filter state.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "social",
@@ -82,7 +82,7 @@ var social1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "postIdentifier", Label: "post"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "social",
@@ -95,7 +95,7 @@ var social1 = []operation.Operation{
 		Long:     "Bulk-updates the status (e.g. scheduled, paused, cancelled) of one or more posts for the account.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "social",
@@ -108,7 +108,7 @@ var social1 = []operation.Operation{
 		Long:     "Creates the initial managed-social settings for the managing entity and returns the persisted configuration.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "social",
@@ -133,6 +133,6 @@ var social1 = []operation.Operation{
 		Long:     "Applies partial changes to the managing entity's existing managed-social settings and returns the updated configuration.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 }

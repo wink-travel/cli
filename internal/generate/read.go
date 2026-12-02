@@ -19,11 +19,29 @@ var servers = map[string]operation.Host{
 // methods are in the order they are read in.
 var methods = []string{"delete", "get", "head", "options", "patch", "post", "put", "trace"}
 
+type schema struct {
+	Ref    string `json:"$ref"`
+	Type   string
+	Format string
+	Enum   []json.RawMessage
+	Items  *struct {
+		Type string
+		Enum []json.RawMessage
+	}
+}
+
 type parameter struct {
 	Ref      string `json:"$ref"`
 	Name     string
 	In       string
 	Required bool
+	Schema   *schema
+	// Style, Explode and Content change how a value is written in the query; only the plain form is sent.
+	Style   string
+	Explode *bool
+	// AllowReserved changes how a value is encoded, which wink does not.
+	AllowReserved bool
+	Content       json.RawMessage
 }
 
 type requestBody struct {

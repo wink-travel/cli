@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -9,32 +10,25 @@ import (
 	"github.com/wink-travel/cli/internal/operation"
 )
 
-// moreThanAPath is where sending bodies, uploads and query parameters is tracked.
+// moreThanAPath is where the sending of uploads, and of what remains of #14, is tracked.
 const moreThanAPath = "https://github.com/wink-travel/cli/issues/14"
+
+// requiredQueries are the query parameters that must be given.
+func requiredQueries(o operation.Operation) []operation.Query {
+	return slices.DeleteFunc(slices.Clone(o.Query), func(q operation.Query) bool { return !q.Required })
+}
 
 // unsupported reports an operation that requires something wink cannot send yet.
 func unsupported(o operation.Operation) bool {
-	return o.Body || o.Upload || len(o.Query) > 0
+	return o.Upload
 }
 
-// lacking words what wink cannot send of an unsupported operation.
-func lacking(o operation.Operation) string {
-	var what []string
-	switch {
-	case o.Upload:
-		what = append(what, "an upload")
-	case o.Body:
-		what = append(what, "a request body")
-	}
-	if len(o.Query) > 0 {
-		what = append(what, "query parameters")
-	}
-	return strings.Join(what, " and ")
-}
+// lacking is what wink cannot send of an unsupported operation.
+const lacking = "an upload"
 
 // refusal says that nothing was sent and how to send it instead.
 func refusal(cmd *cobra.Command, o operation.Operation, getenv func(string) string) error {
-	return clierr.Usagef("wink cannot send %s yet (%s). Use, in a Unix-style shell: %s", lacking(o), moreThanAPath,
+	return clierr.Usagef("wink cannot send %s yet (%s). Use, in a Unix-style shell: %s", lacking, moreThanAPath,
 		apiCall(cmd, o, getenv))
 }
 
@@ -48,16 +42,12 @@ var selections = []struct{ flag, variable string }{
 // it may be run where the variables are not set.
 func apiCall(cmd *cobra.Command, o operation.Operation, getenv func(string) string) string {
 	words := []string{"wink", "api", quoted(apiPath(o))}
-	sends := o.Body || o.Upload
 	// Without -X, "wink api" uses POST when there is something to send.
-	if o.Method != "GET" || sends {
+	if o.Method != "GET" || o.Upload {
 		words = append(words, "-X", o.Method)
 	}
-	switch {
-	case o.Upload:
+	if o.Upload {
 		words = append(words, "-H", quoted("Content-Type: multipart/form-data; boundary=<boundary>"), "--input", "form.txt")
-	case o.Body:
-		words = append(words, "--input", "body.json")
 	}
 	for _, s := range selections {
 		value := ""
@@ -87,12 +77,12 @@ func apiPath(o operation.Operation) string {
 		}
 	}
 	path := strings.NewReplacer(names...).Replace(o.Path)
-	for i, name := range o.Query {
+	for i, q := range requiredQueries(o) {
 		separator := "&"
 		if i == 0 {
 			separator = "?"
 		}
-		path += separator + name + "=<" + name + ">"
+		path += separator + q.Name + "=<" + q.Label + ">"
 	}
 	return path
 }

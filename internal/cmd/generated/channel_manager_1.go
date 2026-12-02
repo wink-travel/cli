@@ -26,6 +26,10 @@ var channelManager1 = []operation.Operation{
 		Long:    "Returns a page of the properties your channel-manager account is connected to. Page is zero-based and size is capped at 100 records per page.",
 		Host:    operation.Integrations,
 		Account: "managingEntityIdentifier",
+		Query: []operation.Query{
+			{Name: "page", Label: "page", Kind: operation.Integer},
+			{Name: "size", Label: "size", Kind: operation.Integer},
+		},
 	},
 	{
 		Group:      "channel-manager",
@@ -65,7 +69,10 @@ var channelManager1 = []operation.Operation{
 		Host:       operation.Integrations,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "propertyIdentifier", Label: "property"},
-		Query:      []string{"startDate"},
+		Query: []operation.Query{
+			{Name: "startDate", Label: "start-date", Kind: operation.DateTime, Required: true},
+			{Name: "endDate", Label: "end-date", Kind: operation.DateTime},
+		},
 	},
 	{
 		Group:      "channel-manager",
@@ -81,7 +88,10 @@ var channelManager1 = []operation.Operation{
 		Flags: []operation.Param{
 			{Name: "propertyIdentifier", Label: "property"},
 		},
-		Query: []string{"startDate", "endDate"},
+		Query: []operation.Query{
+			{Name: "startDate", Label: "start-date", Kind: operation.Date, Required: true},
+			{Name: "endDate", Label: "end-date", Kind: operation.Date, Required: true},
+		},
 	},
 	{
 		Group:      "channel-manager",
@@ -97,6 +107,6 @@ var channelManager1 = []operation.Operation{
 		Flags: []operation.Param{
 			{Name: "propertyIdentifier", Label: "property"},
 		},
-		Body: true,
+		Body: operation.RequiredBody,
 	},
 }

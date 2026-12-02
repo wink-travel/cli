@@ -17,7 +17,7 @@ var travelAgent1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 		Deprecated: true,
 	},
 	{
@@ -31,7 +31,7 @@ var travelAgent1 = []operation.Operation{
 		Long:       "Deprecated by the platform.\n\nBooks inventory on behalf of the agent identified by the managing entity, debiting their TripPay balance for the booking amount and returning the resulting confirmations.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** Use the `wink.partner.v1.Booking/CreateBooking` gRPC rpc instead, which requires an idempotency key so a retry cannot double-book and double-debit.",
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
-		Body:       true,
+		Body:       operation.RequiredBody,
 		Deprecated: true,
 	},
 	{
@@ -46,7 +46,7 @@ var travelAgent1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "groupIdentifier", Label: "group"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 		Deprecated: true,
 	},
 	{
@@ -61,7 +61,7 @@ var travelAgent1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 		Deprecated: true,
 	},
 	{
@@ -76,7 +76,7 @@ var travelAgent1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 		Deprecated: true,
 	},
 	{
@@ -104,7 +104,7 @@ var travelAgent1 = []operation.Operation{
 		Long:       "Deprecated by the platform.\n\nReturns a paginated, filterable grid of bookings the agency facilitated, excluding failed bookings.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** Use the `wink.partner.v1.Booking/SearchBookings` gRPC rpc instead.",
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
-		Body:       true,
+		Body:       operation.RequiredBody,
 		Deprecated: true,
 	},
 	{
@@ -118,6 +118,6 @@ var travelAgent1 = []operation.Operation{
 		Long:     "Generates a CSV report filtered to show only bookings associated with the specified managing entity (travel agent). The report excludes failed bookings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 }

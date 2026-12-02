@@ -43,18 +43,45 @@ func widgetTable() []operation.Operation {
 	sync := op("", "sync", "GET", "/api/channel-manager/sync")
 	sync.Host = operation.Integrations
 	create := op("widget", "create", "POST", ofAccount+"/widget")
-	create.Body = true
+	create.Body = operation.RequiredBody
 	upload := op("widget", "upload", "PUT", ofAccount+"/widget/{widgetIdentifier}/image")
-	upload.Positional, upload.Upload, upload.Body = widgetParam, true, true
+	upload.Positional, upload.Upload = widgetParam, true
 	search := op("widget", "search", "GET", "/api/widget/search")
-	search.Query = []string{"q", "size"}
+	search.Query = []operation.Query{
+		{Name: "q", Label: "q", Kind: operation.Text, Required: true},
+		{Name: "size", Label: "size", Kind: operation.Integer},
+	}
 	replace := op("widget-part", "replace", "POST", ofAccount+"/widget/{widgetIdentifier}/part/{partIdentifier}")
 	replace.Positional, replace.Flags = partParam, []operation.Param{widgetParam}
-	replace.Body, replace.Query = true, []string{"mode"}
+	replace.Body = operation.RequiredBody
+	replace.Query = []operation.Query{{Name: "mode", Label: "mode", Kind: operation.Text, Required: true}}
 	purge := op("account", "purge", "GET", ofAccount)
-	purge.Positional, purge.PositionalIsAccount, purge.Body = destroy.Positional, true, true
+	purge.Positional, purge.PositionalIsAccount, purge.Body = destroy.Positional, true, operation.RequiredBody
+	ship := op("widget", "ship", "POST", "/api/widget/ship")
+	ship.Upload = true
+	ship.Query = []operation.Query{{Name: "kind", Label: "kind", Kind: operation.Text, Required: true}}
+	echoBody := op("", "echo", "POST", "/api/echo")
+	echoBody.Body = operation.RequiredBody
+	maybe := op("", "maybe", "POST", "/api/maybe")
+	maybe.Body = operation.OptionalBody
+	options := op("", "options", "GET", "/api/options")
+	options.Query = []operation.Query{
+		{Name: "q", Label: "q", Kind: operation.Text},
+		{Name: "size", Label: "size", Kind: operation.Integer},
+		{Name: "active", Label: "active", Kind: operation.Boolean},
+		{Name: "tags", Label: "tags", Kind: operation.List},
+		{Name: "from", Label: "from", Kind: operation.Date},
+		{Name: "until", Label: "until", Kind: operation.DateTime},
+		{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"OPEN", "CLOSED"}},
+	}
+	needs := op("", "needs", "GET", "/api/needs")
+	needs.Query = []operation.Query{
+		{Name: "q", Label: "q", Kind: operation.Text, Required: true},
+		{Name: "must", Label: "must", Kind: operation.Boolean, Required: true},
+		{Name: "items", Label: "items", Kind: operation.List, Required: true},
+	}
 	return []operation.Operation{destroy, op("", "ping", "GET", "/api/ping"), sync, list, remove, show, part,
-		create, upload, search, replace, purge}
+		create, upload, search, replace, purge, ship, options, needs, echoBody, maybe}
 }
 
 // runTable runs wink with the made-up table in place of the platform's.
@@ -148,7 +175,7 @@ func TestOperationFlags(t *testing.T) {
 	e := newEcho(t)
 	env := e.loggedIn(t, "    account: "+hotelID+"\n")
 	refusedUnsent(t, e, env, "widget", "widgets", "widget-part", "show", "p1")
-	refusedUnsent(t, e, env, "extra", "widgets", "widget", "list", "extra")
+	refusedUnsent(t, e, env, "argument", "widgets", "widget", "list", "extra")
 	refusedUnsent(t, e, env, "unknown", "widgets", "widget", "nonsense")
 	refusedUnsent(t, e, env, "--jq", "widgets", "ping", "--jq", "(")
 }

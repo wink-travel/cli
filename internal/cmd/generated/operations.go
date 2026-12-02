@@ -12,6 +12,7 @@ import (
 var all = [][]operation.Operation{
 	bookingEngine1,
 	bookingEngine2,
+	bookingEngine3,
 	channelManager1,
 	extranet1,
 	extranet2,

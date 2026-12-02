@@ -65,7 +65,9 @@ var reference1 = []operation.Operation{
 		Short:    "Returns cities and islands whose name phonetically matches the supplied term using a sounds-like search",
 		Long:     "Returns cities and islands whose name phonetically matches the supplied term using a sounds-like search.",
 		Host:     operation.API,
-		Query:    []string{"term"},
+		Query: []operation.Query{
+			{Name: "term", Label: "term", Kind: operation.Text, Required: true},
+		},
 	},
 	{
 		Group:      "reference",

@@ -155,8 +155,40 @@ func entryOf(o operation.Operation) string {
 	if len(o.Columns) > 0 {
 		fmt.Fprintf(&out, "Columns: []string{%s},\n", quotedList(o.Columns))
 	}
+	out.WriteString(bodyEntry(o))
 	out.WriteString("},\n")
 	return out.String()
+}
+
+// bodyEntry is what the table records of a JSON body.
+func bodyEntry(o operation.Operation) string {
+	var out strings.Builder
+	if len(o.Fields) > 0 {
+		out.WriteString("Fields: []operation.Field{\n")
+		for _, f := range o.Fields {
+			out.WriteString(fieldAsSource(f) + ",\n")
+		}
+		out.WriteString("},\n")
+	}
+	if len(o.Others) > 0 {
+		fmt.Fprintf(&out, "Others: []string{%s},\n", quotedList(o.Others))
+	}
+	if len(o.Required) > 0 {
+		fmt.Fprintf(&out, "Required: []string{%s},\n", quotedList(o.Required))
+	}
+	if o.Checked {
+		out.WriteString("Checked: true,\n")
+	}
+	return out.String()
+}
+
+// fieldAsSource is one field of a body as Go source.
+func fieldAsSource(f operation.Field) string {
+	out := fmt.Sprintf("{Name: %s, Label: %s, Kind: %s", strconv.Quote(f.Name), strconv.Quote(f.Label), kindNames[f.Kind])
+	if len(f.Values) > 0 {
+		out += ", Values: []string{" + quotedList(f.Values) + "}"
+	}
+	return out + "}"
 }
 
 var hostNames = map[operation.Host]string{operation.API: "operation.API", operation.Integrations: "operation.Integrations"}
@@ -167,7 +199,7 @@ var bodyNames = map[operation.Body]string{
 
 var kindNames = map[operation.Kind]string{
 	operation.Text: "operation.Text", operation.Integer: "operation.Integer", operation.Boolean: "operation.Boolean",
-	operation.List: "operation.List", operation.Date: "operation.Date", operation.DateTime: "operation.DateTime",
+	operation.List: "operation.List", operation.Date: "operation.Date", operation.DateTime: "operation.DateTime", operation.Number: "operation.Number",
 }
 
 // queryAsSource is one query parameter as Go source.

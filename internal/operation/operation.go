@@ -22,6 +22,8 @@ const (
 	List     Kind = "list"
 	Date     Kind = "date"
 	DateTime Kind = "date-time"
+	// Number is a field of a body that may have a fraction; no query parameter is one.
+	Number Kind = "number"
 )
 
 // Query is a query parameter, offered as the option --Label.
@@ -29,6 +31,14 @@ type Query struct {
 	Name, Label string
 	Kind        Kind
 	Required    bool
+	// Values are the allowed values in the spec's spelling, or none when any is allowed.
+	Values []string
+}
+
+// Field is a plain field of a JSON body, offered as the option --Label.
+type Field struct {
+	Name, Label string
+	Kind        Kind
 	// Values are the allowed values in the spec's spelling, or none when any is allowed.
 	Values []string
 }
@@ -79,4 +89,14 @@ type Operation struct {
 	Paged bool
 	// Columns are the fields of an item of the answer that a table shows by default, in order.
 	Columns []string
+	// Fields are the plain top-level fields of the JSON body that have an option, in the order of the spec.
+	Fields []Field
+	// Others are the other top-level names of the body: those that are not plain, and plain ones whose
+	// option name was taken. They are reachable through --data only.
+	Others []string
+	// Required are the names the schema requires.
+	Required []string
+	// Checked marks a body that is checked against its schema before it is sent: an object schema that
+	// lists its properties and is not composed of others.
+	Checked bool
 }

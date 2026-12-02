@@ -84,7 +84,7 @@ func TestReservedNames(t *testing.T) {
 // What the specs say of pages, If-Match and columns is counted, so that a spec update that changes it
 // shows in the diff of the table and here: update the numbers on purpose, after reading that diff.
 func TestCommittedCounts(t *testing.T) {
-	paged, ifMatch, columns := 0, 0, 0
+	paged, ifMatch, columns, withFields, fields, checked := 0, 0, 0, 0, 0, 0
 	for _, o := range generated.Operations() {
 		if o.Paged {
 			paged++
@@ -95,13 +95,26 @@ func TestCommittedCounts(t *testing.T) {
 		if len(o.Columns) > 0 {
 			columns++
 		}
+		if len(o.Fields) > 0 {
+			withFields++
+			fields += len(o.Fields)
+		}
+		if o.Checked {
+			checked++
+		}
+		for _, f := range o.Fields {
+			if f.Name == "" || f.Label == "" || f.Kind == "" {
+				t.Errorf("%s: %+v", o.ID, f)
+			}
+		}
 		if sorted := slices.Sorted(slices.Values(o.Columns)); len(o.Columns) > 8 || len(slices.Compact(sorted)) != len(o.Columns) {
 			t.Errorf("%s: %v", o.ID, o.Columns)
 		}
 	}
-	t.Logf("%d pages, %d with If-Match, %d with default columns", paged, ifMatch, columns)
-	if paged != 29 || ifMatch != 124 || columns != 76 {
-		t.Errorf("%d pages (29), %d with If-Match (124), %d with columns (76): read the diff of the table and update the numbers on purpose", paged, ifMatch, columns)
+	t.Logf("%d pages, %d with If-Match, %d with default columns, %d with field options (%d fields), %d checked", paged, ifMatch, columns, withFields, fields, checked)
+	if paged != 29 || ifMatch != 124 || columns != 76 || withFields != 227 || fields != 1262 || checked != 281 {
+		t.Errorf("%d pages (29), %d with If-Match (124), %d with columns (76), %d with field options (227), %d fields (1262), %d checked (281): "+
+			"read the diff of the table and update the numbers on purpose", paged, ifMatch, columns, withFields, fields, checked)
 	}
 }
 

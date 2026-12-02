@@ -20,6 +20,12 @@ var travelAgent1 = []operation.Operation{
 		Body:        operation.RequiredBody,
 		Deprecated:  true,
 		Destructive: true,
+		Fields: []operation.Field{
+			{Name: "cancellationType", Label: "cancellation-type", Kind: operation.Text, Values: []string{"DUPLICATE", "CANCELLATION", "NO_SHOW", "CC_INVALID", "CC_INSUFFICIENT", "DISCRETIONARY"}},
+			{Name: "reason", Label: "reason", Kind: operation.Text},
+		},
+		Required: []string{"cancellationType", "reason"},
+		Checked:  true,
 	},
 	{
 		Group:       "travel-agent",
@@ -35,6 +41,15 @@ var travelAgent1 = []operation.Operation{
 		Body:        operation.RequiredBody,
 		Deprecated:  true,
 		Destructive: true,
+		Fields: []operation.Field{
+			{Name: "displayCurrency", Label: "display-currency", Kind: operation.Text},
+			{Name: "displayLanguage", Label: "display-language", Kind: operation.Text},
+			{Name: "sourceUrl", Label: "source-url", Kind: operation.Text},
+			{Name: "traceId", Label: "trace-id", Kind: operation.Text},
+		},
+		Others:   []string{"rooms"},
+		Required: []string{"displayCurrency", "displayLanguage", "rooms", "sourceUrl"},
+		Checked:  true,
 	},
 	{
 		Group:       "travel-agent",
@@ -51,6 +66,11 @@ var travelAgent1 = []operation.Operation{
 		Body:        operation.RequiredBody,
 		Deprecated:  true,
 		Destructive: true,
+		Fields: []operation.Field{
+			{Name: "description", Label: "description", Kind: operation.Text},
+		},
+		Required: []string{"description"},
+		Checked:  true,
 	},
 	{
 		Group:       "travel-agent",
@@ -67,6 +87,11 @@ var travelAgent1 = []operation.Operation{
 		Body:        operation.RequiredBody,
 		Deprecated:  true,
 		Destructive: true,
+		Fields: []operation.Field{
+			{Name: "description", Label: "description", Kind: operation.Text},
+		},
+		Required: []string{"description"},
+		Checked:  true,
 	},
 	{
 		Group:      "travel-agent",
@@ -112,6 +137,12 @@ var travelAgent1 = []operation.Operation{
 		Deprecated: true,
 		Paged:      true,
 		Columns:    []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
+		Fields: []operation.Field{
+			{Name: "skip", Label: "skip", Kind: operation.Integer},
+			{Name: "take", Label: "take", Kind: operation.Integer},
+		},
+		Others:  []string{"filter", "group", "sort"},
+		Checked: true,
 	},
 	{
 		Group:    "travel-agent",
@@ -125,5 +156,12 @@ var travelAgent1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Fields: []operation.Field{
+			{Name: "reportDataType", Label: "report-data-type", Kind: operation.Text, Values: []string{"PROPERTY", "USER", "BOOKING", "ACCOUNT"}},
+			{Name: "reportName", Label: "report-name", Kind: operation.Text},
+		},
+		Others:   []string{"fieldNames", "state"},
+		Required: []string{"fieldNames", "reportDataType", "reportName", "state"},
+		Checked:  true,
 	},
 }

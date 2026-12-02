@@ -17,7 +17,7 @@ import (
 var (
 	reservedCommands = []string{"account", "api", "auth", "completion", "config", "exit-codes", "help", "version"}
 	reservedFlags    = []string{"account", "columns", "debug", "env", "help", "jq", "no-color", "output", "profile",
-		"template", "timeout", "version"}
+		"template", "timeout", "version", "yes"}
 	nameShape = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 )
 
@@ -30,6 +30,11 @@ func ReservedFlags() []string { return slices.Clone(reservedFlags) }
 // Build turns one spec per group into the operations, one command each, sorted by name. overrides
 // name those the rules cannot. Nothing is dropped or renamed to make way: it is an error.
 func Build(specs map[string][]byte, overrides []Override) ([]operation.Operation, error) {
+	return BuildWith(specs, overrides, Marks{})
+}
+
+// BuildWith is Build with the lists of destructive operations.
+func BuildWith(specs map[string][]byte, overrides []Override, marks Marks) ([]operation.Operation, error) {
 	names, err := overridesByOperation(overrides)
 	if err != nil {
 		return nil, err
@@ -67,7 +72,8 @@ func Build(specs map[string][]byte, overrides []Override) ([]operation.Operation
 		failures = append(failures, goneExceptions(read)...)
 	}
 	slices.SortStableFunc(found, byName)
-	if err := errors.Join(append(failures, clashes(found)...)...); err != nil {
+	found, unmarked := applyMarks(found, marks)
+	if err := errors.Join(slices.Concat(failures, unmarked, clashes(found))...); err != nil {
 		return nil, err
 	}
 	return found, nil

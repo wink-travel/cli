@@ -88,26 +88,8 @@ func TestIntegrationsPathsRouteThemselves(t *testing.T) {
 func TestEveryOperationRuns(t *testing.T) {
 	e := newEcho(t)
 	env := e.loggedIn(t, "")
-	id := "22222222-2222-4222-8222-222222222222"
 	for _, o := range generated.Operations() {
-		args := words(o)
-		if o.Positional.Name != "" {
-			args = append(args, id)
-		}
-		for _, p := range o.Flags {
-			args = append(args, "--"+p.Label, id)
-		}
-		if o.Account != "" {
-			args = append(args, "--account", hotelID)
-		}
-		for _, q := range o.Query {
-			if q.Required {
-				args = append(args, optionArgs(q)...)
-			}
-		}
-		if o.Body == operation.RequiredBody {
-			args = append(args, "--data", "{}")
-		}
+		args := append(commandArgs(o, hotelID), "--yes")
 		e.seen = nil
 		got := invokeWith(false, env, args...)
 		switch {
@@ -144,4 +126,30 @@ func TestAccountQueryOption(t *testing.T) {
 	if len(e.seen) != 0 {
 		t.Errorf("%d sent", len(e.seen))
 	}
+}
+
+// commandArgs is a command line that satisfies an operation: an id for each argument and flag, the
+// account (by the given value) where it takes one, each required option, and a body where one is
+// required.
+func commandArgs(o operation.Operation, account string) []string {
+	const id = "22222222-2222-4222-8222-222222222222"
+	args := words(o)
+	if o.Positional.Name != "" {
+		args = append(args, id)
+	}
+	for _, p := range o.Flags {
+		args = append(args, "--"+p.Label, id)
+	}
+	if o.Account != "" {
+		args = append(args, "--account", account)
+	}
+	for _, q := range o.Query {
+		if q.Required {
+			args = append(args, optionArgs(q)...)
+		}
+	}
+	if o.Body == operation.RequiredBody {
+		args = append(args, "--data", "{}")
+	}
+	return args
 }

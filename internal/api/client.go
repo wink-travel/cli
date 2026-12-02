@@ -38,6 +38,8 @@ type Options struct {
 	Debug io.Writer
 	// TLS is nil outside tests.
 	TLS *tls.Config
+	// DryRun makes Do send nothing, and never ask Tokens for a token: it returns a *WouldSend.
+	DryRun bool
 }
 
 // Client sends requests to the platform. It keeps no cookies and follows only the redirects it
@@ -112,6 +114,11 @@ type call struct {
 	trace     tracer
 	// secretResponse keeps what the server sends out of the trace and of transport errors.
 	secretResponse bool
+	// placeholder says that, in a dry run, the login's token would have gone into Authorization.
+	placeholder bool
+	// credentials are the secrets that the caller gave: those of the request, and the values of its
+	// headers that are secret by name.
+	credentials []string
 }
 
 // Do sends a request. The response is returned whenever one arrived, also with an error.
@@ -122,6 +129,9 @@ func (c *Client) Do(ctx context.Context, r Request) (*Response, error) {
 	request, err := c.prepare(ctx, r)
 	if err != nil {
 		return nil, unsent{err}
+	}
+	if c.options.DryRun {
+		return nil, request.wouldSend()
 	}
 	request.deadline = deadline
 	for {
@@ -200,24 +210,37 @@ func (c *Client) prepare(ctx context.Context, r Request) (*call, error) {
 		return nil, err
 	}
 	red := &redactor{}
+	var credentials []string
 	for _, secret := range r.Secrets {
 		red.secret(secret)
+		credentials = append(credentials, secret)
 	}
 	red.query(target.RawQuery)
 	red.cookies(header)
+	// A cookie's value on its own may be put in the path, so it is a credential there too.
+	for _, cookie := range (&http.Request{Header: header}).Cookies() {
+		if len(cookie.Value) >= minAmbientSecret {
+			credentials = append(credentials, cookie.Value)
+		}
+	}
 	for name, values := range header {
 		if secretName(name) {
 			for _, value := range values {
 				red.secret(value)
+				credentials = append(credentials, value)
 			}
 		}
 	}
 	request := &call{
 		method: method, url: target, host: host, header: header, body: r.Body,
-		redactor: red, trace: tracer{w: c.options.Debug, r: red}, secretResponse: r.SecretResponse,
+		redactor: red, trace: tracer{w: c.options.Debug, r: red}, secretResponse: r.SecretResponse, credentials: credentials,
 	}
 	// The sign-in server never gets the token, and a caller's own credential is left as it is.
 	if host == IAMHost || header.Get("Authorization") != "" {
+		return request, nil
+	}
+	if c.options.DryRun {
+		request.placeholder = true
 		return request, nil
 	}
 	token, err := c.options.Tokens.Token(ctx)

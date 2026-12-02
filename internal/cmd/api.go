@@ -42,23 +42,37 @@ func newAPICommand(info version.Info, s *session) *cobra.Command {
 	flags.StringVar(&f.host, "host", "", "server to call: api or integrations (by default it follows from the path)")
 	flags.BoolVarP(&f.include, "include", "i", false, "show the status and headers of the answer")
 	flags.BoolVar(&f.paginate, "paginate", false, "fetch every page of a list or grid and merge them into one")
+	addDryRunOption(command)
 	return command
 }
 
 func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f apiFlags) error {
+	if f.include && dryRunOn(cmd) {
+		return clierr.Usagef("--include cannot be used with --dry-run, which sends nothing")
+	}
 	call, err := s.prepareCall(cmd, info, path, f)
 	if err != nil {
 		return err
 	}
 	if f.paginate {
-		return unfinishedWrite(call, s.everyPage(cmd, call))
+		err := s.everyPage(cmd, call)
+		if would, dry := wouldSend(err); dry {
+			call.meta.note = "--paginate follows the pages of the answer: only the first request is shown"
+			return s.showDryRun(cmd, would, call.meta)
+		}
+		return unfinishedWrite(call, err)
 	}
-	return s.sendAndShow(cmd, call, f.include)
+	_, err = s.sendAndShow(cmd, call, f.include)
+	return err
 }
 
 // sendAndShow sends one request and shows its answer, with the status and headers when include says.
-func (s *session) sendAndShow(cmd *cobra.Command, call preparedCall, include bool) error {
+// It returns the status of the answer, or 0 when nothing was sent (a dry run) or no answer came. A failure to show an answer comes back with its status.
+func (s *session) sendAndShow(cmd *cobra.Command, call preparedCall, include bool) (int, error) {
 	response, err := call.client.Do(cmd.Context(), call.request)
+	if would, dry := wouldSend(err); dry {
+		return 0, s.showDryRun(cmd, would, call.meta)
+	}
 	var unwritten error
 	if include && response != nil {
 		unwritten = includeHead(cmd.OutOrStdout(), response)
@@ -66,11 +80,12 @@ func (s *session) sendAndShow(cmd *cobra.Command, call preparedCall, include boo
 	switch {
 	// The platform's refusal says more than a failure to print its headers.
 	case err != nil:
-		return unfinishedWrite(call, err)
+		return 0, unfinishedWrite(call, err)
 	case unwritten != nil:
-		return notShown(response.Status, unwritten)
+		return 0, notShown(response.Status, unwritten)
 	}
-	return s.showAnswer(cmd, response)
+	// The status goes with a failure to show the answer: the request was answered all the same.
+	return response.Status, s.showAnswer(cmd, response)
 }
 
 // unfinishedWrite says of a request that changes data, and that got no answer, that it may have been

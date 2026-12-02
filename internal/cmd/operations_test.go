@@ -34,7 +34,7 @@ func widgetTable() []operation.Operation {
 	list := op("widget", "list", "GET", ofAccount+"/widget/list")
 	show := op("widget", "show", "GET", ofAccount+"/widget/{widgetIdentifier}")
 	remove := op("widget", "remove", "DELETE", ofAccount+"/widget/{widgetIdentifier}")
-	show.Positional, remove.Positional = widgetParam, widgetParam
+	show.Positional, remove.Positional, remove.Destructive = widgetParam, widgetParam, true
 	part := op("widget-part", "show", "GET", ofAccount+"/widget/{widgetIdentifier}/part/{partIdentifier}")
 	part.Positional, part.Flags = partParam, []operation.Param{widgetParam}
 	destroy := op("account", "destroy", "DELETE", ofAccount)
@@ -57,6 +57,14 @@ func widgetTable() []operation.Operation {
 	replace.Query = []operation.Query{{Name: "mode", Label: "mode", Kind: operation.Text, Required: true}}
 	purge := op("account", "purge", "GET", ofAccount)
 	purge.Positional, purge.PositionalIsAccount, purge.Body = destroy.Positional, true, operation.RequiredBody
+	cancel := op("widget", "cancel", "PATCH", ofAccount+"/widget/{widgetIdentifier}/cancel")
+	cancel.Positional, cancel.Destructive = widgetParam, true
+	update := op("widget", "update", "PATCH", ofAccount+"/widget/{widgetIdentifier}")
+	update.Positional = widgetParam
+	find := op("widget", "find", "POST", ofAccount+"/widget/find")
+	find.Body = operation.OptionalBody
+	replaceAll := op("widget", "replace-all", "PUT", ofAccount+"/widget/set")
+	replaceAll.Body, replaceAll.Destructive = operation.RequiredBody, true
 	ship := op("widget", "ship", "POST", "/api/widget/ship")
 	ship.Upload = true
 	ship.Query = []operation.Query{{Name: "kind", Label: "kind", Kind: operation.Text, Required: true}}
@@ -81,7 +89,7 @@ func widgetTable() []operation.Operation {
 		{Name: "items", Label: "items", Kind: operation.List, Required: true},
 	}
 	return []operation.Operation{destroy, op("", "ping", "GET", "/api/ping"), sync, list, remove, show, part,
-		create, upload, search, replace, purge, ship, options, needs, echoBody, maybe}
+		create, upload, search, replace, purge, ship, options, needs, echoBody, maybe, cancel, update, find, replaceAll}
 }
 
 // runTable runs wink with the made-up table in place of the platform's.
@@ -197,7 +205,7 @@ func TestOperationAnswers(t *testing.T) {
 	}
 	// A write that got no answer may have been carried out.
 	e.answer = func(http.ResponseWriter, *http.Request) { panic(http.ErrAbortHandler) }
-	got := runTable(env, "widgets", "widget", "remove", "w1")
+	got := runTable(env, "widgets", "widget", "remove", "w1", "--yes")
 	if got.code == 0 || !strings.Contains(got.stderr, "may have reached the platform") {
 		t.Errorf("%+v", got)
 	}

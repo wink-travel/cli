@@ -58,6 +58,7 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 	}
 	addQueryOptions(command, o.Query)
 	addDataOption(command, o.Body)
+	addDryRunOption(command)
 	command.Example = example(o)
 	if unsupported(o) {
 		// The refusal is what there is to say, so nothing is asked for first.

@@ -149,6 +149,7 @@ func entryOf(o operation.Operation) string {
 		out.WriteString("},\n")
 	}
 	flag("Deprecated", o.Deprecated)
+	flag("Destructive", o.Destructive)
 	out.WriteString("},\n")
 	return out.String()
 }

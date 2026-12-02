@@ -157,5 +157,6 @@ var payment1 = []operation.Operation{
 			{Name: "destinationIdentifier", Label: "destination-identifier", Kind: operation.Text, Required: true},
 			{Name: "destinationKind", Label: "destination-kind", Kind: operation.Text, Required: true, Values: []string{"BANK_ACCOUNT", "REVOLUT_PAYOUT_ACCOUNT"}},
 		},
+		Destructive: true,
 	},
 }

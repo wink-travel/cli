@@ -1,0 +1,99 @@
+# Which operations ask before they are sent. Every DELETE does, and is not listed.
+# "make generate" fails when an entry's operation is gone, has another method or path, or is a DELETE,
+# and when an operation that is no DELETE and no read has a word in its id, resource, verb or path that may
+# mean harm, money or access (cancel, refund, withdraw, remove, rotate, grant, invite, owner, payout, ...)
+# and is in neither list. Decide a new one here, and say in the pull request which list it went into.
+
+# Not DELETEs, and hard to undo.
+destructive:
+  # cancels a booking
+  - {group: extranet, operationId: cancel-hotel-booking, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/{bookingIdentifier}/cancel"}
+  # asks for a refund
+  - {group: extranet, operationId: request-refund, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/{bookingIdentifier}/request-refund"}
+  # replaces the whole set
+  - {group: extranet, operationId: replace-add-on-sales-channels, method: PUT, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/add-on/{addOnIdentifier}/sales-channel"}
+  # replaces the whole set
+  - {group: extranet, operationId: replace-master-rate-sales-channels, method: PUT, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/master-rate/{masterRateIdentifier}/sales-channel"}
+  # removes a connection
+  - {group: social, operationId: remove-managed-social-settings-connection, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/social/connection"}
+  # cancels a booking
+  - {group: travel-agent, operationId: cancel-booking-as-travel-agent, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/travel-agent/booking/{bookingIdentifier}"}
+  # refunds at once
+  - {group: travel-agent, operationId: immediate-group-refund, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/travel-agent/booking/group/{groupIdentifier}/immediate-refund"}
+  # refunds at once
+  - {group: travel-agent, operationId: immediate-refund, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/travel-agent/booking/{bookingIdentifier}/immediate-refund"}
+  # cancels a booking
+  - {group: user, operationId: cancel-booking, method: PATCH, path: "/api/booking/{bookingIdentifier}"}
+  # cancels a group of bookings
+  - {group: user, operationId: cancel-group-booking, method: PATCH, path: "/api/booking/group/{groupIdentifier}"}
+  # the old secret stops working after 24 hours
+  - {group: webhooks, operationId: rotate-secret, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/webhook/{id}/rotate-secret"}
+  # a delivery that is cancelled is not attempted again
+  - {group: webhooks, operationId: cancel, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/webhook/delivery/{deliveryId}/cancel"}
+  # resets every dead delivery of a webhook at once
+  - {group: webhooks, operationId: redeliver-dead, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/webhook/{id}/redeliver-dead"}
+  # moves money out
+  - {group: payment, operationId: initiate-withdrawal, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/payment/withdrawal"}
+  # decides where money goes
+  - {group: settings, operationId: add-revolut-payout-account, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/revolut-payout-account"}
+  # decides where money goes
+  - {group: settings, operationId: upsert-revolut-payout-account, method: PUT, path: "/api/managing-entity/{managingEntityIdentifier}/revolut-payout-account/{revolutPayoutAccountIdentifier}"}
+  # decides where money goes
+  - {group: settings, operationId: add-bank-account, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/bank-account"}
+  # decides where money goes
+  - {group: settings, operationId: upsert-bank-account, method: PUT, path: "/api/managing-entity/{managingEntityIdentifier}/bank-account/{bankAccountIdentifier}"}
+  # grants access to an account
+  - {group: settings, operationId: accept-manager-invite, method: POST, path: "/api/manager/invite/{managingEntityIdentifier}/accept"}
+  # changes who owns an account
+  - {group: settings, operationId: update-managing-entity-owner, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/owner"}
+  # changes the status of an account
+  - {group: settings, operationId: update-managing-entity-status, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/status"}
+  # widens or narrows a manager's access
+  - {group: settings, operationId: update-manager-grants, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/manager/{managerUserIdentifier}/grants"}
+  # starts an access grant, and emails a third party
+  - {group: settings, operationId: invite-manager, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/manager/invite"}
+  # a channel manager gains rate access once selected
+  - {group: extranet, operationId: update-channel-manager, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/channel-manager"}
+  # entitles an agency to a commission
+  - {group: settings, operationId: update-manager-agency, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/manager/agency"}
+  # debits the agent's TripPay balance
+  - {group: travel-agent, operationId: create-agent-booking, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/booking/agent"}
+  # creates bookings and charges a payment
+  - {group: booking-engine, operationId: direct-checkout, method: POST, path: "/api/checkout"}
+  # can send every event of a webhook to another URL
+  - {group: webhooks, operationId: update-webhook, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/webhook/{id}"}
+
+# Looked at, and not destructive although a word in the name sounds so.
+reviewed:
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-activity-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/activity/{activityIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-add-on-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/add-on/{addOnIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-attraction-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/attraction/{attractionIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-guest-room-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/room-type/{roomTypeIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-meeting-room-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/meeting-room/{meetingRoomIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-place-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/place/{placeIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-restaurant-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/restaurant/{restaurantIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-spa-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/spa/{spaIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: toggle-master-rate, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/master-rate/{masterRateIdentifier}/toggle"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: toggle-sales-channel-promo-availability, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/account/rate-modifier/{rateModifierIdentifier}/list"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: toggle-sales-channel-promo-bundle-availability, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/account/rate-modifier-bundle/{rateModifierBundleIdentifier}/list"}
+  # sends one delivery again, which the receiver can ignore
+  - {group: webhooks, operationId: redeliver, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/webhook/delivery/{deliveryId}/redeliver"}
+  # a policy that is set up, not a cancellation
+  - {group: extranet, operationId: create-cancellation-policy, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/cancellation-policy"}
+  # a policy that is set up, not a cancellation
+  - {group: extranet, operationId: update-cancellation-policy, method: PUT, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/cancellation-policy/{cancellationPolicyIdentifier}"}
+  # a search, though it is a POST
+  - {group: user, operationId: show-leaderboard-by-owner, method: POST, path: "/api/analytics/leaderboard"}
+  # invites an affiliate, who gains nothing until they accept: the maintainer rules on it
+  - {group: extranet, operationId: invite-affiliate, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/affiliate/invite"}

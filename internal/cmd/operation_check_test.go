@@ -67,6 +67,17 @@ func TestCheckRefusesWithoutSending(t *testing.T) {
 	}
 }
 
+// A refusal of an unknown field says that wink api sends a body as it is.
+func TestCheckHintsAtWinkAPI(t *testing.T) {
+	op := checkedTable()[0]
+	if err := checkBody(op, []byte(`{"name":"x","owner":{},"derived":1}`)); err == nil || !strings.Contains(err.Error(), "wink api") {
+		t.Errorf("%v", err)
+	}
+	if err := checkBody(op, []byte(`{"name":1,"owner":{}}`)); err == nil || strings.Contains(err.Error(), "wink api") {
+		t.Errorf("no hint for a wrong type: %v", err)
+	}
+}
+
 func TestCheckAllows(t *testing.T) {
 	for name, data := range map[string]string{
 		"all given":          `{"name":"x","owner":{"a":1},"roomCount":7,"price":1.5,"on":true,"kind":"Beta","tags":["a"]}`,

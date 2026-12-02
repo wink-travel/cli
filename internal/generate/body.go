@@ -1,6 +1,7 @@
 package generate
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"slices"
@@ -44,7 +45,7 @@ func bodyFieldsOf(schemas map[string]json.RawMessage, raw rawOperation, taken []
 		return body{}, err
 	}
 	found := body{required: top.Required,
-		checked: len(top.AllOf) == 0 && len(top.OneOf) == 0 && len(top.AnyOf) == 0}
+		checked: len(top.AllOf) == 0 && len(top.OneOf) == 0 && len(top.AnyOf) == 0 && closed(top)}
 	used := slices.Clone(taken)
 	for _, p := range properties {
 		field, err := resolve(schemas, p.schema)
@@ -60,6 +61,11 @@ func bodyFieldsOf(schemas map[string]json.RawMessage, raw rawOperation, taken []
 		found.fields = append(found.fields, f)
 	}
 	return found, nil
+}
+
+// closed reports a schema that allows no key besides its properties.
+func closed(n node) bool {
+	return len(n.AdditionalProperties) == 0 || string(bytes.TrimSpace(n.AdditionalProperties)) == "false"
 }
 
 // fieldOf is a plain field of a body, or false when no option can hold it.

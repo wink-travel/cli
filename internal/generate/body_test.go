@@ -98,6 +98,20 @@ func TestBodyRefsAndComposites(t *testing.T) {
 	}
 }
 
+// A body that allows other keys is not checked as a closed one.
+func TestBodyAdditionalProperties(t *testing.T) {
+	for name, extra := range map[string]string{"true": `"additionalProperties":true,`, "a schema": `"additionalProperties":{"type":"string"},`} {
+		open := strings.Replace(mixedBody, `"type":"object",`, `"type":"object",`+extra, 1)
+		if o := sentBy(t, sending(open, mixedParts)); o.Checked || len(o.Fields) != 8 {
+			t.Errorf("%s: %v checked %v", name, labels(o.Fields), o.Checked)
+		}
+	}
+	closed := strings.Replace(mixedBody, `"type":"object",`, `"type":"object","additionalProperties":false,`, 1)
+	if o := sentBy(t, sending(closed, mixedParts)); !o.Checked {
+		t.Error("additionalProperties false is still checked")
+	}
+}
+
 func TestBodyWithoutFields(t *testing.T) {
 	for name, schema := range map[string]string{
 		"array":         `{"type":"array","items":{"type":"string"}}`,

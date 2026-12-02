@@ -129,6 +129,11 @@ func decimal(f operation.Field, flags *pflag.FlagSet) (any, error) {
 	if !fractional.MatchString(text) || err != nil || math.IsInf(number, 0) {
 		return nil, clierr.Usagef("--%s must be a number", f.Label)
 	}
+	// What was typed is sent, so that no digit is lost to a float; leading zeros are not JSON, so those
+	// are written as the number they are.
+	if json.Valid([]byte(text)) {
+		return json.RawMessage(text), nil
+	}
 	return number, nil
 }
 

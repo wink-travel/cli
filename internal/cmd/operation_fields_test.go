@@ -163,6 +163,16 @@ func TestFieldOptionNumbersAreDecimal(t *testing.T) {
 	}
 }
 
+// A number is sent as it was typed, not rounded through a float.
+func TestFieldOptionNumbersKeepTheirDigits(t *testing.T) {
+	for typed, sent := range map[string]string{"12345678901234567890.123": "12345678901234567890.123", "1e21": "1e21", "-1.50": "-1.50", "010.5": "10.5"} {
+		e, env := fieldsEnv(t)
+		if got := runFields(env, "bodies", "save", "--price", typed); got.code != 0 || e.body[0] != `{"price":`+sent+`}` {
+			t.Errorf("%s: %+v %q", typed, got, e.body)
+		}
+	}
+}
+
 func TestFieldOptionsInHelpAndDryRun(t *testing.T) {
 	_, env := fieldsEnv(t)
 	help := runFields(env, "bodies", "save", "--help").stdout

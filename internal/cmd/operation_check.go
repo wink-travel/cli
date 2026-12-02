@@ -28,6 +28,7 @@ func checkBody(o operation.Operation, body []byte) error {
 		return nil
 	}
 	var failures []string
+	unknown := false
 	for _, name := range o.Required {
 		if value, has := given[name]; !has || string(value) == "null" {
 			failures = append(failures, name+" is required"+optionOf(o, name))
@@ -43,6 +44,7 @@ func checkBody(o operation.Operation, body []byte) error {
 	for _, name := range slices.Sorted(maps.Keys(given)) {
 		if !knownField(o, name) {
 			failures = append(failures, shownName(name)+" is not a field of this body")
+			unknown = true
 		}
 	}
 	if len(failures) == 0 {
@@ -51,7 +53,11 @@ func checkBody(o operation.Operation, body []byte) error {
 	if more := len(failures) - mostFailures; more > 0 {
 		failures = append(failures[:mostFailures], "and "+strconv.Itoa(more)+" more")
 	}
-	return clierr.Usagef("the body is not what the platform takes: %s", strings.Join(failures, "; "))
+	message := "the body is not what the platform takes: " + strings.Join(failures, "; ")
+	if unknown {
+		message += " (wink api sends a body as it is)"
+	}
+	return clierr.Usagef("%s", message)
 }
 
 // optionOf is the option that gives a field, as a suffix of a message, or nothing.

@@ -6,7 +6,7 @@
 
 **Architecture:** The generator reads each JSON body schema (reusing `resolve`, `node` and `orderedProperties` of `response.go`) and writes `Fields`, `Others`, `Required` and `Checked` into the table. Package `internal/cmd` declares one option per field, merges them over `--data` (`operation_fields.go`) and checks the merged body (`operation_check.go`) in `operationCall`, before the confirmation and before the account lookup.
 
-**Tech Stack:** Go 1.26, cobra/pflag, encoding/json. Toolchain: `export PATH=/opt/homebrew/bin:$PATH` and `GOPATH=/Users/crash/go`; `make generate`, `make ci`.
+**Tech Stack:** Go 1.26, cobra/pflag, encoding/json. Toolchain: `export PATH=/opt/homebrew/bin:$PATH` and `GOPATH=$HOME/go`; `make generate`, `make ci`.
 
 **Spec:** docs/superpowers/specs/2026-12-02-body-fields-and-check-design.md
 

@@ -74,6 +74,9 @@ func (s *session) operationCall(cmd *cobra.Command, info version.Info, o operati
 	if err != nil {
 		return preparedCall{}, false, err
 	}
+	if data, err = mergedBody(cmd, o, data); err != nil {
+		return preparedCall{}, false, err
+	}
 	mustAsk := false
 	if o.Destructive && !dryRunOn(cmd) {
 		if mustAsk, err = s.mustAsk(cmd, in); err != nil {

@@ -26,9 +26,9 @@ func addDataOption(command *cobra.Command, body operation.Body) {
 	}
 }
 
-// requireDataOption makes --data required where the body is.
-func requireDataOption(command *cobra.Command, body operation.Body) {
-	if body == operation.RequiredBody {
+// requireDataOption makes --data required where the body is, unless options can give the body.
+func requireDataOption(command *cobra.Command, o operation.Operation) {
+	if o.Body == operation.RequiredBody && len(o.Fields) == 0 {
 		// The option was declared by addDataOption, so this cannot fail.
 		_ = command.MarkFlagRequired(dataOption)
 	}

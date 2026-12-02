@@ -19,7 +19,7 @@ import (
 var kindWords = map[operation.Kind]string{
 	operation.Text: "`text`", operation.Integer: "a whole `number`", operation.Boolean: "true or false",
 	operation.List: "`text`, may be repeated", operation.Date: "a `date`, YYYY-MM-DD",
-	operation.DateTime: "a date and `time`, such as 2026-01-31T09:30:00Z",
+	operation.DateTime: "a date and `time`, such as 2026-01-31T09:30:00Z", operation.Number: "a `number`",
 }
 
 // addQueryOptions makes an option of each query parameter.

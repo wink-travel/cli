@@ -1,6 +1,6 @@
 # Body field options and a check of the body (#14, part 2b): design
 
-Status: awaiting approval, 2026-12-02. Issue: https://github.com/wink-travel/cli/issues/14. Follows paginate, if-match and columns (design 2026-12-02-paginate-if-match-columns-design.md) and query options and `--data` (2026-12-02-query-options-and-data-design.md).
+Status: approved, 2026-12-02. Issue: https://github.com/wink-travel/cli/issues/14. Follows paginate, if-match and columns (design 2026-12-02-paginate-if-match-columns-design.md) and query options and `--data` (2026-12-02-query-options-and-data-design.md).
 
 ## Intent
 Generated commands send a JSON body only as `--data`. A person who wants to rename a hotel writes JSON, and a typo in it (`"nmae"`, a string for a number, a missing required field) reaches the platform, which either ignores it or answers 400. The commands should offer the plain fields of a body as options (`--name`, `--enabled`), and refuse a body the spec says is wrong before anything is sent.
@@ -47,6 +47,9 @@ The generator reads the body schema as it reads an answer (`$ref` followed with 
 - Generator: plain and nested fields, `$ref` chains, 3.1 nullable types, enums, required lists, a clash, `allOf`, an array body.
 - Command, over a fake server: options alone, `--data` alone, both with options winning, an option of each kind, `--enabled=false`, a non-object `--data` with an option, a required body given nothing, each check failing (missing, wrong type, bad enum, unknown field) without echoing the value and with nothing sent, dry run showing the merged body.
 - Over the whole table: every command with a body still sends one request when given a valid `--data`, and the counts above.
+
+## As built
+All 281 object bodies of the real specs are checked, 227 operations have field options (1262 fields), and no option name clashes in today's specs, so the count of clashes is asserted on a fixture only. A test over the whole table builds each operation's body from its required fields alone and finds it accepted, so the generator and the check agree with the specs. The grid operations that ask by `skip` and `take` are given those words, not page and size, in the whole-table tests.
 
 ## What is left to the builder
 How the options are listed in `--help`; the wording of the messages; the exact shape of `Field` in the table; how the checks of several failures are limited.

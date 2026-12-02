@@ -52,7 +52,7 @@ func TestCheckRefusesWithoutSending(t *testing.T) {
 		"text for number":   {`{"name":"x","owner":{},"price":"1"}`, "price must be a number"},
 		"text for boolean":  {`{"name":"x","owner":{},"on":"true"}`, "on must be true or false"},
 		"bad enum":          {`{"name":"x","owner":{},"kind":"alpha"}`, "kind must be one of Alpha, Beta"},
-		"unknown field":     {`{"name":"x","owner":{},"nmae":"fake-secret-value"}`, "is not a field of this body"},
+		"unknown field":     {`{"name":"x","owner":{},"nmme":"fake-secret-value"}`, "is not a field of this body"},
 		"secret in a value": {`{"name":{"a":"fake-secret-value"},"owner":{}}`, "name must be text"},
 	} {
 		e, env := checkedEnv(t)

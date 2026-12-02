@@ -49,6 +49,8 @@ func readData(cmd *cobra.Command, in *stdin) ([]byte, error) {
 	switch {
 	case len(bytes.TrimSpace(data)) == 0:
 		return nil, clierr.Usagef("--data is empty: give it a value, or leave it out")
+	case !json.Valid(data) && strings.HasPrefix(value, "@"):
+		return nil, clierr.Usagef("--data: the file does not hold one valid JSON value")
 	case !json.Valid(data):
 		return nil, clierr.Usagef("--data is not valid JSON: it must be one JSON value, and a file is written --data @file")
 	}

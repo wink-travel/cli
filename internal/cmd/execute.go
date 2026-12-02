@@ -64,7 +64,7 @@ func execute(ctx context.Context, root *cobra.Command, args []string, streams ou
 // instead of printing help and succeeding.
 func prepare(command *cobra.Command, ran *bool) {
 	if !command.Runnable() && command.HasSubCommands() {
-		command.Args = cobra.NoArgs
+		command.Args = noSuchCommand
 		command.RunE = showHelp
 	}
 	if run := command.RunE; run != nil {
@@ -86,7 +86,7 @@ func rejectUnknownHelpTopics(root *cobra.Command) {
 		}
 		command.Args = func(_ *cobra.Command, args []string) error {
 			if _, rest, err := root.Find(args); err != nil || len(rest) > 0 {
-				return fmt.Errorf("unknown help topic %q", strings.Join(args, " "))
+				return noSuch(root, args, "help topic")
 			}
 			return nil
 		}
@@ -104,7 +104,7 @@ func rejectTopicArguments(command *cobra.Command, unknown *error) {
 		help := child.HelpFunc()
 		child.SetHelpFunc(func(c *cobra.Command, args []string) {
 			if extra := c.Flags().Args(); len(extra) > 0 {
-				*unknown = clierr.Usagef("unknown command %q for %q", extra[0], c.CommandPath())
+				*unknown = noSuch(c.Parent(), extra, "command")
 				return
 			}
 			help(c, args)

@@ -39,7 +39,9 @@ type parameter struct {
 	// Style, Explode and Content change how a value is written in the query; only the plain form is sent.
 	Style   string
 	Explode *bool
-	Content json.RawMessage
+	// AllowReserved changes how a value is encoded, which wink does not.
+	AllowReserved bool
+	Content       json.RawMessage
 }
 
 type requestBody struct {

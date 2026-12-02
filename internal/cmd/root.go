@@ -26,7 +26,7 @@ func newRootCommand(info version.Info, streams output.IO, table []operation.Oper
 		Version:       info.Version,
 		SilenceUsage:  true,
 		SilenceErrors: true, // execute reports them
-		Args:          cobra.NoArgs,
+		Args:          noSuchCommand,
 		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
 			if err := output.Validate(outputOptions(cmd)); err != nil {
 				return err
@@ -42,6 +42,7 @@ func newRootCommand(info version.Info, streams output.IO, table []operation.Oper
 		RunE: showHelp,
 	}
 	root.SetVersionTemplate(info.String() + "\n")
+	root.SetFlagErrorFunc(flagError)
 	addGlobalFlags(root)
 	root.AddCommand(newAccountCommand(info, s), newAPICommand(info, s), newAuthCommand(info, s), newConfigCommand(s), newVersionCommand(info, s), newExitCodesTopic())
 	root.AddCommand(newOperationCommands(info, s, table)...)

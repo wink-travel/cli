@@ -71,7 +71,7 @@ func TestDataRefuses(t *testing.T) {
 		{"{} " + fakeSecret, "", "not valid JSON"},
 		{"\xef\xbb\xbf{}", "", "not valid JSON"},
 		{"-", "{} " + fakeSecret, "not valid JSON"},
-		{"@" + fileOf(t, "{"+fakeSecret), "", "not valid JSON"},
+		{"@" + fileOf(t, "{"+fakeSecret), "", "valid JSON"},
 	} {
 		e.seen = nil
 		got := runTableWith(env, c.input, false, "widgets", "echo", "--data", c.data)

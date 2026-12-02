@@ -41,7 +41,7 @@ func queryOf(p parameter) (operation.Query, error) {
 	if !queryName.MatchString(p.Name) {
 		return operation.Query{}, errors.New("its name is not letters and digits")
 	}
-	if p.Style != "" && p.Style != "form" || p.Explode != nil && !*p.Explode || p.Content != nil {
+	if p.Style != "" && p.Style != "form" || p.Explode != nil && !*p.Explode || p.AllowReserved || p.Content != nil {
 		return operation.Query{}, errors.New("it is written in a way other than name=value, which wink does not send")
 	}
 	kind, values, err := kindOf(p.Schema)

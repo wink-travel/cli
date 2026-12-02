@@ -23,14 +23,12 @@ func unsupported(o operation.Operation) bool {
 	return o.Upload
 }
 
-// lacking words what wink cannot send of an unsupported operation.
-func lacking(operation.Operation) string {
-	return "an upload"
-}
+// lacking is what wink cannot send of an unsupported operation.
+const lacking = "an upload"
 
 // refusal says that nothing was sent and how to send it instead.
 func refusal(cmd *cobra.Command, o operation.Operation, getenv func(string) string) error {
-	return clierr.Usagef("wink cannot send %s yet (%s). Use, in a Unix-style shell: %s", lacking(o), moreThanAPath,
+	return clierr.Usagef("wink cannot send %s yet (%s). Use, in a Unix-style shell: %s", lacking, moreThanAPath,
 		apiCall(cmd, o, getenv))
 }
 

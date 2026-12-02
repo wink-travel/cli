@@ -175,7 +175,7 @@ func TestOperationFlags(t *testing.T) {
 	e := newEcho(t)
 	env := e.loggedIn(t, "    account: "+hotelID+"\n")
 	refusedUnsent(t, e, env, "widget", "widgets", "widget-part", "show", "p1")
-	refusedUnsent(t, e, env, "extra", "widgets", "widget", "list", "extra")
+	refusedUnsent(t, e, env, "argument", "widgets", "widget", "list", "extra")
 	refusedUnsent(t, e, env, "unknown", "widgets", "widget", "nonsense")
 	refusedUnsent(t, e, env, "--jq", "widgets", "ping", "--jq", "(")
 }

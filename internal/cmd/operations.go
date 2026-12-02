@@ -46,12 +46,12 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 		Use:   o.Verb,
 		Short: o.Short,
 		Long:  strings.TrimSpace(o.Long + "\n\n" + o.Method + " " + o.Path),
-		Args:  cobra.NoArgs,
+		Args:  takes(0, 0),
 		RunE:  func(cmd *cobra.Command, args []string) error { return s.runOperation(cmd, info, o, args) },
 	}
 	if o.Positional.Name != "" {
 		command.Use += " <" + o.Positional.Label + ">"
-		command.Args = cobra.ExactArgs(1)
+		command.Args = takes(1, 1)
 	}
 	for _, p := range o.Flags {
 		command.Flags().String(p.Label, "", p.Label+" of the path")
@@ -61,9 +61,9 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 	command.Example = example(o)
 	if unsupported(o) {
 		// The refusal is what there is to say, so nothing is asked for first.
-		command.Long += "\n\nNot usable yet: wink cannot send " + lacking(o) + " (" + moreThanAPath + ")."
+		command.Long += "\n\nNot usable yet: wink cannot send " + lacking + " (" + moreThanAPath + ")."
 		if o.Positional.Name != "" {
-			command.Args = cobra.MaximumNArgs(1)
+			command.Args = takes(0, 1)
 		}
 		return command
 	}

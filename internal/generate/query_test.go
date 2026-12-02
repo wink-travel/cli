@@ -44,6 +44,9 @@ func TestQueryRefuses(t *testing.T) {
 		"help":             {"/api/a", []string{query("help", text)}, "help"},
 		"path argument":    {"/api/a/{roomIdentifier}", []string{query("room", text)}, "room"},
 		"path flag":        {"/api/a/{roomIdentifier}/b/{c}", []string{query("room", text)}, "room"},
+		"style":            {"/api/a", []string{`{"name":"p","in":"query","style":"pipeDelimited","schema":{"type":"array","items":{"type":"string"}}}`}, "p"},
+		"not exploded":     {"/api/a", []string{`{"name":"p","in":"query","explode":false,"schema":{"type":"array","items":{"type":"string"}}}`}, "p"},
+		"content":          {"/api/a", []string{`{"name":"p","in":"query","content":{"application/json":{}}}`}, "p"},
 		"one label twice":  {"/api/a", []string{query("FooBar", text), query("fooBar", text)}, "foo-bar"},
 	} {
 		_, err := Build(withParameters(c.path, c.parameters...), nil)

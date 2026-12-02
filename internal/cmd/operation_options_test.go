@@ -133,10 +133,32 @@ func TestQueryBooleanMistake(t *testing.T) {
 	refusedUnsent(t, e, env, "--active", "widgets", "options", "--active=maybe")
 }
 
+// A word that a shell split off a value is a mistake of quoting, and what it said is not repeated.
+func TestStrayWordsAreNotQuoted(t *testing.T) {
+	e, env := optionEnv(t)
+	for _, args := range [][]string{
+		{"echo", "--data", "{a:", fakeSecret + "}"},
+		{"options", "--q", "a", fakeSecret},
+		{"widget", "show", "w1", fakeSecret},
+		{"widget", "upload", "w1", fakeSecret},
+		{"widget", "list", fakeSecret},
+	} {
+		e.seen = nil
+		got := runTable(env, append([]string{"widgets"}, args...)...)
+		if got.code != 2 || len(e.seen) != 0 || strings.Contains(got.stderr, fakeSecret) || !strings.Contains(got.stderr, "quote") {
+			t.Errorf("%v: %+v, %d sent; want exit 2 with a hint about quoting and not the word", args, got, len(e.seen))
+		}
+	}
+	// The slips that end so: --flag false, and a file that lacks its @.
+	refusedUnsent(t, e, env, "--flag=false", "widgets", "options", "--active", "false")
+	refusedUnsent(t, e, env, "--data @file", "widgets", "echo", "--data", "body.json")
+}
+
 func TestQueryHelp(t *testing.T) {
 	env := configDir(t, "")
 	got := runTable(env, "widgets", "options", "--help")
-	for _, part := range []string{"whole number", "true or false", "date and time", "one of OPEN, CLOSED", "may be repeated"} {
+	// The word after an option is its type, as pflag shows it.
+	for _, part := range []string{"--size number", "--from date", "--until time", "--tags text", "whole number", "true or false", "date and time", "one of OPEN, CLOSED", "may be repeated"} {
 		if got.code != 0 || !strings.Contains(got.stdout, part) {
 			t.Errorf("%s: %+v", part, got)
 		}

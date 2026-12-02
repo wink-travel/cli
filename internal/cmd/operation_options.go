@@ -15,10 +15,11 @@ import (
 )
 
 // kindWords is what an option holds, as the help says it.
+// The word in back quotes is the type that pflag shows after the option.
 var kindWords = map[operation.Kind]string{
-	operation.Text: "text", operation.Integer: "whole number", operation.Boolean: "true or false",
-	operation.List: "text, may be repeated", operation.Date: "date, YYYY-MM-DD",
-	operation.DateTime: "date and time, such as 2026-01-31T09:30:00Z",
+	operation.Text: "`text`", operation.Integer: "a whole `number`", operation.Boolean: "true or false",
+	operation.List: "`text`, may be repeated", operation.Date: "a `date`, YYYY-MM-DD",
+	operation.DateTime: "a date and `time`, such as 2026-01-31T09:30:00Z",
 }
 
 // addQueryOptions makes an option of each query parameter.

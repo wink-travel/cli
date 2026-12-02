@@ -36,6 +36,10 @@ type parameter struct {
 	In       string
 	Required bool
 	Schema   *schema
+	// Style, Explode and Content change how a value is written in the query; only the plain form is sent.
+	Style   string
+	Explode *bool
+	Content json.RawMessage
 }
 
 type requestBody struct {

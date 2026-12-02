@@ -16,6 +16,10 @@ var studio1 = []operation.Operation{
 		Long:     "Returns the managing entity's account link clicks, views and Book Now bookings over the last 7, 30 or 90 days, optionally narrowed to one destination: IBE is the clicks that opened the booking engine (Book Now), BIO is Link-in-bio, ANY is both. Clicks recorded before links were tracked per entity (2026-10-06) cannot be attributed to the account link and are not included under any destination. Link-in-bio is not a booking source, so BIO reports no bookings; requires ANALYTICS:READ permission.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Query: []operation.Query{
+			{Name: "destination", Label: "destination", Kind: operation.Text, Values: []string{"ANY", "IBE", "BIO"}},
+			{Name: "period", Label: "period", Kind: operation.Text, Values: []string{"LAST_7_DAYS", "LAST_30_DAYS", "LAST_90_DAYS"}},
+		},
 	},
 	{
 		Group:    "studio",
@@ -28,7 +32,7 @@ var studio1 = []operation.Operation{
 		Long:     "Computes comprehensive booking and revenue analytics aggregated across all of the affiliate company's properties over the specified period.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "studio",
@@ -65,6 +69,9 @@ var studio1 = []operation.Operation{
 		Long:     "Returns visits, bookings, cancellations and revenue per booking source (LINK, BOOK_NOW_LINK, EMBED_REDIRECT, EMBED_MODAL, MCP_AGENT, WINKLINKS) over the last 7, 30 or 90 days; requires ANALYTICS:READ permission. The path managing entity is the source owner, and what that means differs per source: the link's owner for LINK, the account for BOOK_NOW_LINK, the hotel's managing entity for EMBED_REDIRECT, the customization's owner for EMBED_MODAL and MCP_AGENT, and the WinkLinks page's account for WINKLINKS. Only attributed sources are listed: DIRECT and unstamped bookings carry no source owner and cannot be reached per owner without a full scan, so a screen compares the attributed total with the existing booking analytics total. The figures are a floor and unverified, because a source claim is unauthenticated within a hotel. The window is capped at 90 days and revenue is in USD. attributionSince is the moment bookings started carrying a source; it is null when tracking is off, and earlier bookings are not attributed.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Query: []operation.Query{
+			{Name: "period", Label: "period", Kind: operation.Text, Values: []string{"LAST_7_DAYS", "LAST_30_DAYS", "LAST_90_DAYS"}},
+		},
 	},
 	{
 		Group:      "studio",
@@ -78,7 +85,7 @@ var studio1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "hotelIdentifier", Label: "hotel"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "studio",
@@ -104,6 +111,9 @@ var studio1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
+		Query: []operation.Query{
+			{Name: "period", Label: "period", Kind: operation.Text, Values: []string{"LAST_7_DAYS", "LAST_30_DAYS", "LAST_90_DAYS"}},
+		},
 	},
 	{
 		Group:    "studio",
@@ -116,6 +126,9 @@ var studio1 = []operation.Operation{
 		Long:     "Returns the daily clicks of every shareable link the managing entity owns over the last 7, 30 or 90 days, keyed by link, in one response so a list of links needs one request, not one per link. Each series has one point per day of the window, oldest first, zero on a day without a click. A link with no click in the window is absent: draw it flat. Shares and views are not counted. Requires ANALYTICS:READ permission.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Query: []operation.Query{
+			{Name: "period", Label: "period", Kind: operation.Text, Values: []string{"LAST_7_DAYS", "LAST_30_DAYS", "LAST_90_DAYS"}},
+		},
 	},
 	{
 		Group:    "studio",
@@ -128,7 +141,7 @@ var studio1 = []operation.Operation{
 		Long:     "Return a paginated list of available suppliers filtered by the supplied search and filter criteria. Results include property details, location, ratings, and availability metrics.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -154,6 +167,10 @@ var studio1 = []operation.Operation{
 		Long:     "Retrieve a paginated list of the most recently added suppliers. Useful for discovering new properties. Limited to 100 entries per request.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Query: []operation.Query{
+			{Name: "page", Label: "page", Kind: operation.Integer},
+			{Name: "size", Label: "size", Kind: operation.Integer},
+		},
 	},
 	{
 		Group:    "studio",
@@ -202,7 +219,7 @@ var studio1 = []operation.Operation{
 		Long:     "Submits a new relationship request from the company to a supplier and returns the persisted request once created.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -266,7 +283,7 @@ var studio1 = []operation.Operation{
 		Long:     "Creates a new transactional URL owned by the specified managing entity. The authenticated user is recorded as the creator. The transactional URL will be assigned a unique identifier.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -280,7 +297,7 @@ var studio1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -294,7 +311,7 @@ var studio1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -308,7 +325,7 @@ var studio1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -322,7 +339,7 @@ var studio1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -349,6 +366,9 @@ var studio1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
+		Query: []operation.Query{
+			{Name: "language", Label: "language", Kind: operation.Text},
+		},
 	},
 	{
 		Group:    "studio",
@@ -361,31 +381,8 @@ var studio1 = []operation.Operation{
 		Long:     "Active room types of a hotel, each with the rate plans that have an active master rate for it; used to focus a transactional URL.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Query:    []string{"supplierIdentifier"},
-	},
-	{
-		Group:      "studio",
-		Resource:   "link-transactional",
-		Verb:       "show-supplier-url",
-		ID:         "show-supplier-url",
-		Method:     "GET",
-		Path:       "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-url/{transactionalUrlIdentifier}",
-		Short:      "Retrieves a single transactional URL by its identifier, ensuring it belongs to the specified managing entity",
-		Long:       "Retrieves a single transactional URL by its identifier, ensuring it belongs to the specified managing entity.",
-		Host:       operation.API,
-		Account:    "managingEntityIdentifier",
-		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
-	},
-	{
-		Group:    "studio",
-		Resource: "link-transactional",
-		Verb:     "show-supplier-urls",
-		ID:       "show-supplier-urls",
-		Method:   "GET",
-		Path:     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-url/list",
-		Short:    "Retrieves all transactional URLs owned by the specified managing entity",
-		Long:     "Retrieves all transactional URLs owned by the specified managing entity. Each transactional URL is a unique hotel link an affiliate can share or embed as a card, with OpenGraph metadata and customization settings.",
-		Host:     operation.API,
-		Account:  "managingEntityIdentifier",
+		Query: []operation.Query{
+			{Name: "supplierIdentifier", Label: "supplier-identifier", Kind: operation.Text, Required: true},
+		},
 	},
 }

@@ -111,28 +111,57 @@ func labelled(o *operation.Operation, names []string) error {
 	return nil
 }
 
-// needs records what the operation requires besides its path. What cannot be recorded is an error:
-// the command would send a request without it.
+// needs records what the operation takes besides its path: query parameters and a body. What cannot
+// be recorded is an error: the command would send a request without it.
 func needs(o *operation.Operation, raw rawOperation) error {
 	for _, p := range raw.Parameters {
 		switch {
 		case p.Ref != "":
 			return fmt.Errorf("the parameter %s is a $ref, which the generator does not follow", p.Ref)
-		case p.In == "query" && p.Required:
-			o.Query = append(o.Query, p.Name)
 		case p.In != "path" && p.In != "query" && p.Required:
 			return fmt.Errorf("it requires the %s %q, which wink cannot send", p.In, p.Name)
 		}
 	}
-	if raw.Body == nil {
+	taken := []string{o.Positional.Label}
+	for _, f := range o.Flags {
+		taken = append(taken, f.Label)
+	}
+	query, err := queryOptions(raw, taken)
+	if err != nil {
+		return err
+	}
+	o.Query = query
+	return bodyOf(o, raw.Body)
+}
+
+// bodyOf records the body: JSON, or a multipart upload. Nothing else can be sent.
+func bodyOf(o *operation.Operation, body *requestBody) error {
+	if body == nil {
 		return nil
 	}
-	if raw.Body.Ref != "" {
-		return fmt.Errorf("the request body %s is a $ref, which the generator does not follow", raw.Body.Ref)
+	if body.Ref != "" {
+		return fmt.Errorf("the request body %s is a $ref, which the generator does not follow", body.Ref)
 	}
-	o.Body = raw.Body.Required
-	for kind := range raw.Body.Content {
-		o.Upload = o.Upload || strings.HasPrefix(kind, "multipart/")
+	var isJSON, isForm bool
+	for kind := range body.Content {
+		switch kind {
+		case "application/json":
+			isJSON = true
+		case "multipart/form-data":
+			isForm = true
+		default:
+			return fmt.Errorf("its request body is %q, which wink cannot send", kind)
+		}
+	}
+	switch {
+	case isJSON && isForm:
+		return errors.New("its request body is both JSON and a form, which the generator does not tell apart")
+	case isForm:
+		o.Upload = true
+	case isJSON && body.Required:
+		o.Body = operation.RequiredBody
+	case isJSON:
+		o.Body = operation.OptionalBody
 	}
 	return nil
 }

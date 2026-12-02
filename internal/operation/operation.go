@@ -11,6 +11,38 @@ const (
 	Integrations Host = "integrations"
 )
 
+// Kind is what a query parameter holds.
+type Kind string
+
+// The kinds of query parameter that the specs have.
+const (
+	Text     Kind = "text"
+	Integer  Kind = "integer"
+	Boolean  Kind = "boolean"
+	List     Kind = "list"
+	Date     Kind = "date"
+	DateTime Kind = "date-time"
+)
+
+// Query is a query parameter, offered as the option --Label.
+type Query struct {
+	Name, Label string
+	Kind        Kind
+	Required    bool
+	// Values are the allowed values in the spec's spelling, or none when any is allowed.
+	Values []string
+}
+
+// Body is what an operation takes as a JSON body.
+type Body int
+
+// An operation takes no body, one that may be left out, or one that must be given.
+const (
+	NoBody Body = iota
+	OptionalBody
+	RequiredBody
+)
+
 // Param is a path parameter a person gives: its name in the path, and what it is called as a flag or
 // an argument.
 type Param struct{ Name, Label string }
@@ -32,9 +64,10 @@ type Operation struct {
 	PositionalIsAccount bool
 	// Flags are the required flags, in the order of the path.
 	Flags []Param
-	// Body marks a required request body, and Upload a multipart one.
-	Body, Upload bool
-	// Query are the names of the required query parameters.
-	Query      []string
+	// Body is the JSON body, and Upload marks a multipart one, which excludes a JSON body.
+	Body   Body
+	Upload bool
+	// Query are the query parameters, in the order of the spec.
+	Query      []Query
 	Deprecated bool
 }

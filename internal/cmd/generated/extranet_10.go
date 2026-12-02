@@ -8,6 +8,20 @@ var extranet10 = []operation.Operation{
 	{
 		Group:      "extranet",
 		Resource:   "spa",
+		Verb:       "patch-descriptions",
+		ID:         "patch-spa-descriptions",
+		Method:     "PATCH",
+		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/spa/{spaIdentifier}/descriptions",
+		Short:      "Incrementally updates only the localized descriptions section of a spa",
+		Long:       "Incrementally updates only the localized descriptions section of a spa. Draft-friendly; promotes a DRAFT to PUBLISHED once the spa becomes complete. Send the spa's current version as If-Match for optimistic concurrency. Requires INVENTORY:WRITE.",
+		Host:       operation.API,
+		Account:    "managingEntityIdentifier",
+		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
+		Body:       operation.RequiredBody,
+	},
+	{
+		Group:      "extranet",
+		Resource:   "spa",
 		Verb:       "patch-distribution",
 		ID:         "patch-spa-distribution",
 		Method:     "PATCH",
@@ -17,7 +31,7 @@ var extranet10 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -31,7 +45,7 @@ var extranet10 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -45,7 +59,7 @@ var extranet10 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -59,7 +73,7 @@ var extranet10 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -73,7 +87,7 @@ var extranet10 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -87,7 +101,7 @@ var extranet10 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -139,7 +153,7 @@ var extranet10 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -153,7 +167,6 @@ var extranet10 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
-		Body:       true,
 		Upload:     true,
 	},
 	{
@@ -167,7 +180,7 @@ var extranet10 = []operation.Operation{
 		Long:     "Runs a sandbox booking so the property can verify a sales channel returns the expected rates and availability.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -180,7 +193,7 @@ var extranet10 = []operation.Operation{
 		Long:     "Uses AI to refine the property's existing welcome description and returns the improved copy without saving it. Requires CONTENT:WRITE on the managing entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -193,7 +206,7 @@ var extranet10 = []operation.Operation{
 		Long:     "Generates an AI-suggested welcome description for the property from the supplied prompt, returning the suggestion without saving it. Requires CONTENT:WRITE on the managing entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -206,6 +219,6 @@ var extranet10 = []operation.Operation{
 		Long:     "Persists the localized welcome text for the given property from the supplied request. Requires CONTENT:WRITE on the managing entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 }

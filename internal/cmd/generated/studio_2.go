@@ -8,6 +8,31 @@ var studio2 = []operation.Operation{
 	{
 		Group:      "studio",
 		Resource:   "link-transactional",
+		Verb:       "show-supplier-url",
+		ID:         "show-supplier-url",
+		Method:     "GET",
+		Path:       "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-url/{transactionalUrlIdentifier}",
+		Short:      "Retrieves a single transactional URL by its identifier, ensuring it belongs to the specified managing entity",
+		Long:       "Retrieves a single transactional URL by its identifier, ensuring it belongs to the specified managing entity.",
+		Host:       operation.API,
+		Account:    "managingEntityIdentifier",
+		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
+	},
+	{
+		Group:    "studio",
+		Resource: "link-transactional",
+		Verb:     "show-supplier-urls",
+		ID:       "show-supplier-urls",
+		Method:   "GET",
+		Path:     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-url/list",
+		Short:    "Retrieves all transactional URLs owned by the specified managing entity",
+		Long:     "Retrieves all transactional URLs owned by the specified managing entity. Each transactional URL is a unique hotel link an affiliate can share or embed as a card, with OpenGraph metadata and customization settings.",
+		Host:     operation.API,
+		Account:  "managingEntityIdentifier",
+	},
+	{
+		Group:      "studio",
+		Resource:   "link-transactional",
 		Verb:       "update-supplier-url",
 		ID:         "update-supplier-url",
 		Method:     "PUT",
@@ -17,7 +42,7 @@ var studio2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "studio",
@@ -30,7 +55,7 @@ var studio2 = []operation.Operation{
 		Long:     "Returns a page of properties matching the same filters a saved search stores (region, categories, amenities, stars, review rating, property name, or a point with a radius), each priced for the itinerary in the user session. Every matching property is in the page: one that cannot be priced for the itinerary has `available` false and no price. `criteria.showDirectOnly` limits results to properties you hold a direct sales channel with.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -44,7 +69,7 @@ var studio2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalListIdentifier", Label: "transactional-list"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "studio",
@@ -57,7 +82,7 @@ var studio2 = []operation.Operation{
 		Long:     "Returns the most recently added properties you can sell, newest first, each priced for the itinerary in the user session.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "studio",
@@ -118,7 +143,7 @@ var studio2 = []operation.Operation{
 		Long:     "Returns a paginated, filterable grid of the affiliate's sales channels.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -145,7 +170,7 @@ var studio2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "listIdentifier", Label: "list"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -159,7 +184,7 @@ var studio2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "listIdentifier", Label: "list"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -178,7 +203,7 @@ var studio2 = []operation.Operation{
 			{Name: "itemType", Label: "item-type"},
 			{Name: "hotelIdentifier", Label: "hotel"},
 		},
-		Body: true,
+		Body: operation.RequiredBody,
 	},
 	{
 		Group:    "studio",
@@ -191,7 +216,7 @@ var studio2 = []operation.Operation{
 		Long:     "Creates a new curated or saved-search grid for the managing entity from the supplied request. Returns the created grid with its assigned identifier.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "studio",
@@ -204,7 +229,7 @@ var studio2 = []operation.Operation{
 		Long:     "Creates a new curated list seeded with a supplier resolved to its best-priced room for the caller's location.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -223,7 +248,7 @@ var studio2 = []operation.Operation{
 			{Name: "itemType", Label: "item-type"},
 			{Name: "hotelIdentifier", Label: "hotel"},
 		},
-		Body: true,
+		Body: operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -280,6 +305,9 @@ var studio2 = []operation.Operation{
 		Long:     "Lists all curated, saved-search and ranked grids owned by the managing entity, optionally filtered to one source.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Query: []operation.Query{
+			{Name: "source", Label: "source", Kind: operation.Text, Values: []string{"CURATED", "SEARCH", "RANKED"}},
+		},
 	},
 	{
 		Group:      "studio",
@@ -293,7 +321,7 @@ var studio2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "listIdentifier", Label: "list"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "studio",
@@ -307,6 +335,6 @@ var studio2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "listIdentifier", Label: "list"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 }

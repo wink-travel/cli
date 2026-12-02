@@ -17,7 +17,7 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -73,7 +73,7 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -90,7 +90,7 @@ var extranet2 = []operation.Operation{
 		Flags: []operation.Param{
 			{Name: "addOnIdentifier", Label: "add-on"},
 		},
-		Body: true,
+		Body: operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -104,7 +104,6 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
-		Body:       true,
 		Upload:     true,
 	},
 	{
@@ -118,7 +117,7 @@ var extranet2 = []operation.Operation{
 		Long:     "Return a page of affiliates with their sales metrics for the given account, filtered by the supplied grid criteria.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -131,7 +130,7 @@ var extranet2 = []operation.Operation{
 		Long:     "Email an invitation asking a user to become an affiliate of the given account.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -157,7 +156,7 @@ var extranet2 = []operation.Operation{
 		Long:     "Computes comprehensive booking and revenue analytics for a single property over the specified time period, including booking counts, cancellations, and revenue by service type.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -170,7 +169,7 @@ var extranet2 = []operation.Operation{
 		Long:     "Creates a new date-based announcement for the given property from the supplied request. Announcements can be scheduled for specific date ranges or configured to always display. Requires CONTENT:WRITE on the managing entity. Returns HTTP 201 with the created announcement including its generated identifier.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -222,7 +221,7 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "announcementIdentifier", Label: "announcement"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -235,7 +234,7 @@ var extranet2 = []operation.Operation{
 		Long:     "Creates a new attraction under the given managing entity from the supplied request. Requires INVENTORY:WRITE and returns 201 with the created attraction.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -273,7 +272,7 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -287,7 +286,7 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -301,7 +300,7 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -315,7 +314,7 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -329,7 +328,7 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -343,7 +342,7 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -357,7 +356,7 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -371,7 +370,7 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -385,6 +384,6 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 }

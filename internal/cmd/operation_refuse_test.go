@@ -19,7 +19,7 @@ func TestRefusals(t *testing.T) {
 		"widgets widget create": "a request body yet (" + issue14 + "). Use, in a Unix-style shell: wink api '" + of + "/widget' -X POST --input body.json",
 		"widgets widget upload": "an upload yet (" + issue14 + "). Use, in a Unix-style shell: wink api '" + of + "/widget/<widget>/image' -X PUT " +
 			"-H 'Content-Type: multipart/form-data; boundary=<boundary>' --input form.txt",
-		"widgets widget search": "query parameters yet (" + issue14 + "). Use, in a Unix-style shell: wink api '/api/widget/search?q=<q>&size=<size>'",
+		"widgets widget search": "query parameters yet (" + issue14 + "). Use, in a Unix-style shell: wink api '/api/widget/search?q=<q>'",
 		"widgets widget-part replace p1 --widget w1": "a request body and query parameters yet (" + issue14 + "). Use, in a Unix-style shell: wink api '" +
 			of + "/widget/<widget>/part/<part>?mode=<mode>' -X POST --input body.json",
 		// Without -X, "wink api" would send a body with POST.
@@ -47,7 +47,7 @@ func TestRefusalCarriesTheVariables(t *testing.T) {
 		// A flag wins over the variable.
 		"widgets widget create --account other --env prod": "--account 'other' --env 'prod' --profile 'fake-profile'",
 		// This call has no {account}, and "wink api" would refuse --account.
-		"widgets widget search": "size=<size>' --env 'staging' --profile 'fake-profile'",
+		"widgets widget search": "q=<q>' --env 'staging' --profile 'fake-profile'",
 	} {
 		got := runTable(env, strings.Fields(args)...)
 		if got.code != 2 || !strings.Contains(got.stderr, want) {
@@ -109,7 +109,7 @@ func TestNothingRequiredIsLeftOut(t *testing.T) {
 			if got.code != 0 {
 				t.Errorf("%v: %+v", args, got)
 			}
-		case o.Body || o.Upload || len(o.Query) > 0:
+		case unsupported(o):
 			if got.code != 2 || len(e.seen) != 0 {
 				t.Errorf("%v: %+v, %d sent", args, got, len(e.seen))
 			}

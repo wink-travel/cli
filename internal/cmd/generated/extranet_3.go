@@ -55,7 +55,7 @@ var extranet3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -69,7 +69,6 @@ var extranet3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       true,
 		Upload:     true,
 	},
 	{
@@ -84,7 +83,7 @@ var extranet3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -123,6 +122,12 @@ var extranet3 = []operation.Operation{
 		Long:     "Returns a paginated list of bookings for the property, filterable by booking state and a free-text search on traveler email or name.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Query: []operation.Query{
+			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"PAST", "PRESENT", "FUTURE", "CANCELLED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOTEL", "CANCELLED_BY_ENGINE", "ACTIVE"}},
+			{Name: "pageNumber", Label: "page-number", Kind: operation.Integer},
+			{Name: "maxResults", Label: "max-results", Kind: operation.Integer},
+			{Name: "search", Label: "search", Kind: operation.Text},
+		},
 	},
 	{
 		Group:      "extranet",
@@ -136,7 +141,7 @@ var extranet3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -150,7 +155,7 @@ var extranet3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -164,7 +169,7 @@ var extranet3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "reviewIdentifier", Label: "review"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -177,7 +182,7 @@ var extranet3 = []operation.Operation{
 		Long:     "Returns a page of bookings driven by a rich filter/sort state payload, automatically scoped to the property and excluding failed bookings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -275,7 +280,7 @@ var extranet3 = []operation.Operation{
 		Long:     "Creates a new cancellation policy for the given property from the supplied request and returns the persisted policy.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -340,7 +345,7 @@ var extranet3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "cancellationPolicyIdentifier", Label: "cancellation-policy"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -353,7 +358,7 @@ var extranet3 = []operation.Operation{
 		Long:     "Assigns the channel manager that owns this property's rates; the chosen channel manager only gains rate access once selected here. Send the property's current version as If-Match for optimistic concurrency (409 on conflict).",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -367,7 +372,7 @@ var extranet3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -381,6 +386,6 @@ var extranet3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 }

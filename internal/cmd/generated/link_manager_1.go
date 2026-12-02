@@ -28,7 +28,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Create or replace the account's WinkLinks syndication settings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "link-manager",
@@ -42,7 +42,7 @@ var linkManager1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "shortenedUrlIdentifier", Label: "shortened-url"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "link-manager",
@@ -55,7 +55,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Creates a new WinkLinks entry from a fully specified upsert payload.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "link-manager",
@@ -68,7 +68,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Syndicates a transactional list into a new WinkLinks grid entry.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "link-manager",
@@ -81,7 +81,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Syndicates a shareable supplier URL into a new WinkLinks entry.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "link-manager",
@@ -120,6 +120,9 @@ var linkManager1 = []operation.Operation{
 		Long:     "Lists the account's WinkLinks entries, optionally filtered by publication status.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Query: []operation.Query{
+			{Name: "status", Label: "status", Kind: operation.Text, Values: []string{"PUBLISHED", "ARCHIVED"}},
+		},
 	},
 	{
 		Group:    "link-manager",
@@ -132,7 +135,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Applies new display slots to the entry list from the supplied id/position pairs.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "link-manager",
@@ -146,7 +149,7 @@ var linkManager1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "syndicatedItemIdentifier", Label: "syndicated-item"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "link-manager",
@@ -159,7 +162,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Scrapes Open Graph metadata from an external URL and creates a shortened URL entry from it.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "link-manager",
@@ -171,7 +174,7 @@ var linkManager1 = []operation.Operation{
 		Short:    "Returns whether the proposed URL slug is free to use for the given entity before creation",
 		Long:     "Returns whether the proposed URL slug is free to use for the given entity before creation.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "link-manager",
@@ -223,7 +226,7 @@ var linkManager1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "shortenedUrlIdentifier", Label: "shortened-url"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "link-manager",
@@ -236,7 +239,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Creates a new syndication category for the managing entity and returns the persisted record.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "link-manager",
@@ -288,6 +291,6 @@ var linkManager1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "syndicationCategoryIdentifier", Label: "syndication-category"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 }

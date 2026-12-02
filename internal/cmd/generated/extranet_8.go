@@ -17,7 +17,7 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "recognitionIdentifier", Label: "recognition"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -29,8 +29,10 @@ var extranet8 = []operation.Operation{
 		Short:    "Onboards a new property from an existing Google-sourced lead using the minimum required dataset",
 		Long:     "Onboards a new property from an existing Google-sourced lead using the minimum required dataset. The lead must have been created via the lead registration endpoint. Attributes the property to the authenticated user and managing entity, capturing the caller's IP for audit purposes.",
 		Host:     operation.API,
-		Body:     true,
-		Query:    []string{"leadId"},
+		Body:     operation.RequiredBody,
+		Query: []operation.Query{
+			{Name: "leadId", Label: "lead-id", Kind: operation.Text, Required: true},
+		},
 	},
 	{
 		Group:    "extranet",
@@ -43,7 +45,7 @@ var extranet8 = []operation.Operation{
 		Long:     "Generates a CSV report filtered to show only bookings associated with the specified property. The report excludes failed bookings and shows inventory-specific metrics.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -56,7 +58,7 @@ var extranet8 = []operation.Operation{
 		Long:     "Adds a new restaurant to the property from the supplied details.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -94,7 +96,7 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -108,7 +110,7 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -122,7 +124,7 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -136,7 +138,7 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -150,7 +152,7 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -164,7 +166,7 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -178,7 +180,7 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -192,7 +194,7 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -206,7 +208,7 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -220,7 +222,7 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -288,7 +290,7 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -302,7 +304,6 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
-		Body:       true,
 		Upload:     true,
 	},
 	{
@@ -316,7 +317,7 @@ var extranet8 = []operation.Operation{
 		Long:     "Returns a paginated, filterable grid of guest reviews for the property, including filters by date, guest name, rating, and approval status. Results are wrapped in a standard Spring Page envelope.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -354,7 +355,7 @@ var extranet8 = []operation.Operation{
 		Long:     "Creates a new sales channel relationship for the given property from the supplied request and returns the persisted channel.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -381,17 +382,5 @@ var extranet8 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "salesChannelIdentifier", Label: "sales-channel"},
-	},
-	{
-		Group:    "extranet",
-		Resource: "sales-channel",
-		Verb:     "show-accounts",
-		ID:       "show-accounts",
-		Method:   "GET",
-		Path:     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/account/list",
-		Short:    "Returns all sales channels owned by the given property, covering both generic channels and specific affiliate relationships",
-		Long:     "Returns all sales channels owned by the given property, covering both generic channels and specific affiliate relationships.",
-		Host:     operation.API,
-		Account:  "managingEntityIdentifier",
 	},
 }

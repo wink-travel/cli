@@ -36,7 +36,9 @@ func fixtureOperations() []operation.Operation {
 	onWidget := func(o *operation.Operation) { o.Positional = widget }
 	return []operation.Operation{
 		entry("", "create", "create-widget", "POST", me+"/widget", "Creates a widget", "Creates a widget.",
-			func(o *operation.Operation) { o.Body = true }),
+			func(o *operation.Operation) { o.Body = operation.RequiredBody }),
+		entry("", "import", "import-widgets", "POST", me+"/widget/import", "Imports widgets", "Imports widgets.",
+			func(o *operation.Operation) { o.Body = operation.OptionalBody }),
 		entry("", "list", "show-widgets", "GET", me+"/widget/list", "Lists the widgets", "Lists the widgets. Newest first.",
 			func(*operation.Operation) {}),
 		entry("", "remove", "remove-widget", "DELETE", one, "(deprecated) Removes a widget",
@@ -44,7 +46,19 @@ func fixtureOperations() []operation.Operation {
 			func(o *operation.Operation) { o.Positional, o.Deprecated = widget, true }),
 		entry("", "search", "search-widgets", "GET", "/api/widget/search", "Finds widgets, e.g. blue ones",
 			"Finds widgets, e.g. blue ones. At most 50.",
-			func(o *operation.Operation) { o.Account, o.Query = "", []string{"q"} }),
+			func(o *operation.Operation) {
+				o.Account = ""
+				o.Query = []operation.Query{
+					{Name: "q", Label: "q", Kind: operation.Text, Required: true},
+					{Name: "size", Label: "size", Kind: operation.Integer},
+					{Name: "active", Label: "active", Kind: operation.Boolean},
+					{Name: "tags", Label: "tags", Kind: operation.List},
+					{Name: "from", Label: "from", Kind: operation.Date},
+					{Name: "until", Label: "until", Kind: operation.DateTime},
+					{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"OPEN", "CLOSED"}},
+					{Name: "ref", Label: "ref", Kind: operation.Text},
+				}
+			}),
 		entry("", "show", "load-widget", "GET", one, "Returns one widget", "Returns one widget.", onWidget),
 		entry("", "upload-image", "upload-widget-image", "POST", one+"/image", "Call the operation", "",
 			func(o *operation.Operation) { o.Positional, o.Upload = widget, true }),
@@ -134,7 +148,7 @@ func TestBuildRefuses(t *testing.T) {
 
 // Parameters of the path and of the operation both count.
 func TestBuildPathItemParameters(t *testing.T) {
-	body := doc(`"/api/a":{"parameters":[{"name":"q","in":"query","required":true}],"x-note":1,"get":{"tags":["Widget"],"operationId":"load-a"}},"x-other":1`)
+	body := doc(`"/api/a":{"parameters":[{"name":"q","in":"query","required":true,"schema":{"type":"string"}}],"x-note":1,"get":{"tags":["Widget"],"operationId":"load-a"}},"x-other":1`)
 	got, err := Build(map[string][]byte{"widgets": body}, nil)
 	if err != nil || len(got) != 1 || len(got[0].Query) != 1 {
 		t.Errorf("%+v, %v", got, err)
@@ -221,7 +235,7 @@ func TestBuildCommittedSpecs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	places, names, refused := map[string]bool{}, map[string]string{}, 0
+	places, names, refused, options, withBody := map[string]bool{}, map[string]string{}, 0, 0, 0
 	var given []string
 	for _, o := range got {
 		if o.PositionalIsAccount {
@@ -229,7 +243,19 @@ func TestBuildCommittedSpecs(t *testing.T) {
 		}
 		places[o.Group+" "+o.Method+" "+o.Path] = true
 		names[o.Group+" "+o.ID] = o.Verb
-		if o.Body || o.Upload || len(o.Query) > 0 {
+		if o.Upload && o.Body != operation.NoBody {
+			t.Errorf("%s: an upload with a JSON body", o.ID)
+		}
+		for _, q := range o.Query {
+			options++
+			if q.Label == "" || q.Kind == "" {
+				t.Errorf("%s: %+v", o.ID, q)
+			}
+		}
+		if o.Body != operation.NoBody {
+			withBody++
+		}
+		if o.Upload {
 			refused++
 		}
 	}
@@ -245,5 +271,7 @@ func TestBuildCommittedSpecs(t *testing.T) {
 	if !slices.Equal(given, want) {
 		t.Errorf("commands that are given their account: %v, want %v", given, want)
 	}
-	t.Logf("%d operations, %d of them need more than a path", total, refused)
+	// Expected today: 562 operations, 102 options, 290 with a body, 10 uploads. Not asserted, so that
+	// a spec update does not break the test.
+	t.Logf("%d operations, %d options, %d with a JSON body, %d uploads", total, options, withBody, refused)
 }

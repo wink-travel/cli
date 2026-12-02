@@ -43,16 +43,20 @@ func widgetTable() []operation.Operation {
 	sync := op("", "sync", "GET", "/api/channel-manager/sync")
 	sync.Host = operation.Integrations
 	create := op("widget", "create", "POST", ofAccount+"/widget")
-	create.Body = true
+	create.Body = operation.RequiredBody
 	upload := op("widget", "upload", "PUT", ofAccount+"/widget/{widgetIdentifier}/image")
-	upload.Positional, upload.Upload, upload.Body = widgetParam, true, true
+	upload.Positional, upload.Upload = widgetParam, true
 	search := op("widget", "search", "GET", "/api/widget/search")
-	search.Query = []string{"q", "size"}
+	search.Query = []operation.Query{
+		{Name: "q", Label: "q", Kind: operation.Text, Required: true},
+		{Name: "size", Label: "size", Kind: operation.Integer},
+	}
 	replace := op("widget-part", "replace", "POST", ofAccount+"/widget/{widgetIdentifier}/part/{partIdentifier}")
 	replace.Positional, replace.Flags = partParam, []operation.Param{widgetParam}
-	replace.Body, replace.Query = true, []string{"mode"}
+	replace.Body = operation.RequiredBody
+	replace.Query = []operation.Query{{Name: "mode", Label: "mode", Kind: operation.Text, Required: true}}
 	purge := op("account", "purge", "GET", ofAccount)
-	purge.Positional, purge.PositionalIsAccount, purge.Body = destroy.Positional, true, true
+	purge.Positional, purge.PositionalIsAccount, purge.Body = destroy.Positional, true, operation.RequiredBody
 	return []operation.Operation{destroy, op("", "ping", "GET", "/api/ping"), sync, list, remove, show, part,
 		create, upload, search, replace, purge}
 }

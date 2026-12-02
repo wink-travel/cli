@@ -17,7 +17,6 @@ var extranet7 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "placeIdentifier", Label: "place"},
-		Body:       true,
 		Upload:     true,
 	},
 	{
@@ -31,7 +30,7 @@ var extranet7 = []operation.Operation{
 		Long:     "Persists the initial policy for the managing entity and returns the updated property; requires CONTENT:WRITE permission.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -56,7 +55,7 @@ var extranet7 = []operation.Operation{
 		Long:     "Replaces the existing policy for the managing entity with the supplied values and returns the updated property; requires CONTENT:WRITE permission. Send the property's current version as If-Match for optimistic concurrency (409 on conflict).",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -69,7 +68,7 @@ var extranet7 = []operation.Operation{
 		Long:     "Create a new promotion with discount/premium rules and qualification criteria. Returns HTTP 201 with the created promotion.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -121,7 +120,7 @@ var extranet7 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "rateModifierIdentifier", Label: "rate-modifier"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -134,7 +133,7 @@ var extranet7 = []operation.Operation{
 		Long:     "Create a new bundle of promotions. Returns HTTP 201 with the created bundle.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -186,7 +185,7 @@ var extranet7 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "rateModifierBundleIdentifier", Label: "rate-modifier-bundle"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -211,7 +210,7 @@ var extranet7 = []operation.Operation{
 		Long:     "Uses AI to generate suggested profile copy for the property based on the supplied request, returning the suggestions for review.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -224,7 +223,7 @@ var extranet7 = []operation.Operation{
 		Long:     "Returns AI-suggested amenities as selectable key/value pairs for the property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -237,7 +236,7 @@ var extranet7 = []operation.Operation{
 		Long:     "Applies changes to the property's core profile information (such as name and descriptive text) and returns the updated property. Send the property's current version as If-Match for optimistic concurrency (409 on conflict).",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -250,7 +249,7 @@ var extranet7 = []operation.Operation{
 		Long:     "Updates the reservation desk contact details and hours of operation for the property. Send the property's current version as If-Match for optimistic concurrency (409 on conflict).",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -263,7 +262,7 @@ var extranet7 = []operation.Operation{
 		Long:     "Saves the property's amenity, accessibility, and security feature selections. Send the property's current version as If-Match for optimistic concurrency (409 on conflict).",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -276,7 +275,7 @@ var extranet7 = []operation.Operation{
 		Long:     "Create and persist a new rate plan for the given property with all availability restrictions, meal inclusions, length-of-stay requirements, occupancy limits, and pricing modifiers. Returns HTTP 201 with the created rate plan. Requires INVENTORY:WRITE on the managing entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -328,7 +327,7 @@ var extranet7 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "ratePlanIdentifier", Label: "rate-plan"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -341,7 +340,7 @@ var extranet7 = []operation.Operation{
 		Long:     "Adds a new recognition to the given property from the supplied request. Requires CONTENT:WRITE and returns 201 with the updated property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",

@@ -28,7 +28,7 @@ var settings1 = []operation.Operation{
 		Long:     "Designate another platform entity as the managing agency for this account. This grants no access to the account but entitles the agency to a commission. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -65,7 +65,7 @@ var settings1 = []operation.Operation{
 		Long:     "Updates managing entity logo. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -78,7 +78,7 @@ var settings1 = []operation.Operation{
 		Long:     "Updates managing entity profile picture. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -91,7 +91,7 @@ var settings1 = []operation.Operation{
 		Long:     "Add a bank account to an existing managing entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "settings",
@@ -118,7 +118,7 @@ var settings1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "bankAccountIdentifier", Label: "bank-account"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -131,7 +131,7 @@ var settings1 = []operation.Operation{
 		Long:     "Persists a new customization template for the managing entity and returns the created record.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -157,7 +157,7 @@ var settings1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "settings",
@@ -171,7 +171,7 @@ var settings1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "settings",
@@ -185,7 +185,7 @@ var settings1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "settings",
@@ -199,7 +199,7 @@ var settings1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "settings",
@@ -213,7 +213,7 @@ var settings1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "settings",
@@ -227,7 +227,7 @@ var settings1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "settings",
@@ -241,7 +241,7 @@ var settings1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "settings",
@@ -305,7 +305,7 @@ var settings1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:               "settings",
@@ -331,7 +331,7 @@ var settings1 = []operation.Operation{
 		Long:     "Send a user an invitation to co-manage this account.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:               "settings",

@@ -15,7 +15,7 @@ var user1 = []operation.Operation{
 		Short:    "Creates and persists a new analytics chart owned by the authenticated user with the specified name, sort priority, and visualization configuration",
 		Long:     "Creates and persists a new analytics chart owned by the authenticated user with the specified name, sort priority, and visualization configuration.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "user",
@@ -39,7 +39,7 @@ var user1 = []operation.Operation{
 		Short:    "Returns a paginated, filterable grid of the caller's saved booking line charts",
 		Long:     "Returns a paginated, filterable grid of the caller's saved booking line charts.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "user",
@@ -85,7 +85,7 @@ var user1 = []operation.Operation{
 		Short:    "Return a paged sales leaderboard scoped to a geographic level such as continent, country or city",
 		Long:     "Return a paged sales leaderboard scoped to a geographic level such as continent, country or city.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "user",
@@ -97,7 +97,7 @@ var user1 = []operation.Operation{
 		Short:    "Return the single leaderboard entry for one specific affiliate owner",
 		Long:     "Return the single leaderboard entry for one specific affiliate owner.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "user",
@@ -110,7 +110,7 @@ var user1 = []operation.Operation{
 		Long:       "Updates an existing analytics chart with a new name, sort priority, or visualization configuration. Only the chart's owner can update it.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "chartIdentifier", Label: "chart"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "user",
@@ -123,7 +123,7 @@ var user1 = []operation.Operation{
 		Long:       "Cancels a single booking on behalf of the authenticated traveler, applying the cancellation policy and any resulting refund. The cancellation detail captures the reason.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "user",
@@ -136,7 +136,10 @@ var user1 = []operation.Operation{
 		Long:       "Cancels every booking under a group identifier, or only those for a specific hotel when hotelIdentifier is supplied. Returns the cancelled bookings, or an empty list when all were already cancelled.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "groupIdentifier", Label: "group"},
-		Body:       true,
+		Body:       operation.RequiredBody,
+		Query: []operation.Query{
+			{Name: "hotelIdentifier", Label: "hotel-identifier", Kind: operation.Text},
+		},
 	},
 	{
 		Group:    "user",
@@ -148,6 +151,10 @@ var user1 = []operation.Operation{
 		Short:    "Returns a page of all bookings belonging to the authenticated user, controlled by the page and size query parameters",
 		Long:     "Returns a page of all bookings belonging to the authenticated user, controlled by the page and size query parameters.",
 		Host:     operation.API,
+		Query: []operation.Query{
+			{Name: "page", Label: "page", Kind: operation.Integer},
+			{Name: "size", Label: "size", Kind: operation.Integer},
+		},
 	},
 	{
 		Group:      "user",
@@ -171,6 +178,9 @@ var user1 = []operation.Operation{
 		Short:    "Returns the authenticated user's bookings filtered by review status, for example those still needing a guest review",
 		Long:     "Returns the authenticated user's bookings filtered by review status, for example those still needing a guest review.",
 		Host:     operation.API,
+		Query: []operation.Query{
+			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"NEEDS_REVIEW", "REVIEWED"}},
+		},
 	},
 	{
 		Group:    "user",
@@ -182,6 +192,9 @@ var user1 = []operation.Operation{
 		Short:    "Returns the authenticated user's bookings filtered by temporal state, such as FUTURE or PAST stays",
 		Long:     "Returns the authenticated user's bookings filtered by temporal state, such as FUTURE or PAST stays.",
 		Host:     operation.API,
+		Query: []operation.Query{
+			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"PAST", "PRESENT", "FUTURE", "CANCELLED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOTEL", "CANCELLED_BY_ENGINE", "ACTIVE"}},
+		},
 	},
 	{
 		Group:      "user",
@@ -194,6 +207,9 @@ var user1 = []operation.Operation{
 		Long:       "Read-only preview of the refund for cancelling a group booking, optionally scoped to one hotel, reporting per-booking refundability and the aggregate. Nothing is cancelled.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "groupIdentifier", Label: "group"},
+		Query: []operation.Query{
+			{Name: "hotelIdentifier", Label: "hotel-identifier", Kind: operation.Text},
+		},
 	},
 	{
 		Group:      "user",
@@ -218,7 +234,7 @@ var user1 = []operation.Operation{
 		Long:       "Re-sends the confirmation email for the given booking to the authenticated traveler. Accepts an empty request body.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "user",
@@ -254,7 +270,7 @@ var user1 = []operation.Operation{
 		Short:    "Returns a page of the authenticated user's bookings matching the supplied query state, excluding failed bookings",
 		Long:     "Returns a page of the authenticated user's bookings matching the supplied query state, excluding failed bookings.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "user",
@@ -334,7 +350,7 @@ var user1 = []operation.Operation{
 		Short:    "Updates the authenticated user's profile with the provided information",
 		Long:     "Updates the authenticated user's profile with the provided information. Persists personal details, preferences, and sharing settings. Returns the updated profile.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "user",
@@ -346,7 +362,7 @@ var user1 = []operation.Operation{
 		Short:    "Updates the authenticated user's profile with the supplied values and returns the saved profile",
 		Long:     "Updates the authenticated user's profile with the supplied values and returns the saved profile.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "user",
@@ -371,6 +387,6 @@ var user1 = []operation.Operation{
 		Long:       "Submits the authenticated guest's completed review for the given booking and returns the persisted review. Responds 201 on success.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 }

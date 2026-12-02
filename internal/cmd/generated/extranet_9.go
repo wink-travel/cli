@@ -6,6 +6,18 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var extranet9 = []operation.Operation{
 	{
+		Group:    "extranet",
+		Resource: "sales-channel",
+		Verb:     "show-accounts",
+		ID:       "show-accounts",
+		Method:   "GET",
+		Path:     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/account/list",
+		Short:    "Returns all sales channels owned by the given property, covering both generic channels and specific affiliate relationships",
+		Long:     "Returns all sales channels owned by the given property, covering both generic channels and specific affiliate relationships.",
+		Host:     operation.API,
+		Account:  "managingEntityIdentifier",
+	},
+	{
 		Group:      "extranet",
 		Resource:   "sales-channel",
 		Verb:       "show-context-rate-modifier-bundle-pairs",
@@ -43,7 +55,7 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "rateModifierIdentifier", Label: "rate-modifier"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -57,7 +69,7 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "rateModifierBundleIdentifier", Label: "rate-modifier-bundle"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -71,7 +83,7 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "salesChannelIdentifier", Label: "sales-channel"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -85,7 +97,7 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -99,7 +111,7 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -162,7 +174,7 @@ var extranet9 = []operation.Operation{
 		Long:     "Submits a new sales-channel relationship request on behalf of the property and returns the persisted request.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -201,7 +213,7 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "inventoryIdentifier", Label: "inventory"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -231,7 +243,10 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "inventoryIdentifier", Label: "inventory"},
-		Query:      []string{"start", "end"},
+		Query: []operation.Query{
+			{Name: "start", Label: "start", Kind: operation.DateTime, Required: true},
+			{Name: "end", Label: "end", Kind: operation.DateTime, Required: true},
+		},
 	},
 	{
 		Group:      "extranet",
@@ -248,7 +263,7 @@ var extranet9 = []operation.Operation{
 		Flags: []operation.Param{
 			{Name: "inventoryIdentifier", Label: "inventory"},
 		},
-		Body: true,
+		Body: operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -273,7 +288,7 @@ var extranet9 = []operation.Operation{
 		Long:     "Replaces the property's social network links with the supplied set. Refer to [Social Networks](#tag/Social-Networks) for a list of all supported social networks. Send the property's current version as If-Match for optimistic concurrency (409 on conflict).",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -286,7 +301,7 @@ var extranet9 = []operation.Operation{
 		Long:     "Creates a new spa facility under the property's inventory. Returns the persisted spa record with assigned identifier once the asynchronous save completes.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "extranet",
@@ -340,7 +355,7 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -354,7 +369,7 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "extranet",
@@ -368,20 +383,6 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
-		Body:       true,
-	},
-	{
-		Group:      "extranet",
-		Resource:   "spa",
-		Verb:       "patch-descriptions",
-		ID:         "patch-spa-descriptions",
-		Method:     "PATCH",
-		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/spa/{spaIdentifier}/descriptions",
-		Short:      "Incrementally updates only the localized descriptions section of a spa",
-		Long:       "Incrementally updates only the localized descriptions section of a spa. Draft-friendly; promotes a DRAFT to PUBLISHED once the spa becomes complete. Send the spa's current version as If-Match for optimistic concurrency. Requires INVENTORY:WRITE.",
-		Host:       operation.API,
-		Account:    "managingEntityIdentifier",
-		Positional: operation.Param{Name: "spaIdentifier", Label: "spa"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 }

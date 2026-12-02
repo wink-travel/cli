@@ -15,7 +15,7 @@ var webhooks1 = []operation.Operation{
 		Long:    "Registers a new webhook subscription for the managing entity and returns the persisted record. The `secret` is returned only in this response.",
 		Host:    operation.API,
 		Account: "managingEntityIdentifier",
-		Body:    true,
+		Body:    operation.RequiredBody,
 	},
 	{
 		Group:      "webhooks",
@@ -86,7 +86,7 @@ var webhooks1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "id", Label: "id"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:      "webhooks",
@@ -138,7 +138,10 @@ var webhooks1 = []operation.Operation{
 		Long:     "Pages through the deliveries (event x webhook endpoint) belonging to this managing entity, optionally scoped to one webhook. Filter on `status`.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
+		Query: []operation.Query{
+			{Name: "webhookId", Label: "webhook-id", Kind: operation.Text},
+		},
 	},
 	{
 		Group:      "webhooks",
@@ -177,7 +180,7 @@ var webhooks1 = []operation.Operation{
 		Long:     "Pages through the outbox events addressed to this managing entity (all subscriptions). Filter on `type`, `status`, `occurredAt`.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "webhooks",

@@ -17,7 +17,7 @@ var settings2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "managerUserIdentifier", Label: "manager-user"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -30,7 +30,7 @@ var settings2 = []operation.Operation{
 		Long:     "Gives owners a way to change the name of their account. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -43,7 +43,7 @@ var settings2 = []operation.Operation{
 		Long:     "Add city record profile.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -55,7 +55,11 @@ var settings2 = []operation.Operation{
 		Short:    "Verifies that the name is unique",
 		Long:     "Verifies that the name is unique.",
 		Host:     operation.API,
-		Query:    []string{"name"},
+		Query: []operation.Query{
+			{Name: "geoNameId", Label: "geo-name-id", Kind: operation.Text},
+			{Name: "name", Label: "name", Kind: operation.Text, Required: true},
+			{Name: "managingEntityIdentifier", Label: "managing-entity-identifier", Kind: operation.Text},
+		},
 	},
 	{
 		Group:    "settings",
@@ -67,7 +71,7 @@ var settings2 = []operation.Operation{
 		Short:    "Check whether a human-friendly unique ID is available (unique) for a managing entity",
 		Long:     "Check whether a human-friendly unique ID is available (unique) for a managing entity. Pass an identifier to exclude the current owner of that ID.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -79,7 +83,7 @@ var settings2 = []operation.Operation{
 		Short:    "Check whether a URL slug (url-name) is available before assigning it to a managing entity",
 		Long:     "Check whether a URL slug (url-name) is available before assigning it to a managing entity. Pass an identifier to exclude the entity that already owns the slug.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -102,6 +106,9 @@ var settings2 = []operation.Operation{
 		Short:    "List every managing entity you own, optionally narrowed to a single entity type via the `type` query parameter",
 		Long:     "List every managing entity you own, optionally narrowed to a single entity type via the `type` query parameter.",
 		Host:     operation.API,
+		Query: []operation.Query{
+			{Name: "type", Label: "type", Kind: operation.Text, Values: []string{"TRIP_PAY", "FACILITATOR", "DIRECT", "APPLICATION", "HOTEL", "TRAVELIKO", "CORPORATE", "TRAVEL_AGENT", "INFLUENCER", "BLOGGER", "DESTINATION", "CHANNEL_MANAGER", "PROPERTY_MANAGEMENT_SYSTEM", "CENTRAL_RESERVATION_SYSTEM", "GOOGLE_HOTEL_API", "MANAGEMENT_COMPANY", "CHAIN", "BRAND", "EVENT_ORGANIZER", "OTHER"}},
+		},
 	},
 	{
 		Group:    "settings",
@@ -113,7 +120,7 @@ var settings2 = []operation.Operation{
 		Short:    "Registers a new managing entity (property group, affiliate account, or payment facilitator) for the authenticated user, capturing complete onboarding details",
 		Long:     "Registers a new managing entity (property group, affiliate account, or payment facilitator) for the authenticated user, capturing complete onboarding details. The caller's IP address is recorded for audit purposes.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -125,7 +132,7 @@ var settings2 = []operation.Operation{
 		Short:    "Registers a new managing entity from the minimal WinkLinks onboarding payload, which requires only the information collected during the Wink Links invitation flow",
 		Long:     "Registers a new managing entity from the minimal WinkLinks onboarding payload, which requires only the information collected during the Wink Links invitation flow. Use this endpoint for simplified, accelerated onboarding. The caller's IP address is recorded for audit purposes.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:               "settings",
@@ -163,7 +170,7 @@ var settings2 = []operation.Operation{
 		Long:     "Updates managing entity account representative. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -176,7 +183,7 @@ var settings2 = []operation.Operation{
 		Long:     "Updates managing entity address. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -189,7 +196,7 @@ var settings2 = []operation.Operation{
 		Long:     "Updates affiliate account online presence. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -202,7 +209,7 @@ var settings2 = []operation.Operation{
 		Long:     "Updates entity owner. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -215,7 +222,7 @@ var settings2 = []operation.Operation{
 		Long:     "Update the managing entity's display name and description. Returns the updated entity once the change is applied. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -228,7 +235,7 @@ var settings2 = []operation.Operation{
 		Long:     "Update the managing entity's lifecycle status (e.g. activate, deactivate, suspend). Returns the updated entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -241,7 +248,7 @@ var settings2 = []operation.Operation{
 		Long:     "Updates managing entity unique ID. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -254,7 +261,7 @@ var settings2 = []operation.Operation{
 		Long:     "Updates managing entity url slug. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -266,7 +273,7 @@ var settings2 = []operation.Operation{
 		Short:    "Check whether a managing-entity display name is available (unique)",
 		Long:     "Check whether a managing-entity display name is available (unique). Optionally exclude an existing entity by identifier so it can keep its own name.",
 		Host:     operation.API,
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:    "settings",
@@ -329,7 +336,7 @@ var settings2 = []operation.Operation{
 		Long:     "Add a Revolut revtag payout destination to an existing managing entity. The Revolut counterparty is created eagerly; if the revtag/name is invalid, the request fails.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Body:     true,
+		Body:     operation.RequiredBody,
 	},
 	{
 		Group:      "settings",
@@ -356,6 +363,6 @@ var settings2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "revolutPayoutAccountIdentifier", Label: "revolut-payout-account"},
-		Body:       true,
+		Body:       operation.RequiredBody,
 	},
 }

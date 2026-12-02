@@ -19,11 +19,23 @@ var servers = map[string]operation.Host{
 // methods are in the order they are read in.
 var methods = []string{"delete", "get", "head", "options", "patch", "post", "put", "trace"}
 
+type schema struct {
+	Ref    string `json:"$ref"`
+	Type   string
+	Format string
+	Enum   []json.RawMessage
+	Items  *struct {
+		Type string
+		Enum []json.RawMessage
+	}
+}
+
 type parameter struct {
 	Ref      string `json:"$ref"`
 	Name     string
 	In       string
 	Required bool
+	Schema   *schema
 }
 
 type requestBody struct {

@@ -21,11 +21,27 @@ func TestStrayTextIsNotQuoted(t *testing.T) {
 		{"widgets", "options", "-" + fakeSecret},
 		{"widgets", "options", "--timeout", fakeSecret},
 		{"widgets", "options", "--size", fakeSecret, "--active", fakeSecret},
+		{"help", "widgets", fakeSecret},
 	} {
 		got := runTable(env, args...)
 		if got.code != 2 || strings.Contains(got.stderr, fakeSecret) {
 			t.Errorf("%v: %+v", args, got)
 		}
+	}
+}
+
+// A help topic that is found, with words after it, is not suggested for itself.
+func TestHelpTopicWithExtraWords(t *testing.T) {
+	got := runTable(configDir(t, ""), "help", "widgets", "nosuchthing")
+	if got.code != 2 || strings.Contains(got.stderr, "did you mean") || !strings.Contains(got.stderr, "unknown help topic") {
+		t.Errorf("%+v", got)
+	}
+}
+
+func TestShorthandValueMistake(t *testing.T) {
+	got := runTable(configDir(t, ""), "--help=x")
+	if got.code != 2 || !strings.Contains(got.stderr, "--help has a value of the wrong kind") {
+		t.Errorf("%+v", got)
 	}
 }
 

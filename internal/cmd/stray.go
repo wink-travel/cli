@@ -50,8 +50,10 @@ func wanted(least, most int) string {
 // it is a typo of one that exists, and then a suggestion goes with it.
 func noSuch(cmd *cobra.Command, words []string, what string) error {
 	path := cmd.CommandPath()
-	if cmd.SuggestionsMinimumDistance <= 0 {
+	// cobra looks at this setting, and only sets it itself when it looks for suggestions.
+	if was := cmd.SuggestionsMinimumDistance; was <= 0 {
 		cmd.SuggestionsMinimumDistance = 2
+		defer func() { cmd.SuggestionsMinimumDistance = was }()
 	}
 	if len(words) > 0 {
 		if near := cmd.SuggestionsFor(words[0]); len(near) > 0 {
@@ -71,11 +73,13 @@ func noSuchCommand(cmd *cobra.Command, args []string) error {
 
 var (
 	unknownFlag = regexp.MustCompile(`^unknown flag: (--[a-z][a-z0-9-]*)$`)
-	badValue    = regexp.MustCompile(`^invalid argument .* for "(--?[A-Za-z][A-Za-z0-9-]*)" flag`)
+	badValue    = regexp.MustCompile(`^invalid argument .* for "(?:-[A-Za-z], )?(--?[A-Za-z][A-Za-z0-9-]*)" flag`)
 	needsValue  = regexp.MustCompile(`^flag needs an argument: (--?[A-Za-z][A-Za-z0-9-]*|'.' in -.)$`)
 )
 
 // flagError words a failure to read an option. pflag quotes what was typed, which may be a value.
+// An unknown option that is written like an option name is still shown, so that a typo is helped: a
+// value that looks like one, such as a lowercase token after a forgotten flag, is shown too.
 func flagError(_ *cobra.Command, err error) error {
 	text := err.Error()
 	switch match := unknownFlag.FindStringSubmatch(text); {

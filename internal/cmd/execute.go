@@ -85,8 +85,13 @@ func rejectUnknownHelpTopics(root *cobra.Command) {
 			continue
 		}
 		command.Args = func(_ *cobra.Command, args []string) error {
-			if _, rest, err := root.Find(args); err != nil || len(rest) > 0 {
+			found, rest, err := root.Find(args)
+			switch {
+			case err != nil:
 				return noSuch(root, args, "help topic")
+			case len(rest) > 0:
+				// The topic is found, and what follows it is not suggested for it.
+				return noSuch(found, rest, "help topic")
 			}
 			return nil
 		}

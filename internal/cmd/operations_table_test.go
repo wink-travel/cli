@@ -104,3 +104,35 @@ func TestCommittedCounts(t *testing.T) {
 		t.Errorf("%d pages (29), %d with If-Match (124), %d with columns (over 100): read the diff of the table and update the numbers on purpose", paged, ifMatch, columns)
 	}
 }
+
+// --paginate is where the answer is a page, --if-match where the operation takes the header, and
+// nowhere else. A dry run of every page shows the first request and sends nothing.
+func TestPaginateAndIfMatchOverTheTable(t *testing.T) {
+	streams, _, _ := testIO(false)
+	root := NewRootCommand(testInfo, streams)
+	e := newEcho(t)
+	out := e.loggedOut(t, "")
+	for _, o := range generated.Operations() {
+		command, _, err := root.Find(words(o))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if has := command.Flags().Lookup("paginate") != nil; has != o.Paged {
+			t.Errorf("%s: --paginate is %v, the operation is paged: %v", o.ID, has, o.Paged)
+		}
+		if has := command.Flags().Lookup("if-match") != nil; has != o.IfMatch {
+			t.Errorf("%s: --if-match is %v, the operation takes it: %v", o.ID, has, o.IfMatch)
+		}
+		if !o.Paged || o.Upload {
+			continue
+		}
+		args := append(commandArgs(o, hotelID), "--paginate", "--dry-run")
+		if o.Method == "POST" {
+			args = append(args, "--data", `{"page":0,"size":2}`)
+		}
+		got := invokeWith(false, out, args...)
+		if got.code != 0 || e.total != 0 || !strings.Contains(got.stdout, "--paginate") {
+			t.Errorf("%s: %+v, %d requests", o.ID, got, e.total)
+		}
+	}
+}

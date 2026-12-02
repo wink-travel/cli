@@ -126,6 +126,16 @@ func TestDryRunKeepsTheHostAndThePath(t *testing.T) {
 	}
 }
 
+// A cookie's value on its own, as it may be put in the path, is a credential too.
+func TestDryRunBlanksACookieValueInThePath(t *testing.T) {
+	c, _ := dryClient(t)
+	header := http.Header{"Cookie": {"session=fake-cookie-value-9999"}}
+	would := wouldSend(t, c, Request{Path: "/api/x/fake-cookie-value-9999/y", Header: header})
+	if strings.Contains(would.URL, "fake-cookie-value-9999") || !strings.Contains(would.URL, "/api/x/") {
+		t.Errorf("%s", would.URL)
+	}
+}
+
 func TestDryRunStillRefuses(t *testing.T) {
 	c, _ := dryClient(t)
 	for name, r := range map[string]Request{

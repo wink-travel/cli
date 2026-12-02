@@ -34,7 +34,8 @@ func (r *call) wouldSend() *WouldSend {
 		shown.Set("Authorization", bearerPlaceholder)
 	}
 	// Only a credential that the caller put in the path is blanked there: the host stays as it is, and so
-	// does a word that merely equals the value of a secret parameter.
+	// does a word that merely equals the value of a secret query parameter (the query itself is
+	// blanked), since "?keyword=extranet" must not turn a path into "/api/[redacted]/x".
 	path := &redactor{}
 	for _, credential := range r.credentials {
 		path.secret(credential)

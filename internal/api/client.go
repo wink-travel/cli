@@ -217,6 +217,12 @@ func (c *Client) prepare(ctx context.Context, r Request) (*call, error) {
 	}
 	red.query(target.RawQuery)
 	red.cookies(header)
+	// A cookie's value on its own may be put in the path, so it is a credential there too.
+	for _, cookie := range (&http.Request{Header: header}).Cookies() {
+		if len(cookie.Value) >= minAmbientSecret {
+			credentials = append(credentials, cookie.Value)
+		}
+	}
 	for name, values := range header {
 		if secretName(name) {
 			for _, value := range values {

@@ -86,6 +86,14 @@ func (a *accounts) loggedIn(t *testing.T, settings string) map[string]string {
 	return a.loggedInWith(t, a.URL, settings)
 }
 
+// loggedOut is a configuration for the fake API without a login.
+func (a *accounts) loggedOut(t *testing.T, settings string) map[string]string {
+	t.Helper()
+	newSeams(t)
+	return configDir(t, "profiles:\n  default:\n    id: "+loginID+"\n    api_host: "+a.URL+
+		"\n    integrations_host: "+a.URL+"\n    iam_host: "+a.URL+"\n"+settings)
+}
+
 // loggedInWith is loggedIn with another integrations server.
 func (a *accounts) loggedInWith(t *testing.T, integrations, settings string) map[string]string {
 	t.Helper()

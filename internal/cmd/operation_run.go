@@ -59,7 +59,11 @@ func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operatio
 		return err
 	}
 	request := api.Request{Method: o.Method, Path: path, Query: query, Body: data, Header: header, Host: operationHosts[o.Host]}
-	return s.sendAndShow(cmd, preparedCall{request: request, client: client}, false)
+	call := preparedCall{request: request, client: client, meta: callMeta{destructive: &o.Destructive}}
+	if o.Account != "" {
+		call.meta.account = settings.Account
+	}
+	return s.sendAndShow(cmd, call, false)
 }
 
 // checkAccountFlag refuses --account where it would be passed over without a word.

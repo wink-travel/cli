@@ -42,16 +42,25 @@ func newAPICommand(info version.Info, s *session) *cobra.Command {
 	flags.StringVar(&f.host, "host", "", "server to call: api or integrations (by default it follows from the path)")
 	flags.BoolVarP(&f.include, "include", "i", false, "show the status and headers of the answer")
 	flags.BoolVar(&f.paginate, "paginate", false, "fetch every page of a list or grid and merge them into one")
+	addDryRunOption(command)
 	return command
 }
 
 func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f apiFlags) error {
+	if f.include && dryRunOn(cmd) {
+		return clierr.Usagef("--include cannot be used with --dry-run, which sends nothing")
+	}
 	call, err := s.prepareCall(cmd, info, path, f)
 	if err != nil {
 		return err
 	}
 	if f.paginate {
-		return unfinishedWrite(call, s.everyPage(cmd, call))
+		err := s.everyPage(cmd, call)
+		if would, dry := wouldSend(err); dry {
+			call.meta.note = "--paginate follows the pages of the answer: only the first request is shown"
+			return s.showDryRun(cmd, would, call.meta)
+		}
+		return unfinishedWrite(call, err)
 	}
 	return s.sendAndShow(cmd, call, f.include)
 }
@@ -59,6 +68,9 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 // sendAndShow sends one request and shows its answer, with the status and headers when include says.
 func (s *session) sendAndShow(cmd *cobra.Command, call preparedCall, include bool) error {
 	response, err := call.client.Do(cmd.Context(), call.request)
+	if would, dry := wouldSend(err); dry {
+		return s.showDryRun(cmd, would, call.meta)
+	}
 	var unwritten error
 	if include && response != nil {
 		unwritten = includeHead(cmd.OutOrStdout(), response)

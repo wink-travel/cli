@@ -34,7 +34,7 @@ func widgetTable() []operation.Operation {
 	list := op("widget", "list", "GET", ofAccount+"/widget/list")
 	show := op("widget", "show", "GET", ofAccount+"/widget/{widgetIdentifier}")
 	remove := op("widget", "remove", "DELETE", ofAccount+"/widget/{widgetIdentifier}")
-	show.Positional, remove.Positional = widgetParam, widgetParam
+	show.Positional, remove.Positional, remove.Destructive = widgetParam, widgetParam, true
 	part := op("widget-part", "show", "GET", ofAccount+"/widget/{widgetIdentifier}/part/{partIdentifier}")
 	part.Positional, part.Flags = partParam, []operation.Param{widgetParam}
 	destroy := op("account", "destroy", "DELETE", ofAccount)

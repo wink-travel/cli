@@ -19,7 +19,7 @@ func apiOptions(cmd *cobra.Command, info version.Info, hosts config.Hosts) api.O
 	if on, _ := flags.GetBool("debug"); on {
 		debug = cmd.ErrOrStderr()
 	}
-	return api.Options{Hosts: hosts, Version: info.Version, Timeout: timeout, Debug: debug}
+	return api.Options{Hosts: hosts, Version: info.Version, Timeout: timeout, Debug: debug, DryRun: dryRunOn(cmd)}
 }
 
 // platform returns a client that calls with the login of the selected profile, and the settings of

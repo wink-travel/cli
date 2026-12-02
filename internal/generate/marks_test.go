@@ -78,6 +78,37 @@ func TestMarksFail(t *testing.T) {
 	}
 }
 
+// opTagged is an operation whose tag, and so whose resource, is given.
+func opTagged(method, id, path, tag string) string {
+	return `"` + path + `":{"` + strings.ToLower(method) + `":{"tags":["` + tag + `"],"operationId":"` + id + `"}}`
+}
+
+// The word that sounds like harm may be in the resource, the id or the path, or be inflected: a
+// check of the verb alone would let it pass.
+func TestMarksSoundsAnywhere(t *testing.T) {
+	for name, c := range map[string]struct{ spec, mentions string }{
+		"resource":   {opTagged("POST", "initiate-now", "/api/p", "Withdrawal"), "initiate-now"},
+		"refund":     {opTagged("POST", "create-it", "/api/r", "Refund"), "create-it"},
+		"inflected":  {op("POST", "request-cancellation", "/api/c"), "request-cancellation"},
+		"plural":     {opTagged("POST", "make-them", "/api/c", "Booking Refunds"), "make-them"},
+		"deactivate": {op("PATCH", "deactivate-key", "/api/k"), "deactivate-key"},
+		"path":       {op("POST", "send-it", "/api/x/payout/send"), "send-it"},
+		"grant":      {op("PATCH", "update-grants", "/api/g"), "update-grants"},
+		"invite":     {op("PATCH", "send-an-invite", "/api/i"), "send-an-invite"},
+	} {
+		_, err := BuildWith(specOf(c.spec), nil, Marks{})
+		if err == nil || !strings.Contains(err.Error(), c.mentions) {
+			t.Errorf("%s: %v does not mention %q", name, err, c.mentions)
+		}
+	}
+	// What is not about harm passes, also with a word that only looks like one.
+	for _, ok := range []string{op("POST", "create-booking", "/api/b"), op("PATCH", "update-note", "/api/n"), op("PUT", "reorder-list", "/api/l")} {
+		if _, err := BuildWith(specOf(ok), nil, Marks{}); err != nil {
+			t.Errorf("%v", err)
+		}
+	}
+}
+
 // A read cannot do harm, whatever its verb: a preview of a refund needs no decision.
 func TestMarksReadsNeedNone(t *testing.T) {
 	got := buildWith(t, specOf(op("GET", "preview-refund", "/api/p")), Marks{})

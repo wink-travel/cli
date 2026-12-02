@@ -34,22 +34,28 @@ func assumedYes(getenv func(string) string) (bool, error) {
 	return yes, nil
 }
 
-// confirmed is the yes that a destructive command needs before anything is sent: --yes or
-// WINK_ASSUME_YES, else a person on a terminal. Without a terminal it is exit 2, and a no is exit 1.
-// A bad variable fails also where --yes is given, so that a script finds out before it matters.
-func (s *session) confirmed(cmd *cobra.Command, in *stdin, what string) error {
+// mustAsk says whether a person has to be asked before a destructive command: not when a yes was
+// given, by --yes or WINK_ASSUME_YES. It fails, before anything is sent or looked up, on a bad
+// WINK_ASSUME_YES (also where --yes is given, so that a script finds out before it matters) and where
+// nobody can be asked: there is no terminal, or standard input holds the body. That is exit 2, and
+// never a yes.
+func (s *session) mustAsk(cmd *cobra.Command, in *stdin) (bool, error) {
 	assumed, err := assumedYes(s.streams.Getenv)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if flag, _ := cmd.Flags().GetBool(yesOption); flag || assumed {
-		return nil
+		return false, nil
 	}
-	// The body took standard input, or there is no terminal: nobody can be asked, and that is no yes.
 	if !s.streams.InTTY || !s.streams.ErrTTY || s.streams.In == nil || in.used {
-		return clierr.Usagef("this command is hard to undo and nobody can be asked: run it with --yes, " +
+		return false, clierr.Usagef("this command is hard to undo and nobody can be asked: run it with --yes, " +
 			"or set WINK_ASSUME_YES=1, once you are sure")
 	}
+	return true, nil
+}
+
+// ask shows what is about to be done and asks. Only y and yes go on; anything else is exit 1.
+func (s *session) ask(cmd *cobra.Command, what string) error {
 	for _, line := range strings.Split(what, "\n") {
 		say(cmd, "%s", line)
 	}

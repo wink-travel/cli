@@ -1,7 +1,8 @@
 # Which operations ask before they are sent. Every DELETE does, and is not listed.
 # "make generate" fails when an entry's operation is gone, has another method or path, or is a DELETE,
-# and when an operation that is no DELETE and no read has a destructive-sounding verb and is in neither
-# list. Decide a new one here, and say in the pull request which list it went into.
+# and when an operation that is no DELETE and no read has a word in its id, resource, verb or path that may
+# mean harm, money or access (cancel, refund, withdraw, remove, rotate, grant, invite, owner, payout, ...)
+# and is in neither list. Decide a new one here, and say in the pull request which list it went into.
 
 # Not DELETEs, and hard to undo.
 destructive:
@@ -47,8 +48,26 @@ destructive:
   - {group: settings, operationId: update-managing-entity-owner, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/owner"}
   # changes the status of an account
   - {group: settings, operationId: update-managing-entity-status, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/status"}
+  # widens or narrows a manager's access
+  - {group: settings, operationId: update-manager-grants, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/manager/{managerUserIdentifier}/grants"}
+  # starts an access grant, and emails a third party
+  - {group: settings, operationId: invite-manager, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/manager/invite"}
+  # a channel manager gains rate access once selected
+  - {group: extranet, operationId: update-channel-manager, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/channel-manager"}
+  # entitles an agency to a commission
+  - {group: settings, operationId: update-manager-agency, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/manager/agency"}
+  # debits the agent's TripPay balance
+  - {group: travel-agent, operationId: create-agent-booking, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/booking/agent"}
 
-# Looked at, and not destructive although the verb sounds so.
+# Looked at, and not destructive although a word in the name sounds so.
 reviewed:
-  
+  # sends one delivery again, which the receiver can ignore
   - {group: webhooks, operationId: redeliver, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/webhook/delivery/{deliveryId}/redeliver"}
+  # a policy that is set up, not a cancellation
+  - {group: extranet, operationId: create-cancellation-policy, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/cancellation-policy"}
+  # a policy that is set up, not a cancellation
+  - {group: extranet, operationId: update-cancellation-policy, method: PUT, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/cancellation-policy/{cancellationPolicyIdentifier}"}
+  # a search, though it is a POST
+  - {group: user, operationId: show-leaderboard-by-owner, method: POST, path: "/api/analytics/leaderboard"}
+  # invites an affiliate, who gains nothing until they accept: the maintainer rules on it
+  - {group: extranet, operationId: invite-affiliate, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/affiliate/invite"}

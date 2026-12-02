@@ -155,12 +155,16 @@ func TestBuildPathItemParameters(t *testing.T) {
 	}
 }
 
+// acceptReviewed lists accept-manager-invite as looked at: these tests are about its account, not its name.
+var acceptReviewed = Marks{Reviewed: []Mark{{Group: "settings", OperationID: "accept-manager-invite", Method: "POST",
+	Path: "/api/manager/invite/{managingEntityIdentifier}/accept"}}}
+
 func TestAccountExceptions(t *testing.T) {
 	invite := "/api/manager/invite/{managingEntityIdentifier}"
 	body := doc(`"` + me + `":{"delete":{"tags":["Managing Entity"],"operationId":"remove-managing-entity"}},` +
 		`"` + invite + `/accept":{"post":{"tags":["Manager"],"operationId":"accept-manager-invite"}},` +
 		`"` + invite + `/reject":{"delete":{"tags":["Manager"],"operationId":"reject-invite"}}`)
-	got, err := Build(map[string][]byte{"settings": body}, nil)
+	got, err := BuildWith(map[string][]byte{"settings": body}, nil, acceptReviewed)
 	if err != nil || len(got) != 3 {
 		t.Fatalf("%+v, %v", got, err)
 	}
@@ -178,7 +182,7 @@ func TestAccountExceptionGone(t *testing.T) {
 	body := doc(`"` + me + `/remove":{"delete":{"tags":["Managing Entity"],"operationId":"remove-managing-entity"}},` +
 		`"` + invite + `/accept":{"post":{"tags":["Manager"],"operationId":"accept-manager-invite"}},` +
 		`"` + invite + `/reject":{"delete":{"tags":["Manager"],"operationId":"reject-invite"}}`)
-	_, err := Build(map[string][]byte{"settings": body}, nil)
+	_, err := BuildWith(map[string][]byte{"settings": body}, nil, acceptReviewed)
 	if err == nil || !strings.Contains(err.Error(), "DELETE "+me+" is gone") {
 		t.Errorf("%v", err)
 	}
@@ -218,7 +222,7 @@ func TestFailureIsNotAbsence(t *testing.T) {
 	body := doc(`"` + me + `":{"delete":{"tags":["Managing Entity"],"operationId":"remove-managing-entity"` + needsHeader + `}},` +
 		`"` + invite + `/accept":{"post":{"tags":["Manager"],"operationId":"accept-manager-invite"}},` +
 		`"` + invite + `/reject":{"delete":{"tags":["Manager"],"operationId":"reject-invite"}}`)
-	_, err = Build(map[string][]byte{"settings": body}, nil)
+	_, err = BuildWith(map[string][]byte{"settings": body}, nil, acceptReviewed)
 	if err == nil || strings.Contains(err.Error(), "gone") {
 		t.Errorf("an account exception: %v", err)
 	}

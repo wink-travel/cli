@@ -35,5 +35,6 @@ func (r *call) wouldSend() *WouldSend {
 	}
 	target := url.URL{Scheme: r.url.Scheme, Host: r.url.Host, Path: r.url.Path, RawPath: r.url.RawPath}
 	target.RawQuery = r.redactor.shownQuery(r.url.RawQuery)
-	return &WouldSend{Method: r.method, URL: target.String(), Header: shown, Body: slices.Clone(r.body)}
+	// A credential that the caller put in the path is blanked as it is in a trace.
+	return &WouldSend{Method: r.method, URL: r.redactor.text(target.String()), Header: shown, Body: slices.Clone(r.body)}
 }

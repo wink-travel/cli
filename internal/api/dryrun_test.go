@@ -102,6 +102,16 @@ func TestDryRunBlanksSecrets(t *testing.T) {
 	}
 }
 
+// A credential that the caller put in the path is blanked too.
+func TestDryRunBlanksTheCredentialInThePath(t *testing.T) {
+	c, _ := dryClient(t)
+	header := http.Header{"Authorization": {"Bearer fake-own-token-7777"}}
+	would := wouldSend(t, c, Request{Path: "/api/x/fake-own-token-7777/y", Header: header})
+	if strings.Contains(would.URL, "fake-own-token-7777") || !strings.Contains(would.URL, "/api/x/") {
+		t.Errorf("%s", would.URL)
+	}
+}
+
 func TestDryRunStillRefuses(t *testing.T) {
 	c, _ := dryClient(t)
 	for name, r := range map[string]Request{

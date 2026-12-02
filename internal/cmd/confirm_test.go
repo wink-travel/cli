@@ -60,6 +60,24 @@ func TestConfirmMatrix(t *testing.T) {
 	}
 }
 
+// Neither a bad variable nor a missing terminal needs the account: they are found before it is looked
+// up, so that nothing at all is asked of the platform.
+func TestConfirmBeforeTheLookup(t *testing.T) {
+	for name, c := range map[string]struct {
+		variables map[string]string
+		mentions  string
+	}{
+		"garbage":     {map[string]string{"WINK_ASSUME_YES": "maybe"}, "WINK_ASSUME_YES"},
+		"no terminal": {nil, "--yes"},
+	} {
+		e, env := confirmEnv(t, c.variables)
+		got := runTableWith(env, "", false, "widgets", "widget", "remove", "w1", "--account", "fake-one")
+		if got.code != clierr.Usage || e.total != 0 || !strings.Contains(got.stderr, c.mentions) {
+			t.Errorf("%s: %+v, %d requests", name, got, e.total)
+		}
+	}
+}
+
 // Standard input that holds the body leaves nobody to ask: that is no yes, whatever the terminal.
 func TestConfirmWhenStdinIsTheBody(t *testing.T) {
 	e, env := confirmEnv(t, nil)

@@ -128,6 +128,26 @@ func TestDryRunAccountByName(t *testing.T) {
 	}
 }
 
+// A dry run does not even read the key of the login.
+func TestDryRunLeavesTheLoginAlone(t *testing.T) {
+	e := newEcho(t)
+	env := e.loggedIn(t, "")
+	testKeyring.onGet = func() { t.Error("a dry run read the key of the login") }
+	t.Cleanup(func() { testKeyring.onGet = nil })
+	for _, args := range [][]string{
+		{"api", "/api/managing-entity/{account}/x", "--account", "fake-one", "--dry-run"},
+		{"api", "/api/things", "--paginate", "--dry-run"},
+		{"api", "/api/x", "-X", "DELETE", "--dry-run"},
+	} {
+		if got := invokeWith(false, env, args...); got.code != 0 || strings.Contains(got.stdout+got.stderr, accessToken) {
+			t.Errorf("%v: %+v", args, got)
+		}
+	}
+	if got := runTable(env, "widgets", "widget", "remove", "w1", "--account", "fake-one", "--dry-run"); got.code != 0 {
+		t.Errorf("%+v", got)
+	}
+}
+
 func TestDryRunBlanksSecrets(t *testing.T) {
 	e := newEcho(t)
 	env := e.loggedIn(t, "")

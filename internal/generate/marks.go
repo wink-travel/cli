@@ -34,9 +34,10 @@ type Marks struct {
 	Reviewed []Mark `yaml:"reviewed"`
 }
 
-// suspiciousWords in the verb of an operation that is no DELETE make a decision necessary.
-var suspiciousWords = []string{"cancel", "refund", "revoke", "rotate", "withdraw", "withdrawal", "purge", "reset",
-	"disable", "reject", "remove", "delete", "replace", "redeliver", "expire", "void", "terminate"}
+// suspiciousStems are the beginnings of words that may mean harm, money or access. A word that
+// starts with one (cancel, cancellation, refunds) is one. "void" is too short to be a stem.
+var suspiciousStems = []string{"cancel", "refund", "revok", "rotat", "withdraw", "purg", "reset", "disabl", "reject", "remov", "delet",
+	"replac", "redeliver", "expir", "termin", "deactivat", "suspend", "transfer", "payout", "grant", "invit", "owner"}
 
 func parseMarks(body []byte) (Marks, error) {
 	var marks Marks
@@ -87,16 +88,32 @@ func applyMarks(found []operation.Operation, marks Marks) ([]operation.Operation
 			failures = append(failures, fmt.Errorf("%s is in both lists of destructive.yaml", key))
 		}
 		o.Destructive = o.Method == "DELETE" || destructive[key]
-		if !o.Destructive && !reviewed[key] && o.Method != "GET" && o.Method != "HEAD" && sounds(o.Verb) {
-			failures = append(failures, fmt.Errorf("%s (%s %s) has the verb %q: decide in destructive.yaml whether it is destructive or reviewed",
-				key, o.Method, o.Path, o.Verb))
+		if !o.Destructive && !reviewed[key] && o.Method != "GET" && o.Method != "HEAD" && sounds(o) {
+			failures = append(failures, fmt.Errorf("%s (%s %s) has a word in its name or path that may mean harm, money or access: decide in destructive.yaml whether it is destructive or reviewed",
+				key, o.Method, o.Path))
 		}
 		marked[i] = o
 	}
 	return marked, failures
 }
 
-// sounds reports a verb with a word that may mean harm.
-func sounds(verb string) bool {
-	return slices.ContainsFunc(strings.Split(verb, "-"), func(word string) bool { return slices.Contains(suspiciousWords, word) })
+// sounds reports an operation with a word that may mean harm in its id, resource, verb or path.
+func sounds(o operation.Operation) bool {
+	text := strings.Join([]string{numbered.ReplaceAllString(o.ID, ""), o.Resource, o.Verb, pathWords(o.Path)}, " ")
+	return slices.ContainsFunc(strings.FieldsFunc(strings.ToLower(text), notWord), func(word string) bool {
+		return word == "void" || slices.ContainsFunc(suspiciousStems, func(stem string) bool { return strings.HasPrefix(word, stem) })
+	})
+}
+
+func notWord(r rune) bool { return r < 'a' || r > 'z' }
+
+// pathWords is the words of the fixed parts of a path: not its {parameters}.
+func pathWords(path string) string {
+	var fixed []string
+	for _, segment := range strings.Split(path, "/") {
+		if !strings.Contains(segment, "{") {
+			fixed = append(fixed, segment)
+		}
+	}
+	return strings.Join(fixed, " ")
 }

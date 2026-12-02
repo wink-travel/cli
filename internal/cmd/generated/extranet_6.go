@@ -6,6 +6,19 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var extranet6 = []operation.Operation{
 	{
+		Group:    "extranet",
+		Resource: "meeting-room",
+		Verb:     "list",
+		ID:       "show-meeting-rooms",
+		Method:   "GET",
+		Path:     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/meeting-room/list",
+		Short:    "Returns every meeting room configured for the given property",
+		Long:     "Returns every meeting room configured for the given property.",
+		Host:     operation.API,
+		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "name", "access", "active", "applicableEnd", "applicableStart", "area", "bookable"},
+	},
+	{
 		Group:      "extranet",
 		Resource:   "meeting-room",
 		Verb:       "patch-active",
@@ -210,6 +223,7 @@ var extranet6 = []operation.Operation{
 		Long:     "Returns the property's meeting rooms as lightweight identifier/name pairs, suited for dropdowns.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:      "extranet",
@@ -276,6 +290,7 @@ var extranet6 = []operation.Operation{
 		Long:     "Returns the full list of points of interest configured for the property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "name", "active", "applicableEnd", "applicableStart", "bookable", "closes", "commissionable"},
 	},
 	{
 		Group:      "extranet",
@@ -361,21 +376,6 @@ var extranet6 = []operation.Operation{
 		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/place/{placeIdentifier}/proximity",
 		Short:      "Incrementally updates only the proximity section (proximity code, geo-location, contact, address) of a place",
 		Long:       "Incrementally updates only the proximity section (proximity code, geo-location, contact, address) of a place. Draft-friendly. Send the place's current version as If-Match for optimistic concurrency. Requires INVENTORY:WRITE.",
-		Host:       operation.API,
-		Account:    "managingEntityIdentifier",
-		Positional: operation.Param{Name: "placeIdentifier", Label: "place"},
-		Body:       operation.RequiredBody,
-		IfMatch:    true,
-	},
-	{
-		Group:      "extranet",
-		Resource:   "place",
-		Verb:       "patch-recognition",
-		ID:         "patch-place-recognition",
-		Method:     "PATCH",
-		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/place/{placeIdentifier}/recognition",
-		Short:      "Incrementally updates only the recognition section (awards, certifications, ratings) of a place",
-		Long:       "Incrementally updates only the recognition section (awards, certifications, ratings) of a place. Draft-friendly. Send the place's current version as If-Match for optimistic concurrency. Requires INVENTORY:WRITE.",
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "placeIdentifier", Label: "place"},

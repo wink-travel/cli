@@ -6,6 +6,22 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var studio2 = []operation.Operation{
 	{
+		Group:    "studio",
+		Resource: "link-transactional",
+		Verb:     "show-room-types",
+		ID:       "show-room-types",
+		Method:   "GET",
+		Path:     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-url/room-types",
+		Short:    "Active room types of a hotel, each with the rate plans that have an active master rate for it; used to focus a transactional URL",
+		Long:     "Active room types of a hotel, each with the rate plans that have an active master rate for it; used to focus a transactional URL.",
+		Host:     operation.API,
+		Account:  "managingEntityIdentifier",
+		Query: []operation.Query{
+			{Name: "supplierIdentifier", Label: "supplier-identifier", Kind: operation.Text, Required: true},
+		},
+		Columns: []string{"name", "identifier"},
+	},
+	{
 		Group:      "studio",
 		Resource:   "link-transactional",
 		Verb:       "show-supplier-url",
@@ -29,6 +45,7 @@ var studio2 = []operation.Operation{
 		Long:     "Retrieves all transactional URLs owned by the specified managing entity. Each transactional URL is a unique hotel link an affiliate can share or embed as a card, with OpenGraph metadata and customization settings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "name", "animate", "animateDelay", "createdDate", "customizationIdentifier", "defaultRatePlanIdentifier", "defaultRoomTypeIdentifier"},
 	},
 	{
 		Group:      "studio",
@@ -56,6 +73,7 @@ var studio2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Paged:    true,
 	},
 	{
 		Group:      "studio",
@@ -70,6 +88,7 @@ var studio2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalListIdentifier", Label: "transactional-list"},
 		Body:       operation.RequiredBody,
+		Paged:      true,
 	},
 	{
 		Group:    "studio",
@@ -95,6 +114,7 @@ var studio2 = []operation.Operation{
 		Long:     "Returns the property category facets (category, location, segment, architecture, brand, chain) of the properties you can sell, with how many properties each covers.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"count", "identifier", "key", "type", "value"},
 	},
 	{
 		Group:    "studio",
@@ -107,6 +127,7 @@ var studio2 = []operation.Operation{
 		Long:     "Returns the distinct cities of the properties you can sell: value is the GeoNames id, label the city name, sorted by label.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:    "studio",
@@ -119,6 +140,7 @@ var studio2 = []operation.Operation{
 		Long:     "Returns the distinct continents of the properties you can sell, as value/label pairs sorted by label.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:    "studio",
@@ -131,6 +153,7 @@ var studio2 = []operation.Operation{
 		Long:     "Returns the distinct countries of the properties you can sell: value is the GeoNames id, label the ISO country code, sorted by label.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:    "studio",
@@ -144,6 +167,8 @@ var studio2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Paged:    true,
+		Columns:  []string{"id", "blacklisted", "channelDisabled", "commission", "createdDate", "enabled", "lastUpdate", "ownerIdentifier"},
 	},
 	{
 		Group:      "studio",
@@ -310,6 +335,7 @@ var studio2 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "source", Label: "source", Kind: operation.Text, Values: []string{"CURATED", "SEARCH", "RANKED"}},
 		},
+		Columns: []string{"id", "name", "animate", "animateDelay", "createdDate", "customizationIdentifier", "kind", "lastUpdate"},
 	},
 	{
 		Group:      "studio",

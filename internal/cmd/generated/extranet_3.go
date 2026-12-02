@@ -73,6 +73,7 @@ var extranet3 = []operation.Operation{
 		Long:     "Returns the property's attractions as lightweight identifier/name key-value pairs, suited to dropdowns and pickers. Requires INVENTORY:READ.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:      "extranet",
@@ -161,6 +162,8 @@ var extranet3 = []operation.Operation{
 			{Name: "maxResults", Label: "max-results", Kind: operation.Integer},
 			{Name: "search", Label: "search", Kind: operation.Text},
 		},
+		Paged:   true,
+		Columns: []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
 		Group:       "extranet",
@@ -217,6 +220,8 @@ var extranet3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Paged:    true,
+		Columns:  []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
 		Group:    "extranet",
@@ -229,6 +234,7 @@ var extranet3 = []operation.Operation{
 		Long:     "Returns the distinct affiliates (and their channel type) that have driven bookings to the property as key/value pairs, useful for building filter dropdowns.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:    "extranet",
@@ -241,6 +247,7 @@ var extranet3 = []operation.Operation{
 		Long:     "Returns the distinct master rates that have been booked at the property as key/value pairs, useful for building filter dropdowns over your dataset.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:      "extranet",
@@ -367,6 +374,7 @@ var extranet3 = []operation.Operation{
 		Long:     "Returns every cancellation policy defined for the given property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "advanceCancellationFreeOfCharge", "createdDate", "hotelIdentifier", "lastUpdate", "noShowCharge", "nonRefundableAfterDeadlineCancellationCharge", "nonRefundableCancellationCharge"},
 	},
 	{
 		Group:      "extranet",

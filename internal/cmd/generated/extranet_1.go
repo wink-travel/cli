@@ -41,6 +41,7 @@ var extranet1 = []operation.Operation{
 		Long:     "Returns the full list of activities configured for the property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "name", "active", "applicableEnd", "applicableStart", "bookable", "closes", "commissionable"},
 	},
 	{
 		Group:      "extranet",
@@ -230,6 +231,7 @@ var extranet1 = []operation.Operation{
 		Long:     "Returns activities as lightweight identifier/name pairs, a faster way to populate dropdowns than fetching full objects.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:      "extranet",
@@ -310,6 +312,7 @@ var extranet1 = []operation.Operation{
 		Long:     "Retrieves a list of all add-ons configured for the specified property. Requires INVENTORY:READ permission on the property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "name", "active", "applicableEnd", "applicableStart", "category", "closes", "commissionable"},
 	},
 	{
 		Group:      "extranet",

@@ -33,6 +33,7 @@ var extranet4 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
 		Body:       operation.RequiredBody,
+		Columns:    []string{"id", "available", "closedOnArrival", "closedOnDeparture", "currencyCode", "day", "guestRoomIdentifier", "hotelIdentifier"},
 	},
 	{
 		Group:      "extranet",
@@ -47,6 +48,8 @@ var extranet4 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
 		Body:       operation.RequiredBody,
+		Paged:      true,
+		Columns:    []string{"id", "available", "closedOnArrival", "closedOnDeparture", "currencyCode", "day", "guestRoomIdentifier", "hotelIdentifier"},
 	},
 	{
 		Group:    "extranet",
@@ -60,6 +63,7 @@ var extranet4 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Columns:  []string{"id", "available", "closedOnArrival", "closedOnDeparture", "currencyCode", "day", "guestRoomIdentifier", "hotelIdentifier"},
 	},
 	{
 		Group:      "extranet",
@@ -74,6 +78,7 @@ var extranet4 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
 		Body:       operation.RequiredBody,
+		Columns:    []string{"id", "available", "closedOnArrival", "closedOnDeparture", "currencyCode", "day", "guestRoomIdentifier", "hotelIdentifier"},
 	},
 	{
 		Group:    "extranet",
@@ -86,6 +91,7 @@ var extranet4 = []operation.Operation{
 		Long:     "Returns the property's sales channels as selectable options so you can choose which one to run rate and availability tests against.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"name", "ownerIdentifier", "propertyIdentifier", "subType"},
 	},
 	{
 		Group:    "extranet",
@@ -99,6 +105,7 @@ var extranet4 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Columns:  []string{"identifier", "roomName"},
 	},
 	{
 		Group:    "extranet",
@@ -112,6 +119,7 @@ var extranet4 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Columns:  []string{"id", "available", "closedOnArrival", "closedOnDeparture", "currencyCode", "day", "guestRoomIdentifier", "hotelIdentifier"},
 	},
 	{
 		Group:    "extranet",
@@ -218,6 +226,7 @@ var extranet4 = []operation.Operation{
 		Long:     "Returns all room types configured for the given managing entity. Requires INVENTORY:READ on the property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "name", "active", "bathroomCount", "bookable", "commissionable", "composite", "compositeCount"},
 	},
 	{
 		Group:      "extranet",

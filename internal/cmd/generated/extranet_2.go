@@ -137,6 +137,8 @@ var extranet2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Paged:    true,
+		Columns:  []string{"averageBookingAmount", "bookings", "city", "cityGeoNameId", "continent", "country", "countryGeoNameId", "currencyCode"},
 	},
 	{
 		Group:    "extranet",
@@ -201,6 +203,7 @@ var extranet2 = []operation.Operation{
 		Long:     "Returns all announcements configured for the given property. Requires CONTENT:READ on the managing entity. Returns an empty array if no announcements are configured.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "createdDate", "endDate", "hotelIdentifier", "lastUpdate", "showAlways", "showTitle", "startDate"},
 	},
 	{
 		Group:       "extranet",
@@ -279,6 +282,7 @@ var extranet2 = []operation.Operation{
 		Long:     "Returns all attractions configured for the given managing entity. Requires INVENTORY:READ on the property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "name", "active", "applicableEnd", "applicableStart", "attractionCategoryCode", "bookable", "closes"},
 	},
 	{
 		Group:      "extranet",

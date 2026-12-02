@@ -60,6 +60,8 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
 		Deprecated: true,
+		Paged:      true,
+		Columns:    []string{"available", "distanceInMeters", "potentialChannelDiscountPercent"},
 	},
 	{
 		Group:    "booking-engine",
@@ -77,6 +79,8 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
 		Deprecated: true,
+		Paged:      true,
+		Columns:    []string{"available", "distanceInMeters", "potentialChannelDiscountPercent"},
 	},
 	{
 		Group:    "booking-engine",
@@ -94,6 +98,8 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
 		Deprecated: true,
+		Paged:      true,
+		Columns:    []string{"available", "distanceInMeters", "potentialChannelDiscountPercent"},
 	},
 	{
 		Group:    "booking-engine",
@@ -111,6 +117,8 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
 		Deprecated: true,
+		Paged:      true,
+		Columns:    []string{"available", "distanceInMeters", "potentialChannelDiscountPercent"},
 	},
 	{
 		Group:      "booking-engine",
@@ -129,6 +137,8 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
 		Deprecated: true,
+		Paged:      true,
+		Columns:    []string{"available", "distanceInMeters", "potentialChannelDiscountPercent"},
 	},
 	{
 		Group:    "booking-engine",
@@ -146,6 +156,8 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
 		Deprecated: true,
+		Paged:      true,
+		Columns:    []string{"available", "distanceInMeters", "potentialChannelDiscountPercent"},
 	},
 	{
 		Group:    "booking-engine",
@@ -163,6 +175,7 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
 		Deprecated: true,
+		Columns:    []string{"available", "distanceInMeters", "potentialChannelDiscountPercent"},
 	},
 	{
 		Group:    "booking-engine",
@@ -180,6 +193,8 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
 		Deprecated: true,
+		Paged:      true,
+		Columns:    []string{"available", "distanceInMeters", "potentialChannelDiscountPercent"},
 	},
 	{
 		Group:    "booking-engine",
@@ -197,6 +212,8 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
 		Deprecated: true,
+		Paged:      true,
+		Columns:    []string{"available", "distanceInMeters", "potentialChannelDiscountPercent"},
 	},
 	{
 		Group:    "booking-engine",
@@ -212,6 +229,7 @@ var bookingEngine2 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "term", Label: "term", Kind: operation.Text, Required: true},
 		},
+		Columns: []string{"id", "name", "cityName", "countryCode", "countryName", "createdDate", "languageCode", "lastUpdate"},
 	},
 	{
 		Group:    "booking-engine",
@@ -226,6 +244,7 @@ var bookingEngine2 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "term", Label: "term", Kind: operation.Text, Required: true},
 		},
+		Columns: []string{"id", "name", "cityName", "countryCode", "countryName", "createdDate", "languageCode", "lastUpdate"},
 	},
 	{
 		Group:      "booking-engine",
@@ -270,6 +289,7 @@ var bookingEngine2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Deprecated: true,
+		Columns:    []string{"label", "value"},
 	},
 	{
 		Group:      "booking-engine",
@@ -283,6 +303,7 @@ var bookingEngine2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Deprecated: true,
+		Columns:    []string{"label", "value"},
 	},
 	{
 		Group:      "booking-engine",
@@ -296,6 +317,7 @@ var bookingEngine2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Deprecated: true,
+		Columns:    []string{"label", "value"},
 	},
 	{
 		Group:    "booking-engine",
@@ -312,6 +334,8 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "urlName", Label: "url-name", Kind: operation.Text},
 			{Name: "geoNameId", Label: "geo-name-id", Kind: operation.Text},
 		},
+		Paged:   true,
+		Columns: []string{"distanceInMeters"},
 	},
 	{
 		Group:    "booking-engine",
@@ -327,6 +351,8 @@ var bookingEngine2 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "countryCode", Label: "country-code", Kind: operation.Text, Required: true},
 		},
+		Paged:   true,
+		Columns: []string{"distanceInMeters"},
 	},
 	{
 		Group:    "booking-engine",
@@ -339,6 +365,8 @@ var bookingEngine2 = []operation.Operation{
 		Long:     "Returns a page of the best property of each country among those offered to the Wink Network, ordered by the requested sort; a default result set before any search term is entered. Each property carries `priceBand`, the Wink Network's indicative band: the cheapest and dearest night (2 adults, one to three nights) the engine priced over seven consecutive check-in dates starting 21 days out, from the Network's stored band, only for dates that were bookable then. It is absent when the Network has no band. Prices are indicative only.",
 		Host:     operation.API,
 		Body:     operation.OptionalBody,
+		Paged:    true,
+		Columns:  []string{"distanceInMeters"},
 	},
 	{
 		Group:      "booking-engine",
@@ -364,30 +392,5 @@ var bookingEngine2 = []operation.Operation{
 		Long:     "Open a new shopping cart populated with the supplied list of room items. Prices are calculated based on the user's detected location.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
-	},
-	{
-		Group:       "booking-engine",
-		Resource:    "shopping-cart",
-		Verb:        "delete",
-		ID:          "delete-cart",
-		Method:      "DELETE",
-		Path:        "/api/shopping-cart/{shoppingCartIdentifier}",
-		Short:       "Permanently delete the specified shopping cart",
-		Long:        "Permanently delete the specified shopping cart. Note: carts automatically expire after 1 hour of inactivity, so explicit deletion is optional.",
-		Host:        operation.API,
-		Positional:  operation.Param{Name: "shoppingCartIdentifier", Label: "shopping-cart"},
-		Destructive: true,
-	},
-	{
-		Group:       "booking-engine",
-		Resource:    "shopping-cart",
-		Verb:        "delete-all",
-		ID:          "delete-carts",
-		Method:      "DELETE",
-		Path:        "/api/shopping-cart",
-		Short:       "Permanently remove every shopping cart belonging to the authenticated user",
-		Long:        "Permanently remove every shopping cart belonging to the authenticated user.",
-		Host:        operation.API,
-		Destructive: true,
 	},
 }

@@ -98,6 +98,7 @@ var studio1 = []operation.Operation{
 		Long:     "Returns time-series line charts of share activity for the given managing entity; requires ANALYTICS:READ permission.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"currencyCode", "identifier"},
 	},
 	{
 		Group:      "studio",
@@ -142,6 +143,8 @@ var studio1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Paged:    true,
+		Columns:  []string{"name", "activities", "addOns", "aggregateGreendexRating", "aggregateReviewRating", "architecturalStyle", "attractions", "available"},
 	},
 	{
 		Group:      "studio",
@@ -171,6 +174,7 @@ var studio1 = []operation.Operation{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
 		},
+		Columns: []string{"name", "activities", "addOns", "aggregateGreendexRating", "aggregateReviewRating", "architecturalStyle", "attractions", "available"},
 	},
 	{
 		Group:    "studio",
@@ -183,6 +187,7 @@ var studio1 = []operation.Operation{
 		Long:     "Retrieve a list of distinct cities where active suppliers are located. Useful for geographic filtering in the supplier browser.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:    "studio",
@@ -195,6 +200,7 @@ var studio1 = []operation.Operation{
 		Long:     "Retrieve a list of distinct countries where active suppliers are located. Useful for geographic filtering and market exploration.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:    "studio",
@@ -207,6 +213,7 @@ var studio1 = []operation.Operation{
 		Long:     "Lists the managing entity's campaign inventory that can be rendered by Wink Web Components.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "name", "layout", "placeholderImageUrl"},
 	},
 	{
 		Group:    "studio",
@@ -272,6 +279,7 @@ var studio1 = []operation.Operation{
 		Long:     "Returns all sales-channel relationship requests owned by the given company, across every supplier.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "createdDate", "introductoryMessage", "lastUpdate", "ownerIdentifier", "ownerName", "requestType", "status"},
 	},
 	{
 		Group:    "studio",
@@ -374,21 +382,6 @@ var studio1 = []operation.Operation{
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
 		Query: []operation.Query{
 			{Name: "language", Label: "language", Kind: operation.Text},
-		},
-	},
-	{
-		Group:    "studio",
-		Resource: "link-transactional",
-		Verb:     "show-room-types",
-		ID:       "show-room-types",
-		Method:   "GET",
-		Path:     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-url/room-types",
-		Short:    "Active room types of a hotel, each with the rate plans that have an active master rate for it; used to focus a transactional URL",
-		Long:     "Active room types of a hotel, each with the rate plans that have an active master rate for it; used to focus a transactional URL.",
-		Host:     operation.API,
-		Account:  "managingEntityIdentifier",
-		Query: []operation.Query{
-			{Name: "supplierIdentifier", Label: "supplier-identifier", Kind: operation.Text, Required: true},
 		},
 	},
 }

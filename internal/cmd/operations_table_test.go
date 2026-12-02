@@ -80,3 +80,27 @@ func TestReservedNames(t *testing.T) {
 		}
 	}
 }
+
+// What the specs say of pages, If-Match and columns is counted, so that a spec update that changes it
+// shows in the diff of the table and here: update the numbers on purpose, after reading that diff.
+func TestCommittedCounts(t *testing.T) {
+	paged, ifMatch, columns := 0, 0, 0
+	for _, o := range generated.Operations() {
+		if o.Paged {
+			paged++
+		}
+		if o.IfMatch {
+			ifMatch++
+		}
+		if len(o.Columns) > 0 {
+			columns++
+		}
+		if sorted := slices.Sorted(slices.Values(o.Columns)); len(o.Columns) > 8 || len(slices.Compact(sorted)) != len(o.Columns) {
+			t.Errorf("%s: %v", o.ID, o.Columns)
+		}
+	}
+	t.Logf("%d pages, %d with If-Match, %d with default columns", paged, ifMatch, columns)
+	if paged != 29 || ifMatch != 124 || columns < 100 {
+		t.Errorf("%d pages (29), %d with If-Match (124), %d with columns (over 100): read the diff of the table and update the numbers on purpose", paged, ifMatch, columns)
+	}
+}

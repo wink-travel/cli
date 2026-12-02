@@ -40,6 +40,7 @@ var webhooks1 = []operation.Operation{
 		Long:    "Returns every webhook registered by the given managing entity.",
 		Host:    operation.API,
 		Account: "managingEntityIdentifier",
+		Columns: []string{"id", "name", "createdDate", "enabled", "eventUrl", "lastUpdate", "ownerIdentifier", "ownerName"},
 	},
 	{
 		Group:       "webhooks",
@@ -76,6 +77,7 @@ var webhooks1 = []operation.Operation{
 		Long:    "Returns the full set of subscribable event types as identifier/name pairs, so callers know which triggers a webhook can listen for.",
 		Host:    operation.API,
 		Account: "managingEntityIdentifier",
+		Columns: []string{"label", "value"},
 	},
 	{
 		Group:       "webhooks",
@@ -147,6 +149,8 @@ var webhooks1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "webhookId", Label: "webhook-id", Kind: operation.Text},
 		},
+		Paged:   true,
+		Columns: []string{"id", "attemptCount", "createdDate", "eventId", "lastHttpStatus", "lastUpdate", "nextAttemptAt", "ownerIdentifier"},
 	},
 	{
 		Group:      "webhooks",
@@ -186,6 +190,8 @@ var webhooks1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Paged:    true,
+		Columns:  []string{"id", "family", "occurredAt", "ownerIdentifier", "producer", "recipientRole", "schemaVersion", "sourceEntityIdentifier"},
 	},
 	{
 		Group:      "webhooks",

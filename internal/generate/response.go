@@ -1,0 +1,192 @@
+package generate
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+)
+
+// mostColumns is the most that a table shows by default.
+const mostColumns = 8
+
+// schemaPrefix is where the schemas that a $ref may name are.
+const schemaPrefix = "#/components/schemas/"
+
+// followed is the most $refs that are followed one after the other: more is a loop.
+const followed = 16
+
+// pageFields are the integers that make an object a Spring page, next to its array content.
+var pageFields = []string{"number", "size", "totalPages", "totalElements"}
+
+// node is the part of a schema that the answer is read from.
+type node struct {
+	Ref        string `json:"$ref"`
+	Type       json.RawMessage
+	Items      json.RawMessage
+	Properties json.RawMessage
+}
+
+// kind is the type of a schema: "" when it has none, or more than one besides null (OpenAPI 3.1
+// writes a nullable string as ["string", "null"]).
+func (n node) kind() string {
+	var one string
+	if json.Unmarshal(n.Type, &one) == nil {
+		return one
+	}
+	var several []string
+	if json.Unmarshal(n.Type, &several) != nil {
+		return ""
+	}
+	several = slices.DeleteFunc(several, func(t string) bool { return t == "null" })
+	if len(several) != 1 {
+		return ""
+	}
+	return several[0]
+}
+
+// property is a member of a schema's properties, in the order of the document.
+type property struct {
+	name   string
+	schema json.RawMessage
+}
+
+// answerOf reads the answer of an operation, the 200 of application/json: whether it is a page of a
+// list, and the plain fields of one item, which a table shows by default. An answer of another kind
+// has neither. A $ref that cannot be followed is an error: the table would quietly lack columns.
+func answerOf(schemas map[string]json.RawMessage, raw rawOperation) (bool, []string, error) {
+	media, has := raw.Responses["200"].Content["application/json"]
+	if !has || len(media.Schema) == 0 {
+		return false, nil, nil
+	}
+	top, err := resolve(schemas, media.Schema)
+	if err != nil {
+		return false, nil, err
+	}
+	paged, items, err := listOf(schemas, top)
+	if err != nil || len(items) == 0 {
+		return false, nil, err
+	}
+	columns, err := plainFields(schemas, items)
+	return paged, columns, err
+}
+
+// resolve follows $refs until a schema is reached.
+func resolve(schemas map[string]json.RawMessage, raw json.RawMessage) (node, error) {
+	for range followed {
+		var n node
+		if err := json.Unmarshal(raw, &n); err != nil {
+			return node{}, fmt.Errorf("a schema cannot be read: %w", err)
+		}
+		if n.Ref == "" {
+			return n, nil
+		}
+		name, local := strings.CutPrefix(n.Ref, schemaPrefix)
+		next, found := schemas[name]
+		switch {
+		case !local:
+			return node{}, fmt.Errorf("the schema %s is not in components, which the generator does not follow", n.Ref)
+		case !found:
+			return node{}, fmt.Errorf("the schema %s is not in the spec", n.Ref)
+		}
+		raw = next
+	}
+	return node{}, errors.New("a chain of $refs loops")
+}
+
+// listOf returns the schema of one item of a list answer, and whether the list is a page. A schema that
+// is no list gives none.
+func listOf(schemas map[string]json.RawMessage, top node) (bool, json.RawMessage, error) {
+	if top.kind() == "array" {
+		return false, top.Items, nil
+	}
+	properties, err := orderedProperties(top.Properties)
+	if err != nil || len(properties) == 0 {
+		return false, nil, err
+	}
+	members := map[string]json.RawMessage{}
+	for _, p := range properties {
+		members[p.name] = p.schema
+	}
+	content, has := members["content"]
+	if !has {
+		return false, nil, nil
+	}
+	list, err := resolve(schemas, content)
+	if err != nil || list.kind() != "array" {
+		return false, nil, err
+	}
+	for _, name := range pageFields {
+		field, has := members[name]
+		if !has {
+			return false, nil, nil
+		}
+		n, err := resolve(schemas, field)
+		if err != nil {
+			return false, nil, err
+		}
+		if n.kind() != "integer" {
+			return false, nil, nil
+		}
+	}
+	return true, list.Items, nil
+}
+
+// plainFields are the fields of an item that hold one value, id and then name first, at most mostColumns.
+func plainFields(schemas map[string]json.RawMessage, item json.RawMessage) ([]string, error) {
+	n, err := resolve(schemas, item)
+	if err != nil {
+		return nil, err
+	}
+	properties, err := orderedProperties(n.Properties)
+	if err != nil {
+		return nil, err
+	}
+	var plain []string
+	for _, p := range properties {
+		field, err := resolve(schemas, p.schema)
+		if err != nil {
+			return nil, fmt.Errorf("the field %q: %w", p.name, err)
+		}
+		if slices.Contains([]string{"string", "integer", "number", "boolean"}, field.kind()) {
+			plain = append(plain, p.name)
+		}
+	}
+	var columns []string
+	for _, first := range []string{"id", "name"} {
+		if i := slices.Index(plain, first); i >= 0 {
+			columns = append(columns, first)
+			plain = slices.Delete(plain, i, i+1)
+		}
+	}
+	columns = append(columns, plain...)
+	return columns[:min(len(columns), mostColumns)], nil
+}
+
+// orderedProperties reads the members of a "properties" object in the order the document has them,
+// which a Go map would lose.
+func orderedProperties(raw json.RawMessage) ([]property, error) {
+	if len(raw) == 0 {
+		return nil, nil
+	}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	if token, err := decoder.Token(); err != nil || token != json.Delim('{') {
+		return nil, errors.New("the properties of a schema are not an object")
+	}
+	var found []property
+	for decoder.More() {
+		key, err := decoder.Token()
+		name, isName := key.(string)
+		if err != nil || !isName {
+			return nil, errors.New("the properties of a schema cannot be read")
+		}
+		var schema json.RawMessage
+		if err := decoder.Decode(&schema); err != nil {
+			return nil, err
+		}
+		found = append(found, property{name: name, schema: schema})
+	}
+	return found, nil
+}

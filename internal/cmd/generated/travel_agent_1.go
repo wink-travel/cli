@@ -110,6 +110,8 @@ var travelAgent1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Body:       operation.RequiredBody,
 		Deprecated: true,
+		Paged:      true,
+		Columns:    []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
 		Group:    "travel-agent",

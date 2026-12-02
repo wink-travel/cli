@@ -153,6 +153,14 @@ func requiredBody(o operation.Operation, extra ...string) string {
 	return "{" + strings.Join(written, ",") + "}"
 }
 
+// pageExtras are the first page of a body that is asked for by page and size, or by skip and take.
+func pageExtras(o operation.Operation) []string {
+	if slices.ContainsFunc(o.Fields, func(f operation.Field) bool { return f.Name == "skip" }) {
+		return []string{"skip:0", "take:2"}
+	}
+	return []string{"page:0", "size:2"}
+}
+
 // Over the whole table: the body of the required fields alone passes the check, and an empty object fails
 // it where something is required. If a real operation fails this, the generator or the check is wrong.
 func TestCheckOverTheTable(t *testing.T) {
@@ -195,7 +203,7 @@ func TestPaginateAndIfMatchOverTheTable(t *testing.T) {
 		}
 		args := append(commandArgs(o, hotelID), "--paginate", "--dry-run")
 		if o.Method == "POST" {
-			args = append(args, "--data", requiredBody(o, "page:0", "size:2"))
+			args = append(args, "--data", requiredBody(o, pageExtras(o)...))
 		}
 		got := invokeWith(false, out, args...)
 		if got.code != 0 || e.total != 0 || !strings.Contains(got.stdout, "--paginate") {

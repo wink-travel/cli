@@ -57,13 +57,18 @@ wink webhooks list                                      # of the selected accoun
 wink extranet guest-room show <room-type>               # the last id of the path is the argument
 wink extranet rate-plan list --account "Hotel Example"  # another account, for this command
 wink webhooks --help                                    # what there is to do with webhooks
+wink booking-engine lookup show <url-name> --type CITY               # query parameters are options
+wink webhooks create --data @webhook.json               # a request body
 ```
 
 - Discover them with `--help`: on a group, on a resource, and on a command, where it shows the description, the method and path, and what to give.
 - The account in force fills the account in the path (`--account`, `WINK_ACCOUNT` or the profile). The last other id of the path is the argument, and ids before it are required flags.
 - Three commands never use the selected account, so that they cannot act on one you did not name: `wink settings managing-entity remove`, `wink settings manager accept-invite` and `reject-invite` take the account id as their argument.
-- **Not usable yet:** operations that require a request body or query parameters, or take an upload. Such a command sends nothing, exits 2 and shows the `wink api` call to use ([#14](https://github.com/wink-travel/cli/issues/14)). Optional bodies and query parameters cannot be given either; use `wink api` for them.
-- Three commands can only be refused by the platform today, because they need one of two query parameters that the specs call optional: `wink booking-engine inventory show-property-content`, `inventory show-property-reviews` and `network-grid by-city`. Use `wink api` with the parameter written in the path, such as `wink api '/api/public/network/grid/city?geoNameId=<id>' -X POST` (the other two are `GET`s and need no `-X`).
+- **Query parameters** are options, named like the parameter in the spec (`--hotel-identifier`). A required one must be given, a list is given by repeating the option (`--include A --include B`), and a true or false one is `--flag` or `--flag=false`. Dates are `2026-01-31`, times `2026-01-31T09:30:00Z`. Where the spec has a fixed list of values the option accepts them in any case (`--state active` sends `ACTIVE`) and says which are allowed when it is wrong. Nothing you do not give is sent, defaults included.
+- **Request bodies** are given with `--data`: `--data @webhook.json` reads a file, `--data -` standard input, and anything else is the JSON itself (`--data '{"name":"x"}'`). It must be one JSON value, and it is sent as you gave it. A command whose body is required says so when `--data` is missing. Options for single fields of a body do not exist yet; `--data` is the whole body.
+- **Not usable yet:** uploads, which need a multipart body. Such a command sends nothing, exits 2 and shows the `wink api` call to use ([#14](https://github.com/wink-travel/cli/issues/14)). Request headers such as `If-Match` cannot be set either; use `wink api` with `-H` for those.
+- A few commands need one of two optional parameters, such as `wink booking-engine inventory show-property-content` with `--url-name` or `--hotel-identifier`. The commands cannot know that, and the platform answers 400 when neither is given.
+- **Nothing asks for confirmation.** A command that changes data runs as soon as you run it, and with `--data` that now includes almost all of them ([#17](https://github.com/wink-travel/cli/issues/17)).
 - **Nothing asks for confirmation.** A `delete` or `remove` runs as soon as you run it ([#17](https://github.com/wink-travel/cli/issues/17)).
 - Output, errors, retries and exit codes are those of `wink api`. The `channel-manager` commands go to the integrations server.
 - Names follow the specs. An update of the specs can add, remove or rename commands.

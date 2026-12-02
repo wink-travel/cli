@@ -83,8 +83,9 @@ func TestIntegrationsPathsRouteThemselves(t *testing.T) {
 	}
 }
 
-// Over the platform's whole table: nothing is sent without what it requires.
-func TestNothingRequiredIsLeftOut(t *testing.T) {
+// Over the platform's whole table: every command sends one request, with what it requires, and
+// only the uploads refuse.
+func TestEveryOperationRuns(t *testing.T) {
 	e := newEcho(t)
 	env := e.loggedIn(t, "")
 	id := "22222222-2222-4222-8222-222222222222"
@@ -115,12 +116,32 @@ func TestNothingRequiredIsLeftOut(t *testing.T) {
 			if got.code != 0 {
 				t.Errorf("%v: %+v", args, got)
 			}
-		case unsupported(o):
-			if got.code != 2 || len(e.seen) != 0 {
+		case o.Upload:
+			if !unsupported(o) || got.code != 2 || len(e.seen) != 0 {
 				t.Errorf("%v: %+v, %d sent", args, got, len(e.seen))
 			}
-		case got.code != 0 || len(e.seen) != 1 || e.seen[0].Method != o.Method || strings.Contains(e.seen[0].URL.Path, "{"):
+		case unsupported(o) || got.code != 0 || len(e.seen) != 1 || e.seen[0].Method != o.Method || strings.Contains(e.seen[0].URL.Path, "{"):
 			t.Errorf("%v: %+v, %d sent", args, got, len(e.seen))
 		}
+	}
+}
+
+// `managingEntityIdentifier` of a query is an entity to leave out of a check, not the account in force.
+func TestAccountQueryOption(t *testing.T) {
+	e := newEcho(t)
+	env := e.loggedIn(t, "    account: "+hotelID+"\n")
+	got := decode[echoed](t, wink(t, env, "settings", "managing-entity", "is-name-unique", "--name", "x",
+		"--managing-entity-identifier", twinID))
+	if got.Path != "/api/managing-entity/name" || got.Query != "managingEntityIdentifier="+twinID+"&name=x" {
+		t.Errorf("%+v", got)
+	}
+	// Nothing of the selected account goes with it.
+	if got := decode[echoed](t, wink(t, env, "settings", "managing-entity", "is-name-unique", "--name", "x")); got.Query != "name=x" {
+		t.Errorf("%+v", got)
+	}
+	e.seen = nil
+	failsWith(t, invokeWith(false, env, "settings", "managing-entity", "is-name-unique", "--name", "x", "--account", hotelID), 2, "takes no account")
+	if len(e.seen) != 0 {
+		t.Errorf("%d sent", len(e.seen))
 	}
 }

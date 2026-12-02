@@ -2,10 +2,12 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/iotest"
 
 	"github.com/wink-travel/cli/internal/clierr"
 )
@@ -119,6 +121,18 @@ func TestDataStdinNeverAsks(t *testing.T) {
 	// The id needs no asking.
 	if got := runTableWith(env, "{}", true, "widgets", "widget", "create", "--data", "-", "--account", twinID); strings.Contains(got.stderr, "give the id") {
 		t.Errorf("%+v", got)
+	}
+}
+
+// Standard input that cannot be read is not a file that cannot be read.
+func TestDataStdinFails(t *testing.T) {
+	_, env := dataEnv(t)
+	streams, stdout, stderr := testIO(false)
+	streams.In = iotest.ErrReader(errors.New("pipe broke"))
+	streams.Getenv = func(name string) string { return env[name] }
+	code := execute(context.Background(), newRootCommand(testInfo, streams, widgetTable()), []string{"widgets", "echo", "--data", "-"}, streams)
+	if code != 2 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "standard input cannot be read") || strings.Contains(stderr.String(), "file") {
+		t.Errorf("%d: %s", code, stderr.String())
 	}
 }
 

@@ -196,6 +196,16 @@ func TestOverrideResourceIsKept(t *testing.T) {
 	}
 }
 
+// --data is an option of every command with a body, so a path argument cannot be one too: the
+// command tree would not even be built.
+func TestPathArgumentNamedData(t *testing.T) {
+	body := `,"requestBody":{"content":{"application/json":{}}}`
+	_, err := Build(map[string][]byte{"widgets": doc(get("/api/a/{data}/b/{c}", "load-a", body))}, nil)
+	if err == nil || !strings.Contains(err.Error(), "load-a") || !strings.Contains(err.Error(), "data") {
+		t.Errorf("%v", err)
+	}
+}
+
 // An operation that fails another check is still there: nothing says it is gone.
 func TestFailureIsNotAbsence(t *testing.T) {
 	needsHeader := `,"parameters":[{"name":"X","in":"header","required":true}]`

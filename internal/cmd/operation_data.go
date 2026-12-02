@@ -64,7 +64,7 @@ func dataBytes(value string, in *stdin) ([]byte, error) {
 		return nil, clierr.Usagef("--data is empty: give it a value, or leave it out")
 	case value == standardInput:
 		data, err := in.read(standardInput)
-		return data, wrapped(err)
+		return data, wrappedInput(err)
 	case isFile && name == "":
 		return nil, clierr.Usagef("--data @ needs a file name")
 	case isFile && name == standardInput:
@@ -76,7 +76,19 @@ func dataBytes(value string, in *stdin) ([]byte, error) {
 	return []byte(value), nil
 }
 
-// wrapped says what went wrong with a file or standard input without quoting its name.
+// wrappedInput says what went wrong with standard input.
+func wrappedInput(err error) error {
+	var typed *clierr.Error
+	switch {
+	case err == nil:
+		return nil
+	case errors.As(err, &typed):
+		return typed
+	}
+	return clierr.Usagef("--data: standard input cannot be read")
+}
+
+// wrapped says what went wrong with a file without quoting its name.
 func wrapped(err error) error {
 	var typed *clierr.Error
 	switch {

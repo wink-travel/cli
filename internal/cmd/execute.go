@@ -63,6 +63,9 @@ func execute(ctx context.Context, root *cobra.Command, args []string, streams ou
 // prepare records when a command starts, and makes command groups reject unknown subcommands
 // instead of printing help and succeeding.
 func prepare(command *cobra.Command, ran *bool) {
+	// How near a word is to a command for it to be called a typo; cobra sets this itself only when it
+	// looks for suggestions, and noSuch looks for them too.
+	command.SuggestionsMinimumDistance = 2
 	if !command.Runnable() && command.HasSubCommands() {
 		command.Args = noSuchCommand
 		command.RunE = showHelp

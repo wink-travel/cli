@@ -24,12 +24,17 @@ func pagedTable() []operation.Operation {
 	list.Query = []operation.Query{{Name: "page", Label: "page", Kind: operation.Integer}, {Name: "size", Label: "size", Kind: operation.Integer}}
 	search := op("search", "POST", ofAccount+"/item/search")
 	search.Paged, search.Columns, search.Body = true, []string{"name", "id"}, operation.OptionalBody
+	search.Fields = []operation.Field{{Name: "page", Label: "page", Kind: operation.Integer}, {Name: "size", Label: "size", Kind: operation.Integer}}
+	// A grid asks by skip and take: its page is shown as a page and cannot be followed.
+	grid := op("grid", "POST", ofAccount+"/item/grid")
+	grid.Paged, grid.Columns, grid.Body = true, []string{"id"}, operation.OptionalBody
+	grid.Fields = []operation.Field{{Name: "skip", Label: "skip", Kind: operation.Integer}, {Name: "take", Label: "take", Kind: operation.Integer}}
 	plain := op("plain", "GET", ofAccount+"/item/plain")
 	// A page that is asked for by other words than page cannot be followed, but it is still shown as a page.
 	numbered := op("numbered", "GET", ofAccount+"/item/numbered")
 	numbered.Paged, numbered.Columns = true, []string{"id", "name"}
 	numbered.Query = []operation.Query{{Name: "pageNumber", Label: "page-number", Kind: operation.Integer}}
-	return []operation.Operation{list, plain, search, numbered}
+	return []operation.Operation{list, plain, search, numbered, grid}
 }
 
 func runPaged(env map[string]string, args ...string) outcome {
@@ -85,6 +90,9 @@ func TestPaginateOption(t *testing.T) {
 	// A GET that does not take page cannot be followed: no option, but the rows of its page are shown.
 	if got := runPaged(env, "pages", "numbered", "--paginate"); got.code != clierr.Usage {
 		t.Errorf("%+v", got)
+	}
+	if got := runPaged(env, "pages", "grid", "--paginate"); got.code != clierr.Usage {
+		t.Errorf("a grid is asked by skip and take: %+v", got)
 	}
 	if got := runPaged(env, "pages", "numbered", "-o", "table"); got.code != 0 || !strings.HasPrefix(got.stdout, "ID  NAME\n") {
 		t.Errorf("%+v", got)

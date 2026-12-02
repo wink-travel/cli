@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -119,6 +120,39 @@ func TestCommittedCounts(t *testing.T) {
 	}
 }
 
+// requiredBody is a body made of the fields the schema requires, and of the given pairs, each written
+// as name:value. A name in both is given once.
+func requiredBody(o operation.Operation, extra ...string) string {
+	pairs := map[string]string{}
+	for _, name := range o.Required {
+		pairs[name] = "{}"
+	}
+	for _, f := range o.Fields {
+		if _, needed := pairs[f.Name]; !needed {
+			continue
+		}
+		switch {
+		case len(f.Values) > 0:
+			pairs[f.Name] = strconv.Quote(f.Values[0])
+		case f.Kind == operation.Integer || f.Kind == operation.Number:
+			pairs[f.Name] = "1"
+		case f.Kind == operation.Boolean:
+			pairs[f.Name] = "true"
+		default:
+			pairs[f.Name] = `"x"`
+		}
+	}
+	for _, pair := range extra {
+		name, value, _ := strings.Cut(pair, ":")
+		pairs[name] = value
+	}
+	written := make([]string, 0, len(pairs))
+	for _, name := range slices.Sorted(maps.Keys(pairs)) {
+		written = append(written, strconv.Quote(name)+":"+pairs[name])
+	}
+	return "{" + strings.Join(written, ",") + "}"
+}
+
 // Over the whole table: the body of the required fields alone passes the check, and an empty object fails
 // it where something is required. If a real operation fails this, the generator or the check is wrong.
 func TestCheckOverTheTable(t *testing.T) {
@@ -126,30 +160,7 @@ func TestCheckOverTheTable(t *testing.T) {
 		if !o.Checked {
 			continue
 		}
-		required := map[string]string{}
-		for _, name := range o.Required {
-			required[name] = "{}"
-		}
-		for _, f := range o.Fields {
-			if _, needed := required[f.Name]; !needed {
-				continue
-			}
-			switch {
-			case len(f.Values) > 0:
-				required[f.Name] = strconv.Quote(f.Values[0])
-			case f.Kind == operation.Integer || f.Kind == operation.Number:
-				required[f.Name] = "1"
-			case f.Kind == operation.Boolean:
-				required[f.Name] = "true"
-			default:
-				required[f.Name] = `"x"`
-			}
-		}
-		pairs := make([]string, 0, len(required))
-		for name, value := range required {
-			pairs = append(pairs, strconv.Quote(name)+":"+value)
-		}
-		if err := checkBody(o, []byte("{"+strings.Join(pairs, ",")+"}")); err != nil {
+		if err := checkBody(o, []byte(requiredBody(o))); err != nil {
 			t.Errorf("%s: the required fields alone are refused: %v", o.ID, err)
 		}
 		if err := checkBody(o, []byte("{}")); (err != nil) != (len(o.Required) > 0) {
@@ -184,7 +195,7 @@ func TestPaginateAndIfMatchOverTheTable(t *testing.T) {
 		}
 		args := append(commandArgs(o, hotelID), "--paginate", "--dry-run")
 		if o.Method == "POST" {
-			args = append(args, "--data", `{"page":0,"size":2}`)
+			args = append(args, "--data", requiredBody(o, "page:0", "size:2"))
 		}
 		got := invokeWith(false, out, args...)
 		if got.code != 0 || e.total != 0 || !strings.Contains(got.stdout, "--paginate") {

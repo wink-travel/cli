@@ -21,11 +21,15 @@ func pagedTable() []operation.Operation {
 	}
 	list := op("list", "GET", ofAccount+"/item/list")
 	list.Paged, list.Columns = true, []string{"id", "name"}
-	list.Query = []operation.Query{{Name: "size", Label: "size", Kind: operation.Integer}}
+	list.Query = []operation.Query{{Name: "page", Label: "page", Kind: operation.Integer}, {Name: "size", Label: "size", Kind: operation.Integer}}
 	search := op("search", "POST", ofAccount+"/item/search")
 	search.Paged, search.Columns, search.Body = true, []string{"name", "id"}, operation.OptionalBody
 	plain := op("plain", "GET", ofAccount+"/item/plain")
-	return []operation.Operation{list, plain, search}
+	// A page that is asked for by other words than page cannot be followed, but it is still shown as a page.
+	numbered := op("numbered", "GET", ofAccount+"/item/numbered")
+	numbered.Paged, numbered.Columns = true, []string{"id", "name"}
+	numbered.Query = []operation.Query{{Name: "pageNumber", Label: "page-number", Kind: operation.Integer}}
+	return []operation.Operation{list, plain, search, numbered}
 }
 
 func runPaged(env map[string]string, args ...string) outcome {
@@ -77,6 +81,13 @@ func TestPaginateOption(t *testing.T) {
 	}
 	if help := runPaged(env, "pages", "list", "--help"); !strings.Contains(help.stdout, "--paginate") {
 		t.Errorf("%s", help.stdout)
+	}
+	// A GET that does not take page cannot be followed: no option, but the rows of its page are shown.
+	if got := runPaged(env, "pages", "numbered", "--paginate"); got.code != clierr.Usage {
+		t.Errorf("%+v", got)
+	}
+	if got := runPaged(env, "pages", "numbered", "-o", "table"); got.code != 0 || !strings.HasPrefix(got.stdout, "ID  NAME\n") {
+		t.Errorf("%+v", got)
 	}
 }
 

@@ -117,13 +117,16 @@ func TestPaginateAndIfMatchOverTheTable(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if has := command.Flags().Lookup("paginate") != nil; has != o.Paged {
-			t.Errorf("%s: --paginate is %v, the operation is paged: %v", o.ID, has, o.Paged)
+		if has := command.Flags().Lookup("paginate") != nil; has != followsPages(o) {
+			t.Errorf("%s: --paginate is %v, the operation can be followed: %v", o.ID, has, followsPages(o))
+		}
+		if o.Paged && o.Method == "GET" && followsPages(o) && !slices.ContainsFunc(o.Query, func(q operation.Query) bool { return q.Name == "page" }) {
+			t.Errorf("%s offers --paginate and does not take page", o.ID)
 		}
 		if has := command.Flags().Lookup("if-match") != nil; has != o.IfMatch {
 			t.Errorf("%s: --if-match is %v, the operation takes it: %v", o.ID, has, o.IfMatch)
 		}
-		if !o.Paged || o.Upload {
+		if !followsPages(o) || o.Upload {
 			continue
 		}
 		args := append(commandArgs(o, hotelID), "--paginate", "--dry-run")

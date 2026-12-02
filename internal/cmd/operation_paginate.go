@@ -1,6 +1,8 @@
 package cmd
 
 import (
+	"slices"
+
 	"github.com/spf13/cobra"
 
 	"github.com/wink-travel/cli/internal/operation"
@@ -8,10 +10,21 @@ import (
 
 const paginateOption = "paginate"
 
-// addPaginateOption makes --paginate of an operation whose answer is a page. Elsewhere it is no option:
-// the platform cannot give the pages of anything else.
+// followsPages reports an operation whose pages --paginate can follow: its answer is a page, and the page
+// is asked for as paginate does, in the body of a POST or as the query parameter "page" of a GET. A
+// page that is asked for in other words (pageNumber) is still shown as a page, but is not followed:
+// the platform would answer the first page again.
+func followsPages(o operation.Operation) bool {
+	if !o.Paged {
+		return false
+	}
+	return o.Method != "GET" || slices.ContainsFunc(o.Query, func(q operation.Query) bool { return q.Name == "page" })
+}
+
+// addPaginateOption makes --paginate of an operation whose pages can be followed. Elsewhere it is no
+// option: the platform cannot give the pages of anything else.
 func addPaginateOption(command *cobra.Command, o operation.Operation) {
-	if o.Paged {
+	if followsPages(o) {
 		command.Flags().Bool(paginateOption, false, "fetch every page of the list and merge them into one")
 	}
 }

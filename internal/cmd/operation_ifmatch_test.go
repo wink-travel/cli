@@ -48,12 +48,12 @@ func TestIfMatchOption(t *testing.T) {
 
 func TestIfMatchSent(t *testing.T) {
 	e, env := matchEnv(t)
-	for _, version := range []string{`"3"`, "W/\"fake\"", "  spaced  ", "7"} {
+	for _, version := range []string{`"3"`, "W/\"fake\"", "7"} {
 		before := len(e.seen)
 		if got := runMatch(env, "versions", "update", "i1", "--if-match", version); got.code != 0 || len(e.seen) != before+1 {
 			t.Fatalf("%q: %+v", version, got)
 		}
-		if got := e.seen[len(e.seen)-1].Header.Get("If-Match"); got != strings.TrimSpace(version) && got != version {
+		if got := e.seen[len(e.seen)-1].Header.Get("If-Match"); got != version {
 			t.Errorf("sent %q, given %q", got, version)
 		}
 	}
@@ -65,7 +65,7 @@ func TestIfMatchSent(t *testing.T) {
 
 func TestIfMatchRefused(t *testing.T) {
 	e, env := matchEnv(t)
-	for name, value := range map[string]string{"empty": "", "newline": "fake-ver\nsion", "control": "fake-ver\x01sion", "delete": "fake-ver\x7fsion"} {
+	for name, value := range map[string]string{"empty": "", "spaces": "   ", "leading": " fake-ver", "trailing": "fake-ver ", "tab": "\tfake-ver", "newline": "fake-ver\nsion", "control": "fake-ver\x01sion", "delete": "fake-ver\x7fsion"} {
 		got := runMatch(env, "versions", "update", "i1", "--if-match", value)
 		if got.code != clierr.Usage || !strings.Contains(got.stderr, "--if-match") || strings.Contains(got.stderr, "fake-ver") || len(e.seen) != 0 {
 			t.Errorf("%s: %+v, %d sent", name, got, len(e.seen))

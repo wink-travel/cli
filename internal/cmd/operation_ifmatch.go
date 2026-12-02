@@ -30,8 +30,11 @@ func ifMatchValue(cmd *cobra.Command) (string, bool, error) {
 	}
 	value, _ := flags.GetString(ifMatchOption)
 	switch {
-	case value == "":
+	case strings.TrimSpace(value) == "":
 		return "", false, clierr.Usagef("--%s is empty: give the version of the record, or leave it out", ifMatchOption)
+	case value != strings.TrimSpace(value):
+		// HTTP drops the space around a header's value, so it could not be sent as it was given.
+		return "", false, clierr.Usagef("--%s cannot start or end with a space", ifMatchOption)
 	case strings.ContainsFunc(value, unicode.IsControl):
 		return "", false, clierr.Usagef("--%s cannot hold a control character", ifMatchOption)
 	}

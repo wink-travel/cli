@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -115,6 +116,45 @@ func TestCommittedCounts(t *testing.T) {
 	if paged != 29 || ifMatch != 124 || columns != 76 || withFields != 227 || fields != 1262 || checked != 281 {
 		t.Errorf("%d pages (29), %d with If-Match (124), %d with columns (76), %d with field options (227), %d fields (1262), %d checked (281): "+
 			"read the diff of the table and update the numbers on purpose", paged, ifMatch, columns, withFields, fields, checked)
+	}
+}
+
+// Over the whole table: the body of the required fields alone passes the check, and an empty object fails
+// it where something is required. If a real operation fails this, the generator or the check is wrong.
+func TestCheckOverTheTable(t *testing.T) {
+	for _, o := range generated.Operations() {
+		if !o.Checked {
+			continue
+		}
+		required := map[string]string{}
+		for _, name := range o.Required {
+			required[name] = "{}"
+		}
+		for _, f := range o.Fields {
+			if _, needed := required[f.Name]; !needed {
+				continue
+			}
+			switch {
+			case len(f.Values) > 0:
+				required[f.Name] = strconv.Quote(f.Values[0])
+			case f.Kind == operation.Integer || f.Kind == operation.Number:
+				required[f.Name] = "1"
+			case f.Kind == operation.Boolean:
+				required[f.Name] = "true"
+			default:
+				required[f.Name] = `"x"`
+			}
+		}
+		pairs := make([]string, 0, len(required))
+		for name, value := range required {
+			pairs = append(pairs, strconv.Quote(name)+":"+value)
+		}
+		if err := checkBody(o, []byte("{"+strings.Join(pairs, ",")+"}")); err != nil {
+			t.Errorf("%s: the required fields alone are refused: %v", o.ID, err)
+		}
+		if err := checkBody(o, []byte("{}")); (err != nil) != (len(o.Required) > 0) {
+			t.Errorf("%s: {} gives %v with %d required", o.ID, err, len(o.Required))
+		}
 	}
 }
 

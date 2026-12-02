@@ -12,7 +12,7 @@ func writeText(w io.Writer, data any, line string) error {
 		_, err := fmt.Fprintln(w, Sanitize(line))
 		return err
 	}
-	_, rows, err := grid(data, nil)
+	_, rows, err := grid(data, nil, nil)
 	if err != nil {
 		return err
 	}

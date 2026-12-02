@@ -11,7 +11,7 @@ import (
 const columnPadding = 2
 
 func writeTable(out IO, o Options, data any) error {
-	header, rows, err := grid(data, o.Columns)
+	header, rows, err := grid(data, o.Columns, o.DefaultColumns)
 	if err != nil {
 		return err
 	}

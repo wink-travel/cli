@@ -40,7 +40,10 @@ type Options struct {
 	JQ       string
 	Template string
 	Columns  []string
-	NoColor  bool
+	// DefaultColumns are the columns of a table of a list that --columns does not name. They are
+	// not asked for, so they neither choose the table nor conflict with a filter.
+	DefaultColumns []string
+	NoColor        bool
 }
 
 // Result is what a command returns. Line, when set, is the text form of Data.

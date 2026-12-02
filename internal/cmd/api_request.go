@@ -54,9 +54,7 @@ func (s *session) prepareCall(cmd *cobra.Command, info version.Info, path string
 		return preparedCall{}, err
 	}
 	if needsAccount {
-		asking := *s
-		asking.streams.InTTY = s.streams.InTTY && !read.usedStdin
-		id, err := asking.placeholderID(cmd, client, settings, request.Header)
+		id, err := s.accountIDFor(cmd, client, settings, request.Header, read.usedStdin)
 		if err != nil {
 			return preparedCall{}, err
 		}
@@ -64,6 +62,14 @@ func (s *session) prepareCall(cmd *cobra.Command, info version.Info, path string
 	}
 	request.Query = apiargs.AddTo(request.Query, read.queryFields)
 	return preparedCall{request: request, client: client}, nil
+}
+
+// accountIDFor is placeholderID for a command that may have read standard input: nobody can be
+// asked anything on it, so a choice between accounts is then an error.
+func (s *session) accountIDFor(cmd *cobra.Command, client account.Doer, settings config.Settings, header http.Header, usedStdin bool) (string, error) {
+	asking := *s
+	asking.streams.InTTY = s.streams.InTTY && !usedStdin
+	return asking.placeholderID(cmd, client, settings, header)
 }
 
 // placeholderID is the account that placeholders stand for. With the caller's own credential it has

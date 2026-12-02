@@ -59,6 +59,11 @@ func widgetTable() []operation.Operation {
 	purge.Positional, purge.PositionalIsAccount, purge.Body = destroy.Positional, true, operation.RequiredBody
 	ship := op("widget", "ship", "POST", "/api/widget/ship")
 	ship.Upload = true
+	ship.Query = []operation.Query{{Name: "kind", Label: "kind", Kind: operation.Text, Required: true}}
+	echoBody := op("", "echo", "POST", "/api/echo")
+	echoBody.Body = operation.RequiredBody
+	maybe := op("", "maybe", "POST", "/api/maybe")
+	maybe.Body = operation.OptionalBody
 	options := op("", "options", "GET", "/api/options")
 	options.Query = []operation.Query{
 		{Name: "q", Label: "q", Kind: operation.Text},
@@ -76,7 +81,7 @@ func widgetTable() []operation.Operation {
 		{Name: "items", Label: "items", Kind: operation.List, Required: true},
 	}
 	return []operation.Operation{destroy, op("", "ping", "GET", "/api/ping"), sync, list, remove, show, part,
-		create, upload, search, replace, purge, ship, options, needs}
+		create, upload, search, replace, purge, ship, options, needs, echoBody, maybe}
 }
 
 // runTable runs wink with the made-up table in place of the platform's.

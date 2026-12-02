@@ -57,6 +57,7 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 		command.Flags().String(p.Label, "", p.Label+" of the path")
 	}
 	addQueryOptions(command, o.Query)
+	addDataOption(command, o.Body)
 	command.Example = example(o)
 	if unsupported(o) {
 		// The refusal is what there is to say, so nothing is asked for first.
@@ -71,6 +72,7 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 		_ = command.MarkFlagRequired(p.Label)
 	}
 	requireQueryOptions(command, o.Query)
+	requireDataOption(command, o.Body)
 	return command
 }
 
@@ -95,6 +97,9 @@ func example(o operation.Operation) string {
 		default:
 			words = append(words, "--"+q.Label, "<"+q.Label+">")
 		}
+	}
+	if o.Body != operation.NoBody {
+		words = append(words, "--data", "@body.json")
 	}
 	return strings.Join(words, " ")
 }

@@ -10,7 +10,7 @@ import (
 	"github.com/wink-travel/cli/internal/operation"
 )
 
-// moreThanAPath is where sending bodies, uploads and query parameters is tracked.
+// moreThanAPath is where the sending of uploads, and of what remains of #14, is tracked.
 const moreThanAPath = "https://github.com/wink-travel/cli/issues/14"
 
 // requiredQueries are the query parameters that must be given.
@@ -20,19 +20,12 @@ func requiredQueries(o operation.Operation) []operation.Query {
 
 // unsupported reports an operation that requires something wink cannot send yet.
 func unsupported(o operation.Operation) bool {
-	return o.Body == operation.RequiredBody || o.Upload
+	return o.Upload
 }
 
 // lacking words what wink cannot send of an unsupported operation.
-func lacking(o operation.Operation) string {
-	var what []string
-	switch {
-	case o.Upload:
-		what = append(what, "an upload")
-	case o.Body == operation.RequiredBody:
-		what = append(what, "a request body")
-	}
-	return strings.Join(what, " and ")
+func lacking(operation.Operation) string {
+	return "an upload"
 }
 
 // refusal says that nothing was sent and how to send it instead.
@@ -51,16 +44,12 @@ var selections = []struct{ flag, variable string }{
 // it may be run where the variables are not set.
 func apiCall(cmd *cobra.Command, o operation.Operation, getenv func(string) string) string {
 	words := []string{"wink", "api", quoted(apiPath(o))}
-	sends := o.Body == operation.RequiredBody || o.Upload
 	// Without -X, "wink api" uses POST when there is something to send.
-	if o.Method != "GET" || sends {
+	if o.Method != "GET" || o.Upload {
 		words = append(words, "-X", o.Method)
 	}
-	switch {
-	case o.Upload:
+	if o.Upload {
 		words = append(words, "-H", quoted("Content-Type: multipart/form-data; boundary=<boundary>"), "--input", "form.txt")
-	case o.Body == operation.RequiredBody:
-		words = append(words, "--input", "body.json")
 	}
 	for _, s := range selections {
 		value := ""

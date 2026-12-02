@@ -56,6 +56,7 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 	for _, p := range o.Flags {
 		command.Flags().String(p.Label, "", p.Label+" of the path")
 	}
+	addQueryOptions(command, o.Query)
 	command.Example = example(o)
 	if unsupported(o) {
 		// The refusal is what there is to say, so nothing is asked for first.
@@ -69,6 +70,7 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 		// The flag was declared above, so this cannot fail.
 		_ = command.MarkFlagRequired(p.Label)
 	}
+	requireQueryOptions(command, o.Query)
 	return command
 }
 
@@ -84,6 +86,15 @@ func example(o operation.Operation) string {
 	}
 	for _, p := range o.Flags {
 		words = append(words, "--"+p.Label, "<"+p.Label+">")
+	}
+	for _, q := range o.Query {
+		switch {
+		case !q.Required:
+		case q.Kind == operation.Boolean:
+			words = append(words, "--"+q.Label)
+		default:
+			words = append(words, "--"+q.Label, "<"+q.Label+">")
+		}
 	}
 	return strings.Join(words, " ")
 }

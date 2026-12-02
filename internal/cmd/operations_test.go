@@ -57,8 +57,26 @@ func widgetTable() []operation.Operation {
 	replace.Query = []operation.Query{{Name: "mode", Label: "mode", Kind: operation.Text, Required: true}}
 	purge := op("account", "purge", "GET", ofAccount)
 	purge.Positional, purge.PositionalIsAccount, purge.Body = destroy.Positional, true, operation.RequiredBody
+	ship := op("widget", "ship", "POST", "/api/widget/ship")
+	ship.Upload = true
+	options := op("", "options", "GET", "/api/options")
+	options.Query = []operation.Query{
+		{Name: "q", Label: "q", Kind: operation.Text},
+		{Name: "size", Label: "size", Kind: operation.Integer},
+		{Name: "active", Label: "active", Kind: operation.Boolean},
+		{Name: "tags", Label: "tags", Kind: operation.List},
+		{Name: "from", Label: "from", Kind: operation.Date},
+		{Name: "until", Label: "until", Kind: operation.DateTime},
+		{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"OPEN", "CLOSED"}},
+	}
+	needs := op("", "needs", "GET", "/api/needs")
+	needs.Query = []operation.Query{
+		{Name: "q", Label: "q", Kind: operation.Text, Required: true},
+		{Name: "must", Label: "must", Kind: operation.Boolean, Required: true},
+		{Name: "items", Label: "items", Kind: operation.List, Required: true},
+	}
 	return []operation.Operation{destroy, op("", "ping", "GET", "/api/ping"), sync, list, remove, show, part,
-		create, upload, search, replace, purge}
+		create, upload, search, replace, purge, ship, options, needs}
 }
 
 // runTable runs wink with the made-up table in place of the platform's.

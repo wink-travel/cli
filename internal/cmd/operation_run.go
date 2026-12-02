@@ -32,6 +32,10 @@ func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operatio
 	if err != nil {
 		return err
 	}
+	query, err := queryValues(cmd, o.Query)
+	if err != nil {
+		return err
+	}
 	header, err := callHeaders(nil)
 	if err != nil {
 		return err
@@ -49,7 +53,7 @@ func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operatio
 	if err != nil {
 		return err
 	}
-	request := api.Request{Method: o.Method, Path: path, Header: header, Host: operationHosts[o.Host]}
+	request := api.Request{Method: o.Method, Path: path, Query: query, Header: header, Host: operationHosts[o.Host]}
 	return s.sendAndShow(cmd, preparedCall{request: request, client: client}, false)
 }
 

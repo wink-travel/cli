@@ -20,7 +20,7 @@ func requiredQueries(o operation.Operation) []operation.Query {
 
 // unsupported reports an operation that requires something wink cannot send yet.
 func unsupported(o operation.Operation) bool {
-	return o.Body == operation.RequiredBody || o.Upload || len(requiredQueries(o)) > 0
+	return o.Body == operation.RequiredBody || o.Upload
 }
 
 // lacking words what wink cannot send of an unsupported operation.
@@ -31,9 +31,6 @@ func lacking(o operation.Operation) string {
 		what = append(what, "an upload")
 	case o.Body == operation.RequiredBody:
 		what = append(what, "a request body")
-	}
-	if len(requiredQueries(o)) > 0 {
-		what = append(what, "query parameters")
 	}
 	return strings.Join(what, " and ")
 }

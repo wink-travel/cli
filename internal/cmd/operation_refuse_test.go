@@ -19,8 +19,7 @@ func TestRefusals(t *testing.T) {
 		"widgets widget create": "a request body yet (" + issue14 + "). Use, in a Unix-style shell: wink api '" + of + "/widget' -X POST --input body.json",
 		"widgets widget upload": "an upload yet (" + issue14 + "). Use, in a Unix-style shell: wink api '" + of + "/widget/<widget>/image' -X PUT " +
 			"-H 'Content-Type: multipart/form-data; boundary=<boundary>' --input form.txt",
-		"widgets widget search": "query parameters yet (" + issue14 + "). Use, in a Unix-style shell: wink api '/api/widget/search?q=<q>'",
-		"widgets widget-part replace p1 --widget w1": "a request body and query parameters yet (" + issue14 + "). Use, in a Unix-style shell: wink api '" +
+		"widgets widget-part replace p1 --widget w1": "a request body yet (" + issue14 + "). Use, in a Unix-style shell: wink api '" +
 			of + "/widget/<widget>/part/<part>?mode=<mode>' -X POST --input body.json",
 		// Without -X, "wink api" would send a body with POST.
 		"widgets account purge": "Use, in a Unix-style shell: wink api '/api/managing-entity/<account-id>' -X GET --input body.json",
@@ -34,7 +33,7 @@ func TestRefusals(t *testing.T) {
 	refusedUnsent(t, e, env, "wink cannot send", "widgets", "widget-part", "replace")
 	// What a shell would read is quoted.
 	refusedUnsent(t, e, env, `--account 'it'\''s $(x)'`, "widgets", "widget", "create", "--account", "it's $(x)")
-	refusedUnsent(t, e, env, "takes no account", "widgets", "widget", "search", "--account", hotelID)
+	refusedUnsent(t, e, env, "takes no account", "widgets", "widget", "ship", "--account", hotelID)
 }
 
 // What the variables chose is part of the call as well: it may be run where they are not set.
@@ -47,7 +46,7 @@ func TestRefusalCarriesTheVariables(t *testing.T) {
 		// A flag wins over the variable.
 		"widgets widget create --account other --env prod": "--account 'other' --env 'prod' --profile 'fake-profile'",
 		// This call has no {account}, and "wink api" would refuse --account.
-		"widgets widget search": "q=<q>' --env 'staging' --profile 'fake-profile'",
+		"widgets widget ship": "form.txt --env 'staging' --profile 'fake-profile'",
 	} {
 		got := runTable(env, strings.Fields(args)...)
 		if got.code != 2 || !strings.Contains(got.stderr, want) {
@@ -100,6 +99,11 @@ func TestNothingRequiredIsLeftOut(t *testing.T) {
 		}
 		if o.Account != "" {
 			args = append(args, "--account", hotelID)
+		}
+		for _, q := range o.Query {
+			if q.Required {
+				args = append(args, optionArgs(q)...)
+			}
 		}
 		e.seen = nil
 		got := invokeWith(false, env, args...)

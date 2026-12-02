@@ -1,6 +1,6 @@
 # Query options and `--data` (#14, part 1): design
 
-Status: awaiting approval, 2026-12-02. Issue: https://github.com/wink-travel/cli/issues/14. Follows the command generator (#13, design 2026-11-30-command-generator-design.md).
+Status: approved, 2026-12-02. Issue: https://github.com/wink-travel/cli/issues/14. Follows the command generator (#13, design 2026-11-30-command-generator-design.md).
 
 ## Intent
 Of the 562 generated commands, 311 refuse to run: 287 need a request body, 14 need query parameters, 10 are uploads. A person or an agent should be able to give query parameters as options and a body with `--data`, so that 301 of the 311 work.

@@ -1,6 +1,6 @@
 # Safe mutations (#17): design
 
-Status: awaiting approval, 2026-12-02. Issue: https://github.com/wink-travel/cli/issues/17. Builds on the command generator (#13) and query options and `--data` (#14, part 1).
+Status: approved, 2026-12-02. Issue: https://github.com/wink-travel/cli/issues/17. Builds on the command generator (#13) and query options and `--data` (#14, part 1).
 
 ## Intent
 Since #14 about 260 more commands change data, and they run as soon as they are typed. A person or an agent should be able to see exactly what a command would send, and a command that is hard to undo should not run by accident, least of all when nobody is watching.

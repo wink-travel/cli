@@ -39,14 +39,14 @@ func includeHead(w io.Writer, response *api.Response) error {
 
 // showAnswer writes the body of a successful answer. The request has been carried out by now, so a
 // failure to show it says so.
-func (s *session) showAnswer(cmd *cobra.Command, response *api.Response) error {
+func (s *session) showAnswer(cmd *cobra.Command, response *api.Response, shape answerShape) error {
 	if len(response.Body) == 0 {
 		return nil
 	}
 	var shown []byte
 	var err error
 	if isJSON(response) {
-		shown, err = s.rendered(cmd, response.Body)
+		shown, err = s.rendered(cmd, response.Body, shape)
 	} else {
 		shown, err = s.asItCame(cmd, response.Body)
 	}
@@ -73,7 +73,7 @@ func isJSON(response *api.Response) bool {
 
 // rendered is a JSON answer as the flags and settings ask. Without them it stays JSON, also on a
 // terminal: tables and text suit nested answers poorly.
-func (s *session) rendered(cmd *cobra.Command, body []byte) ([]byte, error) {
+func (s *session) rendered(cmd *cobra.Command, body []byte, shape answerShape) ([]byte, error) {
 	options := s.options(cmd)
 	if options.Format == "" && options.JQ == "" && options.Template == "" && len(options.Columns) == 0 {
 		options.Format = output.JSON
@@ -81,8 +81,14 @@ func (s *session) rendered(cmd *cobra.Command, body []byte) ([]byte, error) {
 	var shown bytes.Buffer
 	streams := s.streams
 	streams.Out = &shown
-	err := output.Render(streams, options, output.Result{Data: json.RawMessage(body)})
-	return shown.Bytes(), err
+	body, options, note := tableAnswer(options, body, shape)
+	if err := output.Render(streams, options, output.Result{Data: json.RawMessage(body)}); err != nil {
+		return shown.Bytes(), err
+	}
+	if note != "" {
+		say(cmd, "%s", note)
+	}
+	return shown.Bytes(), nil
 }
 
 // asItCame is an answer that is not JSON. A terminal gets text made safe, and no binary.

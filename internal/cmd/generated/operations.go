@@ -29,11 +29,13 @@ var all = [][]operation.Operation{
 	reference1,
 	settings1,
 	settings2,
+	settings3,
 	social1,
 	studio1,
 	studio2,
 	travelAgent1,
 	user1,
+	user2,
 	webhooks1,
 }
 

@@ -15,6 +15,7 @@ var reference1 = []operation.Operation{
 		Short:    "Returns all supported countries as lightweight records, sorted by country name",
 		Long:     "Returns all supported countries as lightweight records, sorted by country name. Open reference data requiring no authentication.",
 		Host:     operation.API,
+		Columns:  []string{"name", "area", "capital", "continent", "currencyCode", "currencyName", "fips", "geoNameId"},
 	},
 	{
 		Group:      "reference",
@@ -68,6 +69,7 @@ var reference1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "term", Label: "term", Kind: operation.Text, Required: true},
 		},
+		Columns: []string{"name", "admin1Code", "admin2Code", "admin3Code", "admin4Code", "asciiName", "countryCode", "digitalElevationModel"},
 	},
 	{
 		Group:      "reference",
@@ -206,6 +208,7 @@ var reference1 = []operation.Operation{
 		Short:    "Retrieves every perk available in the platform's reference data, sorted by display order (ascending)",
 		Long:     "Retrieves every perk available in the platform's reference data, sorted by display order (ascending). Each perk includes a unique identifier, guarantee status, platform tier, and localized descriptions in multiple languages. This endpoint is public and does not require authentication.",
 		Host:     operation.API,
+		Columns:  []string{"id", "createdDate", "guaranteed", "lastUpdate", "level", "sort", "version"},
 	},
 	{
 		Group:      "reference",
@@ -263,5 +266,6 @@ var reference1 = []operation.Operation{
 		Long:       "Returns timezones whose full English display name starts with the supplied city path variable (case-insensitive); yields an empty list when the city is blank.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "city", Label: "city"},
+		Columns:    []string{"id", "name"},
 	},
 }

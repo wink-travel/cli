@@ -30,6 +30,8 @@ var channelManager1 = []operation.Operation{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
 		},
+		Paged:   true,
+		Columns: []string{"identifier", "name", "city", "countryCode", "currencyCode", "timeZone"},
 	},
 	{
 		Group:      "channel-manager",
@@ -107,6 +109,7 @@ var channelManager1 = []operation.Operation{
 		Flags: []operation.Param{
 			{Name: "propertyIdentifier", Label: "property"},
 		},
-		Body: operation.RequiredBody,
+		Body:    operation.RequiredBody,
+		Columns: []string{"identifier", "amount", "closedOnArrival", "closedOnDeparture", "currencyCode", "date", "guestRoomIdentifier", "master"},
 	},
 }

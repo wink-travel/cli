@@ -8,6 +8,21 @@ var extranet2 = []operation.Operation{
 	{
 		Group:      "extranet",
 		Resource:   "add-on",
+		Verb:       "patch-restrictions",
+		ID:         "patch-add-on-restrictions",
+		Method:     "PATCH",
+		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/add-on/{addOnIdentifier}/restrictions",
+		Short:      "Incrementally updates only the restrictions section (date-range availability restrictions and min/max group size; empty or omitted date ranges means available on every date, 0 min/max pax means no restriction) of an add-on",
+		Long:       "Incrementally updates only the restrictions section (date-range availability restrictions and min/max group size; empty or omitted date ranges means available on every date, 0 min/max pax means no restriction) of an add-on. Draft-friendly. Send the add-on's current version as If-Match for optimistic concurrency. Requires INVENTORY:WRITE.",
+		Host:       operation.API,
+		Account:    "managingEntityIdentifier",
+		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
+		Body:       operation.RequiredBody,
+		IfMatch:    true,
+	},
+	{
+		Group:      "extranet",
+		Resource:   "add-on",
 		Verb:       "patch-schedule",
 		ID:         "patch-add-on-schedule",
 		Method:     "PATCH",
@@ -18,6 +33,7 @@ var extranet2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:       "extranet",
@@ -76,6 +92,7 @@ var extranet2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -120,6 +137,7 @@ var extranet2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Paged:    true,
 	},
 	{
 		Group:    "extranet",
@@ -184,6 +202,7 @@ var extranet2 = []operation.Operation{
 		Long:     "Returns all announcements configured for the given property. Requires CONTENT:READ on the managing entity. Returns an empty array if no announcements are configured.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "createdDate", "endDate", "hotelIdentifier", "lastUpdate", "showAlways", "showTitle", "startDate"},
 	},
 	{
 		Group:       "extranet",
@@ -262,6 +281,7 @@ var extranet2 = []operation.Operation{
 		Long:     "Returns all attractions configured for the given managing entity. Requires INVENTORY:READ on the property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "name", "active", "applicableEnd", "applicableStart", "attractionCategoryCode", "bookable", "closes"},
 	},
 	{
 		Group:      "extranet",
@@ -276,6 +296,7 @@ var extranet2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -290,6 +311,7 @@ var extranet2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -304,6 +326,7 @@ var extranet2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -318,6 +341,7 @@ var extranet2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -332,6 +356,7 @@ var extranet2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -346,6 +371,7 @@ var extranet2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "extranet",
@@ -360,33 +386,6 @@ var extranet2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
 		Body:       operation.RequiredBody,
-	},
-	{
-		Group:      "extranet",
-		Resource:   "attraction",
-		Verb:       "patch-schedule",
-		ID:         "patch-attraction-schedule",
-		Method:     "PATCH",
-		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/attraction/{attractionIdentifier}/schedule",
-		Short:      "Incrementally updates only the schedule section (applicable date range, opening hours, reservation-required flag, days-of-week pattern) of an attraction",
-		Long:       "Incrementally updates only the schedule section (applicable date range, opening hours, reservation-required flag, days-of-week pattern) of an attraction. Draft-friendly. Send the attraction's current version as If-Match for optimistic concurrency. Requires INVENTORY:WRITE.",
-		Host:       operation.API,
-		Account:    "managingEntityIdentifier",
-		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       operation.RequiredBody,
-	},
-	{
-		Group:      "extranet",
-		Resource:   "attraction",
-		Verb:       "patch-social",
-		ID:         "patch-attraction-social",
-		Method:     "PATCH",
-		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/attraction/{attractionIdentifier}/social",
-		Short:      "Incrementally updates only the social section (social network account links) of an attraction",
-		Long:       "Incrementally updates only the social section (social network account links) of an attraction. Draft-friendly. Send the attraction's current version as If-Match for optimistic concurrency. Requires INVENTORY:WRITE.",
-		Host:       operation.API,
-		Account:    "managingEntityIdentifier",
-		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
-		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 }

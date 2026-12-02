@@ -2,6 +2,7 @@ package generate
 
 import (
 	"cmp"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -18,7 +19,9 @@ var (
 	reservedCommands = []string{"account", "api", "auth", "completion", "config", "exit-codes", "help", "version"}
 	reservedFlags    = []string{"account", "columns", "debug", "env", "help", "jq", "no-color", "output", "profile",
 		"template", "timeout", "version", "yes"}
-	nameShape = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+	// ownOptions are the options that a command declares itself, so that nothing else can be called that.
+	ownOptions = []string{"data", "dry-run", "if-match", "paginate"}
+	nameShape  = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 )
 
 // ReservedCommands are the names a group cannot have.
@@ -47,7 +50,7 @@ func BuildWith(specs map[string][]byte, overrides []Override, marks Marks) ([]op
 		if slices.Contains(reservedCommands, group) {
 			return nil, fmt.Errorf("the group %q is a command of wink already", group)
 		}
-		host, raws, err := readDocument(specs[group])
+		host, schemas, raws, err := readDocument(specs[group])
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", group, err)
 		}
@@ -56,7 +59,7 @@ func BuildWith(specs map[string][]byte, overrides []Override, marks Marks) ([]op
 			if group == accountGroup {
 				read[raw.method+" "+raw.path] = true
 			}
-			o, err := describe(group, host, raw, names[key])
+			o, err := describe(group, host, schemas, raw, names[key])
 			delete(names, key)
 			if err != nil {
 				failures = append(failures, fmt.Errorf("%s (%s %s): %w", key, raw.method, raw.path, err))
@@ -95,7 +98,7 @@ func overridesByOperation(overrides []Override) (map[string]*Override, error) {
 	return names, nil
 }
 
-func describe(group string, host operation.Host, raw rawOperation, override *Override) (operation.Operation, error) {
+func describe(group string, host operation.Host, schemas map[string]json.RawMessage, raw rawOperation, override *Override) (operation.Operation, error) {
 	o := operation.Operation{Group: group, ID: raw.ID, Method: raw.method, Path: raw.path, Host: host,
 		Deprecated: raw.Deprecated}
 	o.Short, o.Long = help(raw.Description, raw.Deprecated)
@@ -105,7 +108,12 @@ func describe(group string, host operation.Host, raw rawOperation, override *Ove
 	if err := arguments(&o); err != nil {
 		return o, err
 	}
-	return o, needs(&o, raw)
+	if err := needs(&o, raw); err != nil {
+		return o, err
+	}
+	var err error
+	o.Paged, o.Columns, err = answerOf(schemas, raw)
+	return o, err
 }
 
 // name sets the resource and verb, from the override where it has them.

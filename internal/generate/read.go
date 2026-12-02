@@ -60,23 +60,27 @@ type rawOperation struct {
 	Parameters   []parameter       `json:"parameters"`
 	Body         *requestBody      `json:"requestBody"`
 	Servers      []json.RawMessage `json:"servers"`
+	Responses    map[string]struct {
+		Content map[string]struct{ Schema json.RawMessage }
+	} `json:"responses"`
 }
 
-// readDocument reads the server and the operations of a spec, in the order of their paths.
-func readDocument(body []byte) (operation.Host, []rawOperation, error) {
+// readDocument reads the server, the schemas and the operations of a spec, in the order of their paths.
+func readDocument(body []byte) (operation.Host, map[string]json.RawMessage, []rawOperation, error) {
 	var doc struct {
-		Servers []struct{ URL string }
-		Paths   map[string]json.RawMessage
+		Servers    []struct{ URL string }
+		Paths      map[string]json.RawMessage
+		Components struct{ Schemas map[string]json.RawMessage }
 	}
 	if err := json.Unmarshal(body, &doc); err != nil {
-		return "", nil, err
+		return "", nil, nil, err
 	}
 	if len(doc.Servers) != 1 {
-		return "", nil, errors.New("it does not name one server")
+		return "", nil, nil, errors.New("it does not name one server")
 	}
 	host, known := servers[doc.Servers[0].URL]
 	if !known {
-		return "", nil, fmt.Errorf("the server %q is not one wink knows", doc.Servers[0].URL)
+		return "", nil, nil, fmt.Errorf("the server %q is not one wink knows", doc.Servers[0].URL)
 	}
 	var found []rawOperation
 	for _, path := range slices.Sorted(maps.Keys(doc.Paths)) {
@@ -85,11 +89,11 @@ func readDocument(body []byte) (operation.Host, []rawOperation, error) {
 		}
 		operations, err := readPath(path, doc.Paths[path])
 		if err != nil {
-			return "", nil, fmt.Errorf("%s: %w", path, err)
+			return "", nil, nil, fmt.Errorf("%s: %w", path, err)
 		}
 		found = append(found, operations...)
 	}
-	return host, found, nil
+	return host, doc.Components.Schemas, found, nil
 }
 
 func readPath(path string, raw json.RawMessage) ([]rawOperation, error) {

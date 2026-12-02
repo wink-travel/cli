@@ -124,6 +124,7 @@ var linkManager1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "status", Label: "status", Kind: operation.Text, Values: []string{"PUBLISHED", "ARCHIVED"}},
 		},
+		Columns: []string{"id", "title", "status", "cardSize", "contentUrl", "createdDate", "disabled", "display"},
 	},
 	{
 		Group:    "link-manager",
@@ -137,6 +138,7 @@ var linkManager1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Columns:  []string{"id", "title", "status", "cardSize", "contentUrl", "createdDate", "disabled", "display"},
 	},
 	{
 		Group:      "link-manager",
@@ -215,6 +217,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Lists every shortened URL owned by the managing entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "title", "createdDate", "entityId", "lastUpdate", "ownerIdentifier", "type", "uniqueId"},
 	},
 	{
 		Group:      "link-manager",
@@ -281,6 +284,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Returns all syndication categories owned by the managing entity, used to tag and filter WinkLinks content.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "name", "createdDate", "lastUpdate", "ownerIdentifier", "userIdentifier", "version"},
 	},
 	{
 		Group:      "link-manager",

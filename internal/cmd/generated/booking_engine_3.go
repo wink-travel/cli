@@ -6,6 +6,18 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var bookingEngine3 = []operation.Operation{
 	{
+		Group:       "booking-engine",
+		Resource:    "shopping-cart",
+		Verb:        "delete-all",
+		ID:          "delete-carts",
+		Method:      "DELETE",
+		Path:        "/api/shopping-cart",
+		Short:       "Permanently remove every shopping cart belonging to the authenticated user",
+		Long:        "Permanently remove every shopping cart belonging to the authenticated user.",
+		Host:        operation.API,
+		Destructive: true,
+	},
+	{
 		Group:      "booking-engine",
 		Resource:   "shopping-cart",
 		Verb:       "delete-item",
@@ -61,6 +73,7 @@ var bookingEngine3 = []operation.Operation{
 		Short:    "Retrieve all active shopping carts belonging to the authenticated user, with prices recalculated for their detected geographic location and currency",
 		Long:     "Retrieve all active shopping carts belonging to the authenticated user, with prices recalculated for their detected geographic location and currency.",
 		Host:     operation.API,
+		Columns:  []string{"id"},
 	},
 	{
 		Group:      "booking-engine",

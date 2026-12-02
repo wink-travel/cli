@@ -6,6 +6,29 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var settings2 = []operation.Operation{
 	{
+		Group:    "settings",
+		Resource: "manager",
+		Verb:     "show-invite-count",
+		ID:       "show-manager-invite-count",
+		Method:   "GET",
+		Path:     "/api/manager/invite/count",
+		Short:    "Count the pending manager invitations addressed to the authenticated user across all accounts",
+		Long:     "Count the pending manager invitations addressed to the authenticated user across all accounts.",
+		Host:     operation.API,
+	},
+	{
+		Group:    "settings",
+		Resource: "manager",
+		Verb:     "show-invite-list",
+		ID:       "show-manager-invite-list",
+		Method:   "GET",
+		Path:     "/api/manager/invite/list",
+		Short:    "List the pending manager invitations addressed to the authenticated user across all accounts",
+		Long:     "List the pending manager invitations addressed to the authenticated user across all accounts.",
+		Host:     operation.API,
+		Columns:  []string{"id", "name", "imageIdentifier"},
+	},
+	{
 		Group:       "settings",
 		Resource:    "manager",
 		Verb:        "update-grants",
@@ -19,6 +42,7 @@ var settings2 = []operation.Operation{
 		Positional:  operation.Param{Name: "managerUserIdentifier", Label: "manager-user"},
 		Body:        operation.RequiredBody,
 		Destructive: true,
+		IfMatch:     true,
 	},
 	{
 		Group:    "settings",
@@ -32,6 +56,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:    "settings",
@@ -96,6 +121,7 @@ var settings2 = []operation.Operation{
 		Short:    "List every managing entity the authenticated user is associated with, across all roles (owner, manager, etc.), unfiltered",
 		Long:     "List every managing entity the authenticated user is associated with, across all roles (owner, manager, etc.), unfiltered.",
 		Host:     operation.API,
+		Columns:  []string{"id", "name", "status", "accountEmail", "accountPhoneNumber", "createdDate", "currencyCode", "description"},
 	},
 	{
 		Group:    "settings",
@@ -110,6 +136,7 @@ var settings2 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "type", Label: "type", Kind: operation.Text, Values: []string{"TRIP_PAY", "FACILITATOR", "DIRECT", "APPLICATION", "HOTEL", "TRAVELIKO", "CORPORATE", "TRAVEL_AGENT", "INFLUENCER", "BLOGGER", "DESTINATION", "CHANNEL_MANAGER", "PROPERTY_MANAGEMENT_SYSTEM", "CENTRAL_RESERVATION_SYSTEM", "GOOGLE_HOTEL_API", "MANAGEMENT_COMPANY", "CHAIN", "BRAND", "EVENT_ORGANIZER", "OTHER"}},
 		},
+		Columns: []string{"id", "name", "status", "accountEmail", "accountPhoneNumber", "createdDate", "currencyCode", "description"},
 	},
 	{
 		Group:    "settings",
@@ -173,6 +200,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:    "settings",
@@ -186,6 +214,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:    "settings",
@@ -199,6 +228,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:       "settings",
@@ -213,6 +243,7 @@ var settings2 = []operation.Operation{
 		Account:     "managingEntityIdentifier",
 		Body:        operation.RequiredBody,
 		Destructive: true,
+		IfMatch:     true,
 	},
 	{
 		Group:    "settings",
@@ -226,6 +257,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:       "settings",
@@ -253,6 +285,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:    "settings",
@@ -266,6 +299,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:    "settings",
@@ -290,6 +324,7 @@ var settings2 = []operation.Operation{
 		Long:     "List the notifications addressed to a given managing entity, newest first.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "name", "body", "createdDate", "ctaUrl", "lastUpdate", "managingEntityIdentifier", "markedAsRemoved"},
 	},
 	{
 		Group:       "settings",
@@ -356,21 +391,6 @@ var settings2 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "revolutPayoutAccountIdentifier", Label: "revolut-payout-account"},
-		Destructive: true,
-	},
-	{
-		Group:       "settings",
-		Resource:    "revolut",
-		Verb:        "upsert-payout-account",
-		ID:          "upsert-revolut-payout-account",
-		Method:      "PUT",
-		Path:        "/api/managing-entity/{managingEntityIdentifier}/revolut-payout-account/{revolutPayoutAccountIdentifier}",
-		Short:       "Update an existing Revolut revtag payout destination",
-		Long:        "Update an existing Revolut revtag payout destination. Re-creates the Revolut counterparty eagerly to validate the new revtag/name. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
-		Host:        operation.API,
-		Account:     "managingEntityIdentifier",
-		Positional:  operation.Param{Name: "revolutPayoutAccountIdentifier", Label: "revolut-payout-account"},
-		Body:        operation.RequiredBody,
 		Destructive: true,
 	},
 }

@@ -47,7 +47,7 @@ func fixtureOperations() []operation.Operation {
 		entry("", "search", "search-widgets", "GET", "/api/widget/search", "Finds widgets, e.g. blue ones",
 			"Finds widgets, e.g. blue ones. At most 50.",
 			func(o *operation.Operation) {
-				o.Account = ""
+				o.Account, o.IfMatch = "", true
 				o.Query = []operation.Query{
 					{Name: "q", Label: "q", Kind: operation.Text, Required: true},
 					{Name: "size", Label: "size", Kind: operation.Integer},

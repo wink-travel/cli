@@ -27,6 +27,8 @@ type preparedCall struct {
 	client  *api.Client
 	// meta is what a dry run shows besides the request.
 	meta callMeta
+	// shape is what the answer is shown with.
+	shape answerShape
 }
 
 // arguments are what the command line says, read and checked without sending anything.

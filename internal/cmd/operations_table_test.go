@@ -80,3 +80,62 @@ func TestReservedNames(t *testing.T) {
 		}
 	}
 }
+
+// What the specs say of pages, If-Match and columns is counted, so that a spec update that changes it
+// shows in the diff of the table and here: update the numbers on purpose, after reading that diff.
+func TestCommittedCounts(t *testing.T) {
+	paged, ifMatch, columns := 0, 0, 0
+	for _, o := range generated.Operations() {
+		if o.Paged {
+			paged++
+		}
+		if o.IfMatch {
+			ifMatch++
+		}
+		if len(o.Columns) > 0 {
+			columns++
+		}
+		if sorted := slices.Sorted(slices.Values(o.Columns)); len(o.Columns) > 8 || len(slices.Compact(sorted)) != len(o.Columns) {
+			t.Errorf("%s: %v", o.ID, o.Columns)
+		}
+	}
+	t.Logf("%d pages, %d with If-Match, %d with default columns", paged, ifMatch, columns)
+	if paged != 29 || ifMatch != 124 || columns != 76 {
+		t.Errorf("%d pages (29), %d with If-Match (124), %d with columns (76): read the diff of the table and update the numbers on purpose", paged, ifMatch, columns)
+	}
+}
+
+// --paginate is where the answer is a page, --if-match where the operation takes the header, and
+// nowhere else. A dry run of every page shows the first request and sends nothing.
+func TestPaginateAndIfMatchOverTheTable(t *testing.T) {
+	streams, _, _ := testIO(false)
+	root := NewRootCommand(testInfo, streams)
+	e := newEcho(t)
+	out := e.loggedOut(t, "")
+	for _, o := range generated.Operations() {
+		command, _, err := root.Find(words(o))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if has := command.Flags().Lookup("paginate") != nil; has != followsPages(o) {
+			t.Errorf("%s: --paginate is %v, the operation can be followed: %v", o.ID, has, followsPages(o))
+		}
+		if o.Paged && o.Method == "GET" && followsPages(o) && !slices.ContainsFunc(o.Query, func(q operation.Query) bool { return q.Name == "page" }) {
+			t.Errorf("%s offers --paginate and does not take page", o.ID)
+		}
+		if has := command.Flags().Lookup("if-match") != nil; has != o.IfMatch {
+			t.Errorf("%s: --if-match is %v, the operation takes it: %v", o.ID, has, o.IfMatch)
+		}
+		if !followsPages(o) || o.Upload {
+			continue
+		}
+		args := append(commandArgs(o, hotelID), "--paginate", "--dry-run")
+		if o.Method == "POST" {
+			args = append(args, "--data", `{"page":0,"size":2}`)
+		}
+		got := invokeWith(false, out, args...)
+		if got.code != 0 || e.total != 0 || !strings.Contains(got.stdout, "--paginate") {
+			t.Errorf("%s: %+v, %d requests", o.ID, got, e.total)
+		}
+	}
+}

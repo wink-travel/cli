@@ -55,12 +55,8 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 		return err
 	}
 	if f.paginate {
-		err := s.everyPage(cmd, call)
-		if would, dry := wouldSend(err); dry {
-			call.meta.note = "--paginate follows the pages of the answer: only the first request is shown"
-			return s.showDryRun(cmd, would, call.meta)
-		}
-		return unfinishedWrite(call, err)
+		_, err := s.sendEveryPage(cmd, call)
+		return err
 	}
 	_, err = s.sendAndShow(cmd, call, f.include)
 	return err
@@ -85,7 +81,7 @@ func (s *session) sendAndShow(cmd *cobra.Command, call preparedCall, include boo
 		return 0, notShown(response.Status, unwritten)
 	}
 	// The status goes with a failure to show the answer: the request was answered all the same.
-	return response.Status, s.showAnswer(cmd, response)
+	return response.Status, s.showAnswer(cmd, response, call.shape)
 }
 
 // unfinishedWrite says of a request that changes data, and that got no answer, that it may have been
@@ -108,12 +104,19 @@ func unfinishedWrite(call preparedCall, err error) error {
 	return &warned
 }
 
-// everyPage shows the pages of a list as one answer, once the last has arrived.
-func (s *session) everyPage(cmd *cobra.Command, call preparedCall) error {
+// sendEveryPage shows the pages of a list as one answer, once the last has arrived, and returns the
+// status of the first. In a dry run it shows the first request, and says so.
+func (s *session) sendEveryPage(cmd *cobra.Command, call preparedCall) (int, error) {
 	merged, status, err := paginate.All(cmd.Context(), call.client.Do, call.request)
+	if would, dry := wouldSend(err); dry {
+		call.meta.note = "--paginate follows the pages of the answer: only the first request is shown"
+		return 0, s.showDryRun(cmd, would, call.meta)
+	}
 	if err != nil {
-		return err
+		return 0, unfinishedWrite(call, err)
 	}
 	header := http.Header{"Content-Type": {"application/json"}}
-	return s.showAnswer(cmd, &api.Response{Status: status, Header: header, Body: merged})
+	call.shape.merged = true
+	// The status goes with a failure to show the answer, as it does for one request.
+	return status, s.showAnswer(cmd, &api.Response{Status: status, Header: header, Body: merged}, call.shape)
 }

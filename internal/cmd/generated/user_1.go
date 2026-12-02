@@ -41,6 +41,8 @@ var user1 = []operation.Operation{
 		Long:     "Returns a paginated, filterable grid of the caller's saved booking line charts.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Paged:    true,
+		Columns:  []string{"identifier", "currencyCode"},
 	},
 	{
 		Group:    "user",
@@ -52,6 +54,7 @@ var user1 = []operation.Operation{
 		Short:    "Returns all booking line charts the authenticated caller has created",
 		Long:     "Returns all booking line charts the authenticated caller has created.",
 		Host:     operation.API,
+		Columns:  []string{"identifier", "currencyCode"},
 	},
 	{
 		Group:      "user",
@@ -75,6 +78,7 @@ var user1 = []operation.Operation{
 		Short:    "Returns a list of all analytics charts saved by the authenticated user, sorted by sort priority",
 		Long:     "Returns a list of all analytics charts saved by the authenticated user, sorted by sort priority.",
 		Host:     operation.API,
+		Columns:  []string{"id", "name", "createdDate", "lastUpdate", "ownerIdentifier", "sort", "version"},
 	},
 	{
 		Group:    "user",
@@ -87,6 +91,7 @@ var user1 = []operation.Operation{
 		Long:     "Return a paged sales leaderboard scoped to a geographic level such as continent, country or city.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Paged:    true,
 	},
 	{
 		Group:    "user",
@@ -143,6 +148,7 @@ var user1 = []operation.Operation{
 			{Name: "hotelIdentifier", Label: "hotel-identifier", Kind: operation.Text},
 		},
 		Destructive: true,
+		Columns:     []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
 		Group:    "user",
@@ -158,6 +164,8 @@ var user1 = []operation.Operation{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
 		},
+		Paged:   true,
+		Columns: []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
 		Group:      "user",
@@ -170,6 +178,7 @@ var user1 = []operation.Operation{
 		Long:       "Returns every booking the authenticated user holds under a single group identifier, such as a multi-room or multi-property reservation.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "groupIdentifier", Label: "group"},
+		Columns:    []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
 		Group:    "user",
@@ -184,6 +193,7 @@ var user1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"NEEDS_REVIEW", "REVIEWED"}},
 		},
+		Columns: []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
 		Group:    "user",
@@ -198,6 +208,7 @@ var user1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"PAST", "PRESENT", "FUTURE", "CANCELLED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOTEL", "CANCELLED_BY_ENGINE", "ACTIVE"}},
 		},
+		Columns: []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
 		Group:      "user",
@@ -262,6 +273,7 @@ var user1 = []operation.Operation{
 		Long:       "Returns the authenticated user's bookings tied to a given Stripe checkout session identifier, useful for reconciling a single payment that produced multiple bookings. A session that belongs to another user returns an empty list, the same as an unknown session.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "stripeSessionIdentifier", Label: "stripe-session"},
+		Columns:    []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
 		Group:    "user",
@@ -274,6 +286,8 @@ var user1 = []operation.Operation{
 		Long:     "Returns a page of the authenticated user's bookings matching the supplied query state, excluding failed bookings.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Paged:    true,
+		Columns:  []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
 		Group:       "user",
@@ -310,6 +324,7 @@ var user1 = []operation.Operation{
 		Short:    "List the authenticated user's own notifications, newest first",
 		Long:     "List the authenticated user's own notifications, newest first.",
 		Host:     operation.API,
+		Columns:  []string{"id", "name", "body", "createdDate", "ctaUrl", "lastUpdate", "managingEntityIdentifier", "markedAsRemoved"},
 	},
 	{
 		Group:    "user",
@@ -367,30 +382,5 @@ var user1 = []operation.Operation{
 		Long:     "Updates the authenticated user's profile with the supplied values and returns the saved profile.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
-	},
-	{
-		Group:      "user",
-		Resource:   "review",
-		Verb:       "populate",
-		ID:         "populate-review",
-		Method:     "GET",
-		Path:       "/api/booking/{bookingIdentifier}/review/questions",
-		Short:      "Returns the review questionnaire for the given booking, including the available questions and their answer options, scoped to the authenticated user",
-		Long:       "Returns the review questionnaire for the given booking, including the available questions and their answer options, scoped to the authenticated user.",
-		Host:       operation.API,
-		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
-	},
-	{
-		Group:      "user",
-		Resource:   "review",
-		Verb:       "submit",
-		ID:         "submit-review",
-		Method:     "POST",
-		Path:       "/api/booking/{bookingIdentifier}/review",
-		Short:      "Submits the authenticated guest's completed review for the given booking and returns the persisted review",
-		Long:       "Submits the authenticated guest's completed review for the given booking and returns the persisted review. Responds 201 on success.",
-		Host:       operation.API,
-		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
-		Body:       operation.RequiredBody,
 	},
 }

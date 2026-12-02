@@ -32,6 +32,7 @@ var payment1 = []operation.Operation{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
 		},
+		Columns: []string{"id", "accountIdentifier", "accountName", "accountType", "accountUsageType", "createdDate", "description", "fundsType"},
 	},
 	{
 		Group:    "payment",
@@ -141,6 +142,7 @@ var payment1 = []operation.Operation{
 		Long:     "Returns all withdrawal records for the given managing entity, ordered most recent first. Includes full fee breakdowns and status for each withdrawal.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "status", "accountIdentifier", "amount", "bankAccountIdentifier", "completedAt", "createdDate", "currencyCode"},
 	},
 	{
 		Group:    "payment",

@@ -31,6 +31,7 @@ var settings1 = []operation.Operation{
 		Account:     "managingEntityIdentifier",
 		Body:        operation.RequiredBody,
 		Destructive: true,
+		IfMatch:     true,
 	},
 	{
 		Group:       "settings",
@@ -70,6 +71,7 @@ var settings1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:    "settings",
@@ -83,6 +85,7 @@ var settings1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		IfMatch:  true,
 	},
 	{
 		Group:       "settings",
@@ -126,6 +129,7 @@ var settings1 = []operation.Operation{
 		Positional:  operation.Param{Name: "bankAccountIdentifier", Label: "bank-account"},
 		Body:        operation.RequiredBody,
 		Destructive: true,
+		IfMatch:     true,
 	},
 	{
 		Group:    "settings",
@@ -165,6 +169,7 @@ var settings1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "settings",
@@ -179,6 +184,7 @@ var settings1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "settings",
@@ -193,6 +199,7 @@ var settings1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "settings",
@@ -207,6 +214,7 @@ var settings1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "settings",
@@ -221,6 +229,7 @@ var settings1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "settings",
@@ -235,6 +244,7 @@ var settings1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:      "settings",
@@ -249,6 +259,7 @@ var settings1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:       "settings",
@@ -288,6 +299,7 @@ var settings1 = []operation.Operation{
 		Long:     "Returns every customization template owned by the given managing entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Columns:  []string{"id", "name", "appendToPageTitle", "cardDesign", "cardLayout", "cardSize", "createdDate", "defaultCurrency"},
 	},
 	{
 		Group:    "settings",
@@ -314,6 +326,7 @@ var settings1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
 		Body:       operation.RequiredBody,
+		IfMatch:    true,
 	},
 	{
 		Group:               "settings",
@@ -370,27 +383,5 @@ var settings1 = []operation.Operation{
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "email", Label: "email"},
 		Destructive: true,
-	},
-	{
-		Group:    "settings",
-		Resource: "manager",
-		Verb:     "show-invite-count",
-		ID:       "show-manager-invite-count",
-		Method:   "GET",
-		Path:     "/api/manager/invite/count",
-		Short:    "Count the pending manager invitations addressed to the authenticated user across all accounts",
-		Long:     "Count the pending manager invitations addressed to the authenticated user across all accounts.",
-		Host:     operation.API,
-	},
-	{
-		Group:    "settings",
-		Resource: "manager",
-		Verb:     "show-invite-list",
-		ID:       "show-manager-invite-list",
-		Method:   "GET",
-		Path:     "/api/manager/invite/list",
-		Short:    "List the pending manager invitations addressed to the authenticated user across all accounts",
-		Long:     "List the pending manager invitations addressed to the authenticated user across all accounts.",
-		Host:     operation.API,
 	},
 }

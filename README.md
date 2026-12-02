@@ -69,7 +69,7 @@ wink webhooks create --data @webhook.json               # a request body
 - **Not usable yet:** uploads, which need a multipart body. Such a command sends nothing, exits 2 and shows the `wink api` call to use ([#14](https://github.com/wink-travel/cli/issues/14)). Request headers such as `If-Match` cannot be set either; use `wink api` with `-H` for those.
 - A few operations require a body that holds nothing, such as `wink user booking resend-confirmation-email <booking>`: give it `--data '{}'`.
 - A few commands need one of two optional parameters, such as `wink booking-engine inventory show-property-content` with `--url-name` or `--hotel-identifier`. The commands cannot know that, and the platform answers 400 when neither is given.
-- **Nothing asks for confirmation.** A command that changes data runs as soon as you run it, and with `--data` that now includes almost all of them ([#17](https://github.com/wink-travel/cli/issues/17)).
+- **Changes ask first only where they are hard to undo**, and only in these commands: see [Safe changes](#safe-changes). A command that is not on that list runs as soon as you run it, and with `--data` that includes almost all that change data. Try `--dry-run` first.
 - Output, errors, retries and exit codes are those of `wink api`. The `channel-manager` commands go to the integrations server.
 - Names follow the specs. An update of the specs can add, remove or rename commands.
 
@@ -186,7 +186,7 @@ wink api <path> -f name="My hook" -F active=true              # a POST with a JS
 wink api <path> -X PUT --input body.json                      # a body from a file, or - for stdin
 ```
 
-- **Nothing asks for confirmation.** A request that changes data is sent as soon as you run it.
+- **`wink api` never asks.** A request that changes data is sent as soon as you run it. `--dry-run` shows it instead.
 - `{account}` and `{managingEntityIdentifier}` work in the path and in a query written in it.
 - `-f` sends a string; `-F` sends `true`, `false`, `null` and numbers as such, and `@file` as the file's text. With `-X GET`, or with `--input`, fields go to the query. Nested values need `--input`.
 - `-H 'Name: value'` sets a header, `--host api|integrations` the server, and `-i` shows the status and headers.
@@ -224,11 +224,20 @@ These rules apply to the requests commands send to the platform, with two except
 | 6 | rate limited |
 | 7 | server error |
 
+## Safe changes
+
+Agents make mistakes, so a command that changes data can be looked at first, and one that is hard to undo does not run by accident.
+
+- `--dry-run` is an option of the resource commands and of `wink api`. It prints the request that would be sent and sends **nothing**: no request, no lookup of an account, no use of your login (it works logged out). The answer is one object, in the usual output formats: `dryRun`, `method`, `url`, `headers` (the token is `[redacted]`), `body`, `destructive` and `account`. An account given by name cannot be looked up, so the URL shows `ACCOUNT-ID` and `account` says which name a real run looks up. What is checked before sending is still checked, so a dry run finds mistakes. The body is shown as it would be sent and may hold secrets that you gave it: keep that output out of logs.
+- About 70 commands ask first, because they are hard to undo: every `delete`, the cancels and refunds of bookings, `rotate-secret`, the changes of payout and bank accounts, withdrawals, and a few more. The list is [`internal/generate/destructive.yaml`](internal/generate/destructive.yaml).
+- On a terminal the command shows what it will do, to which account, and asks `Continue? [y/N]`; only `y` or `yes` goes on, and anything else is exit 1 with nothing sent. **Without a terminal it refuses (exit 2)** unless you pass `--yes` or set `WINK_ASSUME_YES=true` (or `1`). No terminal is never taken for a yes, also not when standard input holds the body (`--data -`). A `WINK_ASSUME_YES` that is neither true nor false is exit 2.
+- After a command that is not a `GET` was answered, one line goes to standard error with the method, the path, the status and the account, so that a transcript records what was done. Standard output holds the answer only.
+- `wink api` never asks and prints no such line. Commands that change data but are not on the list run at once.
+- For an agent: use `--dry-run` to see a request, and pass `--yes` deliberately, not by habit.
+
 ## Using `wink` from agents (planned)
 
 - `wink commands --json` returns the full command catalog, and `wink schema <command>` returns a JSON Schema for the command's inputs. Together they are the CLI's counterpart to MCP `tools/list`.
-- `--dry-run` prints the HTTP request a command would send, without sending it.
-- Destructive commands ask for confirmation on a terminal. Without a terminal they refuse unless you pass `--yes`.
 - `wink commands --mcp-tool <tool_name>` maps an MCP tool name to its CLI command, which helps when migrating prompts and skills.
 - A ready-made agent skill will be published in [wink-travel/wink-skills](https://github.com/wink-travel/wink-skills).
 

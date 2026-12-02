@@ -21,6 +21,8 @@ Commits must be signed, review threads must be resolved, and pull requests are s
 
 Never edit `specs/` by hand: `make specs` writes it, and a test refuses a file that no longer matches its checksum.
 
+A spec update can add an operation whose verb sounds destructive (cancel, refund, remove, rotate, …). `make generate` then stops and names it: decide in `internal/generate/destructive.yaml` whether it asks first (`destructive`) or was looked at and is fine (`reviewed`), and say in the pull request which list it went into. Every `DELETE` asks without being listed.
+
 Never edit `internal/cmd/generated/` by hand either: `make generate` writes it from `specs/`, and a test fails when the two differ. So `make specs` is followed by `make generate`, and the diff of the generated table is where a reviewer sees commands appear, go or be renamed. When two operations would get one name, generation fails: name them in `internal/generate/overrides.yaml`.
 
 ## Continuous integration

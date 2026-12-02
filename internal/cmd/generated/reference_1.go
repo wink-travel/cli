@@ -55,7 +55,6 @@ var reference1 = []operation.Operation{
 		Long:       "Returns exchange-rate quotes from the given target currency to every supported source currency.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "currency", Label: "currency"},
-		Columns:    []string{"exchangeRate", "source", "target", "timestamp"},
 	},
 	{
 		Group:    "reference",
@@ -83,7 +82,6 @@ var reference1 = []operation.Operation{
 		Long:       "Return all cities whose name matches the given search term, as lightweight geo records with coordinates, geoname identifiers, and timezone information.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "searchTerm", Label: "search-term"},
-		Columns:    []string{"cityName", "continentCode", "continentName", "countryIsoCode", "countryName", "geoNameId", "localeCode", "subDivision1Code"},
 	},
 	{
 		Group:    "reference",
@@ -95,7 +93,6 @@ var reference1 = []operation.Operation{
 		Short:    "Return the seven continents as ISO 3166-1 code / name pairs for use in location-selection dropdowns and filters",
 		Long:     "Return the seven continents as ISO 3166-1 code / name pairs for use in location-selection dropdowns and filters.",
 		Host:     operation.API,
-		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:    "reference",
@@ -107,7 +104,6 @@ var reference1 = []operation.Operation{
 		Short:    "Return all 249 supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows",
 		Long:     "Return all 249 supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows.",
 		Host:     operation.API,
-		Columns:  []string{"continentCode", "continentName", "countryIsoCode", "countryName", "geoNameId"},
 	},
 	{
 		Group:      "reference",
@@ -165,7 +161,6 @@ var reference1 = []operation.Operation{
 		Long:       "Deprecated by the platform.\n\nReturns the complete list of languages the platform supports. Each language includes ISO 639-1/639-3 codes, ISO 3166-1 country codes, and localized display names in the target language. Derived from the platform configuration.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** The supported-language list is now published as a static reference at https://wink.travel/developers/taxonomy. Hardcode the tags from there rather than fetching them.",
 		Host:       operation.API,
 		Deprecated: true,
-		Columns:    []string{"country", "displayCountry", "displayLanguage", "displayName", "displayScript", "displayVariant", "iso3Country", "iso3Language"},
 	},
 	{
 		Group:    "reference",
@@ -177,7 +172,6 @@ var reference1 = []operation.Operation{
 		Short:    "Returns the full set of supported traveler lifestyles as identifier/label key-value pairs (e.g., LIFESTYLE_ADVENTURE/Adventure, LIFESTYLE_LUXURY/Luxury)",
 		Long:     "Returns the full set of supported traveler lifestyles as identifier/label key-value pairs (e.g., LIFESTYLE_ADVENTURE/Adventure, LIFESTYLE_LUXURY/Luxury). Use these in search filters and preference pickers to help travelers find properties aligned with their travel style. Open reference data requiring no authentication.",
 		Host:     operation.API,
-		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:      "reference",
@@ -191,7 +185,6 @@ var reference1 = []operation.Operation{
 		Host:       operation.API,
 		Positional: operation.Param{Name: "category", Label: "category"},
 		Deprecated: true,
-		Columns:    []string{"label", "value"},
 	},
 	{
 		Group:      "reference",
@@ -204,7 +197,6 @@ var reference1 = []operation.Operation{
 		Long:       "Deprecated by the platform.\n\nList the supported OTA code categories as code/name pairs. Categories represent groupings of OTA codes (e.g., LOC for location codes, RTS for room type status).\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** The OTA vocabulary is now published as a static reference at https://wink.travel/developers/taxonomy. Hardcode the codes from there rather than fetching them.",
 		Host:       operation.API,
 		Deprecated: true,
-		Columns:    []string{"label", "value"},
 	},
 	{
 		Group:    "reference",
@@ -240,7 +232,6 @@ var reference1 = []operation.Operation{
 		Short:    "Returns all channel managers / rate providers available on Wink as identifier/name pairs",
 		Long:     "Returns all channel managers / rate providers available on Wink as identifier/name pairs.",
 		Host:     operation.API,
-		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:    "reference",
@@ -252,7 +243,6 @@ var reference1 = []operation.Operation{
 		Short:    "Lists the supported social network types as identifier/label pairs (e.g., FACEBOOK/Facebook, INSTAGRAM/Instagram)",
 		Long:     "Lists the supported social network types as identifier/label pairs (e.g., FACEBOOK/Facebook, INSTAGRAM/Instagram). Use these values in pickers and form dropdowns where users specify their social media profile information.",
 		Host:     operation.API,
-		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:    "reference",

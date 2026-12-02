@@ -8,24 +8,6 @@ var extranet10 = []operation.Operation{
 	{
 		Group:      "extranet",
 		Resource:   "scheduler",
-		Verb:       "show-schedule-items",
-		ID:         "show-schedule-items",
-		Method:     "GET",
-		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/schedule/{inventoryIdentifier}/list",
-		Short:      "Returns all calendar items for a piece of inventory (meeting room, restaurant, spa, activity, attraction or place) that fall within the requested start and end date range",
-		Long:       "Returns all calendar items for a piece of inventory (meeting room, restaurant, spa, activity, attraction or place) that fall within the requested start and end date range. This operation is useful for displaying a calendar view of availability and bookings.",
-		Host:       operation.API,
-		Account:    "managingEntityIdentifier",
-		Positional: operation.Param{Name: "inventoryIdentifier", Label: "inventory"},
-		Query: []operation.Query{
-			{Name: "start", Label: "start", Kind: operation.DateTime, Required: true},
-			{Name: "end", Label: "end", Kind: operation.DateTime, Required: true},
-		},
-		Columns: []string{"id", "allDay", "attendees", "bookingIdentifier", "bookingOwnerIdentifier", "brandName", "created", "createdDate"},
-	},
-	{
-		Group:      "extranet",
-		Resource:   "scheduler",
 		Verb:       "update-schedule-item",
 		ID:         "update-schedule-item",
 		Method:     "PUT",
@@ -309,7 +291,6 @@ var extranet10 = []operation.Operation{
 		Long:     "Retrieves lightweight identifier/name pairs for all spas owned by a property. Returns minimal data suitable for populating UI dropdowns, pickers, and selection lists.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:      "extranet",

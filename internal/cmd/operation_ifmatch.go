@@ -41,11 +41,20 @@ func ifMatchValue(cmd *cobra.Command) (string, bool, error) {
 	return value, true, nil
 }
 
+// aboutVersion reports whether a refusal says that the record is not at the version given: always a 412,
+// and a 409 only when it speaks of the version, because a 409 can as well be a duplicate name.
+func aboutVersion(e *clierr.Error) bool {
+	if e.Status == 412 {
+		return true
+	}
+	return e.Status == 409 && strings.Contains(strings.ToLower(e.Title+" "+e.Detail), "version")
+}
+
 // adviseOnConflict adds to the platform's refusal of a request that carried If-Match, because the record
 // had changed, what to do next. Any other error is returned as it is.
 func adviseOnConflict(call preparedCall, err error) error {
 	var typed *clierr.Error
-	if call.request.Header.Get("If-Match") == "" || !errors.As(err, &typed) || typed.Status != 409 && typed.Status != 412 {
+	if call.request.Header.Get("If-Match") == "" || !errors.As(err, &typed) || !aboutVersion(typed) {
 		return err
 	}
 	advised := *typed

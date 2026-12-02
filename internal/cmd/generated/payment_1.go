@@ -16,7 +16,6 @@ var payment1 = []operation.Operation{
 		Long:     "Returns the ledger balance per currency for the given managing entity. This is the authoritative source of truth for the withdrawal flow. Hotels are denominated in their local/source currency (e.g., THB); other beneficiaries in the internal currency (USD). A balance may be NEGATIVE when Stripe acquiring/refund fees debited to the account exceed its credits; such a balance nets against future credits and is not withdrawable. Read the entry's `withdrawable` flag rather than assuming a returned balance can be paid out.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"amount", "currencyCode", "withdrawable"},
 	},
 	{
 		Group:    "payment",
@@ -46,7 +45,6 @@ var payment1 = []operation.Operation{
 		Long:     "Returns aggregated cancellation state counts across the managing entity's bookings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"cancelled", "count"},
 	},
 	{
 		Group:    "payment",
@@ -63,7 +61,6 @@ var payment1 = []operation.Operation{
 			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"UPCOMING", "ACTIVE", "COMPLETED", "REQUESTING_REFUND", "FUNDS_AVAILABLE"}},
 			{Name: "accountFundsOnly", Label: "account-funds-only", Kind: operation.Boolean},
 		},
-		Columns: []string{"internalAmount", "internalCurrency", "managingEntityIdentifier", "sourceAmount", "sourceCurrency"},
 	},
 	{
 		Group:    "payment",
@@ -76,7 +73,6 @@ var payment1 = []operation.Operation{
 		Long:     "Returns the currently available (withdrawable) funds aggregated per beneficiary for the managing entity's bookings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"internalAmount", "internalCurrency", "managingEntityIdentifier", "sourceAmount", "sourceCurrency"},
 	},
 	{
 		Group:    "payment",
@@ -89,7 +85,6 @@ var payment1 = []operation.Operation{
 		Long:     "Returns payment amounts aggregated per beneficiary across the managing entity's bookings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"accountName", "internalAmount", "internalCurrency", "managingEntityIdentifier", "sourceAmount", "sourceCurrency", "totalItemsSold", "type"},
 	},
 	{
 		Group:    "payment",
@@ -147,7 +142,7 @@ var payment1 = []operation.Operation{
 		Long:     "Returns all withdrawal records for the given managing entity, ordered most recent first. Includes full fee breakdowns and status for each withdrawal.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"id", "accountIdentifier", "amount", "bankAccountIdentifier", "completedAt", "createdDate", "currencyCode", "fxFeeAmount"},
+		Columns:  []string{"id", "status", "accountIdentifier", "amount", "bankAccountIdentifier", "completedAt", "createdDate", "currencyCode"},
 	},
 	{
 		Group:    "payment",

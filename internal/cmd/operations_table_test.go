@@ -100,8 +100,8 @@ func TestCommittedCounts(t *testing.T) {
 		}
 	}
 	t.Logf("%d pages, %d with If-Match, %d with default columns", paged, ifMatch, columns)
-	if paged != 29 || ifMatch != 124 || columns < 100 {
-		t.Errorf("%d pages (29), %d with If-Match (124), %d with columns (over 100): read the diff of the table and update the numbers on purpose", paged, ifMatch, columns)
+	if paged != 29 || ifMatch != 124 || columns != 76 {
+		t.Errorf("%d pages (29), %d with If-Match (124), %d with columns (76): read the diff of the table and update the numbers on purpose", paged, ifMatch, columns)
 	}
 }
 

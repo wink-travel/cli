@@ -223,7 +223,6 @@ var extranet6 = []operation.Operation{
 		Long:     "Returns the property's meeting rooms as lightweight identifier/name pairs, suited for dropdowns.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:      "extranet",

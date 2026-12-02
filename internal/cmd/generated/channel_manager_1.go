@@ -31,7 +31,7 @@ var channelManager1 = []operation.Operation{
 			{Name: "size", Label: "size", Kind: operation.Integer},
 		},
 		Paged:   true,
-		Columns: []string{"name", "city", "countryCode", "currencyCode", "identifier", "timeZone"},
+		Columns: []string{"identifier", "name", "city", "countryCode", "currencyCode", "timeZone"},
 	},
 	{
 		Group:      "channel-manager",
@@ -75,7 +75,6 @@ var channelManager1 = []operation.Operation{
 			{Name: "startDate", Label: "start-date", Kind: operation.DateTime, Required: true},
 			{Name: "endDate", Label: "end-date", Kind: operation.DateTime},
 		},
-		Columns: []string{"bookingCode", "bookingIdentifier", "cancelDate", "cancelled", "createdDate", "currencyCode", "email", "firstName"},
 	},
 	{
 		Group:      "channel-manager",
@@ -111,6 +110,6 @@ var channelManager1 = []operation.Operation{
 			{Name: "propertyIdentifier", Label: "property"},
 		},
 		Body:    operation.RequiredBody,
-		Columns: []string{"amount", "closedOnArrival", "closedOnDeparture", "currencyCode", "date", "guestRoomIdentifier", "identifier", "master"},
+		Columns: []string{"identifier", "amount", "closedOnArrival", "closedOnDeparture", "currencyCode", "date", "guestRoomIdentifier", "master"},
 	},
 }

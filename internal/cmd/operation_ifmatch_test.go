@@ -94,6 +94,11 @@ func TestIfMatchConflictAdvice(t *testing.T) {
 			t.Errorf("%d without the header: %+v", status, without)
 		}
 	}
+	// A 409 that is not about the version is something else: a duplicate, say.
+	e.answers(409, "application/problem+json", `{"title":"Conflict","detail":"the name is taken"}`)
+	if other := runMatch(env, "versions", "update", "i1", "--if-match", "v1"); other.code == 0 || strings.Contains(other.stderr, advice) {
+		t.Errorf("a 409 about a name: %+v", other)
+	}
 	e.answers(404, "application/problem+json", `{"title":"Missing"}`)
 	if other := runMatch(env, "versions", "update", "i1", "--if-match", "v1"); other.code == 0 || strings.Contains(other.stderr, advice) {
 		t.Errorf("%+v", other)

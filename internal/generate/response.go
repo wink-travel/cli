@@ -67,7 +67,8 @@ func answerOf(schemas map[string]json.RawMessage, raw rawOperation) (bool, []str
 	}
 	paged, items, err := listOf(schemas, top)
 	if err != nil || len(items) == 0 {
-		return false, nil, err
+		// A page whose items are not described is still a page to follow, only without columns.
+		return paged, nil, err
 	}
 	columns, err := plainFields(schemas, items)
 	return paged, columns, err
@@ -134,7 +135,12 @@ func listOf(schemas map[string]json.RawMessage, top node) (bool, json.RawMessage
 	return true, list.Items, nil
 }
 
-// plainFields are the fields of an item that hold one value, id and then name first, at most mostColumns.
+// identifying are the fields that tell one row from another, in the order a table puts them first.
+var identifying = []string{"id", "identifier", "name", "title", "status"}
+
+// plainFields are the fields of an item that hold one value, the identifying ones first, at most
+// mostColumns. An item with no identifying field has none: its first fields, in the order of a
+// generated schema, would not say what a row is.
 func plainFields(schemas map[string]json.RawMessage, item json.RawMessage) ([]string, error) {
 	n, err := resolve(schemas, item)
 	if err != nil {
@@ -155,11 +161,14 @@ func plainFields(schemas map[string]json.RawMessage, item json.RawMessage) ([]st
 		}
 	}
 	var columns []string
-	for _, first := range []string{"id", "name"} {
+	for _, first := range identifying {
 		if i := slices.Index(plain, first); i >= 0 {
 			columns = append(columns, first)
 			plain = slices.Delete(plain, i, i+1)
 		}
+	}
+	if len(columns) == 0 {
+		return nil, nil
 	}
 	columns = append(columns, plain...)
 	return columns[:min(len(columns), mostColumns)], nil

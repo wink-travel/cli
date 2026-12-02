@@ -98,7 +98,7 @@ var studio1 = []operation.Operation{
 		Long:     "Returns time-series line charts of share activity for the given managing entity; requires ANALYTICS:READ permission.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"currencyCode", "identifier"},
+		Columns:  []string{"identifier", "currencyCode"},
 	},
 	{
 		Group:      "studio",
@@ -187,7 +187,6 @@ var studio1 = []operation.Operation{
 		Long:     "Retrieve a list of distinct cities where active suppliers are located. Useful for geographic filtering in the supplier browser.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:    "studio",
@@ -200,7 +199,6 @@ var studio1 = []operation.Operation{
 		Long:     "Retrieve a list of distinct countries where active suppliers are located. Useful for geographic filtering and market exploration.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:    "studio",
@@ -279,7 +277,7 @@ var studio1 = []operation.Operation{
 		Long:     "Returns all sales-channel relationship requests owned by the given company, across every supplier.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"id", "createdDate", "introductoryMessage", "lastUpdate", "ownerIdentifier", "ownerName", "requestType", "status"},
+		Columns:  []string{"id", "status", "createdDate", "introductoryMessage", "lastUpdate", "ownerIdentifier", "ownerName", "requestType"},
 	},
 	{
 		Group:    "studio",

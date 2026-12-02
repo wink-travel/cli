@@ -121,7 +121,7 @@ var settings2 = []operation.Operation{
 		Short:    "List every managing entity the authenticated user is associated with, across all roles (owner, manager, etc.), unfiltered",
 		Long:     "List every managing entity the authenticated user is associated with, across all roles (owner, manager, etc.), unfiltered.",
 		Host:     operation.API,
-		Columns:  []string{"id", "name", "accountEmail", "accountPhoneNumber", "createdDate", "currencyCode", "description", "lastUpdate"},
+		Columns:  []string{"id", "name", "status", "accountEmail", "accountPhoneNumber", "createdDate", "currencyCode", "description"},
 	},
 	{
 		Group:    "settings",
@@ -136,7 +136,7 @@ var settings2 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "type", Label: "type", Kind: operation.Text, Values: []string{"TRIP_PAY", "FACILITATOR", "DIRECT", "APPLICATION", "HOTEL", "TRAVELIKO", "CORPORATE", "TRAVEL_AGENT", "INFLUENCER", "BLOGGER", "DESTINATION", "CHANNEL_MANAGER", "PROPERTY_MANAGEMENT_SYSTEM", "CENTRAL_RESERVATION_SYSTEM", "GOOGLE_HOTEL_API", "MANAGEMENT_COMPANY", "CHAIN", "BRAND", "EVENT_ORGANIZER", "OTHER"}},
 		},
-		Columns: []string{"id", "name", "accountEmail", "accountPhoneNumber", "createdDate", "currencyCode", "description", "lastUpdate"},
+		Columns: []string{"id", "name", "status", "accountEmail", "accountPhoneNumber", "createdDate", "currencyCode", "description"},
 	},
 	{
 		Group:    "settings",

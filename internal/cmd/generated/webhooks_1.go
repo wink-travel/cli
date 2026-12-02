@@ -77,7 +77,6 @@ var webhooks1 = []operation.Operation{
 		Long:    "Returns the full set of subscribable event types as identifier/name pairs, so callers know which triggers a webhook can listen for.",
 		Host:    operation.API,
 		Account: "managingEntityIdentifier",
-		Columns: []string{"label", "value"},
 	},
 	{
 		Group:       "webhooks",
@@ -150,7 +149,7 @@ var webhooks1 = []operation.Operation{
 			{Name: "webhookId", Label: "webhook-id", Kind: operation.Text},
 		},
 		Paged:   true,
-		Columns: []string{"id", "attemptCount", "createdDate", "eventId", "lastHttpStatus", "lastUpdate", "nextAttemptAt", "ownerIdentifier"},
+		Columns: []string{"id", "status", "attemptCount", "createdDate", "eventId", "lastHttpStatus", "lastUpdate", "nextAttemptAt"},
 	},
 	{
 		Group:      "webhooks",
@@ -191,7 +190,7 @@ var webhooks1 = []operation.Operation{
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
 		Paged:    true,
-		Columns:  []string{"id", "family", "occurredAt", "ownerIdentifier", "producer", "recipientRole", "schemaVersion", "sourceEntityIdentifier"},
+		Columns:  []string{"id", "status", "family", "occurredAt", "ownerIdentifier", "producer", "recipientRole", "schemaVersion"},
 	},
 	{
 		Group:      "webhooks",

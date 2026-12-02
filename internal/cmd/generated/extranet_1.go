@@ -231,7 +231,6 @@ var extranet1 = []operation.Operation{
 		Long:     "Returns activities as lightweight identifier/name pairs, a faster way to populate dropdowns than fetching full objects.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:      "extranet",

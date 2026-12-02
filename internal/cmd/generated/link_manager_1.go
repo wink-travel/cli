@@ -124,7 +124,7 @@ var linkManager1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "status", Label: "status", Kind: operation.Text, Values: []string{"PUBLISHED", "ARCHIVED"}},
 		},
-		Columns: []string{"id", "cardSize", "contentUrl", "createdDate", "disabled", "display", "lastUpdate", "lockCode"},
+		Columns: []string{"id", "title", "status", "cardSize", "contentUrl", "createdDate", "disabled", "display"},
 	},
 	{
 		Group:    "link-manager",
@@ -138,7 +138,7 @@ var linkManager1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
-		Columns:  []string{"id", "cardSize", "contentUrl", "createdDate", "disabled", "display", "lastUpdate", "lockCode"},
+		Columns:  []string{"id", "title", "status", "cardSize", "contentUrl", "createdDate", "disabled", "display"},
 	},
 	{
 		Group:      "link-manager",
@@ -217,7 +217,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Lists every shortened URL owned by the managing entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"id", "createdDate", "entityId", "lastUpdate", "ownerIdentifier", "title", "type", "uniqueId"},
+		Columns:  []string{"id", "title", "createdDate", "entityId", "lastUpdate", "ownerIdentifier", "type", "uniqueId"},
 	},
 	{
 		Group:      "link-manager",

@@ -170,6 +170,15 @@ func TestTableShowsRowsOfAPage(t *testing.T) {
 	}
 }
 
+// The line about the other pages comes only once the table is shown.
+func TestNoFooterOfATableThatFails(t *testing.T) {
+	_, env := pagedEnv(t)
+	got := runPaged(env, "pages", "list", "--columns", "nope")
+	if got.code == 0 || strings.Contains(got.stderr, "page 1 of") || got.stdout != "" {
+		t.Errorf("%+v", got)
+	}
+}
+
 func TestTableOfOddPages(t *testing.T) {
 	e, env := pagedEnv(t)
 	for name, body := range map[string]string{
@@ -182,7 +191,14 @@ func TestTableOfOddPages(t *testing.T) {
 		"odd numbers":    `{"content":[{"id":"a"}],"number":"x","totalPages":"y"}`,
 	} {
 		e.answers(200, "application/json", body)
-		if got := runPaged(env, "pages", "list", "-o", "table"); got.code != 0 {
+		got := runPaged(env, "pages", "list", "-o", "table")
+		if got.code != 0 || (got.stderr != "") != (name == "a list of text") {
+			t.Errorf("%s: %+v", name, got)
+		}
+		if name == "an empty page" && got.stdout != "" {
+			t.Errorf("%s: %+v", name, got)
+		}
+		if name == "a list of text" && !strings.Contains(got.stdout, "a") {
 			t.Errorf("%s: %+v", name, got)
 		}
 	}

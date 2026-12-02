@@ -57,7 +57,7 @@ var social1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
-		Columns:  []string{"id", "createdDate", "customizationIdentifier", "lastUpdate", "ownerIdentifier", "platform", "postType", "scheduledDate"},
+		Columns:  []string{"id", "status", "createdDate", "customizationIdentifier", "lastUpdate", "ownerIdentifier", "platform", "postType"},
 	},
 	{
 		Group:    "social",
@@ -72,7 +72,7 @@ var social1 = []operation.Operation{
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
 		Paged:    true,
-		Columns:  []string{"id", "createdDate", "customizationIdentifier", "lastUpdate", "ownerIdentifier", "platform", "postType", "scheduledDate"},
+		Columns:  []string{"id", "status", "createdDate", "customizationIdentifier", "lastUpdate", "ownerIdentifier", "platform", "postType"},
 	},
 	{
 		Group:      "social",

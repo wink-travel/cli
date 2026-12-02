@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/spf13/cobra"
-
 	"github.com/wink-travel/cli/internal/output"
 )
 
@@ -52,18 +50,15 @@ func rowsOfPage(body []byte, merged bool) ([]byte, string, bool) {
 }
 
 // tableAnswer applies the shape of an answer to what a table shows: the default columns, and the rows
-// of a page with the line that tells of the others, which goes to standard error.
-func (s *session) tableAnswer(cmd *cobra.Command, options output.Options, body []byte, shape answerShape) ([]byte, output.Options) {
+// of a page, with the line that tells of the others. The caller says that line once the table is shown.
+func tableAnswer(options output.Options, body []byte, shape answerShape) ([]byte, output.Options, string) {
 	options.DefaultColumns = shape.columns
 	if !shape.paged || !asksForTable(options) {
-		return body, options
+		return body, options, ""
 	}
 	rows, note, isPage := rowsOfPage(body, shape.merged)
 	if !isPage {
-		return body, options
+		return body, options, ""
 	}
-	if note != "" {
-		say(cmd, "%s", note)
-	}
-	return rows, options
+	return rows, options, note
 }

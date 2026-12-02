@@ -84,10 +84,10 @@ func (s *session) operationCall(cmd *cobra.Command, info version.Info, o operati
 	if err != nil {
 		return preparedCall{}, false, err
 	}
-	if version, given, err := ifMatchValue(cmd); err != nil {
+	if matched, given, err := ifMatchValue(cmd); err != nil {
 		return preparedCall{}, false, err
 	} else if given {
-		header.Set("If-Match", version)
+		header.Set("If-Match", matched)
 	}
 	client, settings, err := s.platform(cmd, info)
 	if err != nil {

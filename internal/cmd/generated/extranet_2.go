@@ -138,7 +138,6 @@ var extranet2 = []operation.Operation{
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
 		Paged:    true,
-		Columns:  []string{"averageBookingAmount", "bookings", "city", "cityGeoNameId", "continent", "country", "countryGeoNameId", "currencyCode"},
 	},
 	{
 		Group:    "extranet",

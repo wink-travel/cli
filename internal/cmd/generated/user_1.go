@@ -42,7 +42,7 @@ var user1 = []operation.Operation{
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
 		Paged:    true,
-		Columns:  []string{"currencyCode", "identifier"},
+		Columns:  []string{"identifier", "currencyCode"},
 	},
 	{
 		Group:    "user",
@@ -54,7 +54,7 @@ var user1 = []operation.Operation{
 		Short:    "Returns all booking line charts the authenticated caller has created",
 		Long:     "Returns all booking line charts the authenticated caller has created.",
 		Host:     operation.API,
-		Columns:  []string{"currencyCode", "identifier"},
+		Columns:  []string{"identifier", "currencyCode"},
 	},
 	{
 		Group:      "user",
@@ -92,7 +92,6 @@ var user1 = []operation.Operation{
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
 		Paged:    true,
-		Columns:  []string{"averageBookingAmount", "bookings", "city", "cityGeoNameId", "continent", "country", "countryGeoNameId", "currencyCode"},
 	},
 	{
 		Group:    "user",

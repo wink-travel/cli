@@ -29,7 +29,6 @@ var extranet9 = []operation.Operation{
 		Long:     "Lists the property's restaurants as identifier/name pairs for dropdowns and pickers.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:      "extranet",
@@ -165,7 +164,6 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "rateModifierBundleIdentifier", Label: "rate-modifier-bundle"},
-		Columns:    []string{"label", "selected", "value"},
 	},
 	{
 		Group:      "extranet",
@@ -179,7 +177,6 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "rateModifierIdentifier", Label: "rate-modifier"},
-		Columns:    []string{"label", "selected", "value"},
 	},
 	{
 		Group:      "extranet",
@@ -240,7 +237,6 @@ var extranet9 = []operation.Operation{
 		Positional:  operation.Param{Name: "addOnIdentifier", Label: "add-on"},
 		Body:        operation.RequiredBody,
 		Destructive: true,
-		Columns:     []string{"label", "selected", "value"},
 	},
 	{
 		Group:       "extranet",
@@ -256,7 +252,6 @@ var extranet9 = []operation.Operation{
 		Positional:  operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
 		Body:        operation.RequiredBody,
 		Destructive: true,
-		Columns:     []string{"label", "selected", "value"},
 	},
 	{
 		Group:      "extranet",
@@ -270,7 +265,6 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
-		Columns:    []string{"label", "selected", "value"},
 	},
 	{
 		Group:    "extranet",
@@ -283,7 +277,6 @@ var extranet9 = []operation.Operation{
 		Long:     "Returns the property's add-ons as id/name key-value pairs, suitable for attaching add-on inventory to a sales channel.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:      "extranet",
@@ -297,7 +290,6 @@ var extranet9 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
-		Columns:    []string{"label", "selected", "value"},
 	},
 	{
 		Group:    "extranet",
@@ -310,7 +302,6 @@ var extranet9 = []operation.Operation{
 		Long:     "Returns the property's master rates as id/name key-value pairs, suitable for selecting a master rate when configuring inventory.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"label", "value"},
 	},
 	{
 		Group:    "extranet",
@@ -336,7 +327,7 @@ var extranet9 = []operation.Operation{
 		Long:     "Returns the inbound relationship requests awaiting this supplier property's decision (those in the REQUESTING state).",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
-		Columns:  []string{"id", "createdDate", "introductoryMessage", "lastUpdate", "ownerIdentifier", "ownerName", "requestType", "status"},
+		Columns:  []string{"id", "status", "createdDate", "introductoryMessage", "lastUpdate", "ownerIdentifier", "ownerName", "requestType"},
 	},
 	{
 		Group:       "extranet",
@@ -382,5 +373,23 @@ var extranet9 = []operation.Operation{
 			{Name: "inventoryIdentifier", Label: "inventory"},
 		},
 		Destructive: true,
+	},
+	{
+		Group:      "extranet",
+		Resource:   "scheduler",
+		Verb:       "show-schedule-items",
+		ID:         "show-schedule-items",
+		Method:     "GET",
+		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/schedule/{inventoryIdentifier}/list",
+		Short:      "Returns all calendar items for a piece of inventory (meeting room, restaurant, spa, activity, attraction or place) that fall within the requested start and end date range",
+		Long:       "Returns all calendar items for a piece of inventory (meeting room, restaurant, spa, activity, attraction or place) that fall within the requested start and end date range. This operation is useful for displaying a calendar view of availability and bookings.",
+		Host:       operation.API,
+		Account:    "managingEntityIdentifier",
+		Positional: operation.Param{Name: "inventoryIdentifier", Label: "inventory"},
+		Query: []operation.Query{
+			{Name: "start", Label: "start", Kind: operation.DateTime, Required: true},
+			{Name: "end", Label: "end", Kind: operation.DateTime, Required: true},
+		},
+		Columns: []string{"id", "title", "allDay", "attendees", "bookingIdentifier", "bookingOwnerIdentifier", "brandName", "created"},
 	},
 }

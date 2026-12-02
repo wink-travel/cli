@@ -63,22 +63,45 @@ func TestAnswerColumns(t *testing.T) {
 			t.Errorf("%s: %v, want %v", name, columns, want)
 		}
 	}
-	short := `"Item":{"type":"object","properties":{"b":{"type":"string"},"a":{"type":"string"}}}`
-	if _, columns := answerOfBuilt(t, answering(`{"type":"array","items":{"$ref":"#/components/schemas/Item"}}`, short)); !slices.Equal(columns, []string{"b", "a"}) {
+	short := `"Item":{"type":"object","properties":{"b":{"type":"string"},"a":{"type":"string"},"id":{"type":"string"}}}`
+	if _, columns := answerOfBuilt(t, answering(`{"type":"array","items":{"$ref":"#/components/schemas/Item"}}`, short)); !slices.Equal(columns, []string{"id", "b", "a"}) {
 		t.Errorf("document order: %v", columns)
 	}
 }
 
 // OpenAPI 3.1 writes a nullable type as a list: the null does not make a field less plain.
 func TestAnswerNullableTypes(t *testing.T) {
-	items := `"Item":{"type":"object","properties":{"a":{"type":["string","null"]},"b":{"type":["null","integer"]},"c":{"type":["string","integer"]},"d":{"type":["object","null"]}}}`
+	items := `"Item":{"type":"object","properties":{"a":{"type":["string","null"]},"b":{"type":["null","integer"]},"c":{"type":["string","integer"]},"d":{"type":["object","null"]},"id":{"type":"string"}}}`
 	_, columns := answerOfBuilt(t, answering(`{"type":"array","items":{"$ref":"#/components/schemas/Item"}}`, items))
-	if !slices.Equal(columns, []string{"a", "b"}) {
+	if !slices.Equal(columns, []string{"id", "a", "b"}) {
 		t.Errorf("%v", columns)
 	}
 	page := strings.Replace(pageOf, `"number":{"type":"integer"}`, `"number":{"type":["integer","null"]}`, 1)
 	if paged, _ := answerOfBuilt(t, answering(`{"$ref":"#/components/schemas/Page"}`, `"Page":`+page+","+item)); !paged {
 		t.Error("a nullable count is still a page")
+	}
+}
+
+// Rows that nothing in the item identifies get no default columns: alphabetical ones would mislead.
+func TestAnswerIdentifyingColumns(t *testing.T) {
+	array := func(props string) map[string][]byte {
+		return answering(`{"type":"array","items":{"type":"object","properties":{`+props+`}}}`, "")
+	}
+	_, columns := answerOfBuilt(t, array(`"available":{"type":"boolean"},"status":{"type":"string"},"title":{"type":"string"},"identifier":{"type":"string"},"name":{"type":"string"},"zip":{"type":"string"}`))
+	if want := []string{"identifier", "name", "title", "status", "available", "zip"}; !slices.Equal(columns, want) {
+		t.Errorf("%v, want %v", columns, want)
+	}
+	if _, columns := answerOfBuilt(t, array(`"available":{"type":"boolean"},"distance":{"type":"number"}`)); len(columns) != 0 {
+		t.Errorf("no identifying field: %v", columns)
+	}
+}
+
+// A page whose items are not described is still a page that --paginate can follow.
+func TestAnswerPageWithoutItems(t *testing.T) {
+	page := strings.Replace(pageOf, `"items":{"$ref":"#/components/schemas/Item"}`, "", 1)
+	paged, columns := answerOfBuilt(t, answering(`{"$ref":"#/components/schemas/Page"}`, `"Page":`+strings.Replace(page, `"type":"array",}`, `"type":"array"}`, 1)))
+	if !paged || len(columns) != 0 {
+		t.Errorf("%v %v", paged, columns)
 	}
 }
 

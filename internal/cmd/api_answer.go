@@ -81,9 +81,14 @@ func (s *session) rendered(cmd *cobra.Command, body []byte, shape answerShape) (
 	var shown bytes.Buffer
 	streams := s.streams
 	streams.Out = &shown
-	body, options = s.tableAnswer(cmd, options, body, shape)
-	err := output.Render(streams, options, output.Result{Data: json.RawMessage(body)})
-	return shown.Bytes(), err
+	body, options, note := tableAnswer(options, body, shape)
+	if err := output.Render(streams, options, output.Result{Data: json.RawMessage(body)}); err != nil {
+		return shown.Bytes(), err
+	}
+	if note != "" {
+		say(cmd, "%s", note)
+	}
+	return shown.Bytes(), nil
 }
 
 // asItCame is an answer that is not JSON. A terminal gets text made safe, and no binary.

@@ -141,13 +141,7 @@ func entryOf(o operation.Operation) string {
 		fmt.Fprintf(&out, "Body: %s,\n", bodyNames[o.Body])
 	}
 	flag("Upload", o.Upload)
-	if len(o.Query) > 0 {
-		out.WriteString("Query: []operation.Query{\n")
-		for _, q := range o.Query {
-			out.WriteString(queryAsSource(q) + ",\n")
-		}
-		out.WriteString("},\n")
-	}
+	out.WriteString(queryEntry(o))
 	flag("Deprecated", o.Deprecated)
 	flag("Destructive", o.Destructive)
 	flag("IfMatch", o.IfMatch)
@@ -156,6 +150,20 @@ func entryOf(o operation.Operation) string {
 		fmt.Fprintf(&out, "Columns: []string{%s},\n", quotedList(o.Columns))
 	}
 	out.WriteString(bodyEntry(o))
+	out.WriteString("},\n")
+	return out.String()
+}
+
+// queryEntry is the query parameters of an operation as Go source.
+func queryEntry(o operation.Operation) string {
+	if len(o.Query) == 0 {
+		return ""
+	}
+	var out strings.Builder
+	out.WriteString("Query: []operation.Query{\n")
+	for _, q := range o.Query {
+		out.WriteString(queryAsSource(q) + ",\n")
+	}
 	out.WriteString("},\n")
 	return out.String()
 }

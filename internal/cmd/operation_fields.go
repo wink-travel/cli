@@ -4,10 +4,13 @@ import (
 	"bytes"
 	"encoding/json"
 	"math"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 
 	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/operation"
@@ -26,10 +29,6 @@ func addFieldOptions(command *cobra.Command, o operation.Operation) {
 			usage += " (required)"
 		}
 		switch f.Kind {
-		case operation.Integer:
-			flags.Int64(f.Label, 0, usage)
-		case operation.Number:
-			flags.Float64(f.Label, 0, usage)
 		case operation.Boolean:
 			flags.Bool(f.Label, false, usage)
 		default:
@@ -83,12 +82,10 @@ func fieldValue(cmd *cobra.Command, f operation.Field) (json.RawMessage, error) 
 	flags := cmd.Flags()
 	var value any
 	switch f.Kind {
-	case operation.Integer:
-		value, _ = flags.GetInt64(f.Label)
-	case operation.Number:
-		number, _ := flags.GetFloat64(f.Label)
-		if math.IsNaN(number) || math.IsInf(number, 0) {
-			return nil, clierr.Usagef("--%s must be a number", f.Label)
+	case operation.Integer, operation.Number:
+		number, err := decimal(f, flags)
+		if err != nil {
+			return nil, err
 		}
 		value = number
 	case operation.Boolean:
@@ -107,6 +104,32 @@ func fieldValue(cmd *cobra.Command, f operation.Field) (json.RawMessage, error) 
 		value = checked
 	}
 	return plainJSON(value)
+}
+
+var (
+	wholeNumber = regexp.MustCompile(`^-?[0-9]+$`)
+	fractional  = regexp.MustCompile(`^-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?$`)
+)
+
+// decimal is the value of an integer or number option. Only plain decimals are read, as in the query
+// options and the check of --data: 0x10 and 010 are not another base.
+func decimal(f operation.Field, flags *pflag.FlagSet) (any, error) {
+	text, _ := flags.GetString(f.Label)
+	if text == "" {
+		return nil, clierr.Usagef("--%s is empty: give it a value, or leave it out", f.Label)
+	}
+	if f.Kind == operation.Integer {
+		number, err := strconv.ParseInt(text, 10, 64)
+		if !wholeNumber.MatchString(text) || err != nil {
+			return nil, clierr.Usagef("--%s must be a whole number", f.Label)
+		}
+		return number, nil
+	}
+	number, err := strconv.ParseFloat(text, 64)
+	if !fractional.MatchString(text) || err != nil || math.IsInf(number, 0) {
+		return nil, clierr.Usagef("--%s must be a number", f.Label)
+	}
+	return number, nil
 }
 
 // plainJSON writes a value as JSON without the escapes that HTML would want.

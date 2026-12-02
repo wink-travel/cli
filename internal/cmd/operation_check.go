@@ -3,6 +3,7 @@ package cmd
 import (
 	"encoding/json"
 	"maps"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -41,7 +42,7 @@ func checkBody(o operation.Operation, body []byte) error {
 	}
 	for _, name := range slices.Sorted(maps.Keys(given)) {
 		if !knownField(o, name) {
-			failures = append(failures, cut(name)+" is not a field of this body")
+			failures = append(failures, shownName(name)+" is not a field of this body")
 		}
 	}
 	if len(failures) == 0 {
@@ -68,10 +69,14 @@ func knownField(o operation.Operation, name string) bool {
 		slices.ContainsFunc(o.Fields, func(f operation.Field) bool { return f.Name == name })
 }
 
-// cut is a name for a message, short enough to read.
-func cut(name string) string {
-	if len(name) > 40 {
-		name = name[:40] + "..."
+// plainName is what a field of a body is called: a key like password=secret is not shown, as it may hold
+// what a person put in the wrong place.
+var plainName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]{0,39}$`)
+
+// shownName is a field name for a message.
+func shownName(name string) string {
+	if !plainName.MatchString(name) {
+		return "a field with an unusual name"
 	}
 	return strconv.Quote(name)
 }
@@ -98,7 +103,9 @@ func mistakeIn(f operation.Field, value json.RawMessage) string {
 		switch {
 		case json.Unmarshal(value, &s) != nil:
 			return "text"
-		case len(f.Values) > 0 && !slices.Contains(f.Values, s):
+		// The platform may read the allowed values in any case, as the options do, so a body is not refused
+		// for that.
+		case len(f.Values) > 0 && !slices.ContainsFunc(f.Values, func(v string) bool { return strings.EqualFold(v, s) }):
 			return "one of " + strings.Join(f.Values, ", ")
 		}
 	}

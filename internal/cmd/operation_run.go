@@ -70,14 +70,8 @@ func (s *session) operationCall(cmd *cobra.Command, info version.Info, o operati
 		return preparedCall{}, false, err
 	}
 	in := &stdin{from: s.streams.In}
-	data, err := readData(cmd, in)
+	data, err := callBody(cmd, o, in)
 	if err != nil {
-		return preparedCall{}, false, err
-	}
-	if data, err = mergedBody(cmd, o, data); err != nil {
-		return preparedCall{}, false, err
-	}
-	if err := checkBody(o, data); err != nil {
 		return preparedCall{}, false, err
 	}
 	mustAsk := false
@@ -114,6 +108,18 @@ func (s *session) operationCall(cmd *cobra.Command, info version.Info, o operati
 	}
 	request := api.Request{Method: o.Method, Path: path, Query: query, Body: data, Header: header, Host: operationHosts[o.Host]}
 	return preparedCall{request: request, client: client, meta: meta}, mustAsk, nil
+}
+
+// callBody is the body of the request, from --data and the field options, and checked against the schema.
+func callBody(cmd *cobra.Command, o operation.Operation, in *stdin) ([]byte, error) {
+	data, err := readData(cmd, in)
+	if err != nil {
+		return nil, err
+	}
+	if data, err = mergedBody(cmd, o, data); err != nil {
+		return nil, err
+	}
+	return data, checkBody(o, data)
 }
 
 // checkAccountFlag refuses --account where it would be passed over without a word.

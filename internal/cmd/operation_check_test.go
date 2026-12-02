@@ -51,7 +51,8 @@ func TestCheckRefusesWithoutSending(t *testing.T) {
 		"exponent":          {`{"name":"x","owner":{},"roomCount":1e3}`, "a whole number"},
 		"text for number":   {`{"name":"x","owner":{},"price":"1"}`, "price must be a number"},
 		"text for boolean":  {`{"name":"x","owner":{},"on":"true"}`, "on must be true or false"},
-		"bad enum":          {`{"name":"x","owner":{},"kind":"alpha"}`, "kind must be one of Alpha, Beta"},
+		"bad enum":          {`{"name":"x","owner":{},"kind":"gamma"}`, "kind must be one of Alpha, Beta"},
+		"odd key":           {`{"name":"x","owner":{},"password=fake-secret-value":1}`, "a field with an unusual name is not a field of this body"},
 		"unknown field":     {`{"name":"x","owner":{},"nmme":"fake-secret-value"}`, "is not a field of this body"},
 		"secret in a value": {`{"name":{"a":"fake-secret-value"},"owner":{}}`, "name must be text"},
 	} {
@@ -71,6 +72,7 @@ func TestCheckAllows(t *testing.T) {
 		"all given":          `{"name":"x","owner":{"a":1},"roomCount":7,"price":1.5,"on":true,"kind":"Beta","tags":["a"]}`,
 		"optional null":      `{"name":"x","owner":{},"roomCount":null,"price":null}`,
 		"not an object":      `[1]`,
+		"enum in other case": `{"name":"x","owner":{},"kind":"alpha"}`,
 		"a negative integer": `{"name":"x","owner":{},"roomCount":-3}`,
 	} {
 		e, env := checkedEnv(t)
@@ -96,7 +98,7 @@ func TestCheckCutsTheList(t *testing.T) {
 		t.Errorf("%v", err)
 	}
 	long := checkBody(op, []byte(`{"`+strings.Repeat("n", 100)+`":1}`))
-	if long == nil || !strings.Contains(long.Error(), "...") {
-		t.Errorf("a long name is cut: %v", long)
+	if long == nil || strings.Contains(long.Error(), "nnnnn") || !strings.Contains(long.Error(), "unusual name") {
+		t.Errorf("a long name is not shown: %v", long)
 	}
 }

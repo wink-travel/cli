@@ -128,13 +128,16 @@ func TestFieldOptionsRefuse(t *testing.T) {
 		"bad date":        {"save", "--since", "tomorrow"},
 		"bad time":        {"save", "--at", "9:30"},
 		"not an integer":  {"save", "--room-count", "1.5"},
+		"hex integer":     {"save", "--room-count", "0x10"},
+		"hex number":      {"save", "--price", "0x1p-2"},
+		"signed hex":      {"save", "--room-count", "+0x1"},
+		"empty integer":   {"save", "--room-count", ""},
 		"not a number":    {"save", "--price", "NaN"},
 		"infinite":        {"save", "--price", "Inf"},
 		"nothing at all":  {"put"},
 		"no secret shown": {"save", "--room-count", "fake-secret-value"},
 	} {
 		e2, env2 := fieldsEnv(t)
-		_ = env
 		got := runFields(env2, append([]string{"bodies"}, args...)...)
 		if got.code != clierr.Usage || len(e2.body) != 0 || strings.Contains(got.stdout+got.stderr, "fake-secret-value") {
 			t.Errorf("%s: %+v, %d sent", name, got, len(e2.body))
@@ -146,6 +149,17 @@ func TestFieldOptionsRefuse(t *testing.T) {
 	}
 	if got := runFields(env, "bodies", "put"); !strings.Contains(got.stderr, "--data") || !strings.Contains(got.stderr, "options") {
 		t.Errorf("names both: %+v", got)
+	}
+}
+
+// An integer or number option reads plain decimals only, as the query options and the check of --data do.
+func TestFieldOptionNumbersAreDecimal(t *testing.T) {
+	e, env := fieldsEnv(t)
+	if got := runFields(env, "bodies", "save", "--room-count", "010", "--price", "-1.5e2"); got.code != 0 {
+		t.Fatalf("%+v", got)
+	}
+	if body := sentBody(t, e); body["roomCount"] != 10.0 || body["price"] != -150.0 {
+		t.Errorf("%v", body)
 	}
 }
 

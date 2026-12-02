@@ -43,7 +43,7 @@ func fixtureOperations() []operation.Operation {
 			func(*operation.Operation) {}),
 		entry("", "remove", "remove-widget", "DELETE", one, "(deprecated) Removes a widget",
 			"Deprecated by the platform.\n\nRemoves a widget.",
-			func(o *operation.Operation) { o.Positional, o.Deprecated = widget, true }),
+			func(o *operation.Operation) { o.Positional, o.Deprecated, o.Destructive = widget, true, true }),
 		entry("", "search", "search-widgets", "GET", "/api/widget/search", "Finds widgets, e.g. blue ones",
 			"Finds widgets, e.g. blue ones. At most 50.",
 			func(o *operation.Operation) {
@@ -241,10 +241,19 @@ func TestBuildCommittedSpecs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := Build(bodies, overrides)
+	marks, err := parseMarks(committedMarks)
 	if err != nil {
 		t.Fatal(err)
 	}
+	got, err := BuildWith(bodies, overrides, marks)
+	if err != nil {
+		t.Fatal(err)
+	}
+	listed := map[string]bool{}
+	for _, m := range marks.Destructive {
+		listed[m.Group+" "+m.OperationID] = true
+	}
+	destructive := 0
 	places, names, refused, options, withBody := map[string]bool{}, map[string]string{}, 0, 0, 0
 	var given []string
 	for _, o := range got {
@@ -253,6 +262,13 @@ func TestBuildCommittedSpecs(t *testing.T) {
 		}
 		places[o.Group+" "+o.Method+" "+o.Path] = true
 		names[o.Group+" "+o.ID] = o.Verb
+		// Every DELETE asks, and so does every listed operation: nothing else.
+		if o.Destructive != (o.Method == "DELETE" || listed[o.Group+" "+o.ID]) {
+			t.Errorf("%s %s: destructive is %v", o.Group, o.ID, o.Destructive)
+		}
+		if o.Destructive {
+			destructive++
+		}
 		if o.Upload && o.Body != operation.NoBody {
 			t.Errorf("%s: an upload with a JSON body", o.ID)
 		}
@@ -283,5 +299,5 @@ func TestBuildCommittedSpecs(t *testing.T) {
 	}
 	// Expected today: 562 operations, 102 options, 290 with a body, 10 uploads. Not asserted, so that
 	// a spec update does not break the test.
-	t.Logf("%d operations, %d options, %d with a JSON body, %d uploads", total, options, withBody, refused)
+	t.Logf("%d operations, %d options, %d with a JSON body, %d uploads, %d destructive", total, options, withBody, refused, destructive)
 }

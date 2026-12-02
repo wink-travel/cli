@@ -70,4 +70,7 @@ type Operation struct {
 	// Query are the query parameters, in the order of the spec.
 	Query      []Query
 	Deprecated bool
+	// Destructive marks an operation that asks before it is sent: every DELETE, and those that
+	// destructive.yaml names.
+	Destructive bool
 }

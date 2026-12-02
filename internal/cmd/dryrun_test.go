@@ -65,6 +65,16 @@ func TestDryRunEveryCommand(t *testing.T) {
 	}
 }
 
+// An account that is the argument is the account of the object, like one that is an option.
+func TestDryRunAccountAsArgument(t *testing.T) {
+	e := newEcho(t)
+	env := e.loggedIn(t, "")
+	got := dryRun(t, runTable(env, "widgets", "account", "destroy", hotelID, "--dry-run"))
+	if got.Account == nil || got.Account.ID != hotelID || got.Account.LookedUp != nil {
+		t.Errorf("%+v", got)
+	}
+}
+
 func TestDryRunObject(t *testing.T) {
 	e := newEcho(t)
 	env := e.loggedIn(t, "    account: "+hotelID+"\n")

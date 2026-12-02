@@ -97,6 +97,7 @@ func confirmation(cmd *cobra.Command, call preparedCall) string {
 	if text := call.meta.accountText(); text != "" {
 		lines = append(lines, "  "+text)
 	}
+	lines = append(lines, "  (add --dry-run to see the body)")
 	return strings.Join(lines, "\n")
 }
 

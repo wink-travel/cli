@@ -58,9 +58,35 @@ destructive:
   - {group: settings, operationId: update-manager-agency, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/manager/agency"}
   # debits the agent's TripPay balance
   - {group: travel-agent, operationId: create-agent-booking, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/booking/agent"}
+  # creates bookings and charges a payment
+  - {group: booking-engine, operationId: direct-checkout, method: POST, path: "/api/checkout"}
+  # can send every event of a webhook to another URL
+  - {group: webhooks, operationId: update-webhook, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/webhook/{id}"}
 
 # Looked at, and not destructive although a word in the name sounds so.
 reviewed:
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-activity-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/activity/{activityIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-add-on-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/add-on/{addOnIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-attraction-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/attraction/{attractionIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-guest-room-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/room-type/{roomTypeIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-meeting-room-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/meeting-room/{meetingRoomIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-place-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/place/{placeIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-restaurant-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/restaurant/{restaurantIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: patch-spa-active, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/spa/{spaIdentifier}/active"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: toggle-master-rate, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/master-rate/{masterRateIdentifier}/toggle"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: toggle-sales-channel-promo-availability, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/account/rate-modifier/{rateModifierIdentifier}/list"}
+  # switches something on or off, and a second call switches it back
+  - {group: extranet, operationId: toggle-sales-channel-promo-bundle-availability, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/account/rate-modifier-bundle/{rateModifierBundleIdentifier}/list"}
   # sends one delivery again, which the receiver can ignore
   - {group: webhooks, operationId: redeliver, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/webhook/delivery/{deliveryId}/redeliver"}
   # a policy that is set up, not a cancellation

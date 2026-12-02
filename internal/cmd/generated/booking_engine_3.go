@@ -8,6 +8,22 @@ var bookingEngine3 = []operation.Operation{
 	{
 		Group:      "booking-engine",
 		Resource:   "shopping-cart",
+		Verb:       "delete-item",
+		ID:         "delete-cart-item",
+		Method:     "DELETE",
+		Path:       "/api/shopping-cart/{shoppingCartIdentifier}/item/{shoppingCartItemIdentifier}",
+		Short:      "Delete a single room reservation item from the specified cart",
+		Long:       "Delete a single room reservation item from the specified cart. The cart total is recalculated automatically.",
+		Host:       operation.API,
+		Positional: operation.Param{Name: "shoppingCartItemIdentifier", Label: "shopping-cart-item"},
+		Flags: []operation.Param{
+			{Name: "shoppingCartIdentifier", Label: "shopping-cart"},
+		},
+		Destructive: true,
+	},
+	{
+		Group:      "booking-engine",
+		Resource:   "shopping-cart",
 		Verb:       "delete-item-ancillary",
 		ID:         "delete-cart-item-ancillary",
 		Method:     "DELETE",

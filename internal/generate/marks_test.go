@@ -70,6 +70,8 @@ func TestMarksFail(t *testing.T) {
 		"redeliver":       {specOf(op("POST", "redeliver-dead", "/api/d")), Marks{}, "redeliver-dead"},
 		"replace":         {specOf(op("PUT", "replace-things", "/api/t")), Marks{}, "replace-things"},
 		"remove by patch": {specOf(op("PATCH", "remove-link", "/api/l")), Marks{}, "remove-link"},
+		"twice":           {specOf(cancel), Marks{Destructive: []Mark{mark("cancel-thing", "PATCH", "/api/c"), mark("cancel-thing", "PATCH", "/api/c")}}, "twice"},
+		"twice reviewed":  {specOf(cancel), Marks{Reviewed: []Mark{mark("cancel-thing", "PATCH", "/api/c"), mark("cancel-thing", "PATCH", "/api/c")}}, "twice"},
 	} {
 		_, err := BuildWith(c.specs, nil, c.marks)
 		if err == nil || !strings.Contains(err.Error(), c.mentions) {
@@ -95,6 +97,11 @@ func TestMarksSoundsAnywhere(t *testing.T) {
 		"path":       {op("POST", "send-it", "/api/x/payout/send"), "send-it"},
 		"grant":      {op("PATCH", "update-grants", "/api/g"), "update-grants"},
 		"invite":     {op("PATCH", "send-an-invite", "/api/i"), "send-an-invite"},
+		"checkout":   {op("POST", "start-it", "/api/checkout"), "start-it"},
+		"charge":     {op("POST", "make-it", "/api/charges"), "make-it"},
+		"toggle":     {op("PATCH", "toggle-rate", "/api/t"), "toggle-rate"},
+		"active":     {op("PATCH", "patch-room-active", "/api/room/active"), "patch-room-active"},
+		"pay":        {op("POST", "send-it", "/api/x/pay"), "send-it"},
 	} {
 		_, err := BuildWith(specOf(c.spec), nil, Marks{})
 		if err == nil || !strings.Contains(err.Error(), c.mentions) {
@@ -102,7 +109,7 @@ func TestMarksSoundsAnywhere(t *testing.T) {
 		}
 	}
 	// What is not about harm passes, also with a word that only looks like one.
-	for _, ok := range []string{op("POST", "create-booking", "/api/b"), op("PATCH", "update-note", "/api/n"), op("PUT", "reorder-list", "/api/l")} {
+	for _, ok := range []string{op("POST", "create-booking", "/api/b"), op("PATCH", "update-note", "/api/n"), op("PUT", "reorder-list", "/api/l"), op("POST", "create-it", "/api/payment/card"), op("PATCH", "update-it", "/api/activity/x")} {
 		if _, err := BuildWith(specOf(ok), nil, Marks{}); err != nil {
 			t.Errorf("%v", err)
 		}

@@ -39,7 +39,7 @@ func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operatio
 		}
 	}
 	status, err := s.sendAndShow(cmd, call, false)
-	if err == nil && status != 0 && changes(o.Method) {
+	if status != 0 && changes(o.Method) {
 		transcript(cmd, call, status)
 	}
 	return err
@@ -82,7 +82,7 @@ func (s *session) operationCall(cmd *cobra.Command, info version.Info, o operati
 		}
 		meta.account, meta.accountID = settings.Account, values[o.Account]
 	} else if o.PositionalIsAccount {
-		meta.accountID = values[o.Positional.Name]
+		meta.account, meta.accountID = values[o.Positional.Name], values[o.Positional.Name]
 	}
 	path, err := operationPath(o, values)
 	if err != nil {

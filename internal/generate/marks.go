@@ -35,9 +35,13 @@ type Marks struct {
 }
 
 // suspiciousStems are the beginnings of words that may mean harm, money or access. A word that
-// starts with one (cancel, cancellation, refunds) is one. "void" is too short to be a stem.
+// starts with one (cancel, cancellation, refunds) is one. The words of suspiciousWords count as they are.
 var suspiciousStems = []string{"cancel", "refund", "revok", "rotat", "withdraw", "purg", "reset", "disabl", "reject", "remov", "delet",
-	"replac", "redeliver", "expir", "termin", "deactivat", "suspend", "transfer", "payout", "grant", "invit", "owner"}
+	"replac", "redeliver", "expir", "termin", "deactivat", "suspend", "transfer", "payout", "grant", "invit", "owner",
+	"checkout", "charg", "toggl"}
+
+// suspiciousWords are words that are too short to be a stem: "pay" would catch every payment path.
+var suspiciousWords = []string{"void", "pay", "active"}
 
 func parseMarks(body []byte) (Marks, error) {
 	var marks Marks
@@ -74,6 +78,8 @@ func applyMarks(found []operation.Operation, marks Marks) ([]operation.Operation
 				failures = append(failures, fmt.Errorf("%s of destructive.yaml names %s as %s %s, but it is %s %s", list, key, m.Method, m.Path, o.Method, o.Path))
 			case o.Method == "DELETE":
 				failures = append(failures, fmt.Errorf("%s of destructive.yaml names %s, a DELETE, which is destructive already", list, key))
+			case listed[key]:
+				failures = append(failures, fmt.Errorf("%s of destructive.yaml names %s twice", list, key))
 			default:
 				listed[key] = true
 			}
@@ -101,7 +107,7 @@ func applyMarks(found []operation.Operation, marks Marks) ([]operation.Operation
 func sounds(o operation.Operation) bool {
 	text := strings.Join([]string{numbered.ReplaceAllString(o.ID, ""), o.Resource, o.Verb, pathWords(o.Path)}, " ")
 	return slices.ContainsFunc(strings.FieldsFunc(strings.ToLower(text), notWord), func(word string) bool {
-		return word == "void" || slices.ContainsFunc(suspiciousStems, func(stem string) bool { return strings.HasPrefix(word, stem) })
+		return slices.Contains(suspiciousWords, word) || slices.ContainsFunc(suspiciousStems, func(stem string) bool { return strings.HasPrefix(word, stem) })
 	})
 }
 

@@ -67,7 +67,7 @@ func (s *session) callAPI(cmd *cobra.Command, info version.Info, path string, f 
 }
 
 // sendAndShow sends one request and shows its answer, with the status and headers when include says.
-// It returns the status of the answer, or 0 when nothing was sent (a dry run) or it failed.
+// It returns the status of the answer, or 0 when nothing was sent (a dry run) or no answer came. A failure to show an answer comes back with its status.
 func (s *session) sendAndShow(cmd *cobra.Command, call preparedCall, include bool) (int, error) {
 	response, err := call.client.Do(cmd.Context(), call.request)
 	if would, dry := wouldSend(err); dry {
@@ -84,10 +84,8 @@ func (s *session) sendAndShow(cmd *cobra.Command, call preparedCall, include boo
 	case unwritten != nil:
 		return 0, notShown(response.Status, unwritten)
 	}
-	if err := s.showAnswer(cmd, response); err != nil {
-		return 0, err
-	}
-	return response.Status, nil
+	// The status goes with a failure to show the answer: the request was answered all the same.
+	return response.Status, s.showAnswer(cmd, response)
 }
 
 // unfinishedWrite says of a request that changes data, and that got no answer, that it may have been

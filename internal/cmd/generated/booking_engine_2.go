@@ -6,6 +6,19 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var bookingEngine2 = []operation.Operation{
 	{
+		Group:    "booking-engine",
+		Resource: "inventory",
+		Verb:     "show-seller-inventory-ranked-list",
+		ID:       "show-seller-inventory-ranked-list",
+		Method:   "POST",
+		Path:     "/api/public/{managingEntityIdentifier}/inventory/ranked/grid",
+		Short:    "Returns a paginated page of sellable inventory items ordered by their computed ranking",
+		Long:     "Returns a paginated page of sellable inventory items ordered by their computed ranking.",
+		Host:     operation.API,
+		Account:  "managingEntityIdentifier",
+		Body:     operation.RequiredBody,
+	},
+	{
 		Group:      "booking-engine",
 		Resource:   "inventory",
 		Verb:       "show-transactional-list",
@@ -375,22 +388,6 @@ var bookingEngine2 = []operation.Operation{
 		Short:       "Permanently remove every shopping cart belonging to the authenticated user",
 		Long:        "Permanently remove every shopping cart belonging to the authenticated user.",
 		Host:        operation.API,
-		Destructive: true,
-	},
-	{
-		Group:      "booking-engine",
-		Resource:   "shopping-cart",
-		Verb:       "delete-item",
-		ID:         "delete-cart-item",
-		Method:     "DELETE",
-		Path:       "/api/shopping-cart/{shoppingCartIdentifier}/item/{shoppingCartItemIdentifier}",
-		Short:      "Delete a single room reservation item from the specified cart",
-		Long:       "Delete a single room reservation item from the specified cart. The cart total is recalculated automatically.",
-		Host:       operation.API,
-		Positional: operation.Param{Name: "shoppingCartItemIdentifier", Label: "shopping-cart-item"},
-		Flags: []operation.Param{
-			{Name: "shoppingCartIdentifier", Label: "shopping-cart"},
-		},
 		Destructive: true,
 	},
 }

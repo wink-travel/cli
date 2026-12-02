@@ -189,4 +189,22 @@ func TestConfirmTable(t *testing.T) {
 	}
 }
 
+// A change that was made leaves its line even when the answer cannot be shown.
+func TestTranscriptWhenTheAnswerCannotBeShown(t *testing.T) {
+	e, env := confirmEnv(t, nil)
+	got := runTableWith(env, "", false, "widgets", "widget", "update", "w1", "--jq", "error(\"nope\")")
+	if got.code == 0 || e.total != 1 || !strings.Contains(got.stderr, "PATCH /api/managing-entity/"+hotelID+"/widget/w1 answered 200") {
+		t.Errorf("%+v, %d requests", got, e.total)
+	}
+}
+
+// The prompt does not show the body: it says where to see it.
+func TestConfirmPromptPointsToDryRun(t *testing.T) {
+	_, env := confirmEnv(t, nil)
+	got := runTableWith(env, "n\n", true, "widgets", "widget", "remove", "w1")
+	if !strings.Contains(got.stderr, "--dry-run") {
+		t.Errorf("%+v", got)
+	}
+}
+
 func ptr(s string) *string { return &s }

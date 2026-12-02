@@ -92,7 +92,8 @@ type Marks struct {
 }
 type Mark struct{ Group, OperationID, Method, Path string } // yaml keys: group, operationId, method, path
 func parseMarks(body []byte) (Marks, error) // unknown keys are errors; `//go:embed destructive.yaml` as committedMarks
-func Build(specs map[string][]byte, overrides []Override, marks Marks) ([]operation.Operation, error)
+// As built: Build keeps its signature and calls BuildWith, which takes the marks.
+func BuildWith(specs map[string][]byte, overrides []Override, marks Marks) ([]operation.Operation, error)
 ```
 
 `destructive.yaml` has the keys `destructive:` and `reviewed:`, each a list of entries.
@@ -122,7 +123,7 @@ Rules, collected as errors naming the operation, like the overrides:
 ```go
 func addDryRunOption(command *cobra.Command)                      // --dry-run on a command: generated commands and wink api only
 func dryRunOn(cmd *cobra.Command) bool
-const dryAccountMarker = "<account-id>"
+const dryAccountMarker = "ACCOUNT-ID"
 // callMeta says what a render needs to know of a call beyond the request.
 type callMeta struct{ account string; named bool; destructive *bool }
 func (s *session) showDryRun(cmd *cobra.Command, would *api.WouldSend, meta callMeta) error
@@ -130,12 +131,12 @@ func (s *session) showDryRun(cmd *cobra.Command, would *api.WouldSend, meta call
 
 `preparedCall` gains a `meta callMeta`. The object is `{dryRun: true, method, url, headers (map of lists), body (the JSON value, or null), destructive (generated commands only), account (omitted when the call has none: {id} for an id, {asked, lookedUp: false} for a name), note (when --paginate)}`, written to standard output through the usual output options like any answer, exit 0.
 
-Rules: `apiOptions` sets `api.Options.DryRun` from the option. `sendAndShow` and `callAPI` turn a `*api.WouldSend` from `Do` (also when `paginate` wraps it) into `showDryRun`. `accountIDFor` turns a `*api.WouldSend` from the lookup of a name into `dryAccountMarker` and no error; the shown URL has `<account-id>` in the readable form where the escaped marker is. `--include` with `--dry-run` is exit 2. `--dry-run` is declared only on generated commands and `wink api`: others refuse it as any unknown option (exit 2).
+Rules: `apiOptions` sets `api.Options.DryRun` from the option. `sendAndShow` and `callAPI` turn a `*api.WouldSend` from `Do` (also when `paginate` wraps it) into `showDryRun`. `accountIDFor` turns a `*api.WouldSend` from the lookup of a name into `dryAccountMarker` and no error; the shown URL has `ACCOUNT-ID`. `--include` with `--dry-run` is exit 2. `--dry-run` is declared only on generated commands and `wink api`: others refuse it as any unknown option (exit 2).
 
 - [ ] **Step 1: Write the failing tests:**
   - `TestDryRunEveryCommand`: over `generated.Operations()`, logged out and logged in, with the account as an id and as a name (`--account fake-one` against the `accounts` fake): exit 0, the fake saw no request at all, the object has the command's method and a path without `{`, and no token (Focus 1).
   - `TestDryRunObject`: each field for a GET, a POST with `--data`, a destructive DELETE (`destructive: true`) and `wink api` (no `destructive`); `-o yaml`, `--jq .method`.
-  - `TestDryRunAccountByName`: the URL holds `<account-id>`, `account` is `{asked, lookedUp: false}`; with an id it is in the URL and `account` is `{id}`; with no account, exit 2.
+  - `TestDryRunAccountByName`: the URL holds `ACCOUNT-ID`, `account` is `{asked, lookedUp: false}`; with an id it is in the URL and `account` is `{id}`; with no account, exit 2.
   - `TestDryRunBlanksSecrets`: `wink api … -H 'Authorization: Bearer fake-own-token-7777' -H 'Cookie: s=fake-cookie-value'`: neither value in stdout or stderr.
   - `TestDryRunPaginate` (one request shown, `note` set), `TestDryRunRefusals` (`--include` exit 2; `wink account list --dry-run`, `wink auth status --dry-run`, `wink version --dry-run` exit 2), `TestDryRunChecksFirst` (a bad `--data` or a missing required option is still exit 2).
   - `TestDryRunMatchesARealRun`: the method, path, query, body and non-token headers of the object equal what the fake receives from the same command without `--dry-run`.

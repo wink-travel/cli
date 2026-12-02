@@ -33,8 +33,18 @@ func (r *call) wouldSend() *WouldSend {
 	if r.placeholder {
 		shown.Set("Authorization", bearerPlaceholder)
 	}
+	// Only a credential that the caller put in the path is blanked there: the host stays as it is, and so
+	// does a word that merely equals the value of a secret parameter.
+	path := &redactor{}
+	for _, credential := range r.credentials {
+		path.secret(credential)
+	}
 	target := url.URL{Scheme: r.url.Scheme, Host: r.url.Host, Path: r.url.Path, RawPath: r.url.RawPath}
-	target.RawQuery = r.redactor.shownQuery(r.url.RawQuery)
-	// A credential that the caller put in the path is blanked as it is in a trace.
-	return &WouldSend{Method: r.method, URL: r.redactor.text(target.String()), Header: shown, Body: slices.Clone(r.body)}
+	shownPath := path.text(target.EscapedPath())
+	query := r.redactor.shownQuery(r.url.RawQuery)
+	address := target.Scheme + "://" + target.Host + shownPath
+	if query != "" {
+		address += "?" + query
+	}
+	return &WouldSend{Method: r.method, URL: address, Header: shown, Body: slices.Clone(r.body)}
 }

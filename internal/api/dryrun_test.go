@@ -112,6 +112,20 @@ func TestDryRunBlanksTheCredentialInThePath(t *testing.T) {
 	}
 }
 
+// What is blanked in the path is a credential, and never the host or a word that only looks like one:
+// a dry run is there to check the URL.
+func TestDryRunKeepsTheHostAndThePath(t *testing.T) {
+	c, rec := dryClient(t)
+	header := http.Header{"Authorization": {"Bearer 127.0.0"}}
+	would := wouldSend(t, c, Request{Path: "/api/extranet-things/x", Header: header, Query: map[string][]string{"keyword": {"extranet-things"}}})
+	if !strings.HasPrefix(would.URL, rec.URL+"/api/extranet-things/x") {
+		t.Errorf("the host or the path was blanked: %s", would.URL)
+	}
+	if strings.Contains(would.URL, "=extranet-things") {
+		t.Errorf("the value of a secret parameter is shown: %s", would.URL)
+	}
+}
+
 func TestDryRunStillRefuses(t *testing.T) {
 	c, _ := dryClient(t)
 	for name, r := range map[string]Request{

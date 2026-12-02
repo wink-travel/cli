@@ -71,7 +71,9 @@ func TestConfirmBeforeTheLookup(t *testing.T) {
 		"no terminal": {nil, "--yes"},
 	} {
 		e, env := confirmEnv(t, c.variables)
+		testKeyring.onGet = func() { t.Errorf("%s: the key of the login was read", name) }
 		got := runTableWith(env, "", false, "widgets", "widget", "remove", "w1", "--account", "fake-one")
+		testKeyring.onGet = nil
 		if got.code != clierr.Usage || e.total != 0 || !strings.Contains(got.stderr, c.mentions) {
 			t.Errorf("%s: %+v, %d requests", name, got, e.total)
 		}

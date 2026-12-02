@@ -116,6 +116,9 @@ type call struct {
 	secretResponse bool
 	// placeholder says that, in a dry run, the login's token would have gone into Authorization.
 	placeholder bool
+	// credentials are the secrets that the caller gave: those of the request, and the values of its
+	// headers that are secret by name.
+	credentials []string
 }
 
 // Do sends a request. The response is returned whenever one arrived, also with an error.
@@ -207,8 +210,10 @@ func (c *Client) prepare(ctx context.Context, r Request) (*call, error) {
 		return nil, err
 	}
 	red := &redactor{}
+	var credentials []string
 	for _, secret := range r.Secrets {
 		red.secret(secret)
+		credentials = append(credentials, secret)
 	}
 	red.query(target.RawQuery)
 	red.cookies(header)
@@ -216,12 +221,13 @@ func (c *Client) prepare(ctx context.Context, r Request) (*call, error) {
 		if secretName(name) {
 			for _, value := range values {
 				red.secret(value)
+				credentials = append(credentials, value)
 			}
 		}
 	}
 	request := &call{
 		method: method, url: target, host: host, header: header, body: r.Body,
-		redactor: red, trace: tracer{w: c.options.Debug, r: red}, secretResponse: r.SecretResponse,
+		redactor: red, trace: tracer{w: c.options.Debug, r: red}, secretResponse: r.SecretResponse, credentials: credentials,
 	}
 	// The sign-in server never gets the token, and a caller's own credential is left as it is.
 	if host == IAMHost || header.Get("Authorization") != "" {

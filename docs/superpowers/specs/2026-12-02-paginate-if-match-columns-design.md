@@ -1,6 +1,6 @@
 # `--paginate`, `--if-match` and default columns (#14, part 2a): design
 
-Status: proposed, 2026-12-02. Issue: https://github.com/wink-travel/cli/issues/14. Follows query options and `--data` (design 2026-12-02-query-options-and-data-design.md) and safe mutations (2026-12-02-safe-mutations-design.md).
+Status: approved, 2026-12-02. Issue: https://github.com/wink-travel/cli/issues/14. Follows query options and `--data` (design 2026-12-02-query-options-and-data-design.md) and safe mutations (2026-12-02-safe-mutations-design.md).
 
 ## Intent
 Generated commands now send every request except the 10 uploads, but a list gives one page, an update cannot say which version it means, and `-o table` shows whatever fields the answer happens to hold. A person or an agent should be able to fetch a whole list with `--paginate`, update a record only if it has not changed with `--if-match`, and see a short, stable set of columns by default.

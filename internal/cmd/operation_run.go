@@ -51,6 +51,7 @@ func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operatio
 		send = func() (int, error) { return s.sendEveryPage(cmd, call) }
 	}
 	status, err := send()
+	err = adviseOnConflict(call, err)
 	if status != 0 && changes(o.Method) {
 		transcript(cmd, call, status)
 	}
@@ -82,6 +83,11 @@ func (s *session) operationCall(cmd *cobra.Command, info version.Info, o operati
 	header, err := callHeaders(nil)
 	if err != nil {
 		return preparedCall{}, false, err
+	}
+	if version, given, err := ifMatchValue(cmd); err != nil {
+		return preparedCall{}, false, err
+	} else if given {
+		header.Set("If-Match", version)
 	}
 	client, settings, err := s.platform(cmd, info)
 	if err != nil {

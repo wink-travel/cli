@@ -83,8 +83,34 @@ wink webhooks create --data @webhook.json               # a request body
 | Method | When to use it | How |
 |---|---|---|
 | Device flow ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)) | People, and agents on a developer machine | `wink auth login` |
-| Machine client (`client_credentials`) | CI and unattended agents | planned: create an application in **My Account → Applications**, then set `WINK_CLIENT_ID` / `WINK_CLIENT_SECRET` |
-| Pre-issued token | Anything that already holds a bearer token | planned: `WINK_TOKEN=…` |
+| Machine client (`client_credentials`) | CI and unattended agents | create an application in **My Account → Applications**, then set `WINK_CLIENT_ID` / `WINK_CLIENT_SECRET`, or `wink auth login --client-credentials` |
+| Pre-issued token | Anything that already holds a bearer token | `WINK_TOKEN=…` |
+
+When more than one is present, **`WINK_TOKEN` comes first, then a machine client from the environment, then the stored login of the profile.** `wink auth status` reports which is in use (`source`: `WINK_TOKEN`, `WINK_CLIENT_ID` or `profile`).
+
+### CI and unattended agents
+
+> **A machine client acts as the user who created the application.** Every call it makes is made as that user, and is limited to the accounts that user manages, and to the scopes picked for the application. Create it from a user whose access is no wider than the job needs.
+
+```bash
+# nothing is stored: each command takes the credential from the environment
+export WINK_CLIENT_ID=… WINK_CLIENT_SECRET=…
+wink api /api/profile
+
+# or a bearer token that something else already holds, used as it is
+WINK_TOKEN=… wink api /api/profile
+
+# or keep the client in a profile; the secret is read from standard input, never from a flag
+wink auth login --client-credentials --client-id "$ID" --client-secret-stdin <<<"$SECRET"
+```
+
+- A machine client's tokens last 8 hours and come with no refresh token. wink mints a new one shortly before the old one ends, and again if the platform rejects it. A token that is still good is kept between runs (in the credential store, under an id made from the client and the sign-in server), so a pipeline of many commands asks for one. A cache that cannot be written only costs another token. It is made from the client, the secret and the server, so a wrong or rotated secret finds none. Where there is no keychain the cached token, which is good for hours, is in a plain `0600` file, and wink does not warn about it.
+- A credential of the environment is sent only to the hosts of one of Wink's environments. If `WINK_API_HOST`, `WINK_IAM_HOST` or `WINK_INTEGRATIONS_HOST` name others, as for a test server, set `WINK_ALLOW_CUSTOM_HOSTS=true` to say so.
+- The secret is never accepted as a flag value, which would put it in shell history and process lists. `--client-secret-stdin` reads it from standard input; `WINK_CLIENT_SECRET` also works. From the environment it is never written to disk. With `wink auth login --client-credentials` it is stored with the login, encrypted like a refresh token, because nothing else can mint the next token. It is never shown, also not by `--debug`, and never in `config.yaml`.
+- `WINK_CLIENT_ID` without `WINK_CLIENT_SECRET` (or the reverse) is an error, so that a job meant to use a client never falls back to some other login.
+- `WINK_TOKEN` is sent as given: it is not refreshed, stored or checked for when it ends, and wink does not know when the platform will refuse it. An empty `WINK_TOKEN` is the same as none.
+- A machine client takes the scopes of its application: `--scopes` and `--no-browser` do not apply.
+- `wink auth logout` does not end a credential of the environment, and says so. A stored machine login is removed along with its secret; to end the client itself, delete the application.
 
 ```bash
 wink auth login                 # production

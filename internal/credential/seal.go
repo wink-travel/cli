@@ -42,13 +42,15 @@ type record struct {
 	Expiry       time.Time    `json:"expiry"`
 	Scopes       []string     `json:"scopes,omitempty"`
 	Hosts        config.Hosts `json:"hosts"`
+	ClientID     string       `json:"clientId,omitempty"`
+	ClientSecret string       `json:"clientSecret,omitempty"`
 }
 
 // encodeFile writes a login for the profile, encrypted when there is a key.
 func encodeFile(profileID string, l Login, key []byte) ([]byte, error) {
 	stored := record{
 		Profile: profileID, Kind: l.Kind, AccessToken: l.AccessToken.Reveal(), RefreshToken: l.RefreshToken.Reveal(),
-		Expiry: l.Expiry, Scopes: l.Scopes, Hosts: l.Hosts,
+		Expiry: l.Expiry, Scopes: l.Scopes, Hosts: l.Hosts, ClientID: l.ClientID, ClientSecret: l.ClientSecret.Reveal(),
 	}
 	if key == nil {
 		return json.Marshal(envelope{Version: formatVersion, Protection: protectionNone, Login: &stored}) //nolint:gosec // the file is the store
@@ -129,6 +131,7 @@ func decodeFile(profileID string, content, key []byte) (Login, error) {
 	return Login{
 		Kind: stored.Kind, AccessToken: Secret(stored.AccessToken), RefreshToken: Secret(stored.RefreshToken),
 		Expiry: stored.Expiry, Scopes: stored.Scopes, Hosts: stored.Hosts,
+		ClientID: stored.ClientID, ClientSecret: Secret(stored.ClientSecret),
 	}, nil
 }
 

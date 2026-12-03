@@ -37,6 +37,9 @@ type loginRun struct {
 	// previous is the login this one replaces, when there is one.
 	previous    credential.Login
 	hasPrevious bool
+	// clientID and clientSecret are those of the machine client, with --client-credentials.
+	clientID     string
+	clientSecret credential.Secret
 }
 
 func cancelled() error {
@@ -58,6 +61,8 @@ func (l *loginRun) run(ctx context.Context) error {
 	}
 	// Said before anything else can fail: whoever the browser was signed in as is who this is.
 	l.announce(tokens)
+	l.actsAs(tokens)
+	l.warnShadowed()
 	if err := l.confirm(ctx, tokens); err != nil {
 		return err
 	}
@@ -80,6 +85,9 @@ func (l *loginRun) prepare(ctx context.Context) error {
 		return err
 	}
 	if err := refuseFlags(l.cmd, "account"); err != nil {
+		return err
+	}
+	if err := l.readClient(); err != nil {
 		return err
 	}
 	store, err := l.session.credentials(l.cmd)
@@ -135,6 +143,9 @@ func (l *loginRun) scopes() ([]string, error) {
 
 // authorize gets a code, shows it and waits for the person.
 func (l *loginRun) authorize(ctx context.Context) (auth.Tokens, error) {
+	if l.options.clientCredentials {
+		return l.mint(ctx)
+	}
 	scopes, err := l.scopes()
 	if err != nil {
 		return auth.Tokens{}, err
@@ -200,6 +211,9 @@ func (l *loginRun) commit(ctx context.Context, tokens auth.Tokens) (string, erro
 	login := credential.Login{
 		Kind: credential.Device, AccessToken: tokens.AccessToken, RefreshToken: tokens.RefreshToken,
 		Expiry: tokens.Expiry, Scopes: tokens.Scopes, Hosts: l.plan.settings.Hosts,
+	}
+	if l.options.clientCredentials {
+		login.Kind, login.ClientID, login.ClientSecret = credential.ClientCredentials, l.clientID, l.clientSecret
 	}
 	if err := l.store.Save(ctx, id, login); err != nil {
 		return "", err

@@ -175,7 +175,7 @@ environment-permissions:
 # are never in this repository; names with "secret" are masked):
 #   E2E_STAGING_CLIENT_ID      the id of a STAGING machine client
 #   E2E_STAGING_CLIENT_SECRET  its secret
-#   E2E_ISSUE_SECRET   a fine-grained token with issues:write on wink-travel/cli only
+# The issue is written with the Bamboo global variable GITHUB_PRIVATE_ACCESS_KEY, which must be masked.
 ---
 version: 2
 plan:
@@ -222,7 +222,7 @@ Default Job:
             . scripts/ci-env.sh staging
 
             if [ "${bamboo_buildFailed:-false}" = "true" ]; then
-              export GH_TOKEN="${bamboo_E2E_ISSUE_SECRET:?E2E_ISSUE_SECRET is not set}"
+              export GH_TOKEN="${bamboo_GITHUB_PRIVATE_ACCESS_KEY:?GITHUB_PRIVATE_ACCESS_KEY is not set}"
               scripts/e2e-report-issue.sh e2e-report.txt "${bamboo_resultsUrl:-unknown}"
             fi
         description: Open or update the issue when the run failed

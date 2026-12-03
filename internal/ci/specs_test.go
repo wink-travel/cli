@@ -45,7 +45,7 @@ func TestSpecsCreateBranchPlansOnlyByHand(t *testing.T) {
 // UI, are read from the environment, and the plan has a cron trigger only.
 func TestNightlyE2EPlanReadsItsSecretsFromTheEnvironment(t *testing.T) {
 	content := specs(t)
-	for _, name := range []string{"bamboo_E2E_STAGING_CLIENT_ID", "bamboo_E2E_STAGING_CLIENT_SECRET", "bamboo_E2E_ISSUE_SECRET"} {
+	for _, name := range []string{"bamboo_E2E_STAGING_CLIENT_ID", "bamboo_E2E_STAGING_CLIENT_SECRET", "bamboo_GITHUB_PRIVATE_ACCESS_KEY"} {
 		if !strings.Contains(content, "${"+name+":?") {
 			t.Errorf("%s must be read from the environment and required", name)
 		}

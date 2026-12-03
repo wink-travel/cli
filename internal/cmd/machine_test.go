@@ -171,7 +171,7 @@ func TestClientSecretIsNeverShownOrKept(t *testing.T) {
 		if err != nil || entry.IsDir() {
 			return err
 		}
-		data, readErr := os.ReadFile(path)
+		data, readErr := os.ReadFile(path) //nolint:gosec // a file of the test's own temporary directory
 		if readErr == nil && (strings.Contains(string(data), clientSecret) || strings.Contains(string(data), url.QueryEscape(clientSecret))) {
 			t.Errorf("%s holds the client secret", path)
 		}

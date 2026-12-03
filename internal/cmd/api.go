@@ -16,9 +16,9 @@ import (
 
 // apiFlags are the flags of "wink api".
 type apiFlags struct {
-	method, input, host string
-	raw, typed, headers []string
-	include, paginate   bool
+	method, input, host       string
+	raw, typed, headers, form []string
+	include, paginate         bool
 }
 
 // newAPICommand returns "wink api".
@@ -37,6 +37,7 @@ func newAPICommand(info version.Info, s *session) *cobra.Command {
 	flags.StringVarP(&f.method, "method", "X", "", "request method; GET, or POST when there is something to send")
 	flags.StringArrayVarP(&f.raw, "raw-field", "f", nil, "a string field, key=value")
 	flags.StringArrayVarP(&f.typed, "field", "F", nil, "a typed field: true, false, null, a number, @file or @-")
+	flags.StringArrayVar(&f.form, "form", nil, "a part of a multipart form: name=text, or name=@file to upload a file")
 	flags.StringArrayVarP(&f.headers, "header", "H", nil, "a request header, 'Name: value'")
 	flags.StringVar(&f.input, "input", "", "file holding the request body, or - for standard input")
 	flags.StringVar(&f.host, "host", "", "server to call: api or integrations (by default it follows from the path)")

@@ -14,6 +14,7 @@ import (
 	"github.com/wink-travel/cli/internal/apiargs"
 	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/config"
+	"github.com/wink-travel/cli/internal/form"
 	"github.com/wink-travel/cli/internal/output"
 	"github.com/wink-travel/cli/internal/paginate"
 	"github.com/wink-travel/cli/internal/version"
@@ -39,6 +40,8 @@ type arguments struct {
 	queryFields []apiargs.Field
 	// usedStdin says that standard input was read, so nobody can be asked anything on it.
 	usedStdin bool
+	// form says what the parts of a form are, which a dry run shows in place of its body.
+	form []form.Summary
 }
 
 // prepareCall does everything up to sending. Only looking up an account by name sends anything, and
@@ -66,6 +69,7 @@ func (s *session) prepareCall(cmd *cobra.Command, info version.Info, path string
 	}
 	request.Query = apiargs.AddTo(request.Query, read.queryFields)
 	call := preparedCall{request: request, client: client}
+	call.meta.form = read.form
 	if needsAccount {
 		call.meta.account = settings.Account
 	}
@@ -131,11 +135,15 @@ func (s *session) readArguments(cmd *cobra.Command, arg string, f apiFlags) (arg
 			return none, clierr.Usagef("--input: %v", err)
 		}
 	}
-	method, err := methodOf(cmd, f, hasInput || len(fields) > 0)
+	method, err := methodOf(cmd, f, hasInput || len(fields) > 0 || len(f.form) > 0)
 	if err != nil {
 		return none, err
 	}
 	request, err := target(cmd, arg, f)
+	if err != nil {
+		return none, err
+	}
+	built, err := formBody(f, hasInput || len(fields) > 0, request.Header)
 	if err != nil {
 		return none, err
 	}
@@ -147,12 +155,16 @@ func (s *session) readArguments(cmd *cobra.Command, arg string, f apiFlags) (arg
 	} else {
 		request.Body = apiargs.Body(fields)
 	}
+	if built.Body != nil {
+		request.Body = built.Body
+		request.Header.Set("Content-Type", built.ContentType)
+	}
 	whole := request
 	whole.Query = apiargs.AddTo(request.Query, queryFields)
 	if err := checkPaging(f, whole); err != nil {
 		return none, err
 	}
-	return arguments{request: request, queryFields: queryFields, usedStdin: in.used}, nil
+	return arguments{request: request, queryFields: queryFields, usedStdin: in.used, form: built.Summary}, nil
 }
 
 func checkPaging(f apiFlags, request api.Request) error {

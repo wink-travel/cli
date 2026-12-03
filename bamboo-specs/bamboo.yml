@@ -170,6 +170,7 @@ environment-permissions:
           - view-configuration
 
 # ======================== NIGHTLY E2E (WS) ========================
+# The key is CLIE: WS-E2E is the web e2e plan of monorepo-typescript.
 # A read-only smoke suite and one reversible write against staging, every night from master. A failure
 # opens, or comments on, the issue labelled e2e-failure. Set these plan variables in the Bamboo UI (they
 # are never in this repository; names with "secret" are masked):
@@ -180,7 +181,7 @@ environment-permissions:
 version: 2
 plan:
   project-key: WS
-  key: E2E
+  key: CLIE
   name: CLI nightly e2e
   enabled: true
   rerunnable: true
@@ -261,7 +262,7 @@ other:
 ---
 version: 2
 plan:
-  key: WS-E2E
+  key: WS-CLIE
 plan-permissions:
   - users:
       - admin

@@ -5,7 +5,7 @@
 | Plan | Trigger | What it does | Deployment |
 |---|---|---|---|
 | `WS-CLI` | every merge to `master` | `make ci`, then `X.Y.Z-rc.<build>` archives kept as artifacts | **Staging CLI**: shows them, publishes nothing |
-| `WS-E2E` | every night at 02:00 | the smoke suite against staging (`make e2e`); a failure opens or updates the issue labelled `e2e-failure` | none |
+| `WS-CLIE` | every night at 02:00 | the smoke suite against staging (`make e2e`); a failure opens or updates the issue labelled `e2e-failure` | none |
 | `WP-CLI` | a `vX.Y.Z` tag | verifies the tag, `make ci`, release archives | **CLI**: attaches them to the GitHub release |
 
 ## Enabling the specs (once, Bamboo admin)
@@ -26,7 +26,7 @@ Add the variable `CLI_RELEASE_SECRET` to the **Production** environment of the *
 
 ## The nightly e2e (before the first run)
 
-Add these **plan variables** to `WS-E2E` in the Bamboo UI. Never put them in a file: the repository is public.
+Add these **plan variables** to `WS-CLIE` in the Bamboo UI. Never put them in a file: the repository is public.
 
 - `E2E_STAGING_CLIENT_ID` and `E2E_STAGING_CLIENT_SECRET`: a machine client made on **staging** (My Account → Applications) by the same review account that `monorepo-typescript` uses (`E2E_STAGING_EMAIL`; its password cannot be reused, as wink has no password login). The suite acts on staging's "B TEST", the e2e property of that repository (`E2E_MANAGING_ENTITY_ID`); set `WINK_E2E_ACCOUNT` to change it.
 

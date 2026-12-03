@@ -50,8 +50,19 @@ func TestNightlyE2EPlanReadsItsSecretsFromTheEnvironment(t *testing.T) {
 			t.Errorf("%s must be read from the environment and required", name)
 		}
 	}
-	if !strings.Contains(content, "key: E2E") || !strings.Contains(content, "cron:") {
+	if !strings.Contains(content, "key: CLIE\n") || !strings.Contains(content, "cron:") {
 		t.Error("the nightly plan needs a cron trigger")
+	}
+}
+
+// Plan keys are shared by every repository on the server, and a scan takes over a plan of the same key.
+// WS-E2E is the web e2e plan of monorepo-typescript: this repository declares CLI plans only.
+func TestSpecsDeclareOnlyPlansOfTheCLI(t *testing.T) {
+	for _, match := range regexp.MustCompile(`(?m)^  (?:source-plan|key): (\S+)$`).FindAllStringSubmatch(specs(t), -1) {
+		key := strings.TrimPrefix(strings.TrimPrefix(match[1], "WS-"), "WP-")
+		if !strings.HasPrefix(key, "CLI") && key != "JOB1" {
+			t.Errorf("plan key %q does not belong to the CLI", match[1])
+		}
 	}
 }
 

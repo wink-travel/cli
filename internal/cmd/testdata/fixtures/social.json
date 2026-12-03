@@ -1,0 +1,17 @@
+{
+  "_note": "Hand-shaped from the published spec with invented values: nothing here was recorded from a live account, so no secret can be in it. Replay by TestFixtures.",
+  "command": [
+    "social",
+    "settings",
+    "show-managed-social-settings"
+  ],
+  "method": "GET",
+  "path": "/api/managing-entity/{account}/social/settings",
+  "status": 200,
+  "response": {
+    "enabled": true
+  },
+  "want": [
+    "true"
+  ]
+}

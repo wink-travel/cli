@@ -27,6 +27,13 @@ The table also records which answers are pages (`--paginate`), which operations 
 
 Never edit `internal/cmd/generated/` by hand either: `make generate` writes it from `specs/`, and a test fails when the two differ. So `make specs` is followed by `make generate`, and the diff of the generated table is where a reviewer sees commands appear, go or be renamed. When two operations would get one name, generation fails: name them in `internal/generate/overrides.yaml`.
 
+## Tests
+
+- `make test` runs the tests with `-race`. `make cover` also fails when the total coverage, with `internal/cmd/generated/` left out, is under 80% (`COVER_MIN` changes it). `make ci` runs `cover`, so Bamboo enforces it.
+- Commands are replayed against recorded answers in `internal/cmd/testdata/fixtures/`, one operation per group. A fixture holds invented values shaped by the spec, never a copy of a live answer: scrub anything that could be a secret before you add one.
+- `make fuzz` fuzzes how `-f` / `-F` values become a body (`FUZZTIME=1m make fuzz` for longer). A failing input is saved under `testdata/fuzz/`: commit it.
+- `make e2e` runs the staging smoke suite and needs a staging machine client (`WINK_CLIENT_ID`, `WINK_CLIENT_SECRET`). Bamboo runs it every night.
+
 ## Continuous integration
 
 Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer either creates a plan branch for your branch or runs `make ci` locally.

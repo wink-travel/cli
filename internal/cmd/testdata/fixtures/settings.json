@@ -1,0 +1,19 @@
+{
+  "_note": "Hand-shaped from the published spec with invented values: nothing here was recorded from a live account, so no secret can be in it. Replay by TestFixtures.",
+  "command": [
+    "settings",
+    "customization",
+    "show-primary-application-configuration"
+  ],
+  "method": "GET",
+  "path": "/api/managing-entity/{account}/customization",
+  "status": 200,
+  "response": {
+    "id": "cccccccc-0000-4000-8000-000000000001",
+    "name": "Primary",
+    "defaultCurrency": "EUR"
+  },
+  "want": [
+    "Primary"
+  ]
+}

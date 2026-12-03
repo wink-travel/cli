@@ -33,11 +33,36 @@ func TestSpecsGrantNothingToAnonymousUsers(t *testing.T) {
 // Branch builds run on a shared agent, so nothing may start them automatically.
 func TestSpecsCreateBranchPlansOnlyByHand(t *testing.T) {
 	content := specs(t)
-	if got := strings.Count(content, "create: manually"); got != 2 {
-		t.Errorf("both build plans need \"create: manually\", found %d", got)
+	if got := strings.Count(content, "create: manually"); got != 3 {
+		t.Errorf("every build plan needs \"create: manually\", found %d", got)
 	}
 	if strings.Contains(content, "for-pull-request") || strings.Contains(content, "for-new-branch") {
 		t.Error("automatic branch plans are not allowed")
+	}
+}
+
+// The nightly run holds a staging client and an issue token. They come from plan variables set in the
+// UI, are read from the environment, and the plan has a cron trigger only.
+func TestNightlyE2EPlanReadsItsSecretsFromTheEnvironment(t *testing.T) {
+	content := specs(t)
+	for _, name := range []string{"bamboo_E2E_STAGING_CLIENT_ID", "bamboo_E2E_STAGING_CLIENT_SECRET", "bamboo_GITHUB_PRIVATE_ACCESS_KEY"} {
+		if !strings.Contains(content, "${"+name+":?") {
+			t.Errorf("%s must be read from the environment and required", name)
+		}
+	}
+	if !strings.Contains(content, "key: CLIE\n") || !strings.Contains(content, "cron:") {
+		t.Error("the nightly plan needs a cron trigger")
+	}
+}
+
+// Plan keys are shared by every repository on the server, and a scan takes over a plan of the same key.
+// WS-E2E is the web e2e plan of monorepo-typescript: this repository declares CLI plans only.
+func TestSpecsDeclareOnlyPlansOfTheCLI(t *testing.T) {
+	for _, match := range regexp.MustCompile(`(?m)^  (?:source-plan|key): (\S+)$`).FindAllStringSubmatch(specs(t), -1) {
+		key := strings.TrimPrefix(strings.TrimPrefix(match[1], "WS-"), "WP-")
+		if !strings.HasPrefix(key, "CLI") && key != "JOB1" {
+			t.Errorf("plan key %q does not belong to the CLI", match[1])
+		}
 	}
 }
 

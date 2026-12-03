@@ -1,0 +1,21 @@
+{
+  "_note": "Hand-shaped from the published spec with invented values: nothing here was recorded from a live account, so no secret can be in it. Replay by TestFixtures.",
+  "command": [
+    "webhooks",
+    "list"
+  ],
+  "method": "GET",
+  "path": "/api/managing-entity/{account}/webhook/list",
+  "status": 200,
+  "response": [
+    {
+      "id": "eeeeeeee-0000-4000-8000-000000000001",
+      "name": "Bookings to ERP",
+      "enabled": true,
+      "eventUrl": "https://example.invalid/hook"
+    }
+  ],
+  "want": [
+    "Bookings to ERP"
+  ]
+}

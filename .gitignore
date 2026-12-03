@@ -2,6 +2,7 @@
 /dist/
 /out/
 coverage.out
+e2e-report.txt
 .DS_Store
 Thumbs.db
 desktop.ini

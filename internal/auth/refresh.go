@@ -3,7 +3,6 @@ package auth
 import (
 	"context"
 	"errors"
-	"net/http"
 	"net/url"
 	"time"
 
@@ -24,8 +23,7 @@ var errSpent = errors.New("the refresh token is no longer valid")
 func exchange(ctx context.Context, c Doer, refreshToken credential.Secret, now time.Time) (Tokens, error) {
 	form := url.Values{"grant_type": {refreshGrant}, "refresh_token": {refreshToken.Reveal()}, "client_id": {clientID}}
 	response, err := post(ctx, c, tokenPath, form, refreshToken.Reveal())
-	if refused, ok := oauthErrorOf(response); ok && response.Status < http.StatusInternalServerError &&
-		response.Status != http.StatusTooManyRequests {
+	if refused, ok := oauthErrorOf(response); ok && !failedByServer(response.Status) {
 		if refused.Name == "invalid_grant" {
 			return Tokens{}, errSpent
 		}

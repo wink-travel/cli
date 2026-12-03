@@ -101,7 +101,7 @@ func TestAPINoWarningWhenTheGatewayFailsTheRefresh(t *testing.T) {
 			{"expired before a page", time.Now().Add(-time.Hour), []string{"-F", "take=1", "--paginate"}},
 		} {
 			got := callAPI(refreshAnswering(t, tt.expiry, refused, gateway), append([]string{"/api/x"}, tt.args...)...)
-			if got.code != 7 || strings.Contains(got.stderr, "may have") || !strings.Contains(got.stderr, "Bad Gateway") && status == 502 {
+			if got.code != 7 || strings.Contains(got.stderr, "may have") || !strings.Contains(got.stderr, http.StatusText(status)) {
 				t.Errorf("%d, %s: %+v", status, tt.name, got)
 			}
 		}

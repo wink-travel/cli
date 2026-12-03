@@ -15,6 +15,7 @@ func TestLoginRefusesBadOutputOptionsBeforeAnything(t *testing.T) {
 		"bad --jq":       {"--jq", ".["},
 		"bad --template": {"--template", "{{"},
 		"bad --output":   {"--output", "nonsense"},
+		"bad --columns":  {"--columns", "a", "-o", "json"},
 	} {
 		env := p.env(t, "")
 		before := snapshot(t, env)
@@ -48,5 +49,16 @@ func TestOtherCommandsRefuseBadOutputOptionsBeforeChangingAnything(t *testing.T)
 		if got.code != clierr.Usage || snapshot(t, env) != before || len(p.requests) != requests {
 			t.Errorf("%s: %+v, %d requests, changed %v", name, got, len(p.requests)-requests, snapshot(t, env) != before)
 		}
+	}
+}
+
+// Selecting an account renders its result before it stores anything, so a bad --jq changes nothing.
+func TestSelectRefusesABadJQBeforeStoring(t *testing.T) {
+	a := newAccounts(t)
+	env := a.loggedIn(t, "")
+	before := configText(t, env)
+	got := invokeWith(false, env, "account", "select", "fake-one", "--jq", ".[")
+	if got.code != clierr.Usage || configText(t, env) != before {
+		t.Errorf("%+v, changed %v", got, configText(t, env) != before)
 	}
 }

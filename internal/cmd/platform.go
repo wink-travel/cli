@@ -44,9 +44,11 @@ func (s *session) platformFrom(cmd *cobra.Command, info version.Info, file confi
 		return nil, config.Settings{}, err
 	}
 	options := apiOptions(cmd, info, settings.Hosts)
-	options.Tokens = auth.NewSource(auth.SourceOptions{
+	source := auth.NewSource(auth.SourceOptions{
 		Store: store, ProfileID: settings.LoginID, API: options,
 		Warn: func(warning string) { say(cmd, "Warning: %s", warning) },
 	})
+	// A failure to have a login says which profile to log in, as "wink auth token" does.
+	options.Tokens = advisedSource{TokenSource: source, advice: s.adviceFor(cmd, store, settings)}
 	return api.New(options), settings, nil
 }

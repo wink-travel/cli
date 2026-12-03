@@ -25,8 +25,16 @@ var pageFields = []string{"number", "size", "totalPages", "totalElements"}
 type node struct {
 	Ref        string `json:"$ref"`
 	Type       json.RawMessage
+	Format     string
+	Enum       []json.RawMessage
 	Items      json.RawMessage
 	Properties json.RawMessage
+	Required   []string
+	AllOf      json.RawMessage
+	OneOf      json.RawMessage
+	AnyOf      json.RawMessage
+	// AdditionalProperties is present when a body may hold keys that Properties does not list.
+	AdditionalProperties json.RawMessage
 }
 
 // kind is the type of a schema: "" when it has none, or more than one besides null (OpenAPI 3.1

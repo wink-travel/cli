@@ -58,6 +58,7 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 	}
 	addQueryOptions(command, o.Query)
 	addDataOption(command, o.Body)
+	addFieldOptions(command, o)
 	addDryRunOption(command)
 	addPaginateOption(command, o)
 	addIfMatchOption(command, o)
@@ -75,7 +76,7 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 		_ = command.MarkFlagRequired(p.Label)
 	}
 	requireQueryOptions(command, o.Query)
-	requireDataOption(command, o.Body)
+	requireDataOption(command, o)
 	return command
 }
 

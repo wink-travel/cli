@@ -112,7 +112,11 @@ func describe(group string, host operation.Host, schemas map[string]json.RawMess
 		return o, err
 	}
 	var err error
-	o.Paged, o.Columns, err = answerOf(schemas, raw)
+	if o.Paged, o.Columns, err = answerOf(schemas, raw); err != nil {
+		return o, err
+	}
+	sent, err := bodyFieldsOf(schemas, raw, takenLabels(o))
+	o.Fields, o.Others, o.Required, o.Checked = sent.fields, sent.others, sent.required, sent.checked
 	return o, err
 }
 

@@ -149,7 +149,7 @@ func commandArgs(o operation.Operation, account string) []string {
 		}
 	}
 	if o.Body == operation.RequiredBody {
-		args = append(args, "--data", "{}")
+		args = append(args, "--data", requiredBody(o))
 	}
 	return args
 }

@@ -16,6 +16,14 @@ var webhooks1 = []operation.Operation{
 		Host:    operation.API,
 		Account: "managingEntityIdentifier",
 		Body:    operation.RequiredBody,
+		Fields: []operation.Field{
+			{Name: "enabled", Label: "enabled", Kind: operation.Boolean},
+			{Name: "eventUrl", Label: "event-url", Kind: operation.Text},
+			{Name: "name", Label: "name", Kind: operation.Text},
+		},
+		Others:   []string{"entity", "eventList"},
+		Required: []string{"enabled", "entity", "eventList", "eventUrl", "name"},
+		Checked:  true,
 	},
 	{
 		Group:       "webhooks",
@@ -91,6 +99,14 @@ var webhooks1 = []operation.Operation{
 		Positional:  operation.Param{Name: "id", Label: "id"},
 		Body:        operation.RequiredBody,
 		Destructive: true,
+		Fields: []operation.Field{
+			{Name: "enabled", Label: "enabled", Kind: operation.Boolean},
+			{Name: "eventUrl", Label: "event-url", Kind: operation.Text},
+			{Name: "name", Label: "name", Kind: operation.Text},
+		},
+		Others:   []string{"entity", "eventList"},
+		Required: []string{"enabled", "entity", "eventList", "eventUrl", "name"},
+		Checked:  true,
 	},
 	{
 		Group:       "webhooks",
@@ -150,6 +166,12 @@ var webhooks1 = []operation.Operation{
 		},
 		Paged:   true,
 		Columns: []string{"id", "status", "attemptCount", "createdDate", "eventId", "lastHttpStatus", "lastUpdate", "nextAttemptAt"},
+		Fields: []operation.Field{
+			{Name: "skip", Label: "skip", Kind: operation.Integer},
+			{Name: "take", Label: "take", Kind: operation.Integer},
+		},
+		Others:  []string{"filter", "group", "sort"},
+		Checked: true,
 	},
 	{
 		Group:      "webhooks",
@@ -191,6 +213,12 @@ var webhooks1 = []operation.Operation{
 		Body:     operation.RequiredBody,
 		Paged:    true,
 		Columns:  []string{"id", "status", "family", "occurredAt", "ownerIdentifier", "producer", "recipientRole", "schemaVersion"},
+		Fields: []operation.Field{
+			{Name: "skip", Label: "skip", Kind: operation.Integer},
+			{Name: "take", Label: "take", Kind: operation.Integer},
+		},
+		Others:  []string{"filter", "group", "sort"},
+		Checked: true,
 	},
 	{
 		Group:      "webhooks",

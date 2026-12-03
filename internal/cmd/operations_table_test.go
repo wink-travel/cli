@@ -1,7 +1,9 @@
 package cmd
 
 import (
+	"maps"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -84,7 +86,7 @@ func TestReservedNames(t *testing.T) {
 // What the specs say of pages, If-Match and columns is counted, so that a spec update that changes it
 // shows in the diff of the table and here: update the numbers on purpose, after reading that diff.
 func TestCommittedCounts(t *testing.T) {
-	paged, ifMatch, columns := 0, 0, 0
+	paged, ifMatch, columns, withFields, fields, checked := 0, 0, 0, 0, 0, 0
 	for _, o := range generated.Operations() {
 		if o.Paged {
 			paged++
@@ -95,13 +97,83 @@ func TestCommittedCounts(t *testing.T) {
 		if len(o.Columns) > 0 {
 			columns++
 		}
+		if len(o.Fields) > 0 {
+			withFields++
+			fields += len(o.Fields)
+		}
+		if o.Checked {
+			checked++
+		}
+		for _, f := range o.Fields {
+			if f.Name == "" || f.Label == "" || f.Kind == "" {
+				t.Errorf("%s: %+v", o.ID, f)
+			}
+		}
 		if sorted := slices.Sorted(slices.Values(o.Columns)); len(o.Columns) > 8 || len(slices.Compact(sorted)) != len(o.Columns) {
 			t.Errorf("%s: %v", o.ID, o.Columns)
 		}
 	}
-	t.Logf("%d pages, %d with If-Match, %d with default columns", paged, ifMatch, columns)
-	if paged != 29 || ifMatch != 124 || columns != 76 {
-		t.Errorf("%d pages (29), %d with If-Match (124), %d with columns (76): read the diff of the table and update the numbers on purpose", paged, ifMatch, columns)
+	t.Logf("%d pages, %d with If-Match, %d with default columns, %d with field options (%d fields), %d checked", paged, ifMatch, columns, withFields, fields, checked)
+	if paged != 29 || ifMatch != 124 || columns != 76 || withFields != 227 || fields != 1262 || checked != 281 {
+		t.Errorf("%d pages (29), %d with If-Match (124), %d with columns (76), %d with field options (227), %d fields (1262), %d checked (281): "+
+			"read the diff of the table and update the numbers on purpose", paged, ifMatch, columns, withFields, fields, checked)
+	}
+}
+
+// requiredBody is a body made of the fields the schema requires, and of the given pairs, each written
+// as name:value. A name in both is given once.
+func requiredBody(o operation.Operation, extra ...string) string {
+	pairs := map[string]string{}
+	for _, name := range o.Required {
+		pairs[name] = "{}"
+	}
+	for _, f := range o.Fields {
+		if _, needed := pairs[f.Name]; !needed {
+			continue
+		}
+		switch {
+		case len(f.Values) > 0:
+			pairs[f.Name] = strconv.Quote(f.Values[0])
+		case f.Kind == operation.Integer || f.Kind == operation.Number:
+			pairs[f.Name] = "1"
+		case f.Kind == operation.Boolean:
+			pairs[f.Name] = "true"
+		default:
+			pairs[f.Name] = `"x"`
+		}
+	}
+	for _, pair := range extra {
+		name, value, _ := strings.Cut(pair, ":")
+		pairs[name] = value
+	}
+	written := make([]string, 0, len(pairs))
+	for _, name := range slices.Sorted(maps.Keys(pairs)) {
+		written = append(written, strconv.Quote(name)+":"+pairs[name])
+	}
+	return "{" + strings.Join(written, ",") + "}"
+}
+
+// pageExtras are the first page of a body that is asked for by page and size, or by skip and take.
+func pageExtras(o operation.Operation) []string {
+	if slices.ContainsFunc(o.Fields, func(f operation.Field) bool { return f.Name == "skip" }) {
+		return []string{"skip:0", "take:2"}
+	}
+	return []string{"page:0", "size:2"}
+}
+
+// Over the whole table: the body of the required fields alone passes the check, and an empty object fails
+// it where something is required. If a real operation fails this, the generator or the check is wrong.
+func TestCheckOverTheTable(t *testing.T) {
+	for _, o := range generated.Operations() {
+		if !o.Checked {
+			continue
+		}
+		if err := checkBody(o, []byte(requiredBody(o))); err != nil {
+			t.Errorf("%s: the required fields alone are refused: %v", o.ID, err)
+		}
+		if err := checkBody(o, []byte("{}")); (err != nil) != (len(o.Required) > 0) {
+			t.Errorf("%s: {} gives %v with %d required", o.ID, err, len(o.Required))
+		}
 	}
 }
 
@@ -131,7 +203,7 @@ func TestPaginateAndIfMatchOverTheTable(t *testing.T) {
 		}
 		args := append(commandArgs(o, hotelID), "--paginate", "--dry-run")
 		if o.Method == "POST" {
-			args = append(args, "--data", `{"page":0,"size":2}`)
+			args = append(args, "--data", requiredBody(o, pageExtras(o)...))
 		}
 		got := invokeWith(false, out, args...)
 		if got.code != 0 || e.total != 0 || !strings.Contains(got.stdout, "--paginate") {

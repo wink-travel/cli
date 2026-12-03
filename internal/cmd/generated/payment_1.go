@@ -101,6 +101,12 @@ var payment1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"UPCOMING", "ACTIVE", "COMPLETED", "REQUESTING_REFUND", "FUNDS_AVAILABLE"}},
 		},
+		Fields: []operation.Field{
+			{Name: "skip", Label: "skip", Kind: operation.Integer},
+			{Name: "take", Label: "take", Kind: operation.Integer},
+		},
+		Others:  []string{"filter", "group", "sort"},
+		Checked: true,
 	},
 	{
 		Group:    "payment",

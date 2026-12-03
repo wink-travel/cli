@@ -36,9 +36,9 @@ Never edit `internal/cmd/generated/` by hand either: `make generate` writes it f
 
 ## Continuous integration
 
-Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer either creates a plan branch for your branch or runs `make ci` locally.
+Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer runs `make ci` locally, or builds your commit on Bamboo by running `WS-CLI` manually with that commit as a custom revision. We don't use plan branches.
 
-Maintainers: branch builds run on a shared build agent. Read the whole diff before building a branch, and never create plan branches for code from a fork.
+Maintainers: such a build runs on a shared build agent. Read the whole diff first, and never build code from a fork. A custom revision build that passes also triggers the **Staging CLI** deployment, which publishes nothing.
 
 ## Tools
 

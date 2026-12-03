@@ -168,3 +168,32 @@ func TestFileThatGrewAfterTheCheckIsRefused(t *testing.T) {
 	_, err := Build([]Part{{Name: "f", Path: p, File: true}}, 12)
 	usage(t, err, "too large", "")
 }
+
+func TestPartNameWithControlCharacterIsRefused(t *testing.T) {
+	p := put(t, t.TempDir(), "a.txt", []byte("x"))
+	for _, name := range []string{"a\r\nX-Evil: 1", "a\x00b", "tab\tname"} {
+		for _, part := range []Part{{Name: name, Value: "v"}, {Name: name, Path: p, File: true}} {
+			built, err := Build([]Part{part}, MaxBody)
+			usage(t, err, "control character", "X-Evil")
+			if built.Body != nil {
+				t.Errorf("%q: a body was built", name)
+			}
+		}
+	}
+}
+
+// The type of a common media file does not depend on the tables of the machine.
+func TestKnownTypesDoNotDependOnTheMachine(t *testing.T) {
+	for name, want := range map[string]string{
+		"a.MOV": "video/quicktime", "a.mp4": "video/mp4", "a.mkv": "video/x-matroska", "a.avi": "video/x-msvideo",
+		"a.tif": "image/tiff", "a.tiff": "image/tiff", "a.heic": "image/heic", "a.bmp": "image/bmp",
+		"a.mp3": "audio/mpeg", "a.wav": "audio/wav",
+	} {
+		if got := typeOf(name, []byte("not sniffed")); got != want {
+			t.Errorf("%s: %s, want %s", name, got, want)
+		}
+	}
+	if len(knownTypes) < 10 {
+		t.Errorf("%d known types", len(knownTypes))
+	}
+}

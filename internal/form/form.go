@@ -53,6 +53,9 @@ var checked = func() {}
 // Build makes the body of a form from its parts, in order. The body may hold at most "most" bytes of
 // files.
 func Build(parts []Part, most int64) (Built, error) {
+	if err := checkNames(parts); err != nil {
+		return Built{}, err
+	}
 	if err := checkFiles(parts, most); err != nil {
 		return Built{}, err
 	}
@@ -80,6 +83,16 @@ func Build(parts []Part, most int64) (Built, error) {
 		return Built{}, clierr.Usagef("the form cannot be written")
 	}
 	return Built{Body: body.Bytes(), ContentType: writer.FormDataContentType(), Summary: summary}, nil
+}
+
+// checkNames refuses a part name that could write another header line into its part.
+func checkNames(parts []Part) error {
+	for _, p := range parts {
+		if strings.ContainsFunc(p.Name, unicode.IsControl) {
+			return clierr.Usagef("the name of a part holds a control character")
+		}
+	}
+	return nil
 }
 
 // checkFiles looks at every file before any is read.
@@ -166,9 +179,21 @@ func writeFile(w *multipart.Writer, p Part, limit int64) (Summary, error) {
 	return Summary{Name: p.Name, FileName: name, Type: kind, Size: int64(len(content))}, nil
 }
 
+// knownTypes are the common media files whose type does not depend on the tables of the machine, which
+// may have none (a minimal container). They are in lower case.
+var knownTypes = map[string]string{
+	".mp4": "video/mp4", ".mov": "video/quicktime", ".m4v": "video/x-m4v", ".mkv": "video/x-matroska",
+	".avi": "video/x-msvideo", ".webm": "video/webm", ".mp3": "audio/mpeg", ".wav": "audio/wav",
+	".tif": "image/tiff", ".tiff": "image/tiff", ".heic": "image/heic", ".heif": "image/heif", ".bmp": "image/bmp",
+}
+
 // typeOf is the content type of a file: by its extension, else by what it starts with.
 func typeOf(name string, content []byte) string {
-	if kind := mime.TypeByExtension(filepath.Ext(name)); kind != "" {
+	extension := strings.ToLower(filepath.Ext(name))
+	if kind, known := knownTypes[extension]; known {
+		return kind
+	}
+	if kind := mime.TypeByExtension(extension); kind != "" {
 		return kind
 	}
 	return http.DetectContentType(content)

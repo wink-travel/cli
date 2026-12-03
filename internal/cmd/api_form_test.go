@@ -72,3 +72,14 @@ func TestAPIFormDryRunShowsPartsNotContent(t *testing.T) {
 		t.Errorf("%s", got.stdout)
 	}
 }
+
+func TestAPIFormPartNameCannotForgeHeaders(t *testing.T) {
+	e := newEcho(t)
+	env := e.loggedIn(t, "")
+	for _, value := range []string{"a\r\nX-Evil: 1=v", "a\r\nX-Evil: 1=@" + sample(t, "a.txt", "x")} {
+		got := callAPI(env, "/api/x", "--form", value)
+		if got.code != 2 || len(e.seen) != 0 || strings.Contains(got.stderr, "X-Evil") {
+			t.Errorf("%+v, %d sent", got, len(e.seen))
+		}
+	}
+}

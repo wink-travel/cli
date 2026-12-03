@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"net/http"
 	"net/url"
 	"strings"
 
@@ -77,17 +78,9 @@ func (s *session) operationCall(cmd *cobra.Command, info version.Info, o operati
 			return preparedCall{}, false, err
 		}
 	}
-	header, err := callHeaders(nil)
+	header, err := operationHeader(cmd, body)
 	if err != nil {
 		return preparedCall{}, false, err
-	}
-	if body.contentType != "" {
-		header.Set("Content-Type", body.contentType)
-	}
-	if matched, given, err := ifMatchValue(cmd); err != nil {
-		return preparedCall{}, false, err
-	} else if given {
-		header.Set("If-Match", matched)
 	}
 	client, settings, err := s.platform(cmd, info)
 	if err != nil {
@@ -108,6 +101,22 @@ func (s *session) operationCall(cmd *cobra.Command, info version.Info, o operati
 	}
 	request := api.Request{Method: o.Method, Path: path, Query: query, Body: body.data, Header: header, Host: operationHosts[o.Host]}
 	return preparedCall{request: request, client: client, meta: meta}, mustAsk, nil
+}
+
+// operationHeader is what the request carries besides wink's own headers: the type of a form, and If-Match.
+func operationHeader(cmd *cobra.Command, body payload) (http.Header, error) {
+	header, err := callHeaders(nil)
+	if err != nil {
+		return nil, err
+	}
+	if body.contentType != "" {
+		header.Set("Content-Type", body.contentType)
+	}
+	matched, given, err := ifMatchValue(cmd)
+	if given {
+		header.Set("If-Match", matched)
+	}
+	return header, err
 }
 
 // callBody is the body of the request: the files of an upload, or what --data and the field options

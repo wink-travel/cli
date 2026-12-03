@@ -1,6 +1,6 @@
 # Uploads: `--file` on generated commands and `--form` on `wink api` (design)
 
-Status: awaiting approval. Part 2c of #14. Size: a small project (one shared builder, two callers).
+Status: approved. Part 2c of #14. Size: a small project (one shared builder, two callers).
 
 ## Why
 
@@ -52,3 +52,10 @@ Names of helpers, the exact wording of messages (they name option and file, neve
 - `wink api`: `--form` with a file and text, method defaults to POST, combinations refused.
 - `TestCommittedCounts` pins the number of upload operations (10) and of list ones (9).
 - Docs: README (uploads, `--form`), CONTRIBUTING (table records the part).
+
+## As built
+
+- The table records `Part` and `Parts`; `Upload` stays a bool. `file` joined the reserved option names in the generator.
+- `internal/form` takes `most int64` (not `max`, which is a built-in). A file that grows after the check is caught by a limited read.
+- `callBody` returns a `payload` (data, content type, parts). A dry run shows `{"multipart": [...]}` for both `--file` and `--form`, and a text part of `--form` shows only its name and size.
+- The old refusal, `operation_refuse.go` and its "wink api" hint are gone.

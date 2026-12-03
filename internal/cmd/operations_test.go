@@ -45,7 +45,7 @@ func widgetTable() []operation.Operation {
 	create := op("widget", "create", "POST", ofAccount+"/widget")
 	create.Body = operation.RequiredBody
 	upload := op("widget", "upload", "PUT", ofAccount+"/widget/{widgetIdentifier}/image")
-	upload.Positional, upload.Upload = widgetParam, true
+	upload.Positional, upload.Upload, upload.Part = widgetParam, true, "file"
 	search := op("widget", "search", "GET", "/api/widget/search")
 	search.Query = []operation.Query{
 		{Name: "q", Label: "q", Kind: operation.Text, Required: true},
@@ -66,7 +66,7 @@ func widgetTable() []operation.Operation {
 	replaceAll := op("widget", "replace-all", "PUT", ofAccount+"/widget/set")
 	replaceAll.Body, replaceAll.Destructive = operation.RequiredBody, true
 	ship := op("widget", "ship", "POST", "/api/widget/ship")
-	ship.Upload = true
+	ship.Upload, ship.Part, ship.Parts = true, "files", true
 	ship.Query = []operation.Query{{Name: "kind", Label: "kind", Kind: operation.Text, Required: true}}
 	echoBody := op("", "echo", "POST", "/api/echo")
 	echoBody.Body = operation.RequiredBody

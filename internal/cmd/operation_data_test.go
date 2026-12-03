@@ -136,11 +136,6 @@ func TestDataStdinFails(t *testing.T) {
 	}
 }
 
-func TestUploadsStillRefuse(t *testing.T) {
-	e, env := dataEnv(t)
-	refusedUnsent(t, e, env, "an upload", "widgets", "widget", "upload", "w1")
-}
-
 func TestDataFileNotQuoted(t *testing.T) {
 	_, env := dataEnv(t)
 	dir := filepath.Join(t.TempDir(), fakeSecret)

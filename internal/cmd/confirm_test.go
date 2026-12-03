@@ -168,11 +168,11 @@ func TestConfirmTable(t *testing.T) {
 	env := e.loggedIn(t, "")
 	asking := 0
 	for _, o := range generated.Operations() {
-		if o.Upload || o.Path == "/api/managing-entity/list" {
+		if o.Path == "/api/managing-entity/list" {
 			continue
 		}
 		before := len(e.seen)
-		got := invokeWith(false, env, commandArgs(o, hotelID)...)
+		got := invokeWith(false, env, append(commandArgs(o, hotelID), uploadArgs(t, o)...)...)
 		sent := len(e.seen) - before
 		switch {
 		case o.Destructive && (got.code != clierr.Usage || sent != 0):

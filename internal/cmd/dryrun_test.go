@@ -41,15 +41,8 @@ func TestDryRunEveryCommand(t *testing.T) {
 			env     map[string]string
 			account string
 		}{"logged out, an id": {out, hotelID}, "logged in, a name": {in, "fake-one"}} {
-			args := append(commandArgs(o, c.account), "--dry-run")
+			args := append(append(commandArgs(o, c.account), uploadArgs(t, o)...), "--dry-run")
 			got := invokeWith(false, c.env, args...)
-			// An upload cannot be built yet: the refusal comes first, and says what to use.
-			if o.Upload {
-				if got.code != clierr.Usage || e.total != 0 {
-					t.Fatalf("%v: %+v", args, got)
-				}
-				continue
-			}
 			if got.code != 0 || e.total != 0 || strings.Contains(got.stdout, accessToken) {
 				t.Fatalf("%s %v: %+v, %d requests", name, args, got, e.total)
 			}

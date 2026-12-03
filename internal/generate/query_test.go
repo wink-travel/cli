@@ -108,8 +108,8 @@ func TestBodyKinds(t *testing.T) {
 		upload bool
 	}{
 		``: {operation.NoBody, false},
-		`,"requestBody":{"content":{"application/json":{}}}`:                    {operation.OptionalBody, false},
-		`,"requestBody":{"required":true,"content":{"application/json":{}}}`:    {operation.RequiredBody, false},
+		`,"requestBody":{"content":{"application/json":{}}}`:                                            {operation.OptionalBody, false},
+		`,"requestBody":{"required":true,"content":{"application/json":{}}}`:                            {operation.RequiredBody, false},
 		`,"requestBody":{"content":{"multipart/form-data":{"schema":` + oneFile + `}}}`:                 {operation.NoBody, true},
 		`,"requestBody":{"required":true,"content":{"multipart/form-data":{"schema":` + oneFile + `}}}`: {operation.NoBody, true},
 	} {

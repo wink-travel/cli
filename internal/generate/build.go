@@ -20,7 +20,7 @@ var (
 	reservedFlags    = []string{"account", "columns", "debug", "env", "help", "jq", "no-color", "output", "profile",
 		"template", "timeout", "version", "yes"}
 	// ownOptions are the options that a command declares itself, so that nothing else can be called that.
-	ownOptions = []string{"data", "dry-run", "if-match", "paginate"}
+	ownOptions = []string{"data", "dry-run", "file", "if-match", "paginate"}
 	nameShape  = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 )
 

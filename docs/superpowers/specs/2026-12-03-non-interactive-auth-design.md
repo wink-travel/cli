@@ -47,9 +47,10 @@ alternative. It is not in `config.yaml`, not in debug output, and from the envir
 - `auth login` and `auth logout` warn that a credential of the environment replaces the stored login.
 - Logging out of a machine login removes the secret from this computer. The platform has no revocation of
   an access token, so it stays usable until it ends; the client is ended by deleting the application.
-- Hosts named by `WINK_*_HOST` are used for these credentials as they are for a stored login. The
-  `--allow-custom-hosts` guard belongs to `auth login`, which is what writes a login that outlives the
-  command.
+- A stored login belongs to the hosts it was made against; a credential of the environment does not, so it is
+  sent only to the hosts of one of Wink's environments unless `WINK_ALLOW_CUSTOM_HOSTS=true`. A stray
+  `WINK_IAM_HOST` therefore cannot collect a client secret or a token.
+- The cache id includes the secret, so a rotated or wrong secret never takes a token cached for another.
 
 ## Not in this change
 

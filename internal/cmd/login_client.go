@@ -11,6 +11,9 @@ import (
 	"github.com/wink-travel/cli/internal/credential"
 )
 
+// maxSecret is more than any client secret takes.
+const maxSecret = 64 << 10
+
 // readClient settles who a machine client is before anything is sent. The secret comes from standard
 // input or the environment, never from a flag.
 func (l *loginRun) readClient() error {
@@ -29,12 +32,12 @@ func (l *loginRun) readClient() error {
 	getenv := l.session.streams.Getenv
 	l.clientID = l.options.clientID
 	if l.clientID == "" {
-		l.clientID = getenv(envClientID)
+		l.clientID = value(getenv, envClientID)
 	}
 	if l.clientID == "" {
 		return clierr.Usagef("a machine client needs its id: pass --client-id, or set %s", envClientID)
 	}
-	secret, err := l.readSecret(getenv(envClientSecret))
+	secret, err := l.readSecret(value(getenv, envClientSecret))
 	l.clientSecret = credential.Secret(secret)
 	return err
 }
@@ -48,12 +51,15 @@ func (l *loginRun) readSecret(fromEnv string) (string, error) {
 		if in == nil {
 			return "", clierr.Usagef("there is no standard input to read the client secret from")
 		}
-		data, err := io.ReadAll(in)
+		data, err := io.ReadAll(io.LimitReader(in, maxSecret))
 		if err != nil {
 			return "", clierr.Usagef("the client secret could not be read from standard input: %v", err)
 		}
 		// A secret written by echo or from a file ends in a line break that is not part of it.
-		secret = strings.TrimRight(string(data), "\r\n")
+		// Nothing on standard input leaves the secret of the environment, as the flag's help says.
+		if read := strings.TrimRight(string(data), "\r\n"); read != "" {
+			secret = read
+		}
 	}
 	if secret == "" {
 		return "", clierr.Usagef("a machine client needs its secret: pass --client-secret-stdin and write it to standard input, "+

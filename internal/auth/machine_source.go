@@ -63,13 +63,16 @@ func NewMachineSource(options MachineOptions) *MachineSource {
 }
 
 // CacheID is the id under which the tokens of a client are cached for the sign-in server. It has the form
-// of a profile id, since the cache is kept the way a profile's login is.
-func CacheID(hosts config.Hosts, clientID string) string {
-	sum := sha256.Sum256([]byte("wink machine client\x00" + hosts.IAM + "\x00" + clientID))
+// of a profile id, since the cache is kept the way a profile's login is. The secret is part of what it is
+// made from, so that a wrong or rotated secret finds no token of the right one; the id does not reveal it.
+func CacheID(hosts config.Hosts, clientID string, secret credential.Secret) string {
+	sum := sha256.Sum256([]byte("wink machine client\x00" + hosts.IAM + "\x00" + clientID + "\x00" + secret.Reveal()))
 	return hex.EncodeToString(sum[:16])
 }
 
-func (s *MachineSource) id() string { return CacheID(s.options.API.Hosts, s.options.ClientID) }
+func (s *MachineSource) id() string {
+	return CacheID(s.options.API.Hosts, s.options.ClientID, s.options.Secret)
+}
 
 // fresh reports a login whose token has long enough left.
 func (s *MachineSource) fresh(login credential.Login) bool {

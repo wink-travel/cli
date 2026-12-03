@@ -29,6 +29,36 @@ const (
 	sourceProfile = "profile"
 )
 
+// value is an environment variable without the white space that a file or a secret store may add.
+func value(getenv func(string) string, name string) string { return strings.TrimSpace(getenv(name)) }
+
+// envAllowCustomHosts says that a credential of the environment may go to hosts that are not Wink's own.
+const envAllowCustomHosts = "WINK_ALLOW_CUSTOM_HOSTS"
+
+// checkEnvHosts refuses to send a credential of the environment to hosts that are not those of an
+// environment of Wink's. Unlike a stored login, which belongs to the hosts it was made against, it would
+// go wherever a stray WINK_*_HOST variable points.
+func checkEnvHosts(hosts config.Hosts, getenv func(string) string) error {
+	if allowed := strings.ToLower(value(getenv, envAllowCustomHosts)); allowed == "1" || allowed == "true" {
+		return nil
+	}
+	for _, env := range environments {
+		if hosts == config.Preset(env) {
+			return nil
+		}
+	}
+	return clierr.Usagef("%s would be sent to hosts that are not Wink's own (%s): set %s=true if that is meant",
+		envCredentialLabel(getenv), hosts.IAM, envAllowCustomHosts)
+}
+
+// envCredentialLabel names the credential of the environment for a message.
+func envCredentialLabel(getenv func(string) string) string {
+	if envCredentialName(getenv) == sourceToken {
+		return envToken
+	}
+	return envClientID + " and " + envClientSecret
+}
+
 // credentialTokens is a token source that can also give a token that is certain not to have ended.
 type credentialTokens interface {
 	api.TokenSource
@@ -47,9 +77,9 @@ type envCredential struct {
 // envCredentialName says which credential the environment gives, without looking into it: "" for none.
 func envCredentialName(getenv func(string) string) string {
 	switch {
-	case strings.TrimSpace(getenv(envToken)) != "":
+	case value(getenv, envToken) != "":
 		return sourceToken
-	case getenv(envClientID) != "" || getenv(envClientSecret) != "":
+	case value(getenv, envClientID) != "" || value(getenv, envClientSecret) != "":
 		return sourceClient
 	}
 	return ""
@@ -60,15 +90,22 @@ func envCredentialName(getenv func(string) string) string {
 // not go on with some other login.
 func (s *session) envCredential(store *credential.Store, options api.Options) (envCredential, bool, error) {
 	getenv := s.streams.Getenv
-	switch envCredentialName(getenv) {
+	name := envCredentialName(getenv)
+	if name == "" {
+		return envCredential{}, false, nil
+	}
+	if err := checkEnvHosts(options.Hosts, getenv); err != nil {
+		return envCredential{}, false, err
+	}
+	switch name {
 	case sourceToken:
-		token := strings.TrimSpace(getenv(envToken))
+		token := value(getenv, envToken)
 		if strings.ContainsFunc(token, unicode.IsSpace) || strings.ContainsFunc(token, unicode.IsControl) {
 			return envCredential{}, false, clierr.Usagef("%s is not a bearer token: it holds white space or control characters", envToken)
 		}
 		return envCredential{name: sourceToken, tokens: auth.NewStaticSource(token)}, true, nil
 	case sourceClient:
-		id, secret := getenv(envClientID), getenv(envClientSecret)
+		id, secret := value(getenv, envClientID), value(getenv, envClientSecret)
 		if id == "" || secret == "" {
 			return envCredential{}, false, clierr.Usagef("%s and %s must be set together", envClientID, envClientSecret)
 		}

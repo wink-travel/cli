@@ -189,6 +189,17 @@ func TestMachineSourceRefreshMintsOnlyWhenNothingNewerIsCached(t *testing.T) {
 	}
 }
 
+func TestMachineSourceDoesNotTakeACachedTokenForAWrongSecret(t *testing.T) {
+	m, store, now := newMachines(t), plainStore(t.TempDir()), start
+	if _, err := machineSource(m, store, at(&now)).Token(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	wrong := NewMachineSource(MachineOptions{ClientID: machineID, Secret: "rotated", Store: store, API: m.options(), Now: at(&now)})
+	if _, err := wrong.Token(context.Background()); clierr.CodeOf(err) != clierr.AuthRequired {
+		t.Errorf("a token cached for the right secret was given: %v", err)
+	}
+}
+
 func TestMachineSourceWorksWithoutAnyCache(t *testing.T) {
 	m, now := newMachines(t), start
 	source := machineSource(m, nil, at(&now))
@@ -244,9 +255,10 @@ func TestMachineSourceFailsWithAnAdviceOfItsOwnWhenTheClientIsRefused(t *testing
 	}
 }
 
-func TestCacheIDsDifferByClientAndServerAndLookLikeProfileIDs(t *testing.T) {
-	a := CacheID(config.Hosts{IAM: "https://a"}, "one")
-	if len(a) != 32 || a == CacheID(config.Hosts{IAM: "https://a"}, "two") || a == CacheID(config.Hosts{IAM: "https://b"}, "one") {
+func TestCacheIDsDifferByClientServerAndSecretAndLookLikeProfileIDs(t *testing.T) {
+	a := CacheID(config.Hosts{IAM: "https://a"}, "one", "s")
+	if len(a) != 32 || a == CacheID(config.Hosts{IAM: "https://a"}, "two", "s") || a == CacheID(config.Hosts{IAM: "https://b"}, "one", "s") ||
+		a == CacheID(config.Hosts{IAM: "https://a"}, "one", "other") {
 		t.Errorf("ids = %q", a)
 	}
 }

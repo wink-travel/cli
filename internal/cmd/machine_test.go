@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/wink-travel/cli/internal/clierr"
+	"github.com/wink-travel/cli/internal/config"
 	"github.com/wink-travel/cli/internal/credential"
 )
 
@@ -85,13 +86,20 @@ func winkRun(env map[string]string, stdin string, args ...string) outcome {
 	return outcome{code, stdout.String(), stderr.String()}
 }
 
+// customEnv is authEnv for hosts that are not Wink's own, which credentials of the environment need to be
+// told are meant.
+func customEnv(t *testing.T, server, profiles string) map[string]string {
+	t.Helper()
+	return plus(authEnv(t, server, profiles), "WINK_ALLOW_CUSTOM_HOSTS", "true")
+}
+
 func withClient(env map[string]string) map[string]string {
 	return plus(plus(env, "WINK_CLIENT_ID", clientID), "WINK_CLIENT_SECRET", clientSecret)
 }
 
 func TestWinkTokenIsUsedAsGivenAndTouchesNothing(t *testing.T) {
 	server, log := machinePlatform(t)
-	env := plus(authEnv(t, server.URL, oneProfile), "WINK_TOKEN", " "+staticToken+"\n")
+	env := plus(customEnv(t, server.URL, oneProfile), "WINK_TOKEN", " "+staticToken+"\n")
 	got := winkRun(env, "", "api", "/api/profile")
 	if got.code != 0 || len(log.seen()) != 1 || log.seen()[0] != "Bearer "+staticToken {
 		t.Fatalf("%+v %v", got, log.seen())
@@ -109,7 +117,7 @@ func TestWinkTokenIsUsedAsGivenAndTouchesNothing(t *testing.T) {
 
 func TestWinkTokenComesBeforeAClientAndAStoredLogin(t *testing.T) {
 	server, log := machinePlatform(t)
-	env := plus(withClient(authEnv(t, server.URL, oneProfile)), "WINK_TOKEN", staticToken)
+	env := plus(withClient(customEnv(t, server.URL, oneProfile)), "WINK_TOKEN", staticToken)
 	keep(t, env, idA, aLogin(server.URL))
 	if got := winkRun(env, "", "api", "/api/profile"); got.code != 0 || log.seen()[0] != "Bearer "+staticToken || log.minted() != 0 {
 		t.Errorf("%+v %v", got, log.seen())
@@ -118,7 +126,7 @@ func TestWinkTokenComesBeforeAClientAndAStoredLogin(t *testing.T) {
 
 func TestClientFromTheEnvironmentComesBeforeAStoredLogin(t *testing.T) {
 	server, log := machinePlatform(t)
-	env := withClient(authEnv(t, server.URL, oneProfile))
+	env := withClient(customEnv(t, server.URL, oneProfile))
 	keep(t, env, idA, aLogin(server.URL))
 	if got := winkRun(env, "", "api", "/api/profile"); got.code != 0 || log.seen()[0] != "Bearer "+machineAccess(1) {
 		t.Errorf("%+v %v", got, log.seen())
@@ -127,7 +135,7 @@ func TestClientFromTheEnvironmentComesBeforeAStoredLogin(t *testing.T) {
 
 func TestClientFromTheEnvironmentMintsOnceAndCaches(t *testing.T) {
 	server, log := machinePlatform(t)
-	env := withClient(authEnv(t, server.URL, oneProfile))
+	env := withClient(customEnv(t, server.URL, oneProfile))
 	for range 3 {
 		if got := winkRun(env, "", "api", "/api/profile"); got.code != 0 {
 			t.Fatalf("%+v", got)
@@ -144,7 +152,7 @@ func TestClientFromTheEnvironmentMintsOnceAndCaches(t *testing.T) {
 // The secret must not reach the debug output, the config file, or the cache.
 func TestClientSecretIsNeverShownOrKept(t *testing.T) {
 	server, _ := machinePlatform(t)
-	env := withClient(authEnv(t, server.URL, oneProfile))
+	env := withClient(customEnv(t, server.URL, oneProfile))
 	header := base64.StdEncoding.EncodeToString([]byte(url.QueryEscape(clientID) + ":" + url.QueryEscape(clientSecret)))
 	got := winkRun(env, "", "--debug", "api", "/api/profile")
 	// The trace has to be there for its being free of the secret to mean anything.
@@ -177,7 +185,7 @@ func TestClientSecretIsNeverShownOrKept(t *testing.T) {
 func TestAClientGivenByOneVariableAloneIsRefused(t *testing.T) {
 	server, log := machinePlatform(t)
 	for _, name := range []string{"WINK_CLIENT_ID", "WINK_CLIENT_SECRET"} {
-		env := plus(authEnv(t, server.URL, oneProfile), name, "x")
+		env := plus(customEnv(t, server.URL, oneProfile), name, "x")
 		keep(t, env, idA, aLogin(server.URL))
 		got := winkRun(env, "", "api", "/api/profile")
 		if got.code != clierr.Usage || !strings.Contains(got.stderr, "WINK_CLIENT_ID and WINK_CLIENT_SECRET must be set together") {
@@ -191,16 +199,57 @@ func TestAClientGivenByOneVariableAloneIsRefused(t *testing.T) {
 
 func TestATokenWithWhiteSpaceInsideIsRefusedWithoutShowingIt(t *testing.T) {
 	server, _ := machinePlatform(t)
-	env := plus(authEnv(t, server.URL, oneProfile), "WINK_TOKEN", "abc def-secret")
+	env := plus(customEnv(t, server.URL, oneProfile), "WINK_TOKEN", "abc def-secret")
 	got := winkRun(env, "", "api", "/api/profile")
 	if got.code != clierr.Usage || strings.Contains(got.stdout+got.stderr, "def-secret") {
 		t.Errorf("%+v", got)
 	}
 }
 
+func TestCredentialsOfTheEnvironmentAreNotSentToHostsThatAreNotWinks(t *testing.T) {
+	server, log := machinePlatform(t)
+	for name, env := range map[string]map[string]string{
+		"token":  plus(authEnv(t, server.URL, oneProfile), "WINK_TOKEN", staticToken),
+		"client": withClient(authEnv(t, server.URL, oneProfile)),
+	} {
+		got := winkRun(env, "", "api", "/api/profile")
+		if got.code != clierr.Usage || !strings.Contains(got.stderr, "WINK_ALLOW_CUSTOM_HOSTS") {
+			t.Errorf("%s: %+v", name, got)
+		}
+	}
+	if len(server.asked()) != 0 || log.minted() != 0 {
+		t.Errorf("something was sent: %v", server.asked())
+	}
+	// Wink's own hosts need no say-so.
+	if err := checkEnvHosts(config.Preset("staging"), func(string) string { return "" }); err != nil {
+		t.Errorf("staging: %v", err)
+	}
+}
+
+func TestWhiteSpaceAroundTheClientVariablesIsIgnored(t *testing.T) {
+	server, log := machinePlatform(t)
+	env := plus(plus(customEnv(t, server.URL, oneProfile), "WINK_CLIENT_ID", " "+clientID+"\n"), "WINK_CLIENT_SECRET", clientSecret+"\n")
+	if got := winkRun(env, "", "api", "/api/profile"); got.code != 0 || log.minted() != 1 {
+		t.Errorf("%+v", got)
+	}
+	blank := plus(customEnv(t, server.URL, oneProfile), "WINK_CLIENT_ID", "  ")
+	keep(t, blank, idA, aLogin(server.URL))
+	if got := winkRun(blank, "", "api", "/api/profile"); got.code != 0 || log.minted() != 1 {
+		t.Errorf("a blank id is not set, so the stored login is used: %+v", got)
+	}
+}
+
+func TestEmptyStandardInputLeavesTheSecretOfTheEnvironment(t *testing.T) {
+	server, log := machinePlatform(t)
+	env := withClient(customEnv(t, server.URL, ""))
+	if got := loginAsClient(env, "", "--client-secret-stdin"); got.code != 0 || log.minted() != 1 {
+		t.Errorf("%+v", got)
+	}
+}
+
 func TestAnEmptyWinkTokenIsNotSet(t *testing.T) {
 	server, log := machinePlatform(t)
-	env := withClient(plus(authEnv(t, server.URL, oneProfile), "WINK_TOKEN", ""))
+	env := withClient(plus(customEnv(t, server.URL, oneProfile), "WINK_TOKEN", ""))
 	if got := winkRun(env, "", "api", "/api/profile"); got.code != 0 || log.minted() != 1 {
 		t.Errorf("%+v", got)
 	}
@@ -208,7 +257,7 @@ func TestAnEmptyWinkTokenIsNotSet(t *testing.T) {
 
 func TestARefusedClientFailsWithoutAdviceToLogIn(t *testing.T) {
 	server, _ := machinePlatform(t)
-	env := plus(withClient(authEnv(t, server.URL, oneProfile)), "WINK_CLIENT_SECRET", "wrong-secret-9")
+	env := plus(withClient(customEnv(t, server.URL, oneProfile)), "WINK_CLIENT_SECRET", "wrong-secret-9")
 	got := winkRun(env, "", "api", "/api/profile")
 	if got.code != int(clierr.AuthRequired) || strings.Contains(got.stderr, "wrong-secret-9") || strings.Contains(got.stderr, "wink auth login") ||
 		!strings.Contains(got.stderr, "client id and secret") {
@@ -218,7 +267,7 @@ func TestARefusedClientFailsWithoutAdviceToLogIn(t *testing.T) {
 
 func TestStatusSaysWhichCredentialIsInUse(t *testing.T) {
 	server, _ := machinePlatform(t)
-	base := authEnv(t, server.URL, oneProfile)
+	base := customEnv(t, server.URL, oneProfile)
 	keep(t, base, idA, aLogin(server.URL))
 	tests := map[string]struct {
 		env    map[string]string
@@ -245,7 +294,7 @@ func TestStatusSaysWhichCredentialIsInUse(t *testing.T) {
 
 func TestStatusOfAMachineClientShowsWhoItActsAs(t *testing.T) {
 	server, _ := machinePlatform(t)
-	got := winkRun(withClient(authEnv(t, server.URL, oneProfile)), "", "auth", "status")
+	got := winkRun(withClient(customEnv(t, server.URL, oneProfile)), "", "auth", "status")
 	status := decode[authStatus](t, got)
 	if status.UserID != "u-robot" || status.ExpiresAt == "" || len(status.Scopes) != 1 {
 		t.Errorf("%+v", status)
@@ -254,7 +303,7 @@ func TestStatusOfAMachineClientShowsWhoItActsAs(t *testing.T) {
 
 func TestStatusOfARejectedTokenBlamesTheTokenNotTheProfile(t *testing.T) {
 	server, _ := machinePlatform(t)
-	env := plus(authEnv(t, server.URL, oneProfile), "WINK_TOKEN", "not-accepted-token")
+	env := plus(customEnv(t, server.URL, oneProfile), "WINK_TOKEN", "not-accepted-token")
 	got := winkRun(env, "", "auth", "status")
 	status := decode[authStatus](t, got)
 	if got.code != int(clierr.AuthRequired) || status.State != stateRejected || !strings.Contains(status.Error, "WINK_TOKEN") ||
@@ -265,7 +314,7 @@ func TestStatusOfARejectedTokenBlamesTheTokenNotTheProfile(t *testing.T) {
 
 func TestStatusAllWarnsThatTheEnvironmentReplacesTheProfiles(t *testing.T) {
 	server, _ := machinePlatform(t)
-	env := plus(authEnv(t, server.URL, oneProfile), "WINK_TOKEN", staticToken)
+	env := plus(customEnv(t, server.URL, oneProfile), "WINK_TOKEN", staticToken)
 	keep(t, env, idA, aLogin(server.URL))
 	got := winkRun(env, "", "auth", "status", "--all")
 	if got.code != 0 || !strings.Contains(got.stderr, "WINK_TOKEN is set") {
@@ -279,7 +328,7 @@ func loginAsClient(env map[string]string, secret string, args ...string) outcome
 
 func TestLoginAsAMachineClientStoresTheClientAndMintsAgain(t *testing.T) {
 	server, log := machinePlatform(t)
-	env := authEnv(t, server.URL, "")
+	env := customEnv(t, server.URL, "")
 	got := loginAsClient(env, clientSecret+"\n", "--client-id", clientID, "--client-secret-stdin", "--debug")
 	if got.code != 0 || log.minted() != 1 {
 		t.Fatalf("%+v", got)
@@ -312,7 +361,7 @@ func TestLoginAsAMachineClientStoresTheClientAndMintsAgain(t *testing.T) {
 
 func TestLoginAsAMachineClientTakesTheClientFromTheEnvironment(t *testing.T) {
 	server, log := machinePlatform(t)
-	env := withClient(authEnv(t, server.URL, ""))
+	env := withClient(customEnv(t, server.URL, ""))
 	got := loginAsClient(env, "")
 	if got.code != 0 || log.minted() != 1 || !strings.Contains(got.stderr, "WINK_CLIENT_ID is set, so it is used instead") {
 		t.Errorf("%+v", got)
@@ -321,7 +370,7 @@ func TestLoginAsAMachineClientTakesTheClientFromTheEnvironment(t *testing.T) {
 
 func TestLoginAsAMachineClientRefusesWhatCannotWork(t *testing.T) {
 	server, log := machinePlatform(t)
-	env := authEnv(t, server.URL, "")
+	env := customEnv(t, server.URL, "")
 	tests := map[string][]string{
 		"no id":                  {"--client-secret-stdin"},
 		"no secret":              {"--client-id", clientID},
@@ -349,7 +398,7 @@ func TestLoginAsAMachineClientRefusesWhatCannotWork(t *testing.T) {
 
 func TestLoginAsAMachineClientTakesNoSecretFlag(t *testing.T) {
 	server, _ := machinePlatform(t)
-	got := loginAsClient(authEnv(t, server.URL, ""), "", "--client-id", clientID, "--client-secret", clientSecret)
+	got := loginAsClient(customEnv(t, server.URL, ""), "", "--client-id", clientID, "--client-secret", clientSecret)
 	if got.code != clierr.Usage || strings.Contains(got.stderr, clientSecret) {
 		t.Errorf("%+v", got)
 	}
@@ -357,7 +406,7 @@ func TestLoginAsAMachineClientTakesNoSecretFlag(t *testing.T) {
 
 func TestLoginAsARefusedClientStoresNothing(t *testing.T) {
 	server, _ := machinePlatform(t)
-	env := authEnv(t, server.URL, "")
+	env := customEnv(t, server.URL, "")
 	got := loginAsClient(env, "wrong-secret-77", "--client-id", clientID, "--client-secret-stdin")
 	if got.code != int(clierr.AuthRequired) || strings.Contains(got.stdout+got.stderr, "wrong-secret-77") {
 		t.Errorf("%+v", got)
@@ -369,7 +418,7 @@ func TestLoginAsARefusedClientStoresNothing(t *testing.T) {
 
 func TestLogoutWarnsThatTheEnvironmentStays(t *testing.T) {
 	server, _ := machinePlatform(t)
-	env := plus(authEnv(t, server.URL, oneProfile), "WINK_TOKEN", staticToken)
+	env := plus(customEnv(t, server.URL, oneProfile), "WINK_TOKEN", staticToken)
 	keep(t, env, idA, aLogin(server.URL))
 	if got := logout(env); got.code != 0 || !strings.Contains(got.stderr, "WINK_TOKEN is set, and signing out does not end it") {
 		t.Errorf("%+v", got)

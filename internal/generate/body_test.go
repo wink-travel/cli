@@ -112,6 +112,53 @@ func TestBodyAdditionalProperties(t *testing.T) {
 	}
 }
 
+// forming is a spec whose one operation takes the given multipart schema.
+func forming(schema, components string) map[string][]byte {
+	body := string(sending(`{}`, components)["widgets"])
+	body = strings.Replace(body, `"application/json":{"schema":{}}`, `"multipart/form-data":{"schema":`+schema+`}`, 1)
+	return map[string][]byte{"widgets": []byte(body)}
+}
+
+const (
+	binary = `{"type":"string","format":"binary"}`
+	// files is a list of binary files.
+	files = `{"type":"array","items":` + binary + `}`
+)
+
+func TestUploadPart(t *testing.T) {
+	for name, c := range map[string]struct {
+		schema, components, part string
+		many                     bool
+	}{
+		"one file":    {`{"type":"object","properties":{"file":` + binary + `}}`, "", "file", false},
+		"a list":      {`{"type":"object","properties":{"files":` + files + `}}`, "", "files", true},
+		"refs":        {`{"$ref":"#/components/schemas/Form"}`, `"Form":{"type":"object","properties":{"files":{"$ref":"#/components/schemas/Many"}}},"Many":` + files, "files", true},
+		"ref to item": {`{"type":"object","properties":{"files":{"type":"array","items":{"$ref":"#/components/schemas/Bin"}}}}`, `"Bin":` + binary, "files", true},
+	} {
+		o := sentBy(t, forming(c.schema, c.components))
+		if !o.Upload || o.Part != c.part || o.Parts != c.many || len(o.Fields) != 0 || o.Checked {
+			t.Errorf("%s: %+v", name, o)
+		}
+	}
+}
+
+func TestUploadOfAnotherShapeFailsTheGeneration(t *testing.T) {
+	for name, schema := range map[string]string{
+		"no schema":       `{}`,
+		"no properties":   `{"type":"object"}`,
+		"two parts":       `{"type":"object","properties":{"a":` + binary + `,"b":` + binary + `}}`,
+		"a text part":     `{"type":"object","properties":{"note":{"type":"string"}}}`,
+		"list of text":    `{"type":"object","properties":{"files":{"type":"array","items":{"type":"string"}}}}`,
+		"a list of lists": `{"type":"object","properties":{"files":{"type":"array","items":` + files + `}}}`,
+		"missing ref":     `{"$ref":"#/components/schemas/Gone"}`,
+	} {
+		_, err := Build(forming(schema, ""), nil)
+		if err == nil || !strings.Contains(err.Error(), "save-a") {
+			t.Errorf("%s: want an error naming the operation, got %v", name, err)
+		}
+	}
+}
+
 func TestBodyWithoutFields(t *testing.T) {
 	for name, schema := range map[string]string{
 		"array":         `{"type":"array","items":{"type":"string"}}`,
@@ -121,9 +168,5 @@ func TestBodyWithoutFields(t *testing.T) {
 		if o := sentBy(t, sending(schema, "")); len(o.Fields) != 0 || len(o.Others) != 0 || o.Checked {
 			t.Errorf("%s: %+v", name, o)
 		}
-	}
-	upload := strings.Replace(string(sending(`{"type":"object"}`, "")["widgets"]), "application/json", "multipart/form-data", 1)
-	if o := sentBy(t, map[string][]byte{"widgets": []byte(upload)}); !o.Upload || len(o.Fields) != 0 || o.Checked {
-		t.Errorf("upload: %+v", o)
 	}
 }

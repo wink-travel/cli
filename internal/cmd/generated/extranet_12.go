@@ -71,6 +71,8 @@ var extranet12 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "restaurantIdentifier", Label: "restaurant"},
 		Upload:     true,
+		Part:       "files",
+		Parts:      true,
 	},
 	{
 		Group:    "extranet",

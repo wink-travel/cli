@@ -141,6 +141,8 @@ func entryOf(o operation.Operation) string {
 		fmt.Fprintf(&out, "Body: %s,\n", bodyNames[o.Body])
 	}
 	flag("Upload", o.Upload)
+	text("Part", o.Part)
+	flag("Parts", o.Parts)
 	out.WriteString(queryEntry(o))
 	flag("Deprecated", o.Deprecated)
 	flag("Destructive", o.Destructive)

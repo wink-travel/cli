@@ -238,6 +238,8 @@ var extranet8 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "meetingRoomIdentifier", Label: "meeting-room"},
 		Upload:     true,
+		Part:       "files",
+		Parts:      true,
 	},
 	{
 		Group:    "extranet",

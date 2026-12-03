@@ -77,6 +77,9 @@ type Operation struct {
 	// Body is the JSON body, and Upload marks a multipart one, which excludes a JSON body.
 	Body   Body
 	Upload bool
+	// Part is the name of the one file part of an upload, and Parts says that it takes a list of files.
+	Part  string
+	Parts bool
 	// Query are the query parameters, in the order of the spec.
 	Query      []Query
 	Deprecated bool

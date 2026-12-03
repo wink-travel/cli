@@ -98,6 +98,8 @@ var widgets1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "widgetIdentifier", Label: "widget"},
 		Upload:     true,
+		Part:       "files",
+		Parts:      true,
 	},
 	{
 		Group:      "widgets",

@@ -190,6 +190,8 @@ var extranet9 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "placeIdentifier", Label: "place"},
 		Upload:     true,
+		Part:       "files",
+		Parts:      true,
 	},
 	{
 		Group:    "extranet",

@@ -239,6 +239,7 @@ Agents make mistakes, so a command that changes data can be looked at first, and
 - About 75 commands ask first, because they are hard to undo: every `delete`, the cancels and refunds of bookings, `rotate-secret`, the changes of payout and bank accounts, withdrawals, and a few more. The list is [`internal/generate/destructive.yaml`](internal/generate/destructive.yaml).
 - On a terminal the command shows what it will do, to which account, and asks `Continue? [y/N]`; only `y` or `yes` goes on, and anything else is exit 1 with nothing sent. **Without a terminal it refuses (exit 2)** unless you pass `--yes` or set `WINK_ASSUME_YES=true` (or `1`). No terminal is never taken for a yes, also not when standard input holds the body (`--data -`). A `WINK_ASSUME_YES` that is neither true nor false is exit 2.
 - After a command that is not a `GET` was answered, one line goes to standard error with the method, the path, the status and the account, so that a transcript records what was done. Standard output holds the answer only.
+- A command that changes data and gets no answer, or an answer from a gateway (502 or 504, exit 7), says that the request **may have been carried out**: look before sending it again. A 500 or 503 does not say so, as the platform itself answered. This holds for `wink api` too.
 - `wink api` never asks and prints no such line. Commands that change data but are not on the list run at once.
 - For an agent: use `--dry-run` to see a request, and pass `--yes` deliberately, not by habit.
 

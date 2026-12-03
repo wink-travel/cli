@@ -28,8 +28,16 @@ fi
 
 gh label create "$label" --repo "$repo" --color d93f0b --description "The nightly staging e2e failed" 2> /dev/null || true
 existing=$(gh issue list --repo "$repo" --label "$label" --state open --json number --jq '.[0].number // empty')
+if [ -z "$existing" ]; then
+  # An issue can be left without its label. Find one of ours by its title too; only ours, as anyone can
+  # open an issue with this title on a public repository.
+  existing=$(gh issue list --repo "$repo" --author @me --state open --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
+fi
 if [ -n "$existing" ]; then
   gh issue comment "$existing" --repo "$repo" --body "$body"
 else
-  gh issue create --repo "$repo" --label "$label" --title "$title" --body "$body"
+  # Labelled in a second step, so that a label that is refused is reported and the issue still exists.
+  created=$(gh issue create --repo "$repo" --title "$title" --body "$body")
+  echo "$created"
+  gh issue edit "$created" --repo "$repo" --add-label "$label" > /dev/null || echo "WARN  could not label $created with $label" >&2
 fi

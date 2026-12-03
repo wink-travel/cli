@@ -19,7 +19,7 @@ Picked: A and B.
 **One builder**, package `internal/form`: `Build(parts []Part, max int64) (body []byte, contentType string, err error)`. A `Part` is a text part (name, value) or a file part (name, path). Nothing is sent and no part is built until every file is read and checked.
 
 - A missing, unreadable, empty or non-regular file (a directory, a device), a file name with a control character, or a total over the cap is exit 2 naming the option and the file as typed. A message never quotes file content.
-- The cap is **64 MiB** for the whole body (my call: it guards memory, the platform's own limit still applies and its refusal is shown as usual).
+- The cap is **64 MiB** of files in all; text parts and the framing are not counted (my call: it guards memory, the platform's own limit still applies and its refusal is shown as usual).
 - The file name sent is the base name only, so no local path leaves the machine.
 - The content type of a file part comes from its extension, else from sniffing its first 512 bytes, else `application/octet-stream`.
 - The boundary is random per build; the `Content-Type` header carries it. The same file given twice is sent twice.
@@ -59,3 +59,4 @@ Names of helpers, the exact wording of messages (they name option and file, neve
 - `internal/form` takes `most int64` (not `max`, which is a built-in). A file that grows after the check is caught by a limited read.
 - `callBody` returns a `payload` (data, content type, parts). A dry run shows `{"multipart": [...]}` for both `--file` and `--form`, and a text part of `--form` shows only its name and size.
 - The old refusal, `operation_refuse.go` and its "wink api" hint are gone.
+- Review of #59: `--form` is refused with GET and HEAD; `checked` became the `afterCheck` argument of an unexported `build`; the open uses `O_NONBLOCK` and a `Stat` of the open file, so a pipe swapped in after the check is refused; the cap is documented as one of file bytes; `--timeout` is named in the help and README.

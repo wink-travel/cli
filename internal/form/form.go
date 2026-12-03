@@ -16,12 +16,13 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"unicode"
 
 	"github.com/wink-travel/cli/internal/clierr"
 )
 
-// MaxBody is the most that a body may hold, to keep what wink holds in memory in bounds. The platform
+// MaxBody is the most that the files of a body may hold, to keep what wink holds in memory in bounds. The platform
 // has limits of its own, and its refusal is shown as it is.
 const MaxBody int64 = 64 << 20
 
@@ -46,20 +47,22 @@ type Built struct {
 	Summary     []Summary
 }
 
-// checked runs between the check of the files and the reading of them. Only a test sets it, to change
-// a file in that gap.
-var checked = func() {}
-
-// Build makes the body of a form from its parts, in order. The body may hold at most "most" bytes of
-// files.
+// Build makes the body of a form from its parts, in order. The files may hold at most "most" bytes in
+// all; text parts and the framing of the form are not counted.
 func Build(parts []Part, most int64) (Built, error) {
+	return build(parts, most, func() {})
+}
+
+// build is Build with something to run between the check of the files and the reading of them. Only a
+// test gives it work, to change a file in that gap.
+func build(parts []Part, most int64, afterCheck func()) (Built, error) {
 	if err := checkNames(parts); err != nil {
 		return Built{}, err
 	}
 	if err := checkFiles(parts, most); err != nil {
 		return Built{}, err
 	}
-	checked()
+	afterCheck()
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
 	var summary []Summary
@@ -152,11 +155,15 @@ func writeText(w *multipart.Writer, p Part) error {
 
 // writeFile reads a file, at most limit bytes of it, and writes it as a part.
 func writeFile(w *multipart.Writer, p Part, limit int64) (Summary, error) {
-	file, err := os.Open(p.Path)
+	// O_NONBLOCK keeps a pipe that replaced the file since the check from blocking the open.
+	file, err := os.OpenFile(p.Path, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return Summary{}, clierr.Usagef("file %q cannot be read", p.Path)
 	}
 	defer func() { _ = file.Close() }()
+	if info, err := file.Stat(); err != nil || !info.Mode().IsRegular() {
+		return Summary{}, clierr.Usagef("file %q is not a regular file", p.Path)
+	}
 	// One byte more than the limit shows that the file grew since it was checked.
 	content, err := io.ReadAll(io.LimitReader(file, limit+1))
 	switch {

@@ -20,6 +20,7 @@ func addFileOption(command *cobra.Command, o operation.Operation) {
 	if o.Parts {
 		usage += "; repeatable, the files are sent in the order given"
 	}
+	usage += "; a large file may need a longer --timeout"
 	command.Flags().StringArray(fileOption, nil, usage)
 }
 

@@ -143,6 +143,10 @@ func TestUploadHelp(t *testing.T) {
 		!strings.Contains(got.stdout, "wink widgets widget upload <widget> --file <file>") {
 		t.Errorf("%+v", got)
 	}
+	// A large upload may need more time than the usual limit: the help says how.
+	if !strings.Contains(got.stdout, "may need a longer --timeout") {
+		t.Errorf("the help does not mention --timeout: %s", got.stdout)
+	}
 	if list := runTable(configDir(t, ""), "widgets", "widget", "ship", "--help"); !strings.Contains(list.stdout, "repeatable") {
 		t.Errorf("a list says it is repeatable: %+v", list)
 	}

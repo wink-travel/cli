@@ -143,7 +143,7 @@ func (s *session) readArguments(cmd *cobra.Command, arg string, f apiFlags) (arg
 	if err != nil {
 		return none, err
 	}
-	built, err := formBody(f, hasInput || len(fields) > 0, request.Header)
+	built, err := formBody(f, method, hasInput || len(fields) > 0, request.Header)
 	if err != nil {
 		return none, err
 	}

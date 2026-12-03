@@ -20,9 +20,9 @@ func formParts(values []string) ([]form.Part, error) {
 		path, isFile := strings.CutPrefix(rest, "@")
 		switch {
 		case isFile && path == "":
-			return nil, clierr.Usagef("--form %s=@ needs a file name", name)
+			return nil, clierr.Usagef("--form %q=@ needs a file name", name)
 		case isFile && path == standardInput:
-			return nil, clierr.Usagef("--form %s=@-: a part needs a file name, so standard input cannot be one", name)
+			return nil, clierr.Usagef("--form %q=@-: a part needs a file name, so standard input cannot be one", name)
 		case isFile:
 			parts = append(parts, form.Part{Name: name, Path: path, File: true})
 		default:
@@ -34,11 +34,13 @@ func formParts(values []string) ([]form.Part, error) {
 
 // formBody builds the form of --form, or returns the zero value when there is none. It cannot be
 // given with another way to give a body, which would be left out without a word.
-func formBody(f apiFlags, otherBody bool, header http.Header) (form.Built, error) {
+func formBody(f apiFlags, method string, otherBody bool, header http.Header) (form.Built, error) {
 	if len(f.form) == 0 {
 		return form.Built{}, nil
 	}
 	switch {
+	case method == http.MethodGet || method == http.MethodHead:
+		return form.Built{}, clierr.Usagef("--form cannot be sent with %s, which has no body: use -X POST, or leave -X out", method)
 	case otherBody:
 		return form.Built{}, clierr.Usagef("--form cannot be used with -f, -F or --input, which give the body as well")
 	case header.Get("Content-Type") != "":

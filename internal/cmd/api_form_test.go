@@ -83,3 +83,26 @@ func TestAPIFormPartNameCannotForgeHeaders(t *testing.T) {
 		}
 	}
 }
+
+// A read has no body: -X GET or HEAD with --form is a mistake, not a request with a form.
+func TestAPIFormRefusedOnAMethodThatReads(t *testing.T) {
+	e := newEcho(t)
+	env := e.loggedIn(t, "")
+	good := sample(t, "a.txt", "x")
+	for _, method := range []string{"GET", "head"} {
+		got := callAPI(env, "/api/x", "-X", method, "--form", "f=@"+good)
+		if got.code != 2 || len(e.seen) != 0 || !strings.Contains(got.stderr, "--form") {
+			t.Errorf("%s: %+v, %d sent", method, got, len(e.seen))
+		}
+	}
+}
+
+// A part name is quoted in a message, so that it cannot write to the terminal.
+func TestAPIFormMessageQuotesTheName(t *testing.T) {
+	e := newEcho(t)
+	env := e.loggedIn(t, "")
+	got := callAPI(env, "/api/x", "--form", "a\x1b[31mb=@")
+	if got.code != 2 || strings.Contains(got.stderr, "\x1b") {
+		t.Errorf("%+v", got)
+	}
+}

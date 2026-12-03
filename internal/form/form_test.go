@@ -163,9 +163,8 @@ func TestRefusals(t *testing.T) {
 func TestFileThatGrewAfterTheCheckIsRefused(t *testing.T) {
 	dir := t.TempDir()
 	p := put(t, dir, "g.txt", []byte("0123456789"))
-	checked = func() { _ = os.WriteFile(p, []byte("0123456789-and-much-more"), 0o600) }
-	t.Cleanup(func() { checked = func() {} })
-	_, err := Build([]Part{{Name: "f", Path: p, File: true}}, 12)
+	grow := func() { _ = os.WriteFile(p, []byte("0123456789-and-much-more"), 0o600) }
+	_, err := build([]Part{{Name: "f", Path: p, File: true}}, 12, grow)
 	usage(t, err, "too large", "")
 }
 

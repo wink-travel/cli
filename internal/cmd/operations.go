@@ -59,18 +59,11 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 	addQueryOptions(command, o.Query)
 	addDataOption(command, o.Body)
 	addFieldOptions(command, o)
+	addFileOption(command, o)
 	addDryRunOption(command)
 	addPaginateOption(command, o)
 	addIfMatchOption(command, o)
 	command.Example = example(o)
-	if unsupported(o) {
-		// The refusal is what there is to say, so nothing is asked for first.
-		command.Long += "\n\nNot usable yet: wink cannot send " + lacking + " (" + moreThanAPath + ")."
-		if o.Positional.Name != "" {
-			command.Args = takes(0, 1)
-		}
-		return command
-	}
 	for _, p := range o.Flags {
 		// The flag was declared above, so this cannot fail.
 		_ = command.MarkFlagRequired(p.Label)
@@ -104,6 +97,9 @@ func example(o operation.Operation) string {
 	}
 	if o.Body != operation.NoBody {
 		words = append(words, "--data", "@body.json")
+	}
+	if o.Upload {
+		words = append(words, "--file", "<file>")
 	}
 	return strings.Join(words, " ")
 }

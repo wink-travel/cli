@@ -55,6 +55,8 @@ var extranet4 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
 		Upload:     true,
+		Part:       "files",
+		Parts:      true,
 	},
 	{
 		Group:       "extranet",

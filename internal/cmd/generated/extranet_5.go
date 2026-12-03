@@ -205,6 +205,7 @@ var extranet5 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Upload:   true,
+		Part:     "file",
 	},
 	{
 		Group:    "extranet",

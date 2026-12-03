@@ -100,16 +100,18 @@ func TestQueryKinds(t *testing.T) {
 	}
 }
 
+const oneFile = `{"type":"object","properties":{"file":{"type":"string","format":"binary"}}}`
+
 func TestBodyKinds(t *testing.T) {
 	for body, want := range map[string]struct {
 		body   operation.Body
 		upload bool
 	}{
 		``: {operation.NoBody, false},
-		`,"requestBody":{"content":{"application/json":{}}}`:                    {operation.OptionalBody, false},
-		`,"requestBody":{"required":true,"content":{"application/json":{}}}`:    {operation.RequiredBody, false},
-		`,"requestBody":{"content":{"multipart/form-data":{}}}`:                 {operation.NoBody, true},
-		`,"requestBody":{"required":true,"content":{"multipart/form-data":{}}}`: {operation.NoBody, true},
+		`,"requestBody":{"content":{"application/json":{}}}`:                                            {operation.OptionalBody, false},
+		`,"requestBody":{"required":true,"content":{"application/json":{}}}`:                            {operation.RequiredBody, false},
+		`,"requestBody":{"content":{"multipart/form-data":{"schema":` + oneFile + `}}}`:                 {operation.NoBody, true},
+		`,"requestBody":{"required":true,"content":{"multipart/form-data":{"schema":` + oneFile + `}}}`: {operation.NoBody, true},
 	} {
 		got, err := Build(map[string][]byte{"widgets": doc(get("/api/a", "load-a", body))}, nil)
 		if err != nil || len(got) != 1 || got[0].Body != want.body || got[0].Upload != want.upload {

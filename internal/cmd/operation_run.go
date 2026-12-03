@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"net/http"
 	"net/url"
 	"strings"
 
@@ -26,9 +27,6 @@ func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operatio
 	}
 	if err := checkAccountFlag(cmd, o); err != nil {
 		return err
-	}
-	if unsupported(o) {
-		return refusal(cmd, o, s.streams.Getenv)
 	}
 	call, mustAsk, err := s.operationCall(cmd, info, o, args)
 	if err != nil {
@@ -70,7 +68,7 @@ func (s *session) operationCall(cmd *cobra.Command, info version.Info, o operati
 		return preparedCall{}, false, err
 	}
 	in := &stdin{from: s.streams.In}
-	data, err := callBody(cmd, o, in)
+	body, err := callBody(cmd, o, in)
 	if err != nil {
 		return preparedCall{}, false, err
 	}
@@ -80,20 +78,15 @@ func (s *session) operationCall(cmd *cobra.Command, info version.Info, o operati
 			return preparedCall{}, false, err
 		}
 	}
-	header, err := callHeaders(nil)
+	header, err := operationHeader(cmd, body)
 	if err != nil {
 		return preparedCall{}, false, err
-	}
-	if matched, given, err := ifMatchValue(cmd); err != nil {
-		return preparedCall{}, false, err
-	} else if given {
-		header.Set("If-Match", matched)
 	}
 	client, settings, err := s.platform(cmd, info)
 	if err != nil {
 		return preparedCall{}, false, err
 	}
-	meta := callMeta{destructive: &o.Destructive}
+	meta := callMeta{destructive: &o.Destructive, form: body.parts}
 	if o.Account != "" {
 		if values[o.Account], err = s.accountIDFor(cmd, client, settings, header, in.used); err != nil {
 			return preparedCall{}, false, err
@@ -106,20 +99,40 @@ func (s *session) operationCall(cmd *cobra.Command, info version.Info, o operati
 	if err != nil {
 		return preparedCall{}, false, err
 	}
-	request := api.Request{Method: o.Method, Path: path, Query: query, Body: data, Header: header, Host: operationHosts[o.Host]}
+	request := api.Request{Method: o.Method, Path: path, Query: query, Body: body.data, Header: header, Host: operationHosts[o.Host]}
 	return preparedCall{request: request, client: client, meta: meta}, mustAsk, nil
 }
 
-// callBody is the body of the request, from --data and the field options, and checked against the schema.
-func callBody(cmd *cobra.Command, o operation.Operation, in *stdin) ([]byte, error) {
-	data, err := readData(cmd, in)
+// operationHeader is what the request carries besides wink's own headers: the type of a form, and If-Match.
+func operationHeader(cmd *cobra.Command, body payload) (http.Header, error) {
+	header, err := callHeaders(nil)
 	if err != nil {
 		return nil, err
 	}
-	if data, err = mergedBody(cmd, o, data); err != nil {
-		return nil, err
+	if body.contentType != "" {
+		header.Set("Content-Type", body.contentType)
 	}
-	return data, checkBody(o, data)
+	matched, given, err := ifMatchValue(cmd)
+	if given {
+		header.Set("If-Match", matched)
+	}
+	return header, err
+}
+
+// callBody is the body of the request: the files of an upload, or what --data and the field options
+// give, checked against the schema.
+func callBody(cmd *cobra.Command, o operation.Operation, in *stdin) (payload, error) {
+	if o.Upload {
+		return uploadPayload(cmd, o)
+	}
+	data, err := readData(cmd, in)
+	if err != nil {
+		return payload{}, err
+	}
+	if data, err = mergedBody(cmd, o, data); err != nil {
+		return payload{}, err
+	}
+	return payload{data: data}, checkBody(o, data)
 }
 
 // checkAccountFlag refuses --account where it would be passed over without a word.

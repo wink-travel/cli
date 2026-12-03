@@ -61,7 +61,7 @@ func fixtureOperations() []operation.Operation {
 			}),
 		entry("", "show", "load-widget", "GET", one, "Returns one widget", "Returns one widget.", onWidget),
 		entry("", "upload-image", "upload-widget-image", "POST", one+"/image", "Call the operation", "",
-			func(o *operation.Operation) { o.Positional, o.Upload = widget, true }),
+			func(o *operation.Operation) { o.Positional, o.Upload, o.Part, o.Parts = widget, true, "files", true }),
 		entry("part", "show", "load-widget-part", "GET", one+"/part/{partIdentifier}",
 			"Returns one part of a widget", "Returns one part of a widget.", func(o *operation.Operation) {
 				o.Positional = operation.Param{Name: "partIdentifier", Label: "part"}

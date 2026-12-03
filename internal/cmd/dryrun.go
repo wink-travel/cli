@@ -9,6 +9,7 @@ import (
 
 	"github.com/wink-travel/cli/internal/account"
 	"github.com/wink-travel/cli/internal/api"
+	"github.com/wink-travel/cli/internal/form"
 )
 
 const (
@@ -39,6 +40,8 @@ type callMeta struct {
 	destructive *bool
 	// note says something about the request that the request does not.
 	note string
+	// form says what the parts of a form are, which a dry run shows in place of its body.
+	form []form.Summary
 }
 
 // dryObject is what --dry-run writes.
@@ -63,7 +66,7 @@ type dryAccount struct {
 // showDryRun writes the request that would have been sent, as one answer: in the output format that
 // was asked for, on standard output.
 func (s *session) showDryRun(cmd *cobra.Command, would *api.WouldSend, meta callMeta) error {
-	object := dryObject{DryRun: true, Method: would.Method, URL: would.URL, Headers: would.Header, Body: dryBody(would.Body),
+	object := dryObject{DryRun: true, Method: would.Method, URL: would.URL, Headers: would.Header, Body: dryBodyOf(would, meta),
 		Destructive: meta.destructive, Note: meta.note}
 	switch {
 	case meta.account == "":
@@ -85,6 +88,15 @@ func (s *session) showDryRun(cmd *cobra.Command, would *api.WouldSend, meta call
 	}
 	_, err = cmd.OutOrStdout().Write(shown)
 	return err
+}
+
+// dryBodyOf is the body of a dry run: for a form, what its parts are and never what they hold.
+func dryBodyOf(would *api.WouldSend, meta callMeta) json.RawMessage {
+	if meta.form == nil {
+		return dryBody(would.Body)
+	}
+	shown, _ := json.Marshal(map[string][]form.Summary{"multipart": meta.form})
+	return shown
 }
 
 // dryBody is a body as a JSON value: itself when it is JSON, else the text of it, and null for none.

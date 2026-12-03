@@ -38,7 +38,7 @@ The suite is `scripts/e2e-smoke.sh`. It runs against the build of `master`, and 
 
 - This repository is public: no secret ever goes in these files.
 - Read secrets from the environment (`$bamboo_NAME`). An inline `${bamboo.NAME}` is printed in the build log.
-- Plan branches are created by hand only. Read the whole diff first, and never build code from a fork: the agent is shared with other projects.
+- We don't use plan branches, and the specs never create one by themselves. To build a commit that is not on `master`, push its branch and run `WS-CLI` manually with the commit as a custom revision. Read the whole diff first, and never build code from a fork: the agent is shared with other projects.
 - `go test ./internal/ci/` enforces the first points.
 
 ## When something fails

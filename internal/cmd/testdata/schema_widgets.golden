@@ -1,0 +1,315 @@
+{
+  "widgets create": {
+    "command": "widgets create",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Creates a widget",
+      "properties": {
+        "body": {
+          "properties": {},
+          "type": "object"
+        },
+        "flags": {
+          "additionalProperties": false,
+          "properties": {
+            "dry-run": {
+              "description": "show the request that would be sent, and send nothing",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "title": "wink widgets create",
+      "type": "object"
+    }
+  },
+  "widgets import": {
+    "command": "widgets import",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Imports widgets",
+      "properties": {
+        "body": {
+          "properties": {},
+          "type": "object"
+        },
+        "flags": {
+          "additionalProperties": false,
+          "properties": {
+            "dry-run": {
+              "description": "show the request that would be sent, and send nothing",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "title": "wink widgets import",
+      "type": "object"
+    }
+  },
+  "widgets list": {
+    "command": "widgets list",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Lists the widgets",
+      "properties": {
+        "flags": {
+          "additionalProperties": false,
+          "properties": {
+            "dry-run": {
+              "description": "show the request that would be sent, and send nothing",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "title": "wink widgets list",
+      "type": "object"
+    }
+  },
+  "widgets part show": {
+    "command": "widgets part show",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Returns one part of a widget",
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "properties": {
+            "part": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "part"
+          ],
+          "type": "object"
+        },
+        "flags": {
+          "additionalProperties": false,
+          "properties": {
+            "dry-run": {
+              "description": "show the request that would be sent, and send nothing",
+              "type": "boolean"
+            },
+            "widget": {
+              "description": "widget of the path",
+              "type": "string"
+            }
+          },
+          "required": [
+            "widget"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "arguments",
+        "flags"
+      ],
+      "title": "wink widgets part show",
+      "type": "object"
+    }
+  },
+  "widgets remove": {
+    "command": "widgets remove",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "(deprecated) Removes a widget",
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "properties": {
+            "widget": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "widget"
+          ],
+          "type": "object"
+        },
+        "flags": {
+          "additionalProperties": false,
+          "properties": {
+            "dry-run": {
+              "description": "show the request that would be sent, and send nothing",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "arguments"
+      ],
+      "title": "wink widgets remove",
+      "type": "object"
+    }
+  },
+  "widgets search": {
+    "command": "widgets search",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Finds widgets, e.g. blue ones",
+      "properties": {
+        "flags": {
+          "additionalProperties": false,
+          "properties": {
+            "active": {
+              "description": "query parameter active: true or false",
+              "type": "boolean"
+            },
+            "dry-run": {
+              "description": "show the request that would be sent, and send nothing",
+              "type": "boolean"
+            },
+            "from": {
+              "description": "query parameter from: a `date`, YYYY-MM-DD",
+              "format": "date",
+              "type": "string"
+            },
+            "if-match": {
+              "description": "only if the record still has this version: its version field, sent as the If-Match header",
+              "type": "string"
+            },
+            "q": {
+              "description": "query parameter q: `text` (required)",
+              "type": "string"
+            },
+            "ref": {
+              "description": "query parameter ref: `text`",
+              "type": "string"
+            },
+            "size": {
+              "description": "query parameter size: a whole `number`",
+              "type": "integer"
+            },
+            "state": {
+              "description": "query parameter state: `text`; one of OPEN, CLOSED",
+              "enum": [
+                "OPEN",
+                "CLOSED"
+              ],
+              "type": "string"
+            },
+            "tags": {
+              "description": "query parameter tags: `text`, may be repeated",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "until": {
+              "description": "query parameter until: a date and `time`, such as 2026-01-31T09:30:00Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          "required": [
+            "q"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "flags"
+      ],
+      "title": "wink widgets search",
+      "type": "object"
+    }
+  },
+  "widgets show": {
+    "command": "widgets show",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Returns one widget",
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "properties": {
+            "widget": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "widget"
+          ],
+          "type": "object"
+        },
+        "flags": {
+          "additionalProperties": false,
+          "properties": {
+            "dry-run": {
+              "description": "show the request that would be sent, and send nothing",
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "arguments"
+      ],
+      "title": "wink widgets show",
+      "type": "object"
+    }
+  },
+  "widgets upload-image": {
+    "command": "widgets upload-image",
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "Call the operation",
+      "properties": {
+        "arguments": {
+          "additionalProperties": false,
+          "properties": {
+            "widget": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "widget"
+          ],
+          "type": "object"
+        },
+        "flags": {
+          "additionalProperties": false,
+          "properties": {
+            "dry-run": {
+              "description": "show the request that would be sent, and send nothing",
+              "type": "boolean"
+            },
+            "file": {
+              "description": "file to upload; repeatable, the files are sent in the order given; a large file may need a longer --timeout",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "arguments"
+      ],
+      "title": "wink widgets upload-image",
+      "type": "object"
+    }
+  }
+}

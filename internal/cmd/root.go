@@ -45,6 +45,7 @@ func newRootCommand(info version.Info, streams output.IO, table []operation.Oper
 	root.SetFlagErrorFunc(flagError)
 	addGlobalFlags(root)
 	root.AddCommand(newAccountCommand(info, s), newAPICommand(info, s), newAuthCommand(info, s), newConfigCommand(s), newVersionCommand(info, s), newExitCodesTopic())
+	root.AddCommand(newCatalogCommands(s, table)...)
 	root.AddCommand(newOperationCommands(info, s, table)...)
 	return root
 }

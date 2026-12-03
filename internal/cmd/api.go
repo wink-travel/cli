@@ -99,7 +99,7 @@ func unfinishedWrite(call preparedCall, err error) error {
 		return &clierr.Error{Code: clierr.General, Title: "Cancelled", Detail: "cancelled: " + warning}
 	}
 	var typed *clierr.Error
-	if !errors.As(err, &typed) || !api.MayHaveArrived(err) && !gatewayGaveUp(typed.Status) {
+	if !errors.As(err, &typed) || !mayHaveBeenCarriedOut(err, typed.Status) {
 		return err
 	}
 	warned := *typed
@@ -107,9 +107,15 @@ func unfinishedWrite(call preparedCall, err error) error {
 	return &warned
 }
 
-// gatewayGaveUp reports a status that a gateway answers when the platform did not answer it in time.
-func gatewayGaveUp(status int) bool {
-	return status == http.StatusBadGateway || status == http.StatusGatewayTimeout
+// mayHaveBeenCarriedOut reports a failure after which the platform may have the request: no answer came,
+// or a gateway (502, 504) answered for the platform. A request that never left, or was refused before it
+// could be sent, as when the login could not be refreshed, was not carried out, whatever the status of
+// the failure that stopped it.
+func mayHaveBeenCarriedOut(err error, status int) bool {
+	if api.NeverSent(err) {
+		return false
+	}
+	return api.MayHaveArrived(err) || status == http.StatusBadGateway || status == http.StatusGatewayTimeout
 }
 
 // sendEveryPage shows the pages of a list as one answer, once the last has arrived, and returns the

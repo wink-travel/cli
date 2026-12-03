@@ -16,10 +16,18 @@ import (
 // the connection. api answers everything else.
 func unrefreshable(t *testing.T, expiry time.Time, api http.HandlerFunc) map[string]string {
 	t.Helper()
+	return refreshAnswering(t, expiry, api, func(http.ResponseWriter, *http.Request) { panic(http.ErrAbortHandler) })
+}
+
+// refreshAnswering is a login that can be refreshed in principle, against a sign-in server that answers
+// the refresh with token. api answers everything else.
+func refreshAnswering(t *testing.T, expiry time.Time, api, token http.HandlerFunc) map[string]string {
+	t.Helper()
 	e := newEcho(t)
 	e.answer = func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/oauth2/token" {
-			panic(http.ErrAbortHandler)
+			token(w, r)
+			return
 		}
 		api(w, r)
 	}
@@ -73,6 +81,29 @@ func TestAPINoWarningWithoutAConnection(t *testing.T) {
 		got := callAPI(env, "/api/x", "-X", "POST", "-H", ownAuth, "--timeout", "300ms")
 		if got.code != 1 || strings.Contains(got.stderr, "may have") {
 			t.Errorf("%s: %+v", name, got)
+		}
+	}
+}
+
+// A gateway that fails the refresh of the login is not a gateway that failed the write: the write was
+// never sent, or was refused before it, so there is nothing to look for.
+func TestAPINoWarningWhenTheGatewayFailsTheRefresh(t *testing.T) {
+	for _, status := range []int{502, 504} {
+		gateway := func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) }
+		refused := func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusUnauthorized) }
+		for _, tt := range []struct {
+			name   string
+			expiry time.Time
+			args   []string
+		}{
+			{"expired before", time.Now().Add(-time.Hour), []string{"-X", "POST"}},
+			{"refused with 401", time.Now().Add(time.Hour), []string{"-X", "DELETE"}},
+			{"expired before a page", time.Now().Add(-time.Hour), []string{"-F", "take=1", "--paginate"}},
+		} {
+			got := callAPI(refreshAnswering(t, tt.expiry, refused, gateway), append([]string{"/api/x"}, tt.args...)...)
+			if got.code != 7 || strings.Contains(got.stderr, "may have") || !strings.Contains(got.stderr, "Bad Gateway") && status == 502 {
+				t.Errorf("%d, %s: %+v", status, tt.name, got)
+			}
 		}
 	}
 }

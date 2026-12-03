@@ -12,10 +12,9 @@ import (
 // stub is a wink that answers like staging, and fails any command whose words contain $BREAK. It logs
 // every call to $CALLS.
 const stub = `#!/usr/bin/env bash
-echo "$*" >> "$CALLS"
+echo "[$WINK_ACCOUNT] $*" >> "$CALLS"
 if [ -n "${BREAK:-}" ] && [[ "$*" == *"$BREAK"* ]]; then echo "boom: 400 Bad Request" >&2; exit 4; fi
 case "$*" in
-  "account list --type"*"--jq"*) echo '"11111111-1111-4111-8111-111111111111"' ;;
   "account get"*) echo '"Staging Hotel"' ;;
   "webhooks create"*) cat > /dev/null; echo '"wh-1"' ;;
   *) echo '{}' ;;
@@ -145,9 +144,15 @@ func TestE2EIssueWithoutAReportSaysTheRunNeverStarted(t *testing.T) {
 	}
 }
 
-func TestE2ESmokeStopsWhenNoAccountIsFound(t *testing.T) {
-	s := runSmoke(t, "BREAK=account list --type")
-	if s.err == nil || !strings.Contains(s.report, "FAIL  no account to act on") {
-		t.Errorf("%v\n%s", s.err, s.report)
+// The suite acts on the web e2e suite's "B TEST" property unless told otherwise, never on the first
+// account the client sees.
+func TestE2ESmokeActsOnTheE2EProperty(t *testing.T) {
+	s := runSmoke(t)
+	if !strings.Contains(s.calls, "[019f690e-b268-75e9-8a3c-f6bc37ccbb41] webhooks create") {
+		t.Errorf("the write did not go to B TEST:\n%s", s.calls)
+	}
+	s = runSmoke(t, "WINK_E2E_ACCOUNT=aaaaaaaa-0000-4000-8000-000000000001")
+	if !strings.Contains(s.calls, "[aaaaaaaa-0000-4000-8000-000000000001] webhooks create") {
+		t.Errorf("WINK_E2E_ACCOUNT was ignored:\n%s", s.calls)
 	}
 }

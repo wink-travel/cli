@@ -173,8 +173,8 @@ environment-permissions:
 # A read-only smoke suite and one reversible write against staging, every night from master. A failure
 # opens, or comments on, the issue labelled e2e-failure. Set these plan variables in the Bamboo UI (they
 # are never in this repository; names with "secret" are masked):
-#   E2E_CLIENT_ID      the id of a STAGING machine client
-#   E2E_CLIENT_SECRET  its secret
+#   E2E_STAGING_CLIENT_ID      the id of a STAGING machine client
+#   E2E_STAGING_CLIENT_SECRET  its secret
 #   E2E_ISSUE_SECRET   a fine-grained token with issues:write on wink-travel/cli only
 ---
 version: 2
@@ -207,8 +207,8 @@ Default Job:
             . scripts/ci-env.sh staging
 
             # The variables are read from the environment, so they stay out of the build log.
-            export WINK_CLIENT_ID="${bamboo_E2E_CLIENT_ID:?E2E_CLIENT_ID is not set}"
-            export WINK_CLIENT_SECRET="${bamboo_E2E_CLIENT_SECRET:?E2E_CLIENT_SECRET is not set}"
+            export WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?E2E_STAGING_CLIENT_ID is not set}"
+            export WINK_CLIENT_SECRET="${bamboo_E2E_STAGING_CLIENT_SECRET:?E2E_STAGING_CLIENT_SECRET is not set}"
             export WINK_E2E_REPORT="$PWD/e2e-report.txt"
 
             make e2e

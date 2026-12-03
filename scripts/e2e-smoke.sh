@@ -4,8 +4,8 @@
 # did, and the report names them.
 #
 # Needs WINK_CLIENT_ID and WINK_CLIENT_SECRET of a STAGING machine client. WINK_BIN is the wink to
-# test (default: wink on PATH). WINK_E2E_ACCOUNT is the account to act on (default: the first one the
-# client can see). WINK_E2E_REPORT is where the report goes (default: e2e-report.txt).
+# test (default: wink on PATH). WINK_E2E_ACCOUNT is the account to act on (default: "B TEST", the e2e
+# property of the web e2e suite). WINK_E2E_REPORT is where the report goes (default: e2e-report.txt).
 # The secret is read from the environment only and is never echoed.
 set -uo pipefail
 
@@ -50,17 +50,9 @@ say "wink e2e against staging, $("$wink" version 2>&1 | head -1)"
 run "auth status" "$wink" auth status
 run "account list" "$wink" account list
 
-account=${WINK_E2E_ACCOUNT:-}
-if [ -z "$account" ]; then
-  account=$("$wink" account list --type HOTEL --jq '.[0].id' 2> /dev/null | tr -d '"' || true)
-fi
-[ "$account" = "null" ] && account=""
-if [ -z "$account" ]; then
-  say "FAIL  no account to act on"
-  failures+=("account")
-else
-  export WINK_ACCOUNT=$account
-fi
+# The e2e property of the web suite (monorepo-typescript, docs/e2e-staging-ci.md): staging's "B TEST".
+# Never point this at a real property: the write below creates a webhook on it.
+export WINK_ACCOUNT=${WINK_E2E_ACCOUNT:-019f690e-b268-75e9-8a3c-f6bc37ccbb41}
 
 # One get per group. Keep this list the same as internal/cmd/testdata/fixtures.
 while IFS= read -r line; do

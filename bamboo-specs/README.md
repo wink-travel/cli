@@ -28,7 +28,7 @@ Add the variable `CLI_RELEASE_SECRET` to the **Production** environment of the *
 
 Add these **plan variables** to `WS-E2E` in the Bamboo UI. Never put them in a file: the repository is public.
 
-- `E2E_CLIENT_ID` and `E2E_CLIENT_SECRET`: a machine client made on **staging** (My Account → Applications). It acts as the user who made it, so use a user whose access is limited to a test account, and set `WINK_E2E_ACCOUNT` if that user sees more than one.
+- `E2E_STAGING_CLIENT_ID` and `E2E_STAGING_CLIENT_SECRET`: a machine client made on **staging** (My Account → Applications) by the same review account that `monorepo-typescript` uses (`E2E_STAGING_EMAIL`; its password cannot be reused, as wink has no password login). The suite acts on staging's "B TEST", the e2e property of that repository (`E2E_MANAGING_ENTITY_ID`); set `WINK_E2E_ACCOUNT` to change it.
 - `E2E_ISSUE_SECRET`: a fine-grained token with `issues: write` on `wink-travel/cli` only.
 
 The suite is `scripts/e2e-smoke.sh`. It runs against the build of `master`, and it creates and then deletes one disabled webhook. A webhook that survives (the report says so) can be deleted with `wink webhooks delete <id>`.

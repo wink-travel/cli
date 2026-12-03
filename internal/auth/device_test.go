@@ -171,6 +171,23 @@ func TestRequestCodeErrors(t *testing.T) {
 	}
 }
 
+// A rate limit or a failure of the server keeps its own exit code, whatever the body says.
+func TestRequestCodeKeepsTheCodeOfARateLimitOrAServerFailure(t *testing.T) {
+	for status, want := range map[int]int{429: clierr.RateLimited, 500: clierr.ServerError, 502: clierr.ServerError, 503: clierr.ServerError} {
+		s, client := fake(t, reply{status, `{"error":"Too Many Requests"}`})
+		_, err := RequestCode(context.Background(), client, s.URL, []string{"x.y"})
+		if got := clierr.CodeOf(err); got != want {
+			t.Errorf("%d: exit %d, want %d (%v)", status, got, want, err)
+		}
+	}
+	// Any other refusal that names an OAuth error is still a general one.
+	s, client := fake(t, reply{400, `{"error":"invalid_scope"}`})
+	_, err := RequestCode(context.Background(), client, s.URL, []string{"x.y"})
+	if clierr.CodeOf(err) != clierr.General || !strings.Contains(err.Error(), "invalid_scope") {
+		t.Errorf("%v", err)
+	}
+}
+
 func jwt(claims string) string {
 	return "header." + base64.RawURLEncoding.EncodeToString([]byte(claims)) + ".signature"
 }

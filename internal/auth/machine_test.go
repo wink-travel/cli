@@ -23,7 +23,7 @@ import (
 // Characters that have to be form-encoded in a Basic header.
 const (
 	machineID     = "app id:1"
-	machineSecret = "s3cr/t+key:?x"
+	machineSecret = "s3cr/t+key:?x" //nolint:gosec // a fake secret for the fake server
 	machineLife   = 8 * time.Hour
 )
 
@@ -236,7 +236,7 @@ func TestMachineSourceNeverKeepsTheSecret(t *testing.T) {
 		t.Fatalf("no cache was written: %v", err)
 	}
 	for _, name := range files {
-		data, err := os.ReadFile(name)
+		data, err := os.ReadFile(name) //nolint:gosec // a file of the test's own temporary directory
 		if err != nil {
 			t.Fatal(err)
 		}

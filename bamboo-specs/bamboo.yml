@@ -221,7 +221,7 @@ Default Job:
             set -euo pipefail
             . scripts/ci-env.sh staging
 
-            if [ "${bamboo_buildFailed:-false}" = "true" ] && [ -s e2e-report.txt ]; then
+            if [ "${bamboo_buildFailed:-false}" = "true" ]; then
               export GH_TOKEN="${bamboo_E2E_ISSUE_SECRET:?E2E_ISSUE_SECRET is not set}"
               scripts/e2e-report-issue.sh e2e-report.txt "${bamboo_resultsUrl:-unknown}"
             fi

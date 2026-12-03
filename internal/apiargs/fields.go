@@ -41,7 +41,7 @@ func ParseFields(raw, typed []string, read func(name string) ([]byte, error)) ([
 		}
 		// Encoding would silently replace what is not text, and two such keys would collapse into one.
 		if !utf8.ValidString(arg) {
-			return clierr.Usagef("a field must be UTF-8 text: send other content with --input")
+			return clierr.Usagef("field %q is not UTF-8 text: send other content with --input", key)
 		}
 		seen[key] = true
 		name, isFile := strings.CutPrefix(value, "@")

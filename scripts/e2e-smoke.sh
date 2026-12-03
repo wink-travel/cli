@@ -52,8 +52,9 @@ run "account list" "$wink" account list
 
 account=${WINK_E2E_ACCOUNT:-}
 if [ -z "$account" ]; then
-  account=$("$wink" account list --jq '.[0].id' 2> /dev/null | tr -d '"' || true)
+  account=$("$wink" account list --type HOTEL --jq '.[0].id' 2> /dev/null | tr -d '"' || true)
 fi
+[ "$account" = "null" ] && account=""
 if [ -z "$account" ]; then
   say "FAIL  no account to act on"
   failures+=("account")
@@ -86,6 +87,7 @@ if [ -n "${WINK_ACCOUNT:-}" ]; then
   name=$("$wink" account get "$WINK_ACCOUNT" --jq '.name' 2> /dev/null | tr -d '"' || true)
   body=$(printf '{"name":"wink-cli-e2e","enabled":false,"eventUrl":"https://example.invalid/wink-cli-e2e","eventList":["booking.create"],"entity":{"identifier":"%s","name":"%s"}}' "$WINK_ACCOUNT" "${name:-e2e}")
   webhook=$(printf '%s' "$body" | "$wink" webhooks create --data - --jq '.webhook.id' 2> /dev/null | tr -d '"' || true)
+  [ "$webhook" = "null" ] && webhook=""
   if [ -n "$webhook" ]; then
     say "ok    webhooks create"
     run "webhooks show" "$wink" webhooks show "$webhook"

@@ -84,6 +84,10 @@ func TestFixturesMatchTheTableAndCoverEveryGroup(t *testing.T) {
 	table := generated.Operations()
 	covered := map[string]bool{}
 	for name, f := range loadFixtures(t) {
+		if len(f.Command) == 0 {
+			t.Errorf("%s: no command", name)
+			continue
+		}
 		ok := false
 		for _, o := range table {
 			if strings.Join(words(o), " ") == strings.Join(f.Command, " ") {

@@ -1,8 +1,10 @@
 package ci
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -11,9 +13,9 @@ import (
 // every call to $CALLS.
 const stub = `#!/usr/bin/env bash
 echo "$*" >> "$CALLS"
-if [ -n "${BREAK:-}" ] && [[ "$*" == *"$BREAK"* ]]; then echo "boom: 400 Bad Request"; exit 4; fi
+if [ -n "${BREAK:-}" ] && [[ "$*" == *"$BREAK"* ]]; then echo "boom: 400 Bad Request" >&2; exit 4; fi
 case "$*" in
-  "account list --jq"*) echo '"11111111-1111-4111-8111-111111111111"' ;;
+  "account list --type"*"--jq"*) echo '"11111111-1111-4111-8111-111111111111"' ;;
   "account get"*) echo '"Staging Hotel"' ;;
   "webhooks create"*) cat > /dev/null; echo '"wh-1"' ;;
   *) echo '{}' ;;
@@ -95,5 +97,57 @@ func TestE2EIssueReportIsADryRunOnRequest(t *testing.T) {
 	out, err := command(repoPath(t), []string{"E2E_ISSUE_DRY_RUN=1"}, "bash", repoPath(t, "scripts", "e2e-report-issue.sh"), report, "https://bamboo.invalid/build/1")
 	if err != nil || !strings.Contains(out, "FAIL  webhooks list") || !strings.Contains(out, "https://bamboo.invalid/build/1") {
 		t.Errorf("%v\n%s", err, out)
+	}
+}
+
+// The nightly list of reads is the list of fixtures, so that a renamed command is caught by both.
+func TestE2ESmokeReadsAreTheFixtures(t *testing.T) {
+	script, err := os.ReadFile(repoPath(t, "scripts", "e2e-smoke.sh"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	block := strings.SplitN(strings.SplitN(string(script), "<< 'GETS'\n", 2)[1], "\nGETS", 2)[0]
+	paths, _ := filepath.Glob(repoPath(t, "internal", "cmd", "testdata", "fixtures", "*.json"))
+	var fromFixtures []string
+	for _, path := range paths {
+		content, _ := os.ReadFile(path) //nolint:gosec // a fixed glob
+		var f struct{ Command []string }
+		if err := json.Unmarshal(content, &f); err != nil {
+			t.Fatal(err)
+		}
+		fromFixtures = append(fromFixtures, strings.Join(f.Command, " "))
+	}
+	fromScript := strings.Split(block, "\n")
+	slices.Sort(fromFixtures)
+	slices.Sort(fromScript)
+	if !slices.Equal(fromFixtures, fromScript) {
+		t.Errorf("the reads of e2e-smoke.sh differ from the fixtures:\nscript:   %v\nfixtures: %v", fromScript, fromFixtures)
+	}
+}
+
+// The issue is public: it names the failed steps and never what staging answered.
+func TestE2EIssueNamesStepsOnly(t *testing.T) {
+	report := filepath.Join(t.TempDir(), "report.txt")
+	content := "ok    auth status\nFAIL  webhooks list\n        boom: account Secret Hotel 123 not found\n\n1 step(s) failed: webhooks list\n"
+	if err := os.WriteFile(report, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out, err := command(repoPath(t), []string{"E2E_ISSUE_DRY_RUN=1"}, "bash", repoPath(t, "scripts", "e2e-report-issue.sh"), report, "https://bamboo.invalid/b/1")
+	if err != nil || !strings.Contains(out, "FAIL  webhooks list") || strings.Contains(out, "Secret Hotel") {
+		t.Errorf("%v\n%s", err, out)
+	}
+}
+
+func TestE2EIssueWithoutAReportSaysTheRunNeverStarted(t *testing.T) {
+	out, err := command(repoPath(t), []string{"E2E_ISSUE_DRY_RUN=1"}, "bash", repoPath(t, "scripts", "e2e-report-issue.sh"), filepath.Join(t.TempDir(), "none.txt"), "https://bamboo.invalid/b/1")
+	if err != nil || !strings.Contains(out, "stopped before the suite started") {
+		t.Errorf("%v\n%s", err, out)
+	}
+}
+
+func TestE2ESmokeStopsWhenNoAccountIsFound(t *testing.T) {
+	s := runSmoke(t, "BREAK=account list --type")
+	if s.err == nil || !strings.Contains(s.report, "FAIL  no account to act on") {
+		t.Errorf("%v\n%s", s.err, s.report)
 	}
 }

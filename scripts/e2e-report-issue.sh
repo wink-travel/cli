@@ -11,7 +11,14 @@ repo=wink-travel/cli
 label=e2e-failure
 title="Nightly staging e2e is failing"
 
-body=$(printf 'The nightly smoke suite against staging failed.\n\nBuild: %s\n\n```\n%s\n```\n' "$url" "$(head -c 6000 "$report")")
+# The repository is public: the issue names the failed steps only. What staging answered stays in the
+# build's report artifact, since it may hold account names or ids.
+if [ -s "$report" ]; then
+  steps=$(grep -E '^(FAIL|WARN) |step\(s\) failed' "$report" | head -c 2000 || true)
+else
+  steps="The run stopped before the suite started (a missing variable or a failed build)."
+fi
+body=$(printf 'The nightly smoke suite against staging failed.\n\nBuild: %s\n\n```\n%s\n```\n' "$url" "$steps")
 
 if [ "${E2E_ISSUE_DRY_RUN:-}" = "1" ]; then
   echo "would open or update the issue '$title' on $repo:"

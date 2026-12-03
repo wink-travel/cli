@@ -42,6 +42,28 @@ func TestSearchFindsPluralsAndDescriptions(t *testing.T) {
 	}
 }
 
+func TestShortWordsOnlyMatchWholeWords(t *testing.T) {
+	entries := []Entry{
+		{Command: "user show", Description: "Shows the identifier and the id of a user"},
+		{Command: "user list", Description: "Lists the users that provide a valid email"},
+	}
+	if got := commands(Search(entries, "id")); len(got) != 1 || got[0] != "user show" {
+		t.Errorf("got %v", got)
+	}
+}
+
+func TestBestMatchNeedsEveryWord(t *testing.T) {
+	if e, ok := BestMatch(sample, "cancel booking"); !ok || e.Command != "extranet booking cancel" {
+		t.Errorf("got %v %v", e, ok)
+	}
+	if e, ok := BestMatch(sample, "cancel flights"); ok {
+		t.Errorf("a partial match is no suggestion: %v", e)
+	}
+	if _, ok := BestMatch(sample, "the"); ok {
+		t.Error("filler words match nothing")
+	}
+}
+
 func TestSearchOfOnlyFillerWordsFindsNothing(t *testing.T) {
 	if got := Search(sample, "a the of"); len(got) != 0 {
 		t.Errorf("got %v", got)

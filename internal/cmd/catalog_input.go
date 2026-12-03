@@ -44,9 +44,10 @@ func argumentsOf(use string) []catalog.Argument {
 		if !required && !strings.HasPrefix(word, "[") {
 			continue
 		}
+		many := strings.HasSuffix(word, "...")
 		name := strings.Trim(word, "<>[].")
 		if name != "" && !strings.HasPrefix(name, "flags") && !strings.HasPrefix(name, "options") {
-			args = append(args, catalog.Argument{Name: name, Required: required})
+			args = append(args, catalog.Argument{Name: name, Required: required, Many: many})
 		}
 	}
 	return args

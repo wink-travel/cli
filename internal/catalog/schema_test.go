@@ -62,6 +62,13 @@ func TestInputSchemaDescribesArgumentsFlagsAndBody(t *testing.T) {
 	}
 }
 
+func TestAVariadicArgumentIsAList(t *testing.T) {
+	got := asJSON(t, InputSchema(Input{Command: "schema", Arguments: []Argument{{Name: "command", Required: true, Many: true}}}))
+	if !strings.Contains(got, `"command":{"items":{"type":"string"},"type":"array"}`) {
+		t.Errorf("got %s", got)
+	}
+}
+
 func TestInputSchemaWithNothingToGiveHasNoParts(t *testing.T) {
 	schema := InputSchema(Input{Command: "version", Description: "Prints the version"})
 	got := asJSON(t, schema)

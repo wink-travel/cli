@@ -19,20 +19,11 @@ import (
 
 var update = flag.Bool("update", false, "rewrite the golden files of the catalog")
 
-// commandLeaves are the paths of the commands that run something, the way a person types them.
-func commandLeaves(command *cobra.Command) []string {
-	var found []string
-	for _, c := range command.Commands() {
-		switch {
-		case c.Hidden, slices.Contains([]string{"help", "completion"}, c.Name()):
-		case c.HasSubCommands():
-			found = append(found, commandLeaves(c)...)
-		case c.Runnable():
-			found = append(found, strings.TrimPrefix(c.CommandPath(), "wink "))
-		}
-	}
-	return found
-}
+// coreCommands are the hand-written commands that run something. A new one is added here on purpose.
+var coreCommands = []string{"account current", "account get", "account list", "account select", "api", "auth login",
+	"auth logout", "auth status", "auth token", "commands", "config configurations activate",
+	"config configurations create", "config configurations delete", "config configurations describe",
+	"config configurations list", "config get", "config list", "config set", "config unset", "schema", "version"}
 
 func catalogOf(t *testing.T, table []operation.Operation) (*cobra.Command, []catalog.Entry) {
 	t.Helper()
@@ -43,22 +34,23 @@ func catalogOf(t *testing.T, table []operation.Operation) (*cobra.Command, []cat
 
 func TestCatalogCoversEveryCommand(t *testing.T) {
 	root, entries := catalogOf(t, generated.Operations())
-	want := commandLeaves(root)
-	var got []string
+	var want, got []string
+	for _, o := range generated.Operations() {
+		want = append(want, commandWords(o))
+	}
+	want = append(want, coreCommands...)
 	for _, e := range entries {
 		got = append(got, e.Command)
 		if e.Description == "" || e.Group != strings.Fields(e.Command)[0] {
 			t.Errorf("%s: %+v", e.Command, e)
 		}
+		if c, rest, err := root.Find(strings.Fields(e.Command)); err != nil || len(rest) > 0 || !c.Runnable() || c.HasSubCommands() {
+			t.Errorf("%s is no command that runs: %v", e.Command, err)
+		}
 	}
 	slices.Sort(want)
 	if !slices.Equal(got, want) {
 		t.Errorf("the catalog lists %d commands, wink has %d\n got: %v\nwant: %v", len(got), len(want), got, want)
-	}
-	for _, core := range []string{"api", "auth login", "account list", "config get", "version", "commands", "schema"} {
-		if !slices.Contains(got, core) {
-			t.Errorf("%s is not in the catalog", core)
-		}
 	}
 }
 
@@ -263,5 +255,32 @@ func TestSchemaRefusesWhatIsNotACommand(t *testing.T) {
 		if got.code != 2 {
 			t.Errorf("%v: %+v", args, got)
 		}
+	}
+}
+
+func TestCommandsJSONConflictsWithTemplateAndColumns(t *testing.T) {
+	for _, extra := range [][]string{{"--template", "{{.}}"}, {"--columns", "command"}} {
+		got := invoke(false, append([]string{"commands", "--json"}, extra...)...)
+		if got.code != 2 || !strings.Contains(parseError(t, got.stderr).Error.Detail, "--json") {
+			t.Errorf("%v: %+v", extra, got)
+		}
+	}
+}
+
+func TestSchemaHintsOnlyWhenEveryWordMatches(t *testing.T) {
+	weak := invoke(false, "schema", "exit-codes")
+	if weak.code != 2 || strings.Contains(weak.stderr, "did you mean") {
+		t.Errorf("%+v", weak)
+	}
+	strong := invoke(false, "schema", "login", "auth")
+	if strong.code != 2 || !strings.Contains(strong.stderr, "did you mean auth login") {
+		t.Errorf("%+v", strong)
+	}
+}
+
+func TestSchemaTakesSeveralWords(t *testing.T) {
+	got := invoke(false, "schema", "schema")
+	if got.code != 0 || !strings.Contains(got.stdout, `"array"`) {
+		t.Errorf("%+v", got)
 	}
 }

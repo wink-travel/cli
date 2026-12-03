@@ -127,18 +127,32 @@ func scoreOf(e Entry, tokens []string) int {
 	return score
 }
 
+// shortWord is the length under which a word only matches a whole word: "id" is no part of "provide".
+const shortWord = 3
+
 func weigh(form string, command []string, whole string, description []string, text string) int {
+	partial := len(form) >= shortWord
 	switch {
 	case slices.Contains(command, form):
 		return wholeWord
-	case slices.ContainsFunc(command, func(w string) bool { return strings.HasPrefix(w, form) }):
+	case partial && slices.ContainsFunc(command, func(w string) bool { return strings.HasPrefix(w, form) }):
 		return wordStart
-	case strings.Contains(whole, form):
+	case partial && strings.Contains(whole, form):
 		return inCommand
 	case slices.Contains(description, form):
 		return inDescWord
-	case strings.Contains(strings.ToLower(text), form):
+	case partial && strings.Contains(strings.ToLower(text), form):
 		return inDesc
 	}
 	return 0
+}
+
+// BestMatch returns the entry that matches every word of the query best, or false when none matches them all.
+func BestMatch(entries []Entry, query string) (Entry, bool) {
+	tokens := tokensOf(query)
+	found := Search(entries, query)
+	if len(found) == 0 || scoreOf(found[0], tokens) < allWordsHit {
+		return Entry{}, false
+	}
+	return found[0], true
 }

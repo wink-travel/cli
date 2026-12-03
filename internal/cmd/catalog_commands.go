@@ -101,6 +101,10 @@ func catalogOptions(s *session, cmd *cobra.Command, asJSON, jsonByDefault bool) 
 	switch {
 	case asJSON && asked.Format != "" && asked.Format != output.JSON:
 		return options, clierr.Usagef("--json cannot be combined with -o %s", asked.Format)
+	case asJSON && asked.Template != "":
+		return options, clierr.Usagef("--json cannot be combined with --template")
+	case asJSON && len(asked.Columns) > 0:
+		return options, clierr.Usagef("--json cannot be combined with --columns")
 	case asJSON:
 		options.Format = output.JSON
 	case jsonByDefault && options.Format == "" && options.JQ == "" && options.Template == "" && len(options.Columns) == 0:

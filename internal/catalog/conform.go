@@ -93,8 +93,11 @@ func propertiesConform(value any, at string) error {
 // uniqueTexts checks an array of texts with no repeats, which must not be empty when nonEmpty.
 func uniqueTexts(value any, nonEmpty bool) error {
 	list, ok := value.([]any)
-	if !ok || nonEmpty && len(list) == 0 {
-		return fmt.Errorf("must be a list of texts%s", map[bool]string{true: ", at least one"}[nonEmpty])
+	if !ok {
+		return fmt.Errorf("must be a list of texts")
+	}
+	if nonEmpty && len(list) == 0 {
+		return fmt.Errorf("must be a list of texts, at least one")
 	}
 	seen := map[string]bool{}
 	for _, item := range list {

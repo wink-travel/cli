@@ -260,7 +260,7 @@ wink schema extranet activity create       # JSON Schema (2020-12) of its argume
 
 ## Using `wink` from agents (planned)
 
-- `wink commands --json` returns the full command catalog, and `wink schema <command>` returns a JSON Schema for the command's inputs. Together they are the CLI's counterpart to MCP `tools/list`.
+- `wink commands` and `wink schema` (see [above](#finding-commands-from-a-program)) are the CLI's counterpart to MCP `tools/list`.
 - `wink commands --mcp-tool <tool_name>` maps an MCP tool name to its CLI command, which helps when migrating prompts and skills.
 - A ready-made agent skill will be published in [wink-travel/wink-skills](https://github.com/wink-travel/wink-skills).
 

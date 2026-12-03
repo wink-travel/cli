@@ -113,10 +113,9 @@ func operationOf(o operation.Operation, has bool) *operation.Operation {
 
 // unknown is the error for words that are no command, with the nearest commands when there are some.
 func (v catalogView) unknown(name string) error {
-	hint := fmt.Sprintf("find it with \"wink commands --search %s\"", name)
-	near := catalog.Search(v.entries(), name)
-	if len(near) > 0 {
-		hint = "did you mean " + near[0].Command + "?"
+	hint := fmt.Sprintf("find it with \"wink commands --search %q\"", name)
+	if best, ok := catalog.BestMatch(v.entries(), name); ok {
+		hint = "did you mean " + best.Command + "?"
 	}
 	return clierr.Usagef("%q is not a command that runs something: %s", name, hint)
 }

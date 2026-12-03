@@ -12,6 +12,8 @@ type Schema map[string]any
 type Argument struct {
 	Name     string
 	Required bool
+	// Many says that the argument is a list of words.
+	Many bool
 }
 
 // Flag is an option of the command, without the global ones that every command takes.
@@ -52,6 +54,9 @@ func InputSchema(in Input) Schema {
 		var must []string
 		for _, a := range in.Arguments {
 			args[a.Name] = Schema{"type": "string"}
+			if a.Many {
+				args[a.Name] = Schema{"type": "array", "items": Schema{"type": "string"}}
+			}
 			if a.Required {
 				must = append(must, a.Name)
 			}

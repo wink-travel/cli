@@ -5,7 +5,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/wink-travel/cli/internal/auth"
 	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/config"
 	"github.com/wink-travel/cli/internal/version"
@@ -57,12 +56,10 @@ func (s *session) currentToken(cmd *cobra.Command, info version.Info) (string, e
 	if err != nil {
 		return "", err
 	}
-	token, err := auth.NewSource(auth.SourceOptions{
-		Store: store, ProfileID: settings.LoginID, API: apiOptions(cmd, info, settings.Hosts),
-		Warn: func(warning string) { say(cmd, "Warning: %s", warning) },
-	}).Unexpired(cmd.Context())
+	tokens, _, err := s.tokens(cmd, store, settings, apiOptions(cmd, info, settings.Hosts))
 	if err != nil {
-		return "", s.adviceFor(cmd, store, settings).explained(cmd.Context(), err)
+		return "", err
 	}
-	return token, nil
+	// The profile's source words its own failures; the others say what is wrong with the credential.
+	return tokens.Unexpired(cmd.Context())
 }

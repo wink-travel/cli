@@ -119,13 +119,31 @@ func TestLogoutWithoutRefreshToken(t *testing.T) {
 	server := newRecording(t, replying(http.StatusOK))
 	env := authEnv(t, server.URL, oneProfile)
 	login := aLogin(server.URL)
-	login.Kind, login.RefreshToken = credential.ClientCredentials, ""
+	login.RefreshToken = ""
 	keep(t, env, idA, login)
 	got := logout(env)
 	result := decode[logoutResult](t, got)
 	if got.code != 0 || !result.SignedOut || result.Revoked || len(server.asked()) != 0 ||
 		!strings.Contains(got.stderr, "no refresh token to revoke") || !strings.Contains(got.stderr, "until it expires") {
 		t.Errorf("%+v %v", got, server.asked())
+	}
+}
+
+func TestLogoutOfAMachineClientSaysWhatStaysUsable(t *testing.T) {
+	server := newRecording(t, replying(http.StatusOK))
+	env := authEnv(t, server.URL, oneProfile)
+	login := aLogin(server.URL)
+	login.Kind, login.RefreshToken, login.ClientID, login.ClientSecret = credential.ClientCredentials, "", "app", "the-secret"
+	keep(t, env, idA, login)
+	got := logout(env)
+	result := decode[logoutResult](t, got)
+	if got.code != 0 || !result.SignedOut || result.Revoked || len(server.asked()) != 0 ||
+		!strings.Contains(got.stderr, "machine client") || !strings.Contains(got.stderr, "until it expires") ||
+		strings.Contains(got.stdout+got.stderr, "the-secret") {
+		t.Errorf("%+v %v", got, server.asked())
+	}
+	if storeOf(env).Stored(idA) {
+		t.Error("the login, secret and all, is still stored")
 	}
 }
 

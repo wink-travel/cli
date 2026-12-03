@@ -12,11 +12,19 @@ import (
 type advisedSource struct {
 	api.TokenSource
 	advice profileAdvice
+	// unexpired is the source's way of giving a token that has not ended.
+	unexpired func(context.Context) (string, error)
 }
 
 // Token returns the token of the wrapped source.
 func (s advisedSource) Token(ctx context.Context) (string, error) {
 	token, err := s.TokenSource.Token(ctx)
+	return token, s.explained(ctx, err)
+}
+
+// Unexpired returns the token of the wrapped source, never one that has ended.
+func (s advisedSource) Unexpired(ctx context.Context) (string, error) {
+	token, err := s.unexpired(ctx)
 	return token, s.explained(ctx, err)
 }
 

@@ -34,21 +34,21 @@ func exchange(ctx context.Context, c Doer, refreshToken credential.Secret, now t
 		tokens, err = parseTokens(response, now)
 	}
 	if err != nil {
-		return Tokens{}, titled(refreshFailed, without(unexplained(err), refreshToken))
+		return Tokens{}, titled(refreshFailed, without(unexplained(err, refreshFailed, "the sign-in server refused the refresh: "), refreshToken))
 	}
 	return tokens, nil
 }
 
 // unexplained keeps a refusal that gives no OAuth reason, as of a gateway, from reading as the end
 // of the login, a lack of permission or a mistake in the command.
-func unexplained(err error) error {
+func unexplained(err error, title, refusal string) error {
 	var typed *clierr.Error
 	if !errors.As(err, &typed) || !misleading(typed) {
 		return err
 	}
 	general := *typed
-	general.Code, general.Title = clierr.General, refreshFailed
-	general.Detail = "the sign-in server refused the refresh: " + typed.Error()
+	general.Code, general.Title = clierr.General, title
+	general.Detail = refusal + typed.Error()
 	return &general
 }
 

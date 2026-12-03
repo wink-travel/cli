@@ -1,0 +1,19 @@
+{
+  "_note": "Hand-shaped from the published spec with invented values: nothing here was recorded from a live account, so no secret can be in it. Replay by TestFixtures.",
+  "command": [
+    "payment",
+    "ledger",
+    "get-available-balance"
+  ],
+  "method": "GET",
+  "path": "/api/managing-entity/{account}/payment/ledger/balance",
+  "status": 200,
+  "response": {
+    "amount": 1250.5,
+    "currencyCode": "EUR"
+  },
+  "want": [
+    "1250.5",
+    "EUR"
+  ]
+}

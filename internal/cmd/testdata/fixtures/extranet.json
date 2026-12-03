@@ -1,0 +1,22 @@
+{
+  "_note": "Hand-shaped from the published spec with invented values: nothing here was recorded from a live account, so no secret can be in it. Replay by TestFixtures.",
+  "command": [
+    "extranet",
+    "activity",
+    "list"
+  ],
+  "method": "GET",
+  "path": "/api/managing-entity/{account}/extranet/experience/activity/list",
+  "status": 200,
+  "response": [
+    {
+      "id": "aaaaaaaa-0000-4000-8000-000000000001",
+      "name": "Harbour Kayak Tour",
+      "active": true,
+      "bookable": true
+    }
+  ],
+  "want": [
+    "Harbour Kayak Tour"
+  ]
+}

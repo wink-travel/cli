@@ -72,3 +72,21 @@ func TestRefusedFields(t *testing.T) {
 		}
 	}
 }
+
+// Found by FuzzParseFields: a key or value that is not UTF-8 was rewritten to U+FFFD in the body, so
+// two different keys could become one.
+func TestParseFieldsRefusesWhatIsNotUTF8(t *testing.T) {
+	for _, arg := range []string{"\x9d=1", "k=\xff", "k=\xc3"} {
+		for _, typed := range []bool{false, true} {
+			var raw, typedArgs []string
+			if typed {
+				typedArgs = []string{arg}
+			} else {
+				raw = []string{arg}
+			}
+			if _, err := ParseFields(raw, typedArgs, nil); err == nil {
+				t.Errorf("%q (typed %v) was accepted", arg, typed)
+			}
+		}
+	}
+}

@@ -39,6 +39,10 @@ func ParseFields(raw, typed []string, read func(name string) ([]byte, error)) ([
 		if seen[key] {
 			return clierr.Usagef("field %q is given twice: nested values and lists need --input", key)
 		}
+		// Encoding would silently replace what is not text, and two such keys would collapse into one.
+		if !utf8.ValidString(arg) {
+			return clierr.Usagef("a field must be UTF-8 text: send other content with --input")
+		}
 		seen[key] = true
 		name, isFile := strings.CutPrefix(value, "@")
 		if !isTyped || !isFile {

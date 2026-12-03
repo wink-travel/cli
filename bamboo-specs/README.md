@@ -5,6 +5,7 @@
 | Plan | Trigger | What it does | Deployment |
 |---|---|---|---|
 | `WS-CLI` | every merge to `master` | `make ci`, then `X.Y.Z-rc.<build>` archives kept as artifacts | **Staging CLI**: shows them, publishes nothing |
+| `WS-E2E` | every night at 02:00 | the smoke suite against staging (`make e2e`); a failure opens or updates the issue labelled `e2e-failure` | none |
 | `WP-CLI` | a `vX.Y.Z` tag | verifies the tag, `make ci`, release archives | **CLI**: attaches them to the GitHub release |
 
 ## Enabling the specs (once, Bamboo admin)
@@ -22,6 +23,15 @@ Add the variable `CLI_RELEASE_SECRET` to the **Production** environment of the *
 
 - A fine-grained token with `contents: write` on `wink-travel/cli` only.
 - Owned by an account that is **not an organization admin**, so the token cannot create `v*` tags and start a production build by itself.
+
+## The nightly e2e (before the first run)
+
+Add these **plan variables** to `WS-E2E` in the Bamboo UI. Never put them in a file: the repository is public.
+
+- `E2E_CLIENT_ID` and `E2E_CLIENT_SECRET`: a machine client made on **staging** (My Account → Applications). It acts as the user who made it, so use a user whose access is limited to a test account, and set `WINK_E2E_ACCOUNT` if that user sees more than one.
+- `E2E_ISSUE_SECRET`: a fine-grained token with `issues: write` on `wink-travel/cli` only.
+
+The suite is `scripts/e2e-smoke.sh`. It runs against the build of `master`, and it creates and then deletes one disabled webhook. A webhook that survives (the report says so) can be deleted with `wink webhooks delete <id>`.
 
 ## Security rules
 

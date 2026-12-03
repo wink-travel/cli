@@ -7,7 +7,7 @@ LDFLAGS := -X $(MODULE)/internal/version.version=$(VERSION) \
            -X $(MODULE)/internal/version.date=$(DATE)
 TOOL    := go tool -modfile=tools/go.mod
 
-.PHONY: build test vet lint vuln ci snapshot generate specs
+.PHONY: build test cover fuzz vet lint vuln ci e2e snapshot generate specs
 
 build:
 	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o bin/wink ./cmd/wink
@@ -24,8 +24,24 @@ lint:
 vuln:
 	$(TOOL) govulncheck ./...
 
+## Tests with -race, then the coverage gate: total coverage, generated code left out, of at least COVER_MIN percent.
+COVER_MIN ?= 80
+cover:
+	go test -race -coverprofile=coverage.out ./...
+	scripts/coverage-gate.sh coverage.out $(COVER_MIN)
+
+## Each fuzz target for FUZZTIME (a few seconds by default). A failing input is kept in testdata/fuzz.
+FUZZTIME ?= 10s
+fuzz:
+	go test ./internal/apiargs -run '^$$' -fuzz '^FuzzParseFields$$' -fuzztime $(FUZZTIME)
+	go test ./internal/apiargs -run '^$$' -fuzz '^FuzzTypedValue$$' -fuzztime $(FUZZTIME)
+
+## The staging smoke suite. Needs WINK_CLIENT_ID and WINK_CLIENT_SECRET of a staging machine client.
+e2e: build
+	WINK_BIN=bin/wink scripts/e2e-smoke.sh
+
 ## Everything a change must pass. Bamboo runs this same target.
-ci: build vet lint test vuln
+ci: build vet lint cover vuln
 
 ## Cross-compiled archives and checksums in dist/, without a tag. RC_VERSION overrides the version.
 snapshot:

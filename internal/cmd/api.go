@@ -85,8 +85,10 @@ func (s *session) sendAndShow(cmd *cobra.Command, call preparedCall, include boo
 	return response.Status, s.showAnswer(cmd, response, call.shape)
 }
 
-// unfinishedWrite says of a request that changes data, and that got no answer, that it may have been
-// carried out all the same. An error that tells what was answered is kept as it is.
+// unfinishedWrite says of a request that changes data, and that got no answer or was answered by a
+// gateway that gave up, that it may have been carried out all the same. A gateway (502, 504) can give
+// up after the platform has the request. The platform's own failures (500, 503) are its answer about
+// itself, so they are not told so. Any other error that tells what was answered is kept as it is.
 func unfinishedWrite(call preparedCall, err error) error {
 	method := call.request.Method
 	if method == http.MethodGet || method == http.MethodHead {
@@ -97,12 +99,23 @@ func unfinishedWrite(call preparedCall, err error) error {
 		return &clierr.Error{Code: clierr.General, Title: "Cancelled", Detail: "cancelled: " + warning}
 	}
 	var typed *clierr.Error
-	if !api.MayHaveArrived(err) || !errors.As(err, &typed) {
+	if !errors.As(err, &typed) || !mayHaveBeenCarriedOut(err, typed.Status) {
 		return err
 	}
 	warned := *typed
 	warned.Detail = typed.Error() + "; " + warning
 	return &warned
+}
+
+// mayHaveBeenCarriedOut reports a failure after which the platform may have the request: no answer came,
+// or a gateway (502, 504) answered for the platform. A request that never left, or was refused before it
+// could be sent, as when the login could not be refreshed, was not carried out, whatever the status of
+// the failure that stopped it.
+func mayHaveBeenCarriedOut(err error, status int) bool {
+	if api.NeverSent(err) {
+		return false
+	}
+	return api.MayHaveArrived(err) || status == http.StatusBadGateway || status == http.StatusGatewayTimeout
 }
 
 // sendEveryPage shows the pages of a list as one answer, once the last has arrived, and returns the

@@ -80,10 +80,17 @@ func badAnswer(why string) error {
 	return &clierr.Error{Code: clierr.General, Title: "Login failed", Detail: "the sign-in server sent an answer wink cannot use: " + why}
 }
 
+// failedByServer reports a status that says that the server is limiting or failing, not refusing the request.
+func failedByServer(status int) bool {
+	return status == http.StatusTooManyRequests || status >= http.StatusInternalServerError
+}
+
 // RequestCode asks the sign-in server at iam for a device code.
 func RequestCode(ctx context.Context, c Doer, iam string, scopes []string) (Code, error) {
 	response, err := post(ctx, c, authorizePath, url.Values{"client_id": {clientID}, "scope": {strings.Join(scopes, " ")}})
-	if refused, ok := oauthErrorOf(response); ok {
+	// A rate limit or a failure of the server keeps the exit code that the HTTP client gave it, whatever
+	// the body says.
+	if refused, ok := oauthErrorOf(response); ok && !failedByServer(response.Status) {
 		return Code{}, refused.failure(clierr.General)
 	}
 	if err != nil {

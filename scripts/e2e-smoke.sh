@@ -6,6 +6,7 @@
 # Needs WINK_CLIENT_ID and WINK_CLIENT_SECRET of a STAGING machine client. WINK_BIN is the wink to
 # test (default: wink on PATH). WINK_E2E_ACCOUNT is the account to act on (default: "B TEST", the e2e
 # property of the web e2e suite). WINK_E2E_REPORT is where the report goes (default: e2e-report.txt).
+# WINK_E2E_RETRY_WAIT is the seconds to wait between warm-up attempts (default 15).
 # The secret is read from the environment only and is never echoed.
 set -uo pipefail
 
@@ -45,7 +46,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-say "wink e2e against staging, $("$wink" version 2>&1 | head -1)"
+say "wink e2e against staging, version $("$wink" version --jq .version 2> /dev/null | tr -d '"')"
+
+# The first token request after a quiet night can time out while staging's sign-in server wakes up. Ask
+# for one until it answers, so that a cold start is not a failed night; the steps below still check it.
+for attempt in 1 2 3; do
+  "$wink" auth status > /dev/null 2>&1 && break
+  [ "$attempt" -lt 3 ] && sleep "${WINK_E2E_RETRY_WAIT:-15}"
+done
 
 run "auth status" "$wink" auth status
 run "account list" "$wink" account list

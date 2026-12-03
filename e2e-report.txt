@@ -1,0 +1,33 @@
+wink e2e against staging, {
+FAIL  auth status
+        {
+          "env": "staging",
+          "error": "POST https://staging-iam.wink.travel/oauth2/token: no response within 30s",
+          "issuer": "https://staging-iam.wink.travel",
+          "source": "WINK_CLIENT_ID",
+          "state": "unchecked"
+        }
+        {
+          "error": {
+            "detail": "POST https://staging-iam.wink.travel/oauth2/token: no response within 30s",
+            "title": "Network error"
+          }
+        }
+ok    account list
+ok    booking-engine lookup show-searchable-cities
+ok    channel-manager ping
+ok    extranet activity list
+ok    link-manager shortened-url show-list
+ok    payment ledger get-available-balance
+ok    reference country list
+ok    settings customization show-primary-application-configuration
+ok    social settings show-managed-social-settings
+ok    studio analytics show-booking-overview
+ok    user analytics show-chart-requests
+ok    webhooks list
+ok    api passthrough
+ok    webhooks create
+ok    webhooks show
+ok    webhooks delete
+
+1 step(s) failed: auth status

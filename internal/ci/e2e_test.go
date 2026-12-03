@@ -14,6 +14,7 @@ import (
 const stub = `#!/usr/bin/env bash
 echo "[$WINK_ACCOUNT] $*" >> "$CALLS"
 if [ -n "${BREAK:-}" ] && [[ "$*" == *"$BREAK"* ]]; then echo "boom: 400 Bad Request" >&2; exit 4; fi
+if [ -n "${FLAKY:-}" ] && [ "$*" = "auth status" ] && [ ! -e "$CALLS.flaky" ]; then touch "$CALLS.flaky"; echo "no response within 30s" >&2; exit 4; fi
 case "$*" in
   "account get"*) echo '"Staging Hotel"' ;;
   "webhooks create"*) cat > /dev/null; echo '"wh-1"' ;;
@@ -34,7 +35,7 @@ func runSmoke(t *testing.T, env ...string) smoke {
 		t.Fatal(err)
 	}
 	env = append(env, "WINK_BIN="+bin, "WINK_E2E_REPORT="+report, "CALLS="+calls,
-		"WINK_CLIENT_ID=staging-client", "WINK_CLIENT_SECRET=staging-secret-value")
+		"WINK_E2E_RETRY_WAIT=0", "WINK_CLIENT_ID=staging-client", "WINK_CLIENT_SECRET=staging-secret-value")
 	out, err := command(repoPath(t), env, "bash", repoPath(t, "scripts", "e2e-smoke.sh"))
 	written, _ := os.ReadFile(report) //nolint:gosec // a temp file
 	made, _ := os.ReadFile(calls)     //nolint:gosec // a temp file
@@ -154,5 +155,16 @@ func TestE2ESmokeActsOnTheE2EProperty(t *testing.T) {
 	s = runSmoke(t, "WINK_E2E_ACCOUNT=aaaaaaaa-0000-4000-8000-000000000001")
 	if !strings.Contains(s.calls, "[aaaaaaaa-0000-4000-8000-000000000001] webhooks create") {
 		t.Errorf("WINK_E2E_ACCOUNT was ignored:\n%s", s.calls)
+	}
+}
+
+// The first token request can time out on a cold sign-in server: that night is not a failed one.
+func TestE2ESmokeSurvivesAColdSignInServer(t *testing.T) {
+	s := runSmoke(t, "FLAKY=1")
+	if s.err != nil {
+		t.Fatalf("%v\n%s", s.err, s.out)
+	}
+	if strings.Count(s.calls, "auth status") < 2 {
+		t.Errorf("the warm-up did not ask again:\n%s", s.calls)
 	}
 }

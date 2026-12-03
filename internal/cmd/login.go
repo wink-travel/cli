@@ -74,6 +74,11 @@ func interrupted(ctx context.Context, err error) error {
 
 // prepare settles everything that can be settled before a person is asked to approve.
 func (l *loginRun) prepare(ctx context.Context) error {
+	// Output that cannot be produced is refused now: the login changes the profile, and a script takes a
+	// failed command to mean that nothing changed.
+	if err := output.Check(l.session.options(l.cmd)); err != nil {
+		return err
+	}
 	if err := refuseFlags(l.cmd, "account"); err != nil {
 		return err
 	}

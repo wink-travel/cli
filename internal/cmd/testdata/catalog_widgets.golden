@@ -1,0 +1,74 @@
+[
+  {
+    "command": "widgets create",
+    "group": "widgets",
+    "description": "Creates a widget",
+    "accountScoped": true,
+    "destructive": false,
+    "method": "POST",
+    "path": "/api/managing-entity/{managingEntityIdentifier}/widget"
+  },
+  {
+    "command": "widgets import",
+    "group": "widgets",
+    "description": "Imports widgets",
+    "accountScoped": true,
+    "destructive": false,
+    "method": "POST",
+    "path": "/api/managing-entity/{managingEntityIdentifier}/widget/import"
+  },
+  {
+    "command": "widgets list",
+    "group": "widgets",
+    "description": "Lists the widgets",
+    "accountScoped": true,
+    "destructive": false,
+    "method": "GET",
+    "path": "/api/managing-entity/{managingEntityIdentifier}/widget/list"
+  },
+  {
+    "command": "widgets part show",
+    "group": "widgets",
+    "description": "Returns one part of a widget",
+    "accountScoped": true,
+    "destructive": false,
+    "method": "GET",
+    "path": "/api/managing-entity/{managingEntityIdentifier}/widget/{widgetIdentifier}/part/{partIdentifier}"
+  },
+  {
+    "command": "widgets remove",
+    "group": "widgets",
+    "description": "(deprecated) Removes a widget",
+    "accountScoped": true,
+    "destructive": true,
+    "method": "DELETE",
+    "path": "/api/managing-entity/{managingEntityIdentifier}/widget/{widgetIdentifier}"
+  },
+  {
+    "command": "widgets search",
+    "group": "widgets",
+    "description": "Finds widgets, e.g. blue ones",
+    "accountScoped": false,
+    "destructive": false,
+    "method": "GET",
+    "path": "/api/widget/search"
+  },
+  {
+    "command": "widgets show",
+    "group": "widgets",
+    "description": "Returns one widget",
+    "accountScoped": true,
+    "destructive": false,
+    "method": "GET",
+    "path": "/api/managing-entity/{managingEntityIdentifier}/widget/{widgetIdentifier}"
+  },
+  {
+    "command": "widgets upload-image",
+    "group": "widgets",
+    "description": "Call the operation",
+    "accountScoped": true,
+    "destructive": false,
+    "method": "POST",
+    "path": "/api/managing-entity/{managingEntityIdentifier}/widget/{widgetIdentifier}/image"
+  }
+]

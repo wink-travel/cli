@@ -132,9 +132,14 @@ func (s *session) options(cmd *cobra.Command) output.Options {
 
 // render writes a command's result as the flags and the configuration ask.
 func (s *session) render(cmd *cobra.Command, result output.Result) error {
+	return s.renderWith(cmd, s.options(cmd), result)
+}
+
+// renderWith is render with output options that the command settled itself.
+func (s *session) renderWith(cmd *cobra.Command, options output.Options, result output.Result) error {
 	streams := s.streams
 	streams.Out = cmd.OutOrStdout()
-	return output.Render(streams, s.options(cmd), result)
+	return output.Render(streams, options, result)
 }
 
 // configuredFormat is the configured format for reporting an error. It does what it can: a second

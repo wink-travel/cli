@@ -243,6 +243,21 @@ Agents make mistakes, so a command that changes data can be looked at first, and
 - `wink api` never asks and prints no such line. Commands that change data but are not on the list run at once.
 - For an agent: use `--dry-run` to see a request, and pass `--yes` deliberately, not by habit.
 
+## Finding commands from a program
+
+An agent can learn what `wink` can do without scraping `--help`. Both commands work logged out, and are built from the same table as the commands themselves, so they cannot drift from them.
+
+```sh
+wink commands --json                       # every command: path, description, accountScoped, destructive, HTTP method and path
+wink commands --group extranet             # one group
+wink commands --search "cancel a booking"  # ranked on names and descriptions, best first
+wink schema extranet activity create       # JSON Schema (2020-12) of its arguments, flags and body, and of its answer
+```
+
+- `wink schema` writes `{"command", "input", "output"}`. `input` has up to three parts: `arguments`, `flags` (by option name, without the options every command takes, such as `--profile` and `-o`) and `body` (the fields of the body with their types and allowed values; a body the generator checks lists every name it may have). The options that set one field of the body are left to `body`.
+- `output` is there for a list answer only, and then only as far as the generator keeps it: the fields that a table shows by default (without their types), and the usual counts of a page.
+- Hand-written commands (`api`, `auth`, `config` and so on) are listed too, with their options; they have no HTTP method, path or output schema, and are never marked destructive.
+
 ## Using `wink` from agents (planned)
 
 - `wink commands --json` returns the full command catalog, and `wink schema <command>` returns a JSON Schema for the command's inputs. Together they are the CLI's counterpart to MCP `tools/list`.

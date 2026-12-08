@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "39.3.0",
+    "version" : "40.0.1",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -275,7 +275,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_url_get" ]
       },
       "put" : {
         "tags" : [ "Link: Transactional" ],
@@ -472,7 +473,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_url_update" ]
       },
       "delete" : {
         "tags" : [ "Link: Transactional" ],
@@ -665,7 +667,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_url_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-list/{listIdentifier}" : {
@@ -1090,7 +1093,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_list_get" ]
       },
       "put" : {
         "tags" : [ "Transactional List" ],
@@ -1517,7 +1521,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_list_update" ]
       },
       "delete" : {
         "tags" : [ "Transactional List" ],
@@ -1940,7 +1945,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_list_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-list" : {
@@ -1948,7 +1954,7 @@
         "tags" : [ "Transactional List" ],
         "summary" : "Show all",
         "description" : "Lists all curated, saved-search and ranked grids owned by the managing entity, optionally filtered to one source.",
-        "operationId" : "show-seller-inventory-lists",
+        "operationId" : "list-seller-inventory-lists",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -2370,7 +2376,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_list_search" ]
       },
       "post" : {
         "tags" : [ "Transactional List" ],
@@ -2510,7 +2517,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_list_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-url/{transactionalUrlIdentifier}/cards" : {
@@ -2682,7 +2690,7 @@
         "tags" : [ "Link: Transactional" ],
         "summary" : "Room types",
         "description" : "Active room types of a hotel, each with the rate plans that have an active master rate for it; used to focus a transactional URL.",
-        "operationId" : "show-room-types",
+        "operationId" : "list-room-types",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -2832,7 +2840,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_url_room_types" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-url/list" : {
@@ -2840,7 +2849,7 @@
         "tags" : [ "Link: Transactional" ],
         "summary" : "Show all",
         "description" : "Retrieves all transactional URLs owned by the specified managing entity. Each transactional URL is a unique hotel link an affiliate can share or embed as a card, with OpenGraph metadata and customization settings.",
-        "operationId" : "show-supplier-urls",
+        "operationId" : "list-supplier-urls",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -3021,7 +3030,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_url_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/supplier/{supplierManagingEntityIdentifier}" : {
@@ -3237,7 +3247,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "available_sales_channel_get_supplier" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/supplier/list" : {
@@ -3245,7 +3256,7 @@
         "tags" : [ "Available Suppliers" ],
         "summary" : "List recently added suppliers",
         "description" : "Retrieve a paginated list of the most recently added suppliers. Useful for discovering new properties. Limited to 100 entries per request.",
-        "operationId" : "show-latest-supplier",
+        "operationId" : "list-latest-suppliers",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -3470,7 +3481,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "available_sales_channel_list_recent_suppliers" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/supplier/country/list" : {
@@ -3478,7 +3490,7 @@
         "tags" : [ "Available Suppliers" ],
         "summary" : "List supplier countries",
         "description" : "Retrieve a list of distinct countries where active suppliers are located. Useful for geographic filtering and market exploration.",
-        "operationId" : "show-unique-country-list",
+        "operationId" : "list-unique-countries",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -3615,7 +3627,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "available_sales_channel_list_supplier_countries" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/supplier/city/list" : {
@@ -3623,7 +3636,7 @@
         "tags" : [ "Available Suppliers" ],
         "summary" : "List supplier cities",
         "description" : "Retrieve a list of distinct cities where active suppliers are located. Useful for geographic filtering in the supplier browser.",
-        "operationId" : "show-unique-city-list",
+        "operationId" : "list-unique-cities",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -3760,7 +3773,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "available_sales_channel_list_supplier_cities" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/search/country/list" : {
@@ -3768,7 +3782,7 @@
         "tags" : [ "Studio: Property Search" ],
         "summary" : "Available countries",
         "description" : "Returns the distinct countries of the properties you can sell: value is the GeoNames id, label the ISO country code, sorted by label.",
-        "operationId" : "show-searchable-countries",
+        "operationId" : "list-searchable-countries",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -3905,7 +3919,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "studio_property_search_countries" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/search/continent/list" : {
@@ -3913,7 +3928,7 @@
         "tags" : [ "Studio: Property Search" ],
         "summary" : "Available continents",
         "description" : "Returns the distinct continents of the properties you can sell, as value/label pairs sorted by label.",
-        "operationId" : "show-searchable-continents",
+        "operationId" : "list-searchable-continents",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -4050,7 +4065,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "studio_property_search_continents" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/search/city/list" : {
@@ -4058,7 +4074,7 @@
         "tags" : [ "Studio: Property Search" ],
         "summary" : "Available cities",
         "description" : "Returns the distinct cities of the properties you can sell: value is the GeoNames id, label the city name, sorted by label.",
-        "operationId" : "show-searchable-cities",
+        "operationId" : "list-searchable-cities",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -4195,7 +4211,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "studio_property_search_cities" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/search/category/list" : {
@@ -4203,7 +4220,7 @@
         "tags" : [ "Studio: Property Search" ],
         "summary" : "Available categories",
         "description" : "Returns the property category facets (category, location, segment, architecture, brand, chain) of the properties you can sell, with how many properties each covers.",
-        "operationId" : "show-searchable-categories",
+        "operationId" : "list-searchable-categories",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -4343,7 +4360,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "studio_property_search_categories" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/sales-channel/supplier/{supplierManagingEntityIdentifier}" : {
@@ -4678,7 +4696,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "affiliate_sales_channel_get" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/sales-channel/request/{salesChannelRequestIdentifier}/re-apply" : {
@@ -4839,7 +4858,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_relationship_request_reapply" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/sales-channel/request/supplier/{supplierManagingEntityIdentifier}" : {
@@ -5000,7 +5020,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_relationship_request_get" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/sales-channel/request/list" : {
@@ -5008,7 +5029,7 @@
         "tags" : [ "Connect with supplier" ],
         "summary" : "List",
         "description" : "Returns all sales-channel relationship requests owned by the given company, across every supplier.",
-        "operationId" : "show-supplier-requests",
+        "operationId" : "list-supplier-requests",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -5155,7 +5176,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_relationship_request_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/embeddable-inventory/list" : {
@@ -5163,7 +5185,7 @@
         "tags" : [ "Catalog" ],
         "summary" : "Show consumable",
         "description" : "Lists the managing entity's campaign inventory that can be rendered by Wink Web Components.",
-        "operationId" : "show-embeddable-inventory",
+        "operationId" : "list-embeddable-inventories",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -5302,7 +5324,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "embeddable_inventory_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/analytics/shares/transactional-url/{transactionalUrlIdentifier}" : {
@@ -5673,7 +5696,7 @@
         "tags" : [ "Analytics" ],
         "summary" : "Share trends",
         "description" : "Returns time-series line charts of share activity for the given managing entity; requires ANALYTICS:READ permission.",
-        "operationId" : "show-share-analytics",
+        "operationId" : "list-share-analytics",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -5826,7 +5849,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "shares_analytics_search_charts" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/analytics/shares/lifetime" : {
@@ -5970,7 +5994,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "shares_analytics_get_lifetime" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/analytics/shares/account-link" : {
@@ -6333,7 +6358,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_analytics_get_affiliate_overview" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/analytics/bookings/by-source" : {
@@ -6956,7 +6982,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_list_move_item" ]
       },
       "post" : {
         "tags" : [ "Transactional List" ],
@@ -7134,7 +7161,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_list_copy_item" ]
       },
       "delete" : {
         "tags" : [ "Transactional List" ],
@@ -7586,7 +7614,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_list_remove_item" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-url" : {
@@ -7728,7 +7757,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_url_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-list/{listIdentifier}/items" : {
@@ -7879,7 +7909,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_list_add_item" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-list/{listIdentifier}/items/supplier" : {
@@ -8180,7 +8211,7 @@
         "tags" : [ "Available Suppliers" ],
         "summary" : "Search suppliers by grid criteria",
         "description" : "Return a paginated list of available suppliers filtered by the supplied search and filter criteria. Results include property details, location, ratings, and availability metrics.",
-        "operationId" : "browse-suppliers",
+        "operationId" : "search-suppliers",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -8392,7 +8423,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "available_sales_channel_search_suppliers" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/search/list/{transactionalListIdentifier}" : {
@@ -8804,6 +8836,50 @@
                           "direct" : true,
                           "endDate" : "2028-06-17",
                           "extraCharges" : {
+                            "financialBreakdown" : {
+                              "beneficiaryList" : [ {
+                                "accountEmail" : "reservations@thesiamresidences.com",
+                                "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                                "accountName" : "The Siam Residences, Bangkok",
+                                "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                                "amountDue" : {
+                                  "percent" : 0.05,
+                                  "type" : "REMAINDER"
+                                },
+                                "displayAmount" : 450.0,
+                                "displayAmountRefundModifier" : 45.0,
+                                "displayCurrency" : "USD",
+                                "internalAmount" : 450.0,
+                                "internalAmountRefundModifier" : 45.0,
+                                "internalCurrency" : "USD",
+                                "netDisplayAmount" : 450.0,
+                                "netInternalAmount" : 450.0,
+                                "netSourceAmount" : 450.0,
+                                "pendingRefunds" : [ {
+                                  "displayAmountRefundModifier" : 45.0,
+                                  "internalAmountRefundModifier" : 45.0,
+                                  "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                                  "sourceAmountRefundModifier" : 45.0
+                                } ],
+                                "reconciled" : false,
+                                "sourceAmount" : 450.0,
+                                "sourceAmountRefundModifier" : 45.0,
+                                "sourceCurrency" : "THB",
+                                "type" : "SALE"
+                              } ],
+                              "displayPriceQuote" : {
+                                "exchangeRate" : 33.5,
+                                "source" : "USD",
+                                "target" : "THB",
+                                "timestamp" : 1705233000000
+                              },
+                              "internalPriceQuote" : {
+                                "exchangeRate" : 33.5,
+                                "source" : "USD",
+                                "target" : "THB",
+                                "timestamp" : 1705233000000
+                              }
+                            },
                             "internalTotal" : {
                               "amount" : 1250.0,
                               "currency" : "USD"
@@ -8928,6 +9004,7 @@
                               "currency" : "USD"
                             }
                           },
+                          "infants" : 0,
                           "internalTotal" : {
                             "amount" : 1250.0,
                             "currency" : "USD"
@@ -9087,6 +9164,7 @@
                             },
                             "internalChannelModifier" : -10,
                             "internalExtraChildModifier" : 15,
+                            "internalExtraInfantModifier" : 15,
                             "internalExtraPaxModifier" : 15,
                             "internalPremiumModifier" : 40,
                             "internalPromotionalModifier" : -40,
@@ -9111,6 +9189,7 @@
                             },
                             "sourceChannelModifier" : -10,
                             "sourceExtraChildModifier" : 15,
+                            "sourceExtraInfantModifier" : 15,
                             "sourceExtraPaxModifier" : 15,
                             "sourcePremiumModifier" : 40,
                             "sourcePromotionalModifier" : -40,
@@ -9141,6 +9220,7 @@
                             },
                             "userSpecifiedCurrencyChannelModifier" : -10,
                             "userSpecifiedCurrencyExtraChildModifier" : 15,
+                            "userSpecifiedCurrencyExtraInfantModifier" : 15,
                             "userSpecifiedCurrencyExtraPaxModifier" : 15,
                             "userSpecifiedCurrencyPremiumModifier" : 40,
                             "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -9468,6 +9548,50 @@
                           "direct" : true,
                           "endDate" : "2028-06-17",
                           "extraCharges" : {
+                            "financialBreakdown" : {
+                              "beneficiaryList" : [ {
+                                "accountEmail" : "reservations@thesiamresidences.com",
+                                "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                                "accountName" : "The Siam Residences, Bangkok",
+                                "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                                "amountDue" : {
+                                  "percent" : 0.05,
+                                  "type" : "REMAINDER"
+                                },
+                                "displayAmount" : 450.0,
+                                "displayAmountRefundModifier" : 45.0,
+                                "displayCurrency" : "USD",
+                                "internalAmount" : 450.0,
+                                "internalAmountRefundModifier" : 45.0,
+                                "internalCurrency" : "USD",
+                                "netDisplayAmount" : 450.0,
+                                "netInternalAmount" : 450.0,
+                                "netSourceAmount" : 450.0,
+                                "pendingRefunds" : [ {
+                                  "displayAmountRefundModifier" : 45.0,
+                                  "internalAmountRefundModifier" : 45.0,
+                                  "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                                  "sourceAmountRefundModifier" : 45.0
+                                } ],
+                                "reconciled" : false,
+                                "sourceAmount" : 450.0,
+                                "sourceAmountRefundModifier" : 45.0,
+                                "sourceCurrency" : "THB",
+                                "type" : "SALE"
+                              } ],
+                              "displayPriceQuote" : {
+                                "exchangeRate" : 33.5,
+                                "source" : "USD",
+                                "target" : "THB",
+                                "timestamp" : 1705233000000
+                              },
+                              "internalPriceQuote" : {
+                                "exchangeRate" : 33.5,
+                                "source" : "USD",
+                                "target" : "THB",
+                                "timestamp" : 1705233000000
+                              }
+                            },
                             "internalTotal" : {
                               "amount" : 1250.0,
                               "currency" : "USD"
@@ -9592,6 +9716,7 @@
                               "currency" : "USD"
                             }
                           },
+                          "infants" : 0,
                           "internalTotal" : {
                             "amount" : 1250.0,
                             "currency" : "USD"
@@ -9751,6 +9876,7 @@
                             },
                             "internalChannelModifier" : -10,
                             "internalExtraChildModifier" : 15,
+                            "internalExtraInfantModifier" : 15,
                             "internalExtraPaxModifier" : 15,
                             "internalPremiumModifier" : 40,
                             "internalPromotionalModifier" : -40,
@@ -9775,6 +9901,7 @@
                             },
                             "sourceChannelModifier" : -10,
                             "sourceExtraChildModifier" : 15,
+                            "sourceExtraInfantModifier" : 15,
                             "sourceExtraPaxModifier" : 15,
                             "sourcePremiumModifier" : 40,
                             "sourcePromotionalModifier" : -40,
@@ -9805,6 +9932,7 @@
                             },
                             "userSpecifiedCurrencyChannelModifier" : -10,
                             "userSpecifiedCurrencyExtraChildModifier" : 15,
+                            "userSpecifiedCurrencyExtraInfantModifier" : 15,
                             "userSpecifiedCurrencyExtraPaxModifier" : 15,
                             "userSpecifiedCurrencyPremiumModifier" : 40,
                             "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -9986,9 +10114,11 @@
                           "coordinates" : [ 100.5581533, 13.7370197 ],
                           "type" : "Point"
                         },
+                        "maxAdultChildOccupancy" : 3,
                         "maxAdultOccupancy" : 1,
                         "maxChildOccupancy" : 0,
                         "maxCribs" : 1,
+                        "maxInfantOccupancy" : 2,
                         "maxOccupancy" : 2,
                         "maxRollaways" : 0,
                         "minAgeAppropriateCode" : "1",
@@ -10261,7 +10391,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "studio_property_search_saved_list" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/search/latest" : {
@@ -10666,6 +10797,50 @@
                         "direct" : true,
                         "endDate" : "2028-06-17",
                         "extraCharges" : {
+                          "financialBreakdown" : {
+                            "beneficiaryList" : [ {
+                              "accountEmail" : "reservations@thesiamresidences.com",
+                              "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                              "accountName" : "The Siam Residences, Bangkok",
+                              "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                              "amountDue" : {
+                                "percent" : 0.05,
+                                "type" : "REMAINDER"
+                              },
+                              "displayAmount" : 450.0,
+                              "displayAmountRefundModifier" : 45.0,
+                              "displayCurrency" : "USD",
+                              "internalAmount" : 450.0,
+                              "internalAmountRefundModifier" : 45.0,
+                              "internalCurrency" : "USD",
+                              "netDisplayAmount" : 450.0,
+                              "netInternalAmount" : 450.0,
+                              "netSourceAmount" : 450.0,
+                              "pendingRefunds" : [ {
+                                "displayAmountRefundModifier" : 45.0,
+                                "internalAmountRefundModifier" : 45.0,
+                                "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                                "sourceAmountRefundModifier" : 45.0
+                              } ],
+                              "reconciled" : false,
+                              "sourceAmount" : 450.0,
+                              "sourceAmountRefundModifier" : 45.0,
+                              "sourceCurrency" : "THB",
+                              "type" : "SALE"
+                            } ],
+                            "displayPriceQuote" : {
+                              "exchangeRate" : 33.5,
+                              "source" : "USD",
+                              "target" : "THB",
+                              "timestamp" : 1705233000000
+                            },
+                            "internalPriceQuote" : {
+                              "exchangeRate" : 33.5,
+                              "source" : "USD",
+                              "target" : "THB",
+                              "timestamp" : 1705233000000
+                            }
+                          },
                           "internalTotal" : {
                             "amount" : 1250.0,
                             "currency" : "USD"
@@ -10790,6 +10965,7 @@
                             "currency" : "USD"
                           }
                         },
+                        "infants" : 0,
                         "internalTotal" : {
                           "amount" : 1250.0,
                           "currency" : "USD"
@@ -10949,6 +11125,7 @@
                           },
                           "internalChannelModifier" : -10,
                           "internalExtraChildModifier" : 15,
+                          "internalExtraInfantModifier" : 15,
                           "internalExtraPaxModifier" : 15,
                           "internalPremiumModifier" : 40,
                           "internalPromotionalModifier" : -40,
@@ -10973,6 +11150,7 @@
                           },
                           "sourceChannelModifier" : -10,
                           "sourceExtraChildModifier" : 15,
+                          "sourceExtraInfantModifier" : 15,
                           "sourceExtraPaxModifier" : 15,
                           "sourcePremiumModifier" : 40,
                           "sourcePromotionalModifier" : -40,
@@ -11003,6 +11181,7 @@
                           },
                           "userSpecifiedCurrencyChannelModifier" : -10,
                           "userSpecifiedCurrencyExtraChildModifier" : 15,
+                          "userSpecifiedCurrencyExtraInfantModifier" : 15,
                           "userSpecifiedCurrencyExtraPaxModifier" : 15,
                           "userSpecifiedCurrencyPremiumModifier" : 40,
                           "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -11330,6 +11509,50 @@
                         "direct" : true,
                         "endDate" : "2028-06-17",
                         "extraCharges" : {
+                          "financialBreakdown" : {
+                            "beneficiaryList" : [ {
+                              "accountEmail" : "reservations@thesiamresidences.com",
+                              "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                              "accountName" : "The Siam Residences, Bangkok",
+                              "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                              "amountDue" : {
+                                "percent" : 0.05,
+                                "type" : "REMAINDER"
+                              },
+                              "displayAmount" : 450.0,
+                              "displayAmountRefundModifier" : 45.0,
+                              "displayCurrency" : "USD",
+                              "internalAmount" : 450.0,
+                              "internalAmountRefundModifier" : 45.0,
+                              "internalCurrency" : "USD",
+                              "netDisplayAmount" : 450.0,
+                              "netInternalAmount" : 450.0,
+                              "netSourceAmount" : 450.0,
+                              "pendingRefunds" : [ {
+                                "displayAmountRefundModifier" : 45.0,
+                                "internalAmountRefundModifier" : 45.0,
+                                "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                                "sourceAmountRefundModifier" : 45.0
+                              } ],
+                              "reconciled" : false,
+                              "sourceAmount" : 450.0,
+                              "sourceAmountRefundModifier" : 45.0,
+                              "sourceCurrency" : "THB",
+                              "type" : "SALE"
+                            } ],
+                            "displayPriceQuote" : {
+                              "exchangeRate" : 33.5,
+                              "source" : "USD",
+                              "target" : "THB",
+                              "timestamp" : 1705233000000
+                            },
+                            "internalPriceQuote" : {
+                              "exchangeRate" : 33.5,
+                              "source" : "USD",
+                              "target" : "THB",
+                              "timestamp" : 1705233000000
+                            }
+                          },
                           "internalTotal" : {
                             "amount" : 1250.0,
                             "currency" : "USD"
@@ -11454,6 +11677,7 @@
                             "currency" : "USD"
                           }
                         },
+                        "infants" : 0,
                         "internalTotal" : {
                           "amount" : 1250.0,
                           "currency" : "USD"
@@ -11613,6 +11837,7 @@
                           },
                           "internalChannelModifier" : -10,
                           "internalExtraChildModifier" : 15,
+                          "internalExtraInfantModifier" : 15,
                           "internalExtraPaxModifier" : 15,
                           "internalPremiumModifier" : 40,
                           "internalPromotionalModifier" : -40,
@@ -11637,6 +11862,7 @@
                           },
                           "sourceChannelModifier" : -10,
                           "sourceExtraChildModifier" : 15,
+                          "sourceExtraInfantModifier" : 15,
                           "sourceExtraPaxModifier" : 15,
                           "sourcePremiumModifier" : 40,
                           "sourcePromotionalModifier" : -40,
@@ -11667,6 +11893,7 @@
                           },
                           "userSpecifiedCurrencyChannelModifier" : -10,
                           "userSpecifiedCurrencyExtraChildModifier" : 15,
+                          "userSpecifiedCurrencyExtraInfantModifier" : 15,
                           "userSpecifiedCurrencyExtraPaxModifier" : 15,
                           "userSpecifiedCurrencyPremiumModifier" : 40,
                           "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -11848,9 +12075,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -12115,7 +12344,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "studio_property_search_latest" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/search/filtered" : {
@@ -12518,6 +12748,50 @@
                           "direct" : true,
                           "endDate" : "2028-06-17",
                           "extraCharges" : {
+                            "financialBreakdown" : {
+                              "beneficiaryList" : [ {
+                                "accountEmail" : "reservations@thesiamresidences.com",
+                                "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                                "accountName" : "The Siam Residences, Bangkok",
+                                "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                                "amountDue" : {
+                                  "percent" : 0.05,
+                                  "type" : "REMAINDER"
+                                },
+                                "displayAmount" : 450.0,
+                                "displayAmountRefundModifier" : 45.0,
+                                "displayCurrency" : "USD",
+                                "internalAmount" : 450.0,
+                                "internalAmountRefundModifier" : 45.0,
+                                "internalCurrency" : "USD",
+                                "netDisplayAmount" : 450.0,
+                                "netInternalAmount" : 450.0,
+                                "netSourceAmount" : 450.0,
+                                "pendingRefunds" : [ {
+                                  "displayAmountRefundModifier" : 45.0,
+                                  "internalAmountRefundModifier" : 45.0,
+                                  "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                                  "sourceAmountRefundModifier" : 45.0
+                                } ],
+                                "reconciled" : false,
+                                "sourceAmount" : 450.0,
+                                "sourceAmountRefundModifier" : 45.0,
+                                "sourceCurrency" : "THB",
+                                "type" : "SALE"
+                              } ],
+                              "displayPriceQuote" : {
+                                "exchangeRate" : 33.5,
+                                "source" : "USD",
+                                "target" : "THB",
+                                "timestamp" : 1705233000000
+                              },
+                              "internalPriceQuote" : {
+                                "exchangeRate" : 33.5,
+                                "source" : "USD",
+                                "target" : "THB",
+                                "timestamp" : 1705233000000
+                              }
+                            },
                             "internalTotal" : {
                               "amount" : 1250.0,
                               "currency" : "USD"
@@ -12642,6 +12916,7 @@
                               "currency" : "USD"
                             }
                           },
+                          "infants" : 0,
                           "internalTotal" : {
                             "amount" : 1250.0,
                             "currency" : "USD"
@@ -12801,6 +13076,7 @@
                             },
                             "internalChannelModifier" : -10,
                             "internalExtraChildModifier" : 15,
+                            "internalExtraInfantModifier" : 15,
                             "internalExtraPaxModifier" : 15,
                             "internalPremiumModifier" : 40,
                             "internalPromotionalModifier" : -40,
@@ -12825,6 +13101,7 @@
                             },
                             "sourceChannelModifier" : -10,
                             "sourceExtraChildModifier" : 15,
+                            "sourceExtraInfantModifier" : 15,
                             "sourceExtraPaxModifier" : 15,
                             "sourcePremiumModifier" : 40,
                             "sourcePromotionalModifier" : -40,
@@ -12855,6 +13132,7 @@
                             },
                             "userSpecifiedCurrencyChannelModifier" : -10,
                             "userSpecifiedCurrencyExtraChildModifier" : 15,
+                            "userSpecifiedCurrencyExtraInfantModifier" : 15,
                             "userSpecifiedCurrencyExtraPaxModifier" : 15,
                             "userSpecifiedCurrencyPremiumModifier" : 40,
                             "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -13182,6 +13460,50 @@
                           "direct" : true,
                           "endDate" : "2028-06-17",
                           "extraCharges" : {
+                            "financialBreakdown" : {
+                              "beneficiaryList" : [ {
+                                "accountEmail" : "reservations@thesiamresidences.com",
+                                "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                                "accountName" : "The Siam Residences, Bangkok",
+                                "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                                "amountDue" : {
+                                  "percent" : 0.05,
+                                  "type" : "REMAINDER"
+                                },
+                                "displayAmount" : 450.0,
+                                "displayAmountRefundModifier" : 45.0,
+                                "displayCurrency" : "USD",
+                                "internalAmount" : 450.0,
+                                "internalAmountRefundModifier" : 45.0,
+                                "internalCurrency" : "USD",
+                                "netDisplayAmount" : 450.0,
+                                "netInternalAmount" : 450.0,
+                                "netSourceAmount" : 450.0,
+                                "pendingRefunds" : [ {
+                                  "displayAmountRefundModifier" : 45.0,
+                                  "internalAmountRefundModifier" : 45.0,
+                                  "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                                  "sourceAmountRefundModifier" : 45.0
+                                } ],
+                                "reconciled" : false,
+                                "sourceAmount" : 450.0,
+                                "sourceAmountRefundModifier" : 45.0,
+                                "sourceCurrency" : "THB",
+                                "type" : "SALE"
+                              } ],
+                              "displayPriceQuote" : {
+                                "exchangeRate" : 33.5,
+                                "source" : "USD",
+                                "target" : "THB",
+                                "timestamp" : 1705233000000
+                              },
+                              "internalPriceQuote" : {
+                                "exchangeRate" : 33.5,
+                                "source" : "USD",
+                                "target" : "THB",
+                                "timestamp" : 1705233000000
+                              }
+                            },
                             "internalTotal" : {
                               "amount" : 1250.0,
                               "currency" : "USD"
@@ -13306,6 +13628,7 @@
                               "currency" : "USD"
                             }
                           },
+                          "infants" : 0,
                           "internalTotal" : {
                             "amount" : 1250.0,
                             "currency" : "USD"
@@ -13465,6 +13788,7 @@
                             },
                             "internalChannelModifier" : -10,
                             "internalExtraChildModifier" : 15,
+                            "internalExtraInfantModifier" : 15,
                             "internalExtraPaxModifier" : 15,
                             "internalPremiumModifier" : 40,
                             "internalPromotionalModifier" : -40,
@@ -13489,6 +13813,7 @@
                             },
                             "sourceChannelModifier" : -10,
                             "sourceExtraChildModifier" : 15,
+                            "sourceExtraInfantModifier" : 15,
                             "sourceExtraPaxModifier" : 15,
                             "sourcePremiumModifier" : 40,
                             "sourcePromotionalModifier" : -40,
@@ -13519,6 +13844,7 @@
                             },
                             "userSpecifiedCurrencyChannelModifier" : -10,
                             "userSpecifiedCurrencyExtraChildModifier" : 15,
+                            "userSpecifiedCurrencyExtraInfantModifier" : 15,
                             "userSpecifiedCurrencyExtraPaxModifier" : 15,
                             "userSpecifiedCurrencyPremiumModifier" : 40,
                             "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -13700,9 +14026,11 @@
                           "coordinates" : [ 100.5581533, 13.7370197 ],
                           "type" : "Point"
                         },
+                        "maxAdultChildOccupancy" : 3,
                         "maxAdultOccupancy" : 1,
                         "maxChildOccupancy" : 0,
                         "maxCribs" : 1,
+                        "maxInfantOccupancy" : 2,
                         "maxOccupancy" : 2,
                         "maxRollaways" : 0,
                         "minAgeAppropriateCode" : "1",
@@ -13975,7 +14303,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "studio_property_search_filtered" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/sales-channel/request" : {
@@ -14117,7 +14446,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_relationship_request_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/sales-channel/grid" : {
@@ -14125,7 +14455,7 @@
         "tags" : [ "Sales Channel" ],
         "summary" : "Show grid",
         "description" : "Returns a paginated, filterable grid of the affiliate's sales channels.",
-        "operationId" : "browse-sales-channels",
+        "operationId" : "search-sales-channels",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -14456,7 +14786,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "affiliate_sales_channel_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/hotel/{hotelIdentifier}/booking/analytics" : {
@@ -14784,7 +15115,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_analytics_get_affiliate" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-url/{transactionalUrlIdentifier}/multimedia-theme" : {
@@ -16041,7 +16373,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "transactional_list_sort_items" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/sales-channel/request/{salesChannelRequestIdentifier}" : {
@@ -16202,7 +16535,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_relationship_request_delete" ]
       }
     }
   },
@@ -20509,6 +20843,7 @@
           "checkOutTime" : "10:00",
           "childrenAllowed" : true,
           "childrenMinimumAge" : 6,
+          "infantMaximumAge" : 2,
           "internetAvailability" : "YES",
           "internetConnectionLocation" : "ENTIRE_PROPERTY",
           "internetConnectionType" : "WIFI",
@@ -20545,8 +20880,14 @@
           "childrenMinimumAge" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "When a property allows children, it can also indicate what the minimum age is for children to be allowed.",
-            "example" : 6
+            "description" : "Highest age, inclusive, that counts as a child (despite the name). -1 when the property sets none.",
+            "example" : 11
+          },
+          "infantMaximumAge" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Highest age, inclusive, that counts as an infant. Absent when the property has no infant age band. Must be between 0 and childrenMinimumAge, which has to be set. On a write, an absent or null value keeps what is stored (lowered with childrenMinimumAge, removed when that is cleared) and -1 removes it.",
+            "example" : 2
           },
           "internetAvailability" : {
             "type" : "string",
@@ -20995,6 +21336,7 @@
             "language" : "en",
             "lifestyle" : "LIFESTYLE_RELAX",
             "promotionalCodes" : [ "SUMMER2026" ],
+            "residency" : "DE",
             "selectedRoomConfigurationIndex" : 0
           }
         },
@@ -21057,6 +21399,7 @@
           "language" : "en",
           "lifestyle" : "LIFESTYLE_RELAX",
           "promotionalCodes" : [ "SUMMER2026" ],
+          "residency" : "DE",
           "selectedRoomConfigurationIndex" : 0
         },
         "properties" : {
@@ -21087,6 +21430,11 @@
               "description" : "Promotional codes for discounts and special offers.",
               "example" : "SUMMER2026"
             }
+          },
+          "residency" : {
+            "type" : "string",
+            "description" : "Guest's country of residence (ISO 3166-1 alpha-2), used to price some supply. Optional: send it only when the guest has stated it, never guess it.",
+            "example" : "DE"
           },
           "selectedRoomConfigurationIndex" : {
             "type" : "integer",
@@ -22138,6 +22486,50 @@
       "ExtraCharges_ManagingEntity" : {
         "type" : "object",
         "example" : {
+          "financialBreakdown" : {
+            "beneficiaryList" : [ {
+              "accountEmail" : "reservations@thesiamresidences.com",
+              "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+              "accountName" : "The Siam Residences, Bangkok",
+              "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+              "amountDue" : {
+                "percent" : 0.05,
+                "type" : "REMAINDER"
+              },
+              "displayAmount" : 450.0,
+              "displayAmountRefundModifier" : 45.0,
+              "displayCurrency" : "USD",
+              "internalAmount" : 450.0,
+              "internalAmountRefundModifier" : 45.0,
+              "internalCurrency" : "USD",
+              "netDisplayAmount" : 450.0,
+              "netInternalAmount" : 450.0,
+              "netSourceAmount" : 450.0,
+              "pendingRefunds" : [ {
+                "displayAmountRefundModifier" : 45.0,
+                "internalAmountRefundModifier" : 45.0,
+                "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                "sourceAmountRefundModifier" : 45.0
+              } ],
+              "reconciled" : false,
+              "sourceAmount" : 450.0,
+              "sourceAmountRefundModifier" : 45.0,
+              "sourceCurrency" : "THB",
+              "type" : "SALE"
+            } ],
+            "displayPriceQuote" : {
+              "exchangeRate" : 33.5,
+              "source" : "USD",
+              "target" : "THB",
+              "timestamp" : 1705233000000
+            },
+            "internalPriceQuote" : {
+              "exchangeRate" : 33.5,
+              "source" : "USD",
+              "target" : "THB",
+              "timestamp" : 1705233000000
+            }
+          },
           "internalTotal" : {
             "amount" : 1250.0,
             "currency" : "USD"
@@ -22263,6 +22655,9 @@
           }
         },
         "properties" : {
+          "financialBreakdown" : {
+            "$ref" : "#/components/schemas/FinancialBreakdown_ManagingEntity"
+          },
           "internalTotal" : {
             "$ref" : "#/components/schemas/CustomMonetaryAmount"
           },
@@ -22602,9 +22997,11 @@
             "coordinates" : [ 100.5581533, 13.7370197 ],
             "type" : "Point"
           },
+          "maxAdultChildOccupancy" : 3,
           "maxAdultOccupancy" : 1,
           "maxChildOccupancy" : 0,
           "maxCribs" : 1,
+          "maxInfantOccupancy" : 2,
           "maxOccupancy" : 2,
           "maxRollaways" : 0,
           "minAgeAppropriateCode" : "1",
@@ -22816,6 +23213,12 @@
               "type" : "Point"
             }
           },
+          "maxAdultChildOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most adults plus children the room holds. Unset: no combined limit.",
+            "example" : 3
+          },
           "maxAdultOccupancy" : {
             "type" : "integer",
             "format" : "int32",
@@ -22828,7 +23231,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
-            "description" : "Maximum number of children allowed in a room type.",
+            "description" : "Maximum number of children allowed in a room type; more children may use unused adult places.",
             "example" : 0,
             "minimum" : 0
           },
@@ -22839,6 +23242,12 @@
             "description" : "Maximum number of cribs allowed in a room type.",
             "example" : 1,
             "minimum" : 0
+          },
+          "maxInfantOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most infants the room holds; 0 means none. Unset: infants count as children for room fit.",
+            "example" : 2
           },
           "maxOccupancy" : {
             "type" : "integer",
@@ -23607,6 +24016,50 @@
                   "direct" : true,
                   "endDate" : "2028-06-17",
                   "extraCharges" : {
+                    "financialBreakdown" : {
+                      "beneficiaryList" : [ {
+                        "accountEmail" : "reservations@thesiamresidences.com",
+                        "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                        "accountName" : "The Siam Residences, Bangkok",
+                        "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                        "amountDue" : {
+                          "percent" : 0.05,
+                          "type" : "REMAINDER"
+                        },
+                        "displayAmount" : 450.0,
+                        "displayAmountRefundModifier" : 45.0,
+                        "displayCurrency" : "USD",
+                        "internalAmount" : 450.0,
+                        "internalAmountRefundModifier" : 45.0,
+                        "internalCurrency" : "USD",
+                        "netDisplayAmount" : 450.0,
+                        "netInternalAmount" : 450.0,
+                        "netSourceAmount" : 450.0,
+                        "pendingRefunds" : [ {
+                          "displayAmountRefundModifier" : 45.0,
+                          "internalAmountRefundModifier" : 45.0,
+                          "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                          "sourceAmountRefundModifier" : 45.0
+                        } ],
+                        "reconciled" : false,
+                        "sourceAmount" : 450.0,
+                        "sourceAmountRefundModifier" : 45.0,
+                        "sourceCurrency" : "THB",
+                        "type" : "SALE"
+                      } ],
+                      "displayPriceQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "internalPriceQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      }
+                    },
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -23731,6 +24184,7 @@
                       "currency" : "USD"
                     }
                   },
+                  "infants" : 0,
                   "internalTotal" : {
                     "amount" : 1250.0,
                     "currency" : "USD"
@@ -23890,6 +24344,7 @@
                     },
                     "internalChannelModifier" : -10,
                     "internalExtraChildModifier" : 15,
+                    "internalExtraInfantModifier" : 15,
                     "internalExtraPaxModifier" : 15,
                     "internalPremiumModifier" : 40,
                     "internalPromotionalModifier" : -40,
@@ -23914,6 +24369,7 @@
                     },
                     "sourceChannelModifier" : -10,
                     "sourceExtraChildModifier" : 15,
+                    "sourceExtraInfantModifier" : 15,
                     "sourceExtraPaxModifier" : 15,
                     "sourcePremiumModifier" : 40,
                     "sourcePromotionalModifier" : -40,
@@ -23944,6 +24400,7 @@
                     },
                     "userSpecifiedCurrencyChannelModifier" : -10,
                     "userSpecifiedCurrencyExtraChildModifier" : 15,
+                    "userSpecifiedCurrencyExtraInfantModifier" : 15,
                     "userSpecifiedCurrencyExtraPaxModifier" : 15,
                     "userSpecifiedCurrencyPremiumModifier" : 40,
                     "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -24271,6 +24728,50 @@
                   "direct" : true,
                   "endDate" : "2028-06-17",
                   "extraCharges" : {
+                    "financialBreakdown" : {
+                      "beneficiaryList" : [ {
+                        "accountEmail" : "reservations@thesiamresidences.com",
+                        "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                        "accountName" : "The Siam Residences, Bangkok",
+                        "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                        "amountDue" : {
+                          "percent" : 0.05,
+                          "type" : "REMAINDER"
+                        },
+                        "displayAmount" : 450.0,
+                        "displayAmountRefundModifier" : 45.0,
+                        "displayCurrency" : "USD",
+                        "internalAmount" : 450.0,
+                        "internalAmountRefundModifier" : 45.0,
+                        "internalCurrency" : "USD",
+                        "netDisplayAmount" : 450.0,
+                        "netInternalAmount" : 450.0,
+                        "netSourceAmount" : 450.0,
+                        "pendingRefunds" : [ {
+                          "displayAmountRefundModifier" : 45.0,
+                          "internalAmountRefundModifier" : 45.0,
+                          "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                          "sourceAmountRefundModifier" : 45.0
+                        } ],
+                        "reconciled" : false,
+                        "sourceAmount" : 450.0,
+                        "sourceAmountRefundModifier" : 45.0,
+                        "sourceCurrency" : "THB",
+                        "type" : "SALE"
+                      } ],
+                      "displayPriceQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "internalPriceQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      }
+                    },
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -24395,6 +24896,7 @@
                       "currency" : "USD"
                     }
                   },
+                  "infants" : 0,
                   "internalTotal" : {
                     "amount" : 1250.0,
                     "currency" : "USD"
@@ -24554,6 +25056,7 @@
                     },
                     "internalChannelModifier" : -10,
                     "internalExtraChildModifier" : 15,
+                    "internalExtraInfantModifier" : 15,
                     "internalExtraPaxModifier" : 15,
                     "internalPremiumModifier" : 40,
                     "internalPromotionalModifier" : -40,
@@ -24578,6 +25081,7 @@
                     },
                     "sourceChannelModifier" : -10,
                     "sourceExtraChildModifier" : 15,
+                    "sourceExtraInfantModifier" : 15,
                     "sourceExtraPaxModifier" : 15,
                     "sourcePremiumModifier" : 40,
                     "sourcePromotionalModifier" : -40,
@@ -24608,6 +25112,7 @@
                     },
                     "userSpecifiedCurrencyChannelModifier" : -10,
                     "userSpecifiedCurrencyExtraChildModifier" : 15,
+                    "userSpecifiedCurrencyExtraInfantModifier" : 15,
                     "userSpecifiedCurrencyExtraPaxModifier" : 15,
                     "userSpecifiedCurrencyPremiumModifier" : 40,
                     "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -24789,9 +25294,11 @@
                   "coordinates" : [ 100.5581533, 13.7370197 ],
                   "type" : "Point"
                 },
+                "maxAdultChildOccupancy" : 3,
                 "maxAdultOccupancy" : 1,
                 "maxChildOccupancy" : 0,
                 "maxCribs" : 1,
+                "maxInfantOccupancy" : 2,
                 "maxOccupancy" : 2,
                 "maxRollaways" : 0,
                 "minAgeAppropriateCode" : "1",
@@ -25522,6 +26029,50 @@
               "direct" : true,
               "endDate" : "2028-06-17",
               "extraCharges" : {
+                "financialBreakdown" : {
+                  "beneficiaryList" : [ {
+                    "accountEmail" : "reservations@thesiamresidences.com",
+                    "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                    "accountName" : "The Siam Residences, Bangkok",
+                    "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                    "amountDue" : {
+                      "percent" : 0.05,
+                      "type" : "REMAINDER"
+                    },
+                    "displayAmount" : 450.0,
+                    "displayAmountRefundModifier" : 45.0,
+                    "displayCurrency" : "USD",
+                    "internalAmount" : 450.0,
+                    "internalAmountRefundModifier" : 45.0,
+                    "internalCurrency" : "USD",
+                    "netDisplayAmount" : 450.0,
+                    "netInternalAmount" : 450.0,
+                    "netSourceAmount" : 450.0,
+                    "pendingRefunds" : [ {
+                      "displayAmountRefundModifier" : 45.0,
+                      "internalAmountRefundModifier" : 45.0,
+                      "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                      "sourceAmountRefundModifier" : 45.0
+                    } ],
+                    "reconciled" : false,
+                    "sourceAmount" : 450.0,
+                    "sourceAmountRefundModifier" : 45.0,
+                    "sourceCurrency" : "THB",
+                    "type" : "SALE"
+                  } ],
+                  "displayPriceQuote" : {
+                    "exchangeRate" : 33.5,
+                    "source" : "USD",
+                    "target" : "THB",
+                    "timestamp" : 1705233000000
+                  },
+                  "internalPriceQuote" : {
+                    "exchangeRate" : 33.5,
+                    "source" : "USD",
+                    "target" : "THB",
+                    "timestamp" : 1705233000000
+                  }
+                },
                 "internalTotal" : {
                   "amount" : 1250.0,
                   "currency" : "USD"
@@ -25646,6 +26197,7 @@
                   "currency" : "USD"
                 }
               },
+              "infants" : 0,
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -25805,6 +26357,7 @@
                 },
                 "internalChannelModifier" : -10,
                 "internalExtraChildModifier" : 15,
+                "internalExtraInfantModifier" : 15,
                 "internalExtraPaxModifier" : 15,
                 "internalPremiumModifier" : 40,
                 "internalPromotionalModifier" : -40,
@@ -25829,6 +26382,7 @@
                 },
                 "sourceChannelModifier" : -10,
                 "sourceExtraChildModifier" : 15,
+                "sourceExtraInfantModifier" : 15,
                 "sourceExtraPaxModifier" : 15,
                 "sourcePremiumModifier" : 40,
                 "sourcePromotionalModifier" : -40,
@@ -25859,6 +26413,7 @@
                 },
                 "userSpecifiedCurrencyChannelModifier" : -10,
                 "userSpecifiedCurrencyExtraChildModifier" : 15,
+                "userSpecifiedCurrencyExtraInfantModifier" : 15,
                 "userSpecifiedCurrencyExtraPaxModifier" : 15,
                 "userSpecifiedCurrencyPremiumModifier" : 40,
                 "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -26186,6 +26741,50 @@
               "direct" : true,
               "endDate" : "2028-06-17",
               "extraCharges" : {
+                "financialBreakdown" : {
+                  "beneficiaryList" : [ {
+                    "accountEmail" : "reservations@thesiamresidences.com",
+                    "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                    "accountName" : "The Siam Residences, Bangkok",
+                    "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                    "amountDue" : {
+                      "percent" : 0.05,
+                      "type" : "REMAINDER"
+                    },
+                    "displayAmount" : 450.0,
+                    "displayAmountRefundModifier" : 45.0,
+                    "displayCurrency" : "USD",
+                    "internalAmount" : 450.0,
+                    "internalAmountRefundModifier" : 45.0,
+                    "internalCurrency" : "USD",
+                    "netDisplayAmount" : 450.0,
+                    "netInternalAmount" : 450.0,
+                    "netSourceAmount" : 450.0,
+                    "pendingRefunds" : [ {
+                      "displayAmountRefundModifier" : 45.0,
+                      "internalAmountRefundModifier" : 45.0,
+                      "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                      "sourceAmountRefundModifier" : 45.0
+                    } ],
+                    "reconciled" : false,
+                    "sourceAmount" : 450.0,
+                    "sourceAmountRefundModifier" : 45.0,
+                    "sourceCurrency" : "THB",
+                    "type" : "SALE"
+                  } ],
+                  "displayPriceQuote" : {
+                    "exchangeRate" : 33.5,
+                    "source" : "USD",
+                    "target" : "THB",
+                    "timestamp" : 1705233000000
+                  },
+                  "internalPriceQuote" : {
+                    "exchangeRate" : 33.5,
+                    "source" : "USD",
+                    "target" : "THB",
+                    "timestamp" : 1705233000000
+                  }
+                },
                 "internalTotal" : {
                   "amount" : 1250.0,
                   "currency" : "USD"
@@ -26310,6 +26909,7 @@
                   "currency" : "USD"
                 }
               },
+              "infants" : 0,
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -26469,6 +27069,7 @@
                 },
                 "internalChannelModifier" : -10,
                 "internalExtraChildModifier" : 15,
+                "internalExtraInfantModifier" : 15,
                 "internalExtraPaxModifier" : 15,
                 "internalPremiumModifier" : 40,
                 "internalPromotionalModifier" : -40,
@@ -26493,6 +27094,7 @@
                 },
                 "sourceChannelModifier" : -10,
                 "sourceExtraChildModifier" : 15,
+                "sourceExtraInfantModifier" : 15,
                 "sourceExtraPaxModifier" : 15,
                 "sourcePremiumModifier" : 40,
                 "sourcePromotionalModifier" : -40,
@@ -26523,6 +27125,7 @@
                 },
                 "userSpecifiedCurrencyChannelModifier" : -10,
                 "userSpecifiedCurrencyExtraChildModifier" : 15,
+                "userSpecifiedCurrencyExtraInfantModifier" : 15,
                 "userSpecifiedCurrencyExtraPaxModifier" : 15,
                 "userSpecifiedCurrencyPremiumModifier" : 40,
                 "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -26704,9 +27307,11 @@
               "coordinates" : [ 100.5581533, 13.7370197 ],
               "type" : "Point"
             },
+            "maxAdultChildOccupancy" : 3,
             "maxAdultOccupancy" : 1,
             "maxChildOccupancy" : 0,
             "maxCribs" : 1,
+            "maxInfantOccupancy" : 2,
             "maxOccupancy" : 2,
             "maxRollaways" : 0,
             "minAgeAppropriateCode" : "1",
@@ -27183,6 +27788,50 @@
           "direct" : true,
           "endDate" : "2028-06-17",
           "extraCharges" : {
+            "financialBreakdown" : {
+              "beneficiaryList" : [ {
+                "accountEmail" : "reservations@thesiamresidences.com",
+                "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                "accountName" : "The Siam Residences, Bangkok",
+                "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                "amountDue" : {
+                  "percent" : 0.05,
+                  "type" : "REMAINDER"
+                },
+                "displayAmount" : 450.0,
+                "displayAmountRefundModifier" : 45.0,
+                "displayCurrency" : "USD",
+                "internalAmount" : 450.0,
+                "internalAmountRefundModifier" : 45.0,
+                "internalCurrency" : "USD",
+                "netDisplayAmount" : 450.0,
+                "netInternalAmount" : 450.0,
+                "netSourceAmount" : 450.0,
+                "pendingRefunds" : [ {
+                  "displayAmountRefundModifier" : 45.0,
+                  "internalAmountRefundModifier" : 45.0,
+                  "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                  "sourceAmountRefundModifier" : 45.0
+                } ],
+                "reconciled" : false,
+                "sourceAmount" : 450.0,
+                "sourceAmountRefundModifier" : 45.0,
+                "sourceCurrency" : "THB",
+                "type" : "SALE"
+              } ],
+              "displayPriceQuote" : {
+                "exchangeRate" : 33.5,
+                "source" : "USD",
+                "target" : "THB",
+                "timestamp" : 1705233000000
+              },
+              "internalPriceQuote" : {
+                "exchangeRate" : 33.5,
+                "source" : "USD",
+                "target" : "THB",
+                "timestamp" : 1705233000000
+              }
+            },
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -27307,6 +27956,7 @@
               "currency" : "USD"
             }
           },
+          "infants" : 0,
           "internalTotal" : {
             "amount" : 1250.0,
             "currency" : "USD"
@@ -27466,6 +28116,7 @@
             },
             "internalChannelModifier" : -10,
             "internalExtraChildModifier" : 15,
+            "internalExtraInfantModifier" : 15,
             "internalExtraPaxModifier" : 15,
             "internalPremiumModifier" : 40,
             "internalPromotionalModifier" : -40,
@@ -27490,6 +28141,7 @@
             },
             "sourceChannelModifier" : -10,
             "sourceExtraChildModifier" : 15,
+            "sourceExtraInfantModifier" : 15,
             "sourceExtraPaxModifier" : 15,
             "sourcePremiumModifier" : 40,
             "sourcePromotionalModifier" : -40,
@@ -27520,6 +28172,7 @@
             },
             "userSpecifiedCurrencyChannelModifier" : -10,
             "userSpecifiedCurrencyExtraChildModifier" : 15,
+            "userSpecifiedCurrencyExtraInfantModifier" : 15,
             "userSpecifiedCurrencyExtraPaxModifier" : 15,
             "userSpecifiedCurrencyPremiumModifier" : 40,
             "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -27697,6 +28350,12 @@
           "extraCharges" : {
             "$ref" : "#/components/schemas/ExtraCharges_ManagingEntity",
             "description" : "Per rate plan level extra charges with localized prices"
+          },
+          "infants" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of the children are infants by the hotel's age bands (children includes them). 0 when the hotel has no infant band",
+            "example" : 0
           },
           "internalTotal" : {
             "$ref" : "#/components/schemas/CustomMonetaryAmount"
@@ -27966,6 +28625,50 @@
             "direct" : true,
             "endDate" : "2028-06-17",
             "extraCharges" : {
+              "financialBreakdown" : {
+                "beneficiaryList" : [ {
+                  "accountEmail" : "reservations@thesiamresidences.com",
+                  "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                  "accountName" : "The Siam Residences, Bangkok",
+                  "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                  "amountDue" : {
+                    "percent" : 0.05,
+                    "type" : "REMAINDER"
+                  },
+                  "displayAmount" : 450.0,
+                  "displayAmountRefundModifier" : 45.0,
+                  "displayCurrency" : "USD",
+                  "internalAmount" : 450.0,
+                  "internalAmountRefundModifier" : 45.0,
+                  "internalCurrency" : "USD",
+                  "netDisplayAmount" : 450.0,
+                  "netInternalAmount" : 450.0,
+                  "netSourceAmount" : 450.0,
+                  "pendingRefunds" : [ {
+                    "displayAmountRefundModifier" : 45.0,
+                    "internalAmountRefundModifier" : 45.0,
+                    "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                    "sourceAmountRefundModifier" : 45.0
+                  } ],
+                  "reconciled" : false,
+                  "sourceAmount" : 450.0,
+                  "sourceAmountRefundModifier" : 45.0,
+                  "sourceCurrency" : "THB",
+                  "type" : "SALE"
+                } ],
+                "displayPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                },
+                "internalPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                }
+              },
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -28090,6 +28793,7 @@
                 "currency" : "USD"
               }
             },
+            "infants" : 0,
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -28249,6 +28953,7 @@
               },
               "internalChannelModifier" : -10,
               "internalExtraChildModifier" : 15,
+              "internalExtraInfantModifier" : 15,
               "internalExtraPaxModifier" : 15,
               "internalPremiumModifier" : 40,
               "internalPromotionalModifier" : -40,
@@ -28273,6 +28978,7 @@
               },
               "sourceChannelModifier" : -10,
               "sourceExtraChildModifier" : 15,
+              "sourceExtraInfantModifier" : 15,
               "sourceExtraPaxModifier" : 15,
               "sourcePremiumModifier" : 40,
               "sourcePromotionalModifier" : -40,
@@ -28303,6 +29009,7 @@
               },
               "userSpecifiedCurrencyChannelModifier" : -10,
               "userSpecifiedCurrencyExtraChildModifier" : 15,
+              "userSpecifiedCurrencyExtraInfantModifier" : 15,
               "userSpecifiedCurrencyExtraPaxModifier" : 15,
               "userSpecifiedCurrencyPremiumModifier" : 40,
               "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -28509,6 +29216,7 @@
           },
           "internalChannelModifier" : -10,
           "internalExtraChildModifier" : 15,
+          "internalExtraInfantModifier" : 15,
           "internalExtraPaxModifier" : 15,
           "internalPremiumModifier" : 40,
           "internalPromotionalModifier" : -40,
@@ -28533,6 +29241,7 @@
           },
           "sourceChannelModifier" : -10,
           "sourceExtraChildModifier" : 15,
+          "sourceExtraInfantModifier" : 15,
           "sourceExtraPaxModifier" : 15,
           "sourcePremiumModifier" : 40,
           "sourcePromotionalModifier" : -40,
@@ -28563,6 +29272,7 @@
           },
           "userSpecifiedCurrencyChannelModifier" : -10,
           "userSpecifiedCurrencyExtraChildModifier" : 15,
+          "userSpecifiedCurrencyExtraInfantModifier" : 15,
           "userSpecifiedCurrencyExtraPaxModifier" : 15,
           "userSpecifiedCurrencyPremiumModifier" : 40,
           "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -28599,6 +29309,11 @@
           "internalExtraChildModifier" : {
             "type" : "number",
             "description" : "Extra child modifier in wink currency",
+            "example" : 15
+          },
+          "internalExtraInfantModifier" : {
+            "type" : "number",
+            "description" : "Extra infant charge in wink currency",
             "example" : 15
           },
           "internalExtraPaxModifier" : {
@@ -28683,6 +29398,11 @@
             "description" : "Extra child modifier in hotel currency",
             "example" : 15
           },
+          "sourceExtraInfantModifier" : {
+            "type" : "number",
+            "description" : "Extra infant charge in hotel currency",
+            "example" : 15
+          },
           "sourceExtraPaxModifier" : {
             "type" : "number",
             "description" : "Extra person modifier in hotel currency.",
@@ -28733,6 +29453,11 @@
           "userSpecifiedCurrencyExtraChildModifier" : {
             "type" : "number",
             "description" : "Extra child modifier in user specified currcency",
+            "example" : 15
+          },
+          "userSpecifiedCurrencyExtraInfantModifier" : {
+            "type" : "number",
+            "description" : "Extra infant charge in user specified currcency",
             "example" : 15
           },
           "userSpecifiedCurrencyExtraPaxModifier" : {
@@ -29030,6 +29755,50 @@
                 "direct" : true,
                 "endDate" : "2028-06-17",
                 "extraCharges" : {
+                  "financialBreakdown" : {
+                    "beneficiaryList" : [ {
+                      "accountEmail" : "reservations@thesiamresidences.com",
+                      "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                      "accountName" : "The Siam Residences, Bangkok",
+                      "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                      "amountDue" : {
+                        "percent" : 0.05,
+                        "type" : "REMAINDER"
+                      },
+                      "displayAmount" : 450.0,
+                      "displayAmountRefundModifier" : 45.0,
+                      "displayCurrency" : "USD",
+                      "internalAmount" : 450.0,
+                      "internalAmountRefundModifier" : 45.0,
+                      "internalCurrency" : "USD",
+                      "netDisplayAmount" : 450.0,
+                      "netInternalAmount" : 450.0,
+                      "netSourceAmount" : 450.0,
+                      "pendingRefunds" : [ {
+                        "displayAmountRefundModifier" : 45.0,
+                        "internalAmountRefundModifier" : 45.0,
+                        "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                        "sourceAmountRefundModifier" : 45.0
+                      } ],
+                      "reconciled" : false,
+                      "sourceAmount" : 450.0,
+                      "sourceAmountRefundModifier" : 45.0,
+                      "sourceCurrency" : "THB",
+                      "type" : "SALE"
+                    } ],
+                    "displayPriceQuote" : {
+                      "exchangeRate" : 33.5,
+                      "source" : "USD",
+                      "target" : "THB",
+                      "timestamp" : 1705233000000
+                    },
+                    "internalPriceQuote" : {
+                      "exchangeRate" : 33.5,
+                      "source" : "USD",
+                      "target" : "THB",
+                      "timestamp" : 1705233000000
+                    }
+                  },
                   "internalTotal" : {
                     "amount" : 1250.0,
                     "currency" : "USD"
@@ -29154,6 +29923,7 @@
                     "currency" : "USD"
                   }
                 },
+                "infants" : 0,
                 "internalTotal" : {
                   "amount" : 1250.0,
                   "currency" : "USD"
@@ -29313,6 +30083,7 @@
                   },
                   "internalChannelModifier" : -10,
                   "internalExtraChildModifier" : 15,
+                  "internalExtraInfantModifier" : 15,
                   "internalExtraPaxModifier" : 15,
                   "internalPremiumModifier" : 40,
                   "internalPromotionalModifier" : -40,
@@ -29337,6 +30108,7 @@
                   },
                   "sourceChannelModifier" : -10,
                   "sourceExtraChildModifier" : 15,
+                  "sourceExtraInfantModifier" : 15,
                   "sourceExtraPaxModifier" : 15,
                   "sourcePremiumModifier" : 40,
                   "sourcePromotionalModifier" : -40,
@@ -29367,6 +30139,7 @@
                   },
                   "userSpecifiedCurrencyChannelModifier" : -10,
                   "userSpecifiedCurrencyExtraChildModifier" : 15,
+                  "userSpecifiedCurrencyExtraInfantModifier" : 15,
                   "userSpecifiedCurrencyExtraPaxModifier" : 15,
                   "userSpecifiedCurrencyPremiumModifier" : 40,
                   "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -29694,6 +30467,50 @@
                 "direct" : true,
                 "endDate" : "2028-06-17",
                 "extraCharges" : {
+                  "financialBreakdown" : {
+                    "beneficiaryList" : [ {
+                      "accountEmail" : "reservations@thesiamresidences.com",
+                      "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                      "accountName" : "The Siam Residences, Bangkok",
+                      "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                      "amountDue" : {
+                        "percent" : 0.05,
+                        "type" : "REMAINDER"
+                      },
+                      "displayAmount" : 450.0,
+                      "displayAmountRefundModifier" : 45.0,
+                      "displayCurrency" : "USD",
+                      "internalAmount" : 450.0,
+                      "internalAmountRefundModifier" : 45.0,
+                      "internalCurrency" : "USD",
+                      "netDisplayAmount" : 450.0,
+                      "netInternalAmount" : 450.0,
+                      "netSourceAmount" : 450.0,
+                      "pendingRefunds" : [ {
+                        "displayAmountRefundModifier" : 45.0,
+                        "internalAmountRefundModifier" : 45.0,
+                        "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                        "sourceAmountRefundModifier" : 45.0
+                      } ],
+                      "reconciled" : false,
+                      "sourceAmount" : 450.0,
+                      "sourceAmountRefundModifier" : 45.0,
+                      "sourceCurrency" : "THB",
+                      "type" : "SALE"
+                    } ],
+                    "displayPriceQuote" : {
+                      "exchangeRate" : 33.5,
+                      "source" : "USD",
+                      "target" : "THB",
+                      "timestamp" : 1705233000000
+                    },
+                    "internalPriceQuote" : {
+                      "exchangeRate" : 33.5,
+                      "source" : "USD",
+                      "target" : "THB",
+                      "timestamp" : 1705233000000
+                    }
+                  },
                   "internalTotal" : {
                     "amount" : 1250.0,
                     "currency" : "USD"
@@ -29818,6 +30635,7 @@
                     "currency" : "USD"
                   }
                 },
+                "infants" : 0,
                 "internalTotal" : {
                   "amount" : 1250.0,
                   "currency" : "USD"
@@ -29977,6 +30795,7 @@
                   },
                   "internalChannelModifier" : -10,
                   "internalExtraChildModifier" : 15,
+                  "internalExtraInfantModifier" : 15,
                   "internalExtraPaxModifier" : 15,
                   "internalPremiumModifier" : 40,
                   "internalPromotionalModifier" : -40,
@@ -30001,6 +30820,7 @@
                   },
                   "sourceChannelModifier" : -10,
                   "sourceExtraChildModifier" : 15,
+                  "sourceExtraInfantModifier" : 15,
                   "sourceExtraPaxModifier" : 15,
                   "sourcePremiumModifier" : 40,
                   "sourcePromotionalModifier" : -40,
@@ -30031,6 +30851,7 @@
                   },
                   "userSpecifiedCurrencyChannelModifier" : -10,
                   "userSpecifiedCurrencyExtraChildModifier" : 15,
+                  "userSpecifiedCurrencyExtraInfantModifier" : 15,
                   "userSpecifiedCurrencyExtraPaxModifier" : 15,
                   "userSpecifiedCurrencyPremiumModifier" : 40,
                   "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -30212,9 +31033,11 @@
                 "coordinates" : [ 100.5581533, 13.7370197 ],
                 "type" : "Point"
               },
+              "maxAdultChildOccupancy" : 3,
               "maxAdultOccupancy" : 1,
               "maxChildOccupancy" : 0,
               "maxCribs" : 1,
+              "maxInfantOccupancy" : 2,
               "maxOccupancy" : 2,
               "maxRollaways" : 0,
               "minAgeAppropriateCode" : "1",
@@ -30547,6 +31370,7 @@
             "language" : "en",
             "lifestyle" : "LIFESTYLE_RELAX",
             "promotionalCodes" : [ "SUMMER2026" ],
+            "residency" : "DE",
             "selectedRoomConfigurationIndex" : 0
           }
         },

@@ -42,7 +42,7 @@ var user2 = []operation.Operation{
 			{Name: "share", Label: "share", Kind: operation.Boolean},
 		},
 		Others:   []string{"personal", "preferences", "user"},
-		Required: []string{"share", "user"},
+		Required: []string{"personal", "preferences", "share", "user"},
 		Checked:  true,
 	},
 	{

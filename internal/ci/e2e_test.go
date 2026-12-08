@@ -63,7 +63,7 @@ func TestE2ESmokeFailsOnABrokenRequest(t *testing.T) {
 	if s.err == nil {
 		t.Fatalf("a broken request passed:\n%s", s.out)
 	}
-	if !strings.Contains(s.report, "FAIL  payment ledger get-available-balance") || !strings.Contains(s.report, "1 step(s) failed") {
+	if !strings.Contains(s.report, "FAIL  payment ledger list-available-balances") || !strings.Contains(s.report, "1 step(s) failed") {
 		t.Errorf("the report does not name the broken request:\n%s", s.report)
 	}
 	if !strings.Contains(s.report, "ok    webhooks list") {

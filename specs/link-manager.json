@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "39.3.0",
+    "version" : "40.0.1",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -251,7 +251,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndication_settings_get" ]
       },
       "put" : {
         "tags" : [ "Design" ],
@@ -455,7 +456,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndication_settings_update" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/entry/{syndicatedItemIdentifier}" : {
@@ -655,7 +657,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndicated_item_get" ]
       },
       "put" : {
         "tags" : [ "Entries" ],
@@ -857,7 +860,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndicated_item_update" ]
       },
       "delete" : {
         "tags" : [ "Entries" ],
@@ -1055,7 +1059,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndicated_item_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/category/{syndicationCategoryIdentifier}" : {
@@ -1211,7 +1216,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndication_category_get" ]
       },
       "put" : {
         "tags" : [ "Tags" ],
@@ -1369,7 +1375,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndication_category_update" ]
       },
       "delete" : {
         "tags" : [ "Tags" ],
@@ -1523,7 +1530,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndication_category_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/shortened-url/{shortenedUrlIdentifier}" : {
@@ -1729,7 +1737,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "shortened_url_get" ]
       },
       "put" : {
         "tags" : [ "Shortened URL" ],
@@ -1937,7 +1946,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "shortened_url_update" ]
       },
       "delete" : {
         "tags" : [ "Shortened URL" ],
@@ -2141,7 +2151,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "shortened_url_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/entry/list" : {
@@ -2149,7 +2160,7 @@
         "tags" : [ "Entries" ],
         "summary" : "Show all",
         "description" : "Lists the account's WinkLinks entries, optionally filtered by publication status.",
-        "operationId" : "show-syndication-entry-list",
+        "operationId" : "list-syndication-entries",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -2347,7 +2358,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndicated_item_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/category/list" : {
@@ -2355,7 +2367,7 @@
         "tags" : [ "Tags" ],
         "summary" : "List",
         "description" : "Returns all syndication categories owned by the managing entity, used to tag and filter WinkLinks content.",
-        "operationId" : "show-syndication-category-list",
+        "operationId" : "list-syndication-categories",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -2497,7 +2509,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndication_category_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/shortened-url/list" : {
@@ -2505,7 +2518,7 @@
         "tags" : [ "Shortened URL" ],
         "summary" : "Show all",
         "description" : "Lists every shortened URL owned by the managing entity.",
-        "operationId" : "show-shortened-url-list",
+        "operationId" : "list-shortened-urls",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -2696,7 +2709,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "shortened_url_search" ]
       }
     },
     "/api/shortened-url/unique" : {
@@ -2832,7 +2846,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "shortened_url_check_uniqueness" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/transactional-url/syndication/entry" : {
@@ -2974,7 +2989,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndicated_item_create_from_transactional_url" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/transactional-list/syndication/entry" : {
@@ -3116,7 +3132,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndicated_item_create_from_transactional_list" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/entry" : {
@@ -3258,7 +3275,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndicated_item_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/category" : {
@@ -3400,7 +3418,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndication_category_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/shortened-url/{shortenedUrlIdentifier}/copy" : {
@@ -3551,7 +3570,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndicated_item_copy_shortened_url" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/shortened-url/consume-external-url" : {
@@ -3751,7 +3771,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "shortened_url_consume_external_url" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/entry/list/sort" : {
@@ -3952,7 +3973,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "syndicated_item_sort" ]
       }
     }
   },

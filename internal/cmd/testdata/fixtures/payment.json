@@ -3,7 +3,7 @@
   "command": [
     "payment",
     "ledger",
-    "get-available-balance"
+    "list-available-balances"
   ],
   "method": "GET",
   "path": "/api/managing-entity/{account}/payment/ledger/balance",

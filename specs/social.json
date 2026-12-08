@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "39.3.0",
+    "version" : "40.0.1",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -219,7 +219,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "managed_social_settings_get" ]
       },
       "post" : {
         "tags" : [ "Settings" ],
@@ -359,7 +360,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "managed_social_settings_create" ]
       },
       "patch" : {
         "tags" : [ "Settings" ],
@@ -538,7 +540,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "managed_social_settings_update" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/social/post/{postIdentifier}" : {
@@ -546,7 +549,7 @@
         "tags" : [ "Posts" ],
         "summary" : "Show post",
         "description" : "Returns a single managed social post by its identifier for the account.",
-        "operationId" : "load-managed-social-post",
+        "operationId" : "show-managed-social-post",
         "parameters" : [ {
           "name" : "postIdentifier",
           "in" : "path",
@@ -705,7 +708,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "managed_social_post_get" ]
       },
       "patch" : {
         "tags" : [ "Posts" ],
@@ -881,7 +885,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "managed_social_post_update" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/social/post" : {
@@ -1023,7 +1028,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "managed_social_post_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/social/post/grid" : {
@@ -1031,7 +1037,7 @@
         "tags" : [ "Posts" ],
         "summary" : "Grid",
         "description" : "Returns a paginated page of scheduled posts for the account driven by the supplied search/filter state.",
-        "operationId" : "load-managed-social-post-grid",
+        "operationId" : "search-managed-social-posts",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -1194,7 +1200,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "managed_social_post_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/social/post/calendar" : {
@@ -1202,7 +1209,7 @@
         "tags" : [ "Posts" ],
         "summary" : "Calendar",
         "description" : "Returns the account's posts falling within the requested date range for calendar display.",
-        "operationId" : "load-managed-social-post-calendar",
+        "operationId" : "search-managed-social-post-calendar",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -1359,7 +1366,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "managed_social_post_search_calendar" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/social/post/status" : {
@@ -1513,7 +1521,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "managed_social_post_update_status" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/social/connection" : {
@@ -1694,7 +1703,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "managed_social_connection_remove" ]
       }
     }
   },

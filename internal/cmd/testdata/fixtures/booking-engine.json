@@ -3,7 +3,7 @@
   "command": [
     "booking-engine",
     "lookup",
-    "show-searchable-cities"
+    "list-searchable-cities"
   ],
   "method": "GET",
   "path": "/api/public/{account}/search/city/list",

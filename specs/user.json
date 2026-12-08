@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "39.3.0",
+    "version" : "40.0.1",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -252,7 +252,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "user_profile_get" ]
       },
       "put" : {
         "tags" : [ "Profile" ],
@@ -441,7 +442,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "user_profile_update" ]
       }
     },
     "/api/chart/{chartIdentifier}" : {
@@ -693,12 +695,13 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "chart_request_get" ]
       },
       "put" : {
         "tags" : [ "Analytics" ],
         "summary" : "Update saved chart",
-        "description" : "Updates an existing analytics chart with a new name, sort priority, or visualization configuration. Only the chart's owner can update it.",
+        "description" : "Updates an existing analytics chart with a new name, sort priority, or visualization configuration. Only the chart's owner can update it. The same filter rules as for creating a chart apply.",
         "operationId" : "update-chart-request",
         "parameters" : [ {
           "name" : "chartIdentifier",
@@ -947,7 +950,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "chart_request_update" ]
       },
       "delete" : {
         "tags" : [ "Analytics" ],
@@ -1088,7 +1092,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "chart_request_delete" ]
       }
     },
     "/api/user-settings/profile" : {
@@ -1244,7 +1249,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "user_settings_get_profile" ]
       },
       "patch" : {
         "tags" : [ "Profile" ],
@@ -1402,7 +1408,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "user_settings_update_profile" ]
       }
     },
     "/api/booking/{bookingIdentifier}" : {
@@ -2814,6 +2821,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -2934,9 +2942,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -3232,7 +3242,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_get" ]
       },
       "patch" : {
         "tags" : [ "Booking" ],
@@ -4646,6 +4657,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -4766,9 +4778,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -5064,7 +5078,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_cancel" ]
       }
     },
     "/api/booking/group/{groupIdentifier}" : {
@@ -5072,7 +5087,7 @@
         "tags" : [ "Booking" ],
         "summary" : "List by group",
         "description" : "Returns every booking the authenticated user holds under a single group identifier, such as a multi-room or multi-property reservation.",
-        "operationId" : "show-bookings-by-group-id",
+        "operationId" : "list-bookings-by-group-id",
         "parameters" : [ {
           "name" : "groupIdentifier",
           "in" : "path",
@@ -6479,6 +6494,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -6599,9 +6615,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -6897,7 +6915,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_get_by_group" ]
       },
       "patch" : {
         "tags" : [ "Booking" ],
@@ -8323,6 +8342,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -8443,9 +8463,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -8741,7 +8763,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_cancel_group" ]
       }
     },
     "/api/message/{messageIdentifier}" : {
@@ -8898,7 +8921,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "notification_get" ]
       },
       "delete" : {
         "tags" : [ "Notification" ],
@@ -9053,7 +9077,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "notification_delete" ]
       }
     },
     "/api/message/list" : {
@@ -9061,7 +9086,7 @@
         "tags" : [ "Notification" ],
         "summary" : "Show mine",
         "description" : "List the authenticated user's own notifications, newest first.",
-        "operationId" : "show-all-notifications",
+        "operationId" : "list-all-notifications",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -9204,7 +9229,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "notification_search" ]
       }
     },
     "/api/message/count" : {
@@ -9337,7 +9363,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "notification_get_unread_count" ]
       }
     },
     "/api/chart/list" : {
@@ -9345,7 +9372,7 @@
         "tags" : [ "Analytics" ],
         "summary" : "List saved charts",
         "description" : "Returns a list of all analytics charts saved by the authenticated user, sorted by sort priority.",
-        "operationId" : "show-chart-requests",
+        "operationId" : "list-chart-requests",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -9583,7 +9610,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "chart_request_search" ]
       }
     },
     "/api/booking/{bookingIdentifier}/refund-preview" : {
@@ -9892,7 +9920,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_review_get_template" ]
       }
     },
     "/api/booking/tx/{stripeSessionIdentifier}" : {
@@ -9900,7 +9929,7 @@
         "tags" : [ "Booking" ],
         "summary" : "Show by transaction",
         "description" : "Returns the authenticated user's bookings tied to a given Stripe checkout session identifier, useful for reconciling a single payment that produced multiple bookings. A session that belongs to another user returns an empty list, the same as an unknown session.",
-        "operationId" : "show-booking-by-transaction-id",
+        "operationId" : "list-bookings-by-transaction-id",
         "parameters" : [ {
           "name" : "stripeSessionIdentifier",
           "in" : "path",
@@ -11307,6 +11336,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -11427,9 +11457,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -11725,7 +11757,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_get_by_transaction" ]
       }
     },
     "/api/booking/state" : {
@@ -11733,7 +11766,7 @@
         "tags" : [ "Booking" ],
         "summary" : "List by time",
         "description" : "Returns the authenticated user's bookings filtered by temporal state, such as FUTURE or PAST stays.",
-        "operationId" : "show-bookings-by-state",
+        "operationId" : "list-bookings-by-state",
         "parameters" : [ {
           "name" : "state",
           "in" : "query",
@@ -13143,6 +13176,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -13263,9 +13297,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -13561,7 +13597,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_search_by_state" ]
       }
     },
     "/api/booking/review/list" : {
@@ -13569,7 +13606,7 @@
         "tags" : [ "Booking" ],
         "summary" : "List by review state",
         "description" : "Returns the authenticated user's bookings filtered by review status, for example those still needing a guest review.",
-        "operationId" : "show-bookings-by-review-state",
+        "operationId" : "list-bookings-by-review-state",
         "parameters" : [ {
           "name" : "state",
           "in" : "query",
@@ -14979,6 +15016,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -15099,9 +15137,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -15397,7 +15437,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_search_by_review_state" ]
       }
     },
     "/api/booking/list" : {
@@ -15405,7 +15446,7 @@
         "tags" : [ "Booking" ],
         "summary" : "List",
         "description" : "Returns a page of all bookings belonging to the authenticated user, controlled by the page and size query parameters.",
-        "operationId" : "show-bookings",
+        "operationId" : "list-bookings",
         "parameters" : [ {
           "name" : "page",
           "in" : "query",
@@ -16823,6 +16864,7 @@
                         "telephone" : "+1 212 555 1212",
                         "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                       },
+                      "infants" : 0,
                       "internalTotal" : {
                         "amount" : 1250.0,
                         "currency" : "USD"
@@ -16943,9 +16985,11 @@
                           "coordinates" : [ 100.5581533, 13.7370197 ],
                           "type" : "Point"
                         },
+                        "maxAdultChildOccupancy" : 3,
                         "maxAdultOccupancy" : 1,
                         "maxChildOccupancy" : 0,
                         "maxCribs" : 1,
+                        "maxInfantOccupancy" : 2,
                         "maxOccupancy" : 2,
                         "maxRollaways" : 0,
                         "minAgeAppropriateCode" : "1",
@@ -17249,7 +17293,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_search_list" ]
       }
     },
     "/api/booking/group/{groupIdentifier}/refund-preview" : {
@@ -17420,8 +17465,8 @@
       "get" : {
         "tags" : [ "Analytics" ],
         "summary" : "List charts",
-        "description" : "Returns all booking line charts the authenticated caller has created.",
-        "operationId" : "show-booking-analytics-list",
+        "description" : "Returns all booking line charts the authenticated caller has created. A saved chart whose hotel, account or user filter the caller may no longer chart, or that has no such filter, is left out.",
+        "operationId" : "list-booking-analytics",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -17565,14 +17610,15 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_analytics_search_list" ]
       }
     },
     "/api/chart" : {
       "post" : {
         "tags" : [ "Analytics" ],
         "summary" : "Create saved chart",
-        "description" : "Creates and persists a new analytics chart owned by the authenticated user with the specified name, sort priority, and visualization configuration.",
+        "description" : "Creates and persists a new analytics chart owned by the authenticated user with the specified name, sort priority, and visualization configuration. The chart must be filtered on a hotel or account the caller may read analytics of, or on the caller; a chart without such a filter, or with a filter on anything else, is refused unless the caller is a platform administrator.",
         "operationId" : "create-chart-request",
         "parameters" : [ {
           "name" : "Wink-Version",
@@ -17698,7 +17744,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "chart_request_create" ]
       }
     },
     "/api/booking/{bookingIdentifier}/review" : {
@@ -17840,7 +17887,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_review_create" ]
       }
     },
     "/api/booking/grid" : {
@@ -17848,7 +17896,7 @@
         "tags" : [ "Booking" ],
         "summary" : "Search",
         "description" : "Returns a page of the authenticated user's bookings matching the supplied query state, excluding failed bookings.",
-        "operationId" : "show-booking-grid",
+        "operationId" : "search-bookings",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -19248,6 +19296,7 @@
                         "telephone" : "+1 212 555 1212",
                         "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                       },
+                      "infants" : 0,
                       "internalTotal" : {
                         "amount" : 1250.0,
                         "currency" : "USD"
@@ -19368,9 +19417,11 @@
                           "coordinates" : [ 100.5581533, 13.7370197 ],
                           "type" : "Point"
                         },
+                        "maxAdultChildOccupancy" : 3,
                         "maxAdultOccupancy" : 1,
                         "maxChildOccupancy" : 0,
                         "maxCribs" : 1,
+                        "maxInfantOccupancy" : 2,
                         "maxOccupancy" : 2,
                         "maxRollaways" : 0,
                         "minAgeAppropriateCode" : "1",
@@ -19674,7 +19725,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_search" ]
       }
     },
     "/api/analytics/leaderboard" : {
@@ -19820,7 +19872,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "leaderboard_get_by_affiliate" ]
       }
     },
     "/api/analytics/leaderboard/list" : {
@@ -19828,7 +19881,7 @@
         "tags" : [ "Analytics" ],
         "summary" : "Leaderboard by region",
         "description" : "Return a paged sales leaderboard scoped to a geographic level such as continent, country or city.",
-        "operationId" : "show-leaderboard",
+        "operationId" : "search-leaderboard",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -19975,15 +20028,16 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "leaderboard_search_by_region" ]
       }
     },
     "/api/analytics/booking/grid" : {
       "post" : {
         "tags" : [ "Analytics" ],
         "summary" : "Search charts",
-        "description" : "Returns a paginated, filterable grid of the caller's saved booking line charts.",
-        "operationId" : "show-booking-analytics-grid",
+        "description" : "Returns a paginated, filterable grid of the caller's saved booking line charts. A saved chart whose hotel, account or user filter the caller may no longer chart, or that has no such filter, is left out.",
+        "operationId" : "search-booking-analytics",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -20137,7 +20191,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_analytics_search_grid" ]
       }
     },
     "/api/booking/{bookingIdentifier}/resend" : {
@@ -20283,7 +20338,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_resend_confirmation" ]
       }
     }
   },
@@ -20769,11 +20825,11 @@
         "properties" : {
           "personal" : {
             "$ref" : "#/components/schemas/PersonalLightweight_Non_Authenticated_Entity",
-            "description" : "Detailed customer information for this profile"
+            "description" : "Detailed customer information for this profile. This is a full replace: send the stored details back unchanged to keep them."
           },
           "preferences" : {
             "$ref" : "#/components/schemas/Preferences_Non_Authenticated_Entity",
-            "description" : "Customer preferences"
+            "description" : "Customer preferences. This is a full replace: send the stored preferences back unchanged to keep them."
           },
           "share" : {
             "type" : "boolean",
@@ -20785,7 +20841,7 @@
             "description" : "User details"
           }
         },
-        "required" : [ "share", "user" ]
+        "required" : [ "personal", "preferences", "share", "user" ]
       },
       "ProfileLightweight_Non_Authenticated_Entity" : {
         "type" : "object",
@@ -24041,6 +24097,7 @@
               "telephone" : "+1 212 555 1212",
               "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
             },
+            "infants" : 0,
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -24161,9 +24218,11 @@
                 "coordinates" : [ 100.5581533, 13.7370197 ],
                 "type" : "Point"
               },
+              "maxAdultChildOccupancy" : 3,
               "maxAdultOccupancy" : 1,
               "maxChildOccupancy" : 0,
               "maxCribs" : 1,
+              "maxInfantOccupancy" : 2,
               "maxOccupancy" : 2,
               "maxRollaways" : 0,
               "minAgeAppropriateCode" : "1",
@@ -25251,6 +25310,7 @@
             "telephone" : "+1 212 555 1212",
             "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
           },
+          "infants" : 0,
           "internalTotal" : {
             "amount" : 1250.0,
             "currency" : "USD"
@@ -25371,9 +25431,11 @@
               "coordinates" : [ 100.5581533, 13.7370197 ],
               "type" : "Point"
             },
+            "maxAdultChildOccupancy" : 3,
             "maxAdultOccupancy" : 1,
             "maxChildOccupancy" : 0,
             "maxCribs" : 1,
+            "maxInfantOccupancy" : 2,
             "maxOccupancy" : 2,
             "maxRollaways" : 0,
             "minAgeAppropriateCode" : "1",
@@ -25493,6 +25555,12 @@
           "guests" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "infants" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of the children are infants by the hotel's age bands (children includes them). 0 when the hotel has no infant band",
+            "example" : 0
           },
           "internalTotal" : {
             "$ref" : "#/components/schemas/CustomMonetaryAmount"
@@ -25674,6 +25742,9 @@
           "internalExtraChildModifier" : {
             "type" : "number"
           },
+          "internalExtraInfantModifier" : {
+            "type" : "number"
+          },
           "internalExtraPaxModifier" : {
             "type" : "number"
           },
@@ -25735,6 +25806,9 @@
           "sourceExtraChildModifier" : {
             "type" : "number"
           },
+          "sourceExtraInfantModifier" : {
+            "type" : "number"
+          },
           "sourceExtraPaxModifier" : {
             "type" : "number"
           },
@@ -25767,6 +25841,9 @@
             "type" : "number"
           },
           "userSpecifiedCurrencyExtraChildModifier" : {
+            "type" : "number"
+          },
+          "userSpecifiedCurrencyExtraInfantModifier" : {
             "type" : "number"
           },
           "userSpecifiedCurrencyExtraPaxModifier" : {
@@ -26899,6 +26976,9 @@
           }
         },
         "properties" : {
+          "financialBreakdown" : {
+            "$ref" : "#/components/schemas/FinancialBreakdown_Booker"
+          },
           "internalTotal" : {
             "$ref" : "#/components/schemas/CustomMonetaryAmount"
           },
@@ -27235,9 +27315,11 @@
             "coordinates" : [ 100.5581533, 13.7370197 ],
             "type" : "Point"
           },
+          "maxAdultChildOccupancy" : 3,
           "maxAdultOccupancy" : 1,
           "maxChildOccupancy" : 0,
           "maxCribs" : 1,
+          "maxInfantOccupancy" : 2,
           "maxOccupancy" : 2,
           "maxRollaways" : 0,
           "minAgeAppropriateCode" : "1",
@@ -27449,6 +27531,12 @@
               "type" : "Point"
             }
           },
+          "maxAdultChildOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most adults plus children the room holds. Unset: no combined limit.",
+            "example" : 3
+          },
           "maxAdultOccupancy" : {
             "type" : "integer",
             "format" : "int32",
@@ -27461,7 +27549,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
-            "description" : "Maximum number of children allowed in a room type.",
+            "description" : "Maximum number of children allowed in a room type; more children may use unused adult places.",
             "example" : 0,
             "minimum" : 0
           },
@@ -27472,6 +27560,12 @@
             "description" : "Maximum number of cribs allowed in a room type.",
             "example" : 1,
             "minimum" : 0
+          },
+          "maxInfantOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most infants the room holds; 0 means none. Unset: infants count as children for room fit.",
+            "example" : 2
           },
           "maxOccupancy" : {
             "type" : "integer",
@@ -29239,6 +29333,7 @@
                 "telephone" : "+1 212 555 1212",
                 "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
               },
+              "infants" : 0,
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -29359,9 +29454,11 @@
                   "coordinates" : [ 100.5581533, 13.7370197 ],
                   "type" : "Point"
                 },
+                "maxAdultChildOccupancy" : 3,
                 "maxAdultOccupancy" : 1,
                 "maxChildOccupancy" : 0,
                 "maxCribs" : 1,
+                "maxInfantOccupancy" : 2,
                 "maxOccupancy" : 2,
                 "maxRollaways" : 0,
                 "minAgeAppropriateCode" : "1",
@@ -30598,6 +30695,7 @@
           "checkOutTime" : "10:00",
           "childrenAllowed" : true,
           "childrenMinimumAge" : 6,
+          "infantMaximumAge" : 2,
           "internetAvailability" : "YES",
           "internetConnectionLocation" : "ENTIRE_PROPERTY",
           "internetConnectionType" : "WIFI",
@@ -30634,8 +30732,14 @@
           "childrenMinimumAge" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "When a property allows children, it can also indicate what the minimum age is for children to be allowed.",
-            "example" : 6
+            "description" : "Highest age, inclusive, that counts as a child (despite the name). -1 when the property sets none.",
+            "example" : 11
+          },
+          "infantMaximumAge" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Highest age, inclusive, that counts as an infant. Absent when the property has no infant age band. Must be between 0 and childrenMinimumAge, which has to be set. On a write, an absent or null value keeps what is stored (lowered with childrenMinimumAge, removed when that is cleared) and -1 removes it.",
+            "example" : 2
           },
           "internetAvailability" : {
             "type" : "string",

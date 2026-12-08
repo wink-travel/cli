@@ -3,7 +3,7 @@
   "command": [
     "link-manager",
     "shortened-url",
-    "show-list"
+    "list"
   ],
   "method": "GET",
   "path": "/api/managing-entity/{account}/wink-links/shortened-url/list",

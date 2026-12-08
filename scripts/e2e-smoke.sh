@@ -67,16 +67,16 @@ while IFS= read -r line; do
   # shellcheck disable=SC2086 # the words of one command
   run "$line" "$wink" $line -o json
 done << 'GETS'
-booking-engine lookup show-searchable-cities
+booking-engine lookup list-searchable-cities
 channel-manager ping
 extranet activity list
-link-manager shortened-url show-list
-payment ledger get-available-balance
+link-manager shortened-url list
+payment ledger list-available-balances
 reference country list
 settings customization show-primary-application-configuration
 social settings show-managed-social-settings
 studio analytics show-booking-overview
-user analytics show-chart-requests
+user analytics list-chart-requests
 webhooks list
 GETS
 

@@ -5,13 +5,13 @@ import "testing"
 func TestCommandName(t *testing.T) {
 	for _, c := range []struct{ group, tag, id, resource, verb string }{
 		// As in the specs.
-		{"webhooks", "Webhook", "show-webhooks", "", "list"},
-		{"webhooks", "Webhook events", "load-event", "event", "show"},
+		{"webhooks", "Webhook", "list-webhooks", "", "list"},
+		{"webhooks", "Webhook events", "show-event", "event", "show"},
 		// Singular or plural, a word of the group is not said twice. The verb is worked out first.
-		{"webhooks", "Webhook events", "show-webhook-events", "event", "list"},
+		{"webhooks", "Webhook", "list-webhook-event-types", "", "list-event-types"},
 		{"webhooks", "Webhook deliveries", "redeliver-dead", "delivery", "redeliver-dead"},
 		{"extranet", "Guest Room", "create-draft-guest-room", "guest-room", "create-draft"},
-		{"social", "Social Post", "load-managed-social-post", "post", "show-managed-social-post"},
+		{"social", "Social Post", "show-managed-social-post", "post", "show-managed-social-post"},
 		{"channel-manager", "Channel Manager", "ping", "", "ping"},
 		{"settings", "Manager", "accept-manager-invite", "manager", "accept-invite"},
 		// Made up.

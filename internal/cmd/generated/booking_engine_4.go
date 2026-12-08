@@ -6,18 +6,6 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var bookingEngine4 = []operation.Operation{
 	{
-		Group:    "booking-engine",
-		Resource: "shopping-cart",
-		Verb:     "list",
-		ID:       "show-carts",
-		Method:   "GET",
-		Path:     "/api/shopping-cart/list",
-		Short:    "Retrieve all active shopping carts belonging to the authenticated user, with prices recalculated for their detected geographic location and currency",
-		Long:     "Retrieve all active shopping carts belonging to the authenticated user, with prices recalculated for their detected geographic location and currency.",
-		Host:     operation.API,
-		Columns:  []string{"id"},
-	},
-	{
 		Group:      "booking-engine",
 		Resource:   "shopping-cart",
 		Verb:       "show",
@@ -25,7 +13,7 @@ var bookingEngine4 = []operation.Operation{
 		Method:     "GET",
 		Path:       "/api/shopping-cart/{shoppingCartIdentifier}",
 		Short:      "Fetch a specific shopping cart by its identifier with item prices recalculated for the user's detected location and preferred currency",
-		Long:       "Fetch a specific shopping cart by its identifier with item prices recalculated for the user's detected location and preferred currency.",
+		Long:       "Fetch a specific shopping cart by its identifier with item prices recalculated for the user's detected location and preferred currency. An item that cannot currently be booked is listed in unavailableItems with a reason (ROOM_SOLD_OUT, RATE_UNAVAILABLE, NOT_ENOUGH_ROOMS or EXTRA_UNAVAILABLE); it is not in itemList and is in no total, and checkout refuses the cart while it is there. userSpecifiedCurrencyBookingTotal, on each item of itemList and on the cart, counts every room and add-on in the display currency.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "shoppingCartIdentifier", Label: "shopping-cart"},
 	},
@@ -37,7 +25,7 @@ var bookingEngine4 = []operation.Operation{
 		Method:     "PATCH",
 		Path:       "/api/shopping-cart/{shoppingCartIdentifier}/item/{shoppingCartItemIdentifier}",
 		Short:      "Modify an existing cart item (e.g., change dates, room configuration, add-ons)",
-		Long:       "Modify an existing cart item (e.g., change dates, room configuration, add-ons). Prices are recalculated for the user's location.",
+		Long:       "Modify an existing cart item (e.g., change dates, room configuration, add-ons). Prices are recalculated for the user's location. A request that answers with an error stores no change. An item that merely cannot be booked is not an error: it is stored. An item that cannot currently be booked is listed in unavailableItems with a reason (ROOM_SOLD_OUT, RATE_UNAVAILABLE, NOT_ENOUGH_ROOMS or EXTRA_UNAVAILABLE); it is not in itemList and is in no total, and checkout refuses the cart while it is there. userSpecifiedCurrencyBookingTotal, on each item of itemList and on the cart, counts every room and add-on in the display currency.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "shoppingCartItemIdentifier", Label: "shopping-cart-item"},
 		Flags: []operation.Param{

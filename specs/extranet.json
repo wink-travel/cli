@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "39.3.0",
+    "version" : "40.0.1",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -506,6 +506,14 @@
                     "percent" : 0.25,
                     "type" : "PERCENTAGE"
                   },
+                  "extraInfantRateModifier" : {
+                    "fixedAmount" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "percent" : 0.25,
+                    "type" : "PERCENTAGE"
+                  },
                   "extraPaxRateModifier" : {
                     "fixedAmount" : {
                       "amount" : 1250.0,
@@ -580,7 +588,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_plan_get" ]
       },
       "put" : {
         "tags" : [ "Rate Plan" ],
@@ -806,6 +815,14 @@
                     "percent" : 0.25,
                     "type" : "PERCENTAGE"
                   },
+                  "extraInfantRateModifier" : {
+                    "fixedAmount" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "percent" : 0.25,
+                    "type" : "PERCENTAGE"
+                  },
                   "extraPaxRateModifier" : {
                     "fixedAmount" : {
                       "amount" : 1250.0,
@@ -880,7 +897,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_plan_update" ]
       },
       "delete" : {
         "tags" : [ "Rate Plan" ],
@@ -1094,6 +1112,14 @@
                     "percent" : 0.25,
                     "type" : "PERCENTAGE"
                   },
+                  "extraInfantRateModifier" : {
+                    "fixedAmount" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "percent" : 0.25,
+                    "type" : "PERCENTAGE"
+                  },
                   "extraPaxRateModifier" : {
                     "fixedAmount" : {
                       "amount" : 1250.0,
@@ -1168,7 +1194,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_plan_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/recognition/{recognitionIdentifier}" : {
@@ -1326,7 +1353,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "recognition_get" ]
       },
       "put" : {
         "tags" : [ "Recognition" ],
@@ -1498,7 +1526,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "recognition_update" ]
       },
       "delete" : {
         "tags" : [ "Recognition" ],
@@ -1658,7 +1687,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "recognition_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/policy/property" : {
@@ -1795,6 +1825,7 @@
                   "checkOutTime" : "10:00",
                   "childrenAllowed" : true,
                   "childrenMinimumAge" : 6,
+                  "infantMaximumAge" : 2,
                   "internetAvailability" : "YES",
                   "internetConnectionLocation" : "ENTIRE_PROPERTY",
                   "internetConnectionType" : "WIFI",
@@ -1813,7 +1844,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "policy_get" ]
       },
       "put" : {
         "tags" : [ "Policy" ],
@@ -1976,7 +2008,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "policy_update" ]
       },
       "post" : {
         "tags" : [ "Policy" ],
@@ -2116,7 +2149,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "policy_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/lifestyles" : {
@@ -2258,7 +2292,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_lifestyles_get" ]
       },
       "put" : {
         "tags" : [ "Lifestyle" ],
@@ -2421,7 +2456,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_lifestyles_update" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/promotion/{rateModifierIdentifier}" : {
@@ -2718,7 +2754,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "special_rate_get" ]
       },
       "put" : {
         "tags" : [ "Promotion" ],
@@ -3017,7 +3054,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "special_rate_update" ]
       },
       "delete" : {
         "tags" : [ "Promotion" ],
@@ -3312,7 +3350,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "special_rate_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/promotion-bundle/{rateModifierBundleIdentifier}" : {
@@ -3646,7 +3685,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "special_rate_bundle_get" ]
       },
       "put" : {
         "tags" : [ "Promotion Bundle" ],
@@ -3992,7 +4032,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "special_rate_bundle_update" ]
       },
       "delete" : {
         "tags" : [ "Promotion Bundle" ],
@@ -4324,7 +4365,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "special_rate_bundle_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/spa/{spaIdentifier}" : {
@@ -4570,7 +4612,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "spa_get" ]
       },
       "put" : {
         "tags" : [ "Spa" ],
@@ -4826,7 +4869,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "spa_update" ]
       },
       "delete" : {
         "tags" : [ "Spa" ],
@@ -5070,7 +5114,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "spa_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/room-type/{roomTypeIdentifier}" : {
@@ -5276,9 +5321,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -5345,7 +5392,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "guest_room_get" ]
       },
       "put" : {
         "tags" : [ "Guest Room" ],
@@ -5561,9 +5609,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -5630,7 +5680,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "guest_room_update" ]
       },
       "delete" : {
         "tags" : [ "Guest Room" ],
@@ -5834,9 +5885,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -5903,7 +5956,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "guest_room_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/restaurant/{restaurantIdentifier}" : {
@@ -6155,7 +6209,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "restaurant_get" ]
       },
       "put" : {
         "tags" : [ "Restaurant" ],
@@ -6417,7 +6472,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "restaurant_update" ]
       },
       "delete" : {
         "tags" : [ "Restaurant" ],
@@ -6667,7 +6723,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "restaurant_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/meeting-room/{meetingRoomIdentifier}" : {
@@ -6923,7 +6980,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "meeting_room_get" ]
       },
       "put" : {
         "tags" : [ "Meeting Room" ],
@@ -7189,7 +7247,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "meeting_room_update" ]
       },
       "delete" : {
         "tags" : [ "Meeting Room" ],
@@ -7443,7 +7502,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "meeting_room_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/place/{placeIdentifier}" : {
@@ -7690,7 +7750,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "place_get" ]
       },
       "put" : {
         "tags" : [ "Place" ],
@@ -7947,7 +8008,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "place_update" ]
       },
       "delete" : {
         "tags" : [ "Place" ],
@@ -8192,7 +8254,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "place_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/attraction/{attractionIdentifier}" : {
@@ -8440,7 +8503,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "attraction_get" ]
       },
       "put" : {
         "tags" : [ "Attraction" ],
@@ -8698,7 +8762,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "attraction_update" ]
       },
       "delete" : {
         "tags" : [ "Attraction" ],
@@ -8944,7 +9009,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "attraction_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/activity/{activityIdentifier}" : {
@@ -9191,7 +9257,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "activity_get" ]
       },
       "put" : {
         "tags" : [ "Activity" ],
@@ -9448,7 +9515,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "activity_update" ]
       },
       "delete" : {
         "tags" : [ "Activity" ],
@@ -9693,7 +9761,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "activity_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/cancellation-policy/{cancellationPolicyIdentifier}" : {
@@ -9854,7 +9923,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "cancellation_policy_get" ]
       },
       "put" : {
         "tags" : [ "Cancellation Policy" ],
@@ -10025,7 +10095,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "cancellation_policy_update" ]
       },
       "delete" : {
         "tags" : [ "Cancellation Policy" ],
@@ -10184,7 +10255,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "cancellation_policy_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/announcement/{announcementIdentifier}" : {
@@ -10349,7 +10421,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "announcement_get" ]
       },
       "put" : {
         "tags" : [ "Announcement" ],
@@ -10516,7 +10589,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "announcement_update" ]
       },
       "delete" : {
         "tags" : [ "Announcement" ],
@@ -10679,7 +10753,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "announcement_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/add-on/{addOnIdentifier}" : {
@@ -10898,7 +10973,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "add_on_get" ]
       },
       "put" : {
         "tags" : [ "Add-On" ],
@@ -11127,7 +11203,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "add_on_update" ]
       },
       "delete" : {
         "tags" : [ "Add-On" ],
@@ -11277,7 +11354,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "add_on_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/multimedia/list" : {
@@ -11435,7 +11513,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "multimedia_search" ]
       },
       "post" : {
         "tags" : [ "Media" ],
@@ -11601,7 +11680,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "multimedia_update_list" ]
       },
       "delete" : {
         "tags" : [ "Media" ],
@@ -11773,7 +11853,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "multimedia_delete_list" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/account/{salesChannelIdentifier}" : {
@@ -12270,7 +12351,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_get" ]
       },
       "delete" : {
         "tags" : [ "Sales Channel" ],
@@ -12765,7 +12847,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_delete" ]
       },
       "patch" : {
         "tags" : [ "Sales Channel" ],
@@ -13272,7 +13355,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_update" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/account/rate-modifier/{rateModifierIdentifier}/list" : {
@@ -13280,7 +13364,7 @@
         "tags" : [ "Sales Channel" ],
         "summary" : "Modifier pairs",
         "description" : "Returns the property's sales channels as selectable key/value pairs, each flagged to show whether the given rate modifier (promo) is currently enabled on that channel.",
-        "operationId" : "show-sales-channel-context-rate-modifier-pairs",
+        "operationId" : "list-sales-channel-context-rate-modifier-pairs",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -13427,7 +13511,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_search_rate_modifier_availability" ]
       },
       "patch" : {
         "tags" : [ "Sales Channel" ],
@@ -13932,7 +14017,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_toggle_rate_modifier" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/account/rate-modifier-bundle/{rateModifierBundleIdentifier}/list" : {
@@ -13940,7 +14026,7 @@
         "tags" : [ "Sales Channel" ],
         "summary" : "Bundle pairs",
         "description" : "Returns the property's sales channels as selectable key/value pairs, each flagged to show whether the given rate modifier bundle (promo bundle) is currently enabled on that channel.",
-        "operationId" : "show-sales-channel-context-rate-modifier-bundle-pairs",
+        "operationId" : "list-sales-channel-context-rate-modifier-bundle-pairs",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -14087,7 +14173,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_search_rate_modifier_bundle_availability" ]
       },
       "patch" : {
         "tags" : [ "Sales Channel" ],
@@ -14592,7 +14679,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_toggle_rate_modifier_bundle" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/social-networks" : {
@@ -14740,7 +14828,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "social_network_get" ]
       },
       "patch" : {
         "tags" : [ "Social Network" ],
@@ -14903,7 +14992,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "social_network_update" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/schedule/{inventoryIdentifier}/list" : {
@@ -14911,7 +15001,7 @@
         "tags" : [ "Scheduler" ],
         "summary" : "List schedule items by date range",
         "description" : "Returns all calendar items for a piece of inventory (meeting room, restaurant, spa, activity, attraction or place) that fall within the requested start and end date range. This operation is useful for displaying a calendar view of availability and bookings.",
-        "operationId" : "show-schedule-items",
+        "operationId" : "list-schedule-items",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -15128,7 +15218,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "scheduler_search_items" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sandbox/channel/list" : {
@@ -15136,7 +15227,7 @@
         "tags" : [ "Daily Rate" ],
         "summary" : "List channels",
         "description" : "Returns the property's sales channels as selectable options so you can choose which one to run rate and availability tests against.",
-        "operationId" : "show-channels",
+        "operationId" : "list-channels",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -15275,7 +15366,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_tester_search_channels" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/master-rate/{masterRateIdentifier}/sales-channel/list" : {
@@ -15283,7 +15375,7 @@
         "tags" : [ "Sales channel membership" ],
         "summary" : "List master rate sales channels",
         "description" : "Returns every sales channel of the property with its current membership for the given master rate, one selectable key/value pair per channel (key = channel ID, label = channel owner, selected = current membership), sorted by label.",
-        "operationId" : "show-master-rate-sales-channels",
+        "operationId" : "list-master-rate-sales-channels",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -15429,7 +15521,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_membership_get_master_rate_channels" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/master-rate/list" : {
@@ -15437,7 +15530,7 @@
         "tags" : [ "Sales channel membership" ],
         "summary" : "List master rates",
         "description" : "Returns the property's master rates as id/name key-value pairs, suitable for selecting a master rate when configuring inventory.",
-        "operationId" : "show-master-rates",
+        "operationId" : "list-master-rate-pairs",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -15574,7 +15667,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_membership_list_master_rates" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/affiliate/{affiliateManagingEntityIdentifier}" : {
@@ -15778,7 +15872,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "affiliate_get" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/add-on/{addOnIdentifier}/sales-channel/list" : {
@@ -15786,7 +15881,7 @@
         "tags" : [ "Sales channel membership" ],
         "summary" : "List add-on sales channels",
         "description" : "Returns every sales channel of the property with its current membership for the given add-on, one selectable key/value pair per channel (key = channel ID, label = channel owner, selected = current membership), sorted by label.",
-        "operationId" : "show-add-on-sales-channels",
+        "operationId" : "list-add-on-sales-channels",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -15932,7 +16027,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_membership_get_add_on_channels" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/add-on/list" : {
@@ -15940,7 +16036,7 @@
         "tags" : [ "Sales channel membership" ],
         "summary" : "List add-ons",
         "description" : "Returns the property's add-ons as id/name key-value pairs, suitable for attaching add-on inventory to a sales channel.",
-        "operationId" : "show-channel-add-ons",
+        "operationId" : "list-channel-add-ons",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -16077,7 +16173,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_membership_list_add_ons" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/account/list" : {
@@ -16085,7 +16182,7 @@
         "tags" : [ "Sales Channel" ],
         "summary" : "List",
         "description" : "Returns all sales channels owned by the given property, covering both generic channels and specific affiliate relationships.",
-        "operationId" : "show-accounts",
+        "operationId" : "list-accounts",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -16568,7 +16665,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales-channel/request/list" : {
@@ -16576,7 +16674,7 @@
         "tags" : [ "Sales Channel Request" ],
         "summary" : "List pending",
         "description" : "Returns the inbound relationship requests awaiting this supplier property's decision (those in the REQUESTING state).",
-        "operationId" : "show-sales-channel-requests",
+        "operationId" : "list-sales-channel-requests",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -16723,7 +16821,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_request_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/review/{reviewIdentifier}" : {
@@ -16903,7 +17002,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "reviews_get" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/review/count" : {
@@ -17045,7 +17145,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "reviews_get_count" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/rate-plan/list" : {
@@ -17053,7 +17154,7 @@
         "tags" : [ "Rate Plan" ],
         "summary" : "List all rate plans",
         "description" : "Retrieve all rate plans configured for a given property. Returns a complete list of rate plan definitions including name, meal inclusions, availability windows, length-of-stay restrictions, occupancy limits, and pricing modifiers. Requires INVENTORY:READ on the managing entity.",
-        "operationId" : "show-rate-plans",
+        "operationId" : "list-rate-plans",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -17255,6 +17356,14 @@
                     "percent" : 0.25,
                     "type" : "PERCENTAGE"
                   },
+                  "extraInfantRateModifier" : {
+                    "fixedAmount" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "percent" : 0.25,
+                    "type" : "PERCENTAGE"
+                  },
                   "extraPaxRateModifier" : {
                     "fixedAmount" : {
                       "amount" : 1250.0,
@@ -17329,7 +17438,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_plan_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property" : {
@@ -17482,7 +17592,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_get" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/recognition/{category}/list" : {
@@ -17642,7 +17753,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "recognition_search_by_category" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/recognition/list" : {
@@ -17791,7 +17903,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "recognition_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/promotion/list" : {
@@ -17799,7 +17912,7 @@
         "tags" : [ "Promotion" ],
         "summary" : "List all promotions",
         "description" : "Retrieve all promotions and premiums configured for a property. Returns an array of promotion objects with their full configurations.",
-        "operationId" : "show-promotions",
+        "operationId" : "list-promotions",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -18081,7 +18194,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "special_rate_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/promotion-bundle/list" : {
@@ -18089,7 +18203,7 @@
         "tags" : [ "Promotion Bundle" ],
         "summary" : "List all promotion bundles",
         "description" : "Retrieve all promotion bundles configured for a property.",
-        "operationId" : "show-rate-modifier-bundles",
+        "operationId" : "list-rate-modifier-bundles",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -18408,7 +18522,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "special_rate_bundle_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/master-rate/{masterRateIdentifier}" : {
@@ -18574,7 +18689,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "master_rate_get" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/master-rate/list" : {
@@ -18582,7 +18698,7 @@
         "tags" : [ "Master Rate" ],
         "summary" : "List master rates",
         "description" : "Returns all master rates (combinations of room types and rate plans) configured for the given property. Requires INVENTORY:READ permission on the managing entity.",
-        "operationId" : "show-master-rates_1",
+        "operationId" : "list-master-rates",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -18734,7 +18850,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "master_rate_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/inventory-usage/spa/{spaIdentifier}" : {
@@ -18894,7 +19011,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "inventory_usage_get_spa" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/inventory-usage/room-type/{roomTypeIdentifier}" : {
@@ -19054,7 +19172,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "inventory_usage_get_room_type" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/inventory-usage/restaurant/{restaurantIdentifier}" : {
@@ -19214,7 +19333,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "inventory_usage_get_restaurant" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/inventory-usage/rate-plan/{ratePlanIdentifier}" : {
@@ -19374,7 +19494,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "inventory_usage_get_rate_plan" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/inventory-usage/place/{placeIdentifier}" : {
@@ -19534,7 +19655,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "inventory_usage_get_place" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/inventory-usage/meeting-room/{meetingRoomIdentifier}" : {
@@ -19694,7 +19816,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "inventory_usage_get_meeting_room" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/inventory-usage/attraction/{attractionIdentifier}" : {
@@ -19854,7 +19977,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "inventory_usage_get_attraction" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/inventory-usage/add-on/{addOnIdentifier}" : {
@@ -20014,7 +20138,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "inventory_usage_get_add_on" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/inventory-usage/activity/{activityIdentifier}" : {
@@ -20174,7 +20299,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "inventory_usage_get_activity" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/spa/list" : {
@@ -20182,7 +20308,7 @@
         "tags" : [ "Spa" ],
         "summary" : "List spas",
         "description" : "Retrieves all spas owned by a property. Returns a full list of spa facilities including their details, multimedia assets, schedules, and amenities for use in the extranet inventory management interface.",
-        "operationId" : "show-spas",
+        "operationId" : "list-spas",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -20414,7 +20540,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "spa_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/spa/list/pair" : {
@@ -20422,7 +20549,7 @@
         "tags" : [ "Spa" ],
         "summary" : "List spa pairs",
         "description" : "Retrieves lightweight identifier/name pairs for all spas owned by a property. Returns minimal data suitable for populating UI dropdowns, pickers, and selection lists.",
-        "operationId" : "show-spa-pairs",
+        "operationId" : "list-spa-pairs",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -20559,7 +20686,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "spa_search_pairs" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/room-type/list" : {
@@ -20567,7 +20695,7 @@
         "tags" : [ "Guest Room" ],
         "summary" : "List room types",
         "description" : "Returns all room types configured for the given managing entity. Requires INVENTORY:READ on the property.",
-        "operationId" : "show-guest-rooms",
+        "operationId" : "list-guest-rooms",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -20758,9 +20886,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -20827,7 +20957,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "guest_room_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/restaurant/list" : {
@@ -20835,7 +20966,7 @@
         "tags" : [ "Restaurant" ],
         "summary" : "Show all",
         "description" : "Lists every restaurant configured for the given property.",
-        "operationId" : "show-restaurants",
+        "operationId" : "list-restaurants",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -21073,7 +21204,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "restaurant_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/restaurant/list/pair" : {
@@ -21081,7 +21213,7 @@
         "tags" : [ "Restaurant" ],
         "summary" : "Show pairs",
         "description" : "Lists the property's restaurants as identifier/name pairs for dropdowns and pickers.",
-        "operationId" : "show-restaurant-pairs",
+        "operationId" : "list-restaurant-pairs",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -21218,7 +21350,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "restaurant_search_pairs" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/meeting-room/list" : {
@@ -21226,7 +21359,7 @@
         "tags" : [ "Meeting Room" ],
         "summary" : "List",
         "description" : "Returns every meeting room configured for the given property.",
-        "operationId" : "show-meeting-rooms",
+        "operationId" : "list-meeting-rooms",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -21468,7 +21601,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "meeting_room_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/meeting-room/list/pair" : {
@@ -21476,7 +21610,7 @@
         "tags" : [ "Meeting Room" ],
         "summary" : "List pairs",
         "description" : "Returns the property's meeting rooms as lightweight identifier/name pairs, suited for dropdowns.",
-        "operationId" : "show-meeting-room-pairs",
+        "operationId" : "list-meeting-room-pairs",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -21613,7 +21747,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "meeting_room_search_pairs" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/place/list" : {
@@ -21621,7 +21756,7 @@
         "tags" : [ "Place" ],
         "summary" : "List",
         "description" : "Returns the full list of points of interest configured for the property.",
-        "operationId" : "show-places",
+        "operationId" : "list-places",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -21854,7 +21989,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "place_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/place/list/pair" : {
@@ -21862,7 +21998,7 @@
         "tags" : [ "Place" ],
         "summary" : "List Pairs",
         "description" : "Returns places as lightweight identifier/name pairs, a faster way to populate dropdowns than fetching full objects.",
-        "operationId" : "show-place-pairs",
+        "operationId" : "list-place-pairs",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -21999,7 +22135,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "place_search_pairs" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/attraction/list" : {
@@ -22007,7 +22144,7 @@
         "tags" : [ "Attraction" ],
         "summary" : "List attractions",
         "description" : "Returns all attractions configured for the given managing entity. Requires INVENTORY:READ on the property.",
-        "operationId" : "show-attractions",
+        "operationId" : "list-attractions",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -22241,7 +22378,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "attraction_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/attraction/list/pair" : {
@@ -22249,7 +22387,7 @@
         "tags" : [ "Attraction" ],
         "summary" : "List attractions as key-value pairs",
         "description" : "Returns the property's attractions as lightweight identifier/name key-value pairs, suited to dropdowns and pickers. Requires INVENTORY:READ.",
-        "operationId" : "show-attraction-pairs",
+        "operationId" : "list-attraction-pairs",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -22386,7 +22524,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "attraction_search_pairs" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/activity/list" : {
@@ -22394,7 +22533,7 @@
         "tags" : [ "Activity" ],
         "summary" : "List",
         "description" : "Returns the full list of activities configured for the property.",
-        "operationId" : "show-activities",
+        "operationId" : "list-activities",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -22627,7 +22766,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "activity_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/activity/list/pair" : {
@@ -22635,7 +22775,7 @@
         "tags" : [ "Activity" ],
         "summary" : "List pairs",
         "description" : "Returns activities as lightweight identifier/name pairs, a faster way to populate dropdowns than fetching full objects.",
-        "operationId" : "show-activity-pairs",
+        "operationId" : "list-activity-pairs",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -22772,7 +22912,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "activity_search_pairs" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/cancellation-policy/{cancellationPolicyIdentifier}/removable" : {
@@ -22926,7 +23067,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "cancellation_policy_verify_removable" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/cancellation-policy/list" : {
@@ -22934,7 +23076,7 @@
         "tags" : [ "Cancellation Policy" ],
         "summary" : "List",
         "description" : "Returns every cancellation policy defined for the given property.",
-        "operationId" : "show-cancellation-policy-list",
+        "operationId" : "list-cancellation-policies",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -23081,7 +23223,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "cancellation_policy_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/caldav/auth" : {
@@ -23089,7 +23232,7 @@
         "tags" : [ "Calendar Sync" ],
         "summary" : "Retrieve CalDAV connection",
         "description" : "Retrieves the existing CalDAV connection details (authentication passkey and iCalendar feed URL) for the specified property. Returns 404 if the property has not yet configured CalDAV integration.",
-        "operationId" : "retrieve-cal-dav-auth",
+        "operationId" : "show-cal-dav-auth",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -23225,7 +23368,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "cal_dav_get_auth" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/caldav/auth/regen" : {
@@ -23362,7 +23506,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "cal_dav_regen_auth" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/{bookingIdentifier}" : {
@@ -25156,6 +25301,50 @@
                     "children" : 0,
                     "endDate" : "2025-12-27",
                     "extraCharges" : {
+                      "financialBreakdown" : {
+                        "beneficiaryList" : [ {
+                          "accountEmail" : "reservations@thesiamresidences.com",
+                          "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                          "accountName" : "The Siam Residences, Bangkok",
+                          "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                          "amountDue" : {
+                            "percent" : 0.05,
+                            "type" : "REMAINDER"
+                          },
+                          "displayAmount" : 450.0,
+                          "displayAmountRefundModifier" : 45.0,
+                          "displayCurrency" : "USD",
+                          "internalAmount" : 450.0,
+                          "internalAmountRefundModifier" : 45.0,
+                          "internalCurrency" : "USD",
+                          "netDisplayAmount" : 450.0,
+                          "netInternalAmount" : 450.0,
+                          "netSourceAmount" : 450.0,
+                          "pendingRefunds" : [ {
+                            "displayAmountRefundModifier" : 45.0,
+                            "internalAmountRefundModifier" : 45.0,
+                            "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                            "sourceAmountRefundModifier" : 45.0
+                          } ],
+                          "reconciled" : false,
+                          "sourceAmount" : 450.0,
+                          "sourceAmountRefundModifier" : 45.0,
+                          "sourceCurrency" : "THB",
+                          "type" : "SALE"
+                        } ],
+                        "displayPriceQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "internalPriceQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        }
+                      },
                       "internalTotal" : {
                         "amount" : 1250.0,
                         "currency" : "USD"
@@ -25390,6 +25579,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -25718,9 +25908,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -26108,7 +26300,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_booking_get" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/{bookingIdentifier}/report/pdf" : {
@@ -26403,7 +26596,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_booking_is_cancellable" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/roomrate/list" : {
@@ -26411,7 +26605,7 @@
         "tags" : [ "Booking" ],
         "summary" : "Active master rates",
         "description" : "Returns the distinct master rates that have been booked at the property as key/value pairs, useful for building filter dropdowns over your dataset.",
-        "operationId" : "show-active-master-rates",
+        "operationId" : "list-active-master-rates",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -26548,7 +26742,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_booking_list_active_master_rates" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/owner/list" : {
@@ -26556,7 +26751,7 @@
         "tags" : [ "Booking" ],
         "summary" : "Active affiliates",
         "description" : "Returns the distinct affiliates (and their channel type) that have driven bookings to the property as key/value pairs, useful for building filter dropdowns.",
-        "operationId" : "show-active-affiliates",
+        "operationId" : "list-active-affiliates",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -26693,7 +26888,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_booking_list_active_affiliates" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/overview" : {
@@ -26840,7 +27036,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_booking_overview" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/list" : {
@@ -26848,7 +27045,7 @@
         "tags" : [ "Booking" ],
         "summary" : "List",
         "description" : "Returns a paginated list of bookings for the property, filterable by booking state and a free-text search on traveler email or name.",
-        "operationId" : "show-hotel-bookings_1",
+        "operationId" : "list-hotel-bookings",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -28640,6 +28837,50 @@
                       "children" : 0,
                       "endDate" : "2025-12-27",
                       "extraCharges" : {
+                        "financialBreakdown" : {
+                          "beneficiaryList" : [ {
+                            "accountEmail" : "reservations@thesiamresidences.com",
+                            "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                            "accountName" : "The Siam Residences, Bangkok",
+                            "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                            "amountDue" : {
+                              "percent" : 0.05,
+                              "type" : "REMAINDER"
+                            },
+                            "displayAmount" : 450.0,
+                            "displayAmountRefundModifier" : 45.0,
+                            "displayCurrency" : "USD",
+                            "internalAmount" : 450.0,
+                            "internalAmountRefundModifier" : 45.0,
+                            "internalCurrency" : "USD",
+                            "netDisplayAmount" : 450.0,
+                            "netInternalAmount" : 450.0,
+                            "netSourceAmount" : 450.0,
+                            "pendingRefunds" : [ {
+                              "displayAmountRefundModifier" : 45.0,
+                              "internalAmountRefundModifier" : 45.0,
+                              "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                              "sourceAmountRefundModifier" : 45.0
+                            } ],
+                            "reconciled" : false,
+                            "sourceAmount" : 450.0,
+                            "sourceAmountRefundModifier" : 45.0,
+                            "sourceCurrency" : "THB",
+                            "type" : "SALE"
+                          } ],
+                          "displayPriceQuote" : {
+                            "exchangeRate" : 33.5,
+                            "source" : "USD",
+                            "target" : "THB",
+                            "timestamp" : 1705233000000
+                          },
+                          "internalPriceQuote" : {
+                            "exchangeRate" : 33.5,
+                            "source" : "USD",
+                            "target" : "THB",
+                            "timestamp" : 1705233000000
+                          }
+                        },
                         "internalTotal" : {
                           "amount" : 1250.0,
                           "currency" : "USD"
@@ -28874,6 +29115,7 @@
                         "telephone" : "+1 212 555 1212",
                         "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                       },
+                      "infants" : 0,
                       "internalTotal" : {
                         "amount" : 1250.0,
                         "currency" : "USD"
@@ -29058,9 +29300,11 @@
                           "coordinates" : [ 100.5581533, 13.7370197 ],
                           "type" : "Point"
                         },
+                        "maxAdultChildOccupancy" : 3,
                         "maxAdultOccupancy" : 1,
                         "maxChildOccupancy" : 0,
                         "maxCribs" : 1,
+                        "maxInfantOccupancy" : 2,
                         "maxOccupancy" : 2,
                         "maxRollaways" : 0,
                         "minAgeAppropriateCode" : "1",
@@ -29456,7 +29700,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_booking_list" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/announcement/list" : {
@@ -29464,7 +29709,7 @@
         "tags" : [ "Announcement" ],
         "summary" : "List announcements",
         "description" : "Returns all announcements configured for the given property. Requires CONTENT:READ on the managing entity. Returns an empty array if no announcements are configured.",
-        "operationId" : "show-announcements",
+        "operationId" : "list-announcements",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -29615,7 +29860,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "announcement_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/add-on/list" : {
@@ -29623,7 +29869,7 @@
         "tags" : [ "Add-On" ],
         "summary" : "List all add-ons",
         "description" : "Retrieves a list of all add-ons configured for the specified property. Requires INVENTORY:READ permission on the property.",
-        "operationId" : "show-add-ons",
+        "operationId" : "list-add-ons",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -29828,7 +30074,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "add_on_search" ]
       }
     },
     "/api/cal/property/{managingEntityIdentifier}/booking/list" : {
@@ -29959,7 +30206,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "cal_dav_search_bookings" ]
       }
     },
     "/api/property" : {
@@ -30101,7 +30349,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_registration_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/report/csv" : {
@@ -30396,7 +30645,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "scheduler_create_item" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sandbox/room/list" : {
@@ -30404,7 +30654,7 @@
         "tags" : [ "Daily Rate" ],
         "summary" : "Test availability",
         "description" : "Runs a sandbox search against the selected sales channel and returns the available and unavailable rooms, with descriptive daily rate detail, so the property can verify its rates resolve correctly.",
-        "operationId" : "show-descriptive-inventory",
+        "operationId" : "search-descriptive-inventories",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -30583,7 +30833,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_tester_search_rooms" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sandbox/booking" : {
@@ -30871,15 +31122,16 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "affiliate_invite" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/affiliate/grid" : {
       "post" : {
         "tags" : [ "Affiliate" ],
         "summary" : "Browse",
-        "description" : "Return a page of affiliates with their sales metrics for the given account, filtered by the supplied grid criteria.",
-        "operationId" : "browse-affiliates",
+        "description" : "Return a page of affiliates with their sales metrics for the given account, filtered by the supplied grid criteria. Filter only on name, urlName, type, city.geoNameId or city.country.geoNameId, and sort only on name or createdDate; any other field is a 400.",
+        "operationId" : "search-affiliates",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -31051,7 +31303,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "affiliate_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/account" : {
@@ -31193,7 +31446,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales-channel/request" : {
@@ -31335,7 +31589,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_request_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/review/grid" : {
@@ -31343,7 +31598,7 @@
         "tags" : [ "Review" ],
         "summary" : "List property reviews",
         "description" : "Returns a paginated, filterable grid of guest reviews for the property, including filters by date, guest name, rating, and approval status. Results are wrapped in a standard Spring Page envelope.",
-        "operationId" : "show-reviews",
+        "operationId" : "search-reviews",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -31519,7 +31774,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "reviews_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/rate-plan" : {
@@ -31661,7 +31917,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_plan_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/welcome-text/suggest" : {
@@ -31810,7 +32067,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_suggestion_suggest_welcome_text" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/welcome-text/improve" : {
@@ -31959,7 +32217,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_suggestion_improve_welcome_text" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/services/suggest" : {
@@ -31967,7 +32226,7 @@
         "tags" : [ "Property" ],
         "summary" : "Suggest amenities",
         "description" : "Returns AI-suggested amenities as selectable key/value pairs for the property.",
-        "operationId" : "suggest-property-welcome-text_1",
+        "operationId" : "suggest-property-amenities",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -32105,7 +32364,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "amenities_suggest" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/recognition" : {
@@ -32247,7 +32507,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "recognition_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/profile/suggest" : {
@@ -32414,7 +32675,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "profile_suggest" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/multimedia" : {
@@ -32556,7 +32818,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "multimedia_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/multimedia/upload" : {
@@ -33030,7 +33293,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "special_rate_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/promotion-bundle" : {
@@ -33183,7 +33447,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "special_rate_bundle_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/master-rate/{masterRateIdentifier}/rates/dates" : {
@@ -33191,7 +33456,7 @@
         "tags" : [ "Daily Rate" ],
         "summary" : "Get master rate daily rates by date range",
         "description" : "Retrieve all daily rates for a single master rate (room type + rate plan) over a specified date range.",
-        "operationId" : "show-all-master-rates-rates",
+        "operationId" : "search-master-rate-rates",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -33367,7 +33632,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_search_by_master_rate" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/master-rate/{masterRateIdentifier}/rate/grid" : {
@@ -33375,7 +33641,7 @@
         "tags" : [ "Daily Rate" ],
         "summary" : "Get daily rates grid",
         "description" : "Retrieve a paginated grid of daily rates for a single master rate. Supports filtering and pagination via the State request body.",
-        "operationId" : "show-daily-rates-page",
+        "operationId" : "search-daily-rates",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -33557,7 +33823,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_search_daily_rates_page" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/master-rate/rates/dates" : {
@@ -33565,7 +33832,7 @@
         "tags" : [ "Daily Rate" ],
         "summary" : "Get all property rates by date range",
         "description" : "Retrieve all daily rates across every master rate at a property for a specified date range.",
-        "operationId" : "show-all-hotel-rates",
+        "operationId" : "search-hotel-rates",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -33732,7 +33999,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_search_by_hotel" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/spa" : {
@@ -33874,7 +34142,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "spa_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/spa/{spaIdentifier}/multimedia" : {
@@ -34559,7 +34828,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "guest_room_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/room-type/{roomTypeIdentifier}/multimedia" : {
@@ -34929,9 +35199,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -35151,7 +35423,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "guest_room_duplicate" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/room-type/draft" : {
@@ -35425,7 +35698,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "restaurant_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/restaurant/{restaurantIdentifier}/multimedia" : {
@@ -36115,7 +36389,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "meeting_room_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/meeting-room/{meetingRoomIdentifier}/multimedia" : {
@@ -36809,7 +37084,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "place_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/place/{placeIdentifier}/multimedia" : {
@@ -37494,7 +37770,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "attraction_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/attraction/{attractionIdentifier}/multimedia" : {
@@ -38180,7 +38457,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "activity_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/experience/activity/{activityIdentifier}/multimedia" : {
@@ -38865,7 +39143,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "cancellation_policy_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/grid" : {
@@ -38873,7 +39152,7 @@
         "tags" : [ "Booking" ],
         "summary" : "Search grid",
         "description" : "Returns a page of bookings driven by a rich filter/sort state payload, automatically scoped to the property and excluding failed bookings.",
-        "operationId" : "show-hotel-bookings",
+        "operationId" : "search-hotel-bookings",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -40625,6 +40904,50 @@
                       "children" : 0,
                       "endDate" : "2025-12-27",
                       "extraCharges" : {
+                        "financialBreakdown" : {
+                          "beneficiaryList" : [ {
+                            "accountEmail" : "reservations@thesiamresidences.com",
+                            "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                            "accountName" : "The Siam Residences, Bangkok",
+                            "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                            "amountDue" : {
+                              "percent" : 0.05,
+                              "type" : "REMAINDER"
+                            },
+                            "displayAmount" : 450.0,
+                            "displayAmountRefundModifier" : 45.0,
+                            "displayCurrency" : "USD",
+                            "internalAmount" : 450.0,
+                            "internalAmountRefundModifier" : 45.0,
+                            "internalCurrency" : "USD",
+                            "netDisplayAmount" : 450.0,
+                            "netInternalAmount" : 450.0,
+                            "netSourceAmount" : 450.0,
+                            "pendingRefunds" : [ {
+                              "displayAmountRefundModifier" : 45.0,
+                              "internalAmountRefundModifier" : 45.0,
+                              "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                              "sourceAmountRefundModifier" : 45.0
+                            } ],
+                            "reconciled" : false,
+                            "sourceAmount" : 450.0,
+                            "sourceAmountRefundModifier" : 45.0,
+                            "sourceCurrency" : "THB",
+                            "type" : "SALE"
+                          } ],
+                          "displayPriceQuote" : {
+                            "exchangeRate" : 33.5,
+                            "source" : "USD",
+                            "target" : "THB",
+                            "timestamp" : 1705233000000
+                          },
+                          "internalPriceQuote" : {
+                            "exchangeRate" : 33.5,
+                            "source" : "USD",
+                            "target" : "THB",
+                            "timestamp" : 1705233000000
+                          }
+                        },
                         "internalTotal" : {
                           "amount" : 1250.0,
                           "currency" : "USD"
@@ -40859,6 +41182,7 @@
                         "telephone" : "+1 212 555 1212",
                         "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                       },
+                      "infants" : 0,
                       "internalTotal" : {
                         "amount" : 1250.0,
                         "currency" : "USD"
@@ -41043,9 +41367,11 @@
                           "coordinates" : [ 100.5581533, 13.7370197 ],
                           "type" : "Point"
                         },
+                        "maxAdultChildOccupancy" : 3,
                         "maxAdultOccupancy" : 1,
                         "maxChildOccupancy" : 0,
                         "maxCribs" : 1,
+                        "maxInfantOccupancy" : 2,
                         "maxOccupancy" : 2,
                         "maxRollaways" : 0,
                         "minAgeAppropriateCode" : "1",
@@ -41441,7 +41767,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_booking_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/analytics" : {
@@ -41601,7 +41928,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "booking_analytics_get_property" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/announcement" : {
@@ -41743,7 +42071,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "announcement_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/add-on" : {
@@ -41885,7 +42214,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "add_on_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/add-on/{addOnIdentifier}/multimedia" : {
@@ -42258,7 +42588,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "add_on_add_multimedia" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/add-on/draft" : {
@@ -42605,7 +42936,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "scheduler_update_item" ]
       },
       "delete" : {
         "tags" : [ "Scheduler" ],
@@ -42814,7 +43146,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "scheduler_delete_item" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/master-rate/{masterRateIdentifier}/sales-channel" : {
@@ -42972,7 +43305,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_membership_replace_master_rate_channels" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/sales/add-on/{addOnIdentifier}/sales-channel" : {
@@ -43130,7 +43464,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_membership_replace_add_on_channels" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/rate/update" : {
@@ -43308,7 +43643,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_update_list" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/multimedia/{multimediaIdentifier}" : {
@@ -43482,13 +43818,14 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "multimedia_update" ]
       },
       "delete" : {
         "tags" : [ "Media" ],
         "summary" : "Delete",
         "description" : "Remove a single media asset from the property by its identifier.",
-        "operationId" : "remove-multimedia",
+        "operationId" : "remove-property-multimedia",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -43642,7 +43979,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "multimedia_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/master-rate/{masterRateIdentifier}/rate/bulk" : {
@@ -43826,7 +44164,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_update_bulk" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/room-type/{roomTypeIdentifier}/improve" : {
@@ -43983,7 +44322,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "guest_room_improve" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/review/{reviewIdentifier}/response" : {
@@ -44167,7 +44507,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_booking_respond_to_review" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/welcome-text" : {
@@ -44324,7 +44665,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_suggestion_update_welcome_text" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/services" : {
@@ -44489,7 +44831,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "amenities_update_services" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/profile" : {
@@ -44654,7 +44997,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "profile_update" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/location" : {
@@ -44819,7 +45163,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "geo_location_update" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/general-manager" : {
@@ -44984,7 +45329,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_update_general_manager" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/property/contact-info" : {
@@ -45149,7 +45495,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_update_reservations_desk" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/master-rate/{masterRateIdentifier}/toggle" : {
@@ -45319,7 +45666,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "master_rate_toggle" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/master-rate/{masterRateIdentifier}/perks" : {
@@ -45489,7 +45837,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "master_rate_set_perks" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/spa/{spaIdentifier}/social" : {
@@ -48047,9 +48396,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -48334,9 +48685,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -48621,9 +48974,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -48908,9 +49263,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -49195,9 +49552,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -49482,9 +49841,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -49769,9 +50130,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -50056,9 +50419,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -50343,9 +50708,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -61934,7 +62301,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "channel_manager_update" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/{bookingIdentifier}/resend" : {
@@ -62089,7 +62457,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_booking_resend_confirmation" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/{bookingIdentifier}/request-refund" : {
@@ -63857,6 +64226,50 @@
                     "children" : 0,
                     "endDate" : "2025-12-27",
                     "extraCharges" : {
+                      "financialBreakdown" : {
+                        "beneficiaryList" : [ {
+                          "accountEmail" : "reservations@thesiamresidences.com",
+                          "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                          "accountName" : "The Siam Residences, Bangkok",
+                          "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                          "amountDue" : {
+                            "percent" : 0.05,
+                            "type" : "REMAINDER"
+                          },
+                          "displayAmount" : 450.0,
+                          "displayAmountRefundModifier" : 45.0,
+                          "displayCurrency" : "USD",
+                          "internalAmount" : 450.0,
+                          "internalAmountRefundModifier" : 45.0,
+                          "internalCurrency" : "USD",
+                          "netDisplayAmount" : 450.0,
+                          "netInternalAmount" : 450.0,
+                          "netSourceAmount" : 450.0,
+                          "pendingRefunds" : [ {
+                            "displayAmountRefundModifier" : 45.0,
+                            "internalAmountRefundModifier" : 45.0,
+                            "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                            "sourceAmountRefundModifier" : 45.0
+                          } ],
+                          "reconciled" : false,
+                          "sourceAmount" : 450.0,
+                          "sourceAmountRefundModifier" : 45.0,
+                          "sourceCurrency" : "THB",
+                          "type" : "SALE"
+                        } ],
+                        "displayPriceQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "internalPriceQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        }
+                      },
                       "internalTotal" : {
                         "amount" : 1250.0,
                         "currency" : "USD"
@@ -64091,6 +64504,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -64275,9 +64689,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -64665,7 +65081,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_booking_request_refund" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/{bookingIdentifier}/cancel" : {
@@ -66433,6 +66850,50 @@
                     "children" : 0,
                     "endDate" : "2025-12-27",
                     "extraCharges" : {
+                      "financialBreakdown" : {
+                        "beneficiaryList" : [ {
+                          "accountEmail" : "reservations@thesiamresidences.com",
+                          "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                          "accountName" : "The Siam Residences, Bangkok",
+                          "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                          "amountDue" : {
+                            "percent" : 0.05,
+                            "type" : "REMAINDER"
+                          },
+                          "displayAmount" : 450.0,
+                          "displayAmountRefundModifier" : 45.0,
+                          "displayCurrency" : "USD",
+                          "internalAmount" : 450.0,
+                          "internalAmountRefundModifier" : 45.0,
+                          "internalCurrency" : "USD",
+                          "netDisplayAmount" : 450.0,
+                          "netInternalAmount" : 450.0,
+                          "netSourceAmount" : 450.0,
+                          "pendingRefunds" : [ {
+                            "displayAmountRefundModifier" : 45.0,
+                            "internalAmountRefundModifier" : 45.0,
+                            "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                            "sourceAmountRefundModifier" : 45.0
+                          } ],
+                          "reconciled" : false,
+                          "sourceAmount" : 450.0,
+                          "sourceAmountRefundModifier" : 45.0,
+                          "sourceCurrency" : "THB",
+                          "type" : "SALE"
+                        } ],
+                        "displayPriceQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "internalPriceQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        }
+                      },
                       "internalTotal" : {
                         "amount" : 1250.0,
                         "currency" : "USD"
@@ -66667,6 +67128,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -66851,9 +67313,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -67241,7 +67705,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "property_booking_cancel" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/add-on/{addOnIdentifier}/schedule" : {
@@ -67713,7 +68178,7 @@
         "tags" : [ "Add-On" ],
         "summary" : "Delete media",
         "description" : "Removes a media entry from the add-on by detaching it but not deleting the asset file. Returns the updated add-on. Requires INVENTORY:WRITE permission.",
-        "operationId" : "remove-multimedia_1",
+        "operationId" : "remove-add-on-multimedia",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -67933,7 +68398,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "add_on_delete_multimedia" ]
       },
       "patch" : {
         "tags" : [ "Add-On" ],
@@ -68163,7 +68629,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "add_on_update_multimedia" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/add-on/{addOnIdentifier}/multimedia-section" : {
@@ -69484,7 +69951,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "sales_channel_request_delete" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/spa/{spaIdentifier}/multimedia/{multimediaIdentifier}" : {
@@ -69739,7 +70207,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "spa_delete_media" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/room-type/{roomTypeIdentifier}/multimedia/{multimediaIdentifier}" : {
@@ -69747,7 +70216,7 @@
         "tags" : [ "Guest Room" ],
         "summary" : "Delete room media",
         "description" : "Removes a single image or video asset, identified by its multimedia identifier, from a room type. Requires INVENTORY:WRITE on the property.",
-        "operationId" : "remove-multimedia_2",
+        "operationId" : "remove-guest-room-multimedia",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -69955,9 +70424,11 @@
                     "coordinates" : [ 100.5581533, 13.7370197 ],
                     "type" : "Point"
                   },
+                  "maxAdultChildOccupancy" : 3,
                   "maxAdultOccupancy" : 1,
                   "maxChildOccupancy" : 0,
                   "maxCribs" : 1,
+                  "maxInfantOccupancy" : 2,
                   "maxOccupancy" : 2,
                   "maxRollaways" : 0,
                   "minAgeAppropriateCode" : "1",
@@ -70024,15 +70495,16 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "guest_room_delete_media" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/restaurant/{restaurantIdentifier}/multimedia/{multimediaIdentifier}" : {
       "delete" : {
         "tags" : [ "Restaurant" ],
         "summary" : "Delete media",
-        "description" : "Detaches and removes a single media asset from a restaurant by its identifier.",
-        "operationId" : "remove-multimedia_3",
+        "description" : "Detaches a single media entry from a restaurant by its identifier. Once the restaurant is saved without it, the stored file is queued for removal, but only when it belongs to this property and was filed for this restaurant: a file of another property, one the media catalog has no record of (an older upload) and one another record may still show is left in place. The entry is detached in every case.",
+        "operationId" : "remove-restaurant-multimedia",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -70285,7 +70757,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "restaurant_delete_media" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/facility/meeting-room/{meetingRoomIdentifier}/multimedia/{multimediaIdentifier}" : {
@@ -70293,7 +70766,7 @@
         "tags" : [ "Meeting Room" ],
         "summary" : "Delete multimedia",
         "description" : "Detaches the media entry identified by its identifier from the meeting room.",
-        "operationId" : "remove-multimedia_4",
+        "operationId" : "remove-meeting-room-multimedia",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -70550,7 +71023,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "meeting_room_delete_media" ]
       }
     }
   },
@@ -71744,6 +72218,14 @@
             "percent" : 0.25,
             "type" : "PERCENTAGE"
           },
+          "extraInfantRateModifier" : {
+            "fixedAmount" : {
+              "amount" : 1250.0,
+              "currency" : "USD"
+            },
+            "percent" : 0.25,
+            "type" : "PERCENTAGE"
+          },
           "extraPaxRateModifier" : {
             "fixedAmount" : {
               "amount" : 1250.0,
@@ -71887,6 +72369,10 @@
           "extraChildRateModifier" : {
             "$ref" : "#/components/schemas/VariableCharge_Supplier",
             "description" : "A pricing modifier applied for each additional child guest. Typically used for child discounts or family rate adjustments. Leave null for no extra child adjustment."
+          },
+          "extraInfantRateModifier" : {
+            "$ref" : "#/components/schemas/VariableCharge_Supplier",
+            "description" : "A pricing modifier applied for every infant guest, meaning a guest at or below the property's infant age cutoff. If null, infants are not charged. On update, omitting it keeps the stored charge; send a zero charge to remove it."
           },
           "extraPaxRateModifier" : {
             "$ref" : "#/components/schemas/VariableCharge_Supplier",
@@ -72285,6 +72771,14 @@
             "percent" : 0.25,
             "type" : "PERCENTAGE"
           },
+          "extraInfantRateModifier" : {
+            "fixedAmount" : {
+              "amount" : 1250.0,
+              "currency" : "USD"
+            },
+            "percent" : 0.25,
+            "type" : "PERCENTAGE"
+          },
           "extraPaxRateModifier" : {
             "fixedAmount" : {
               "amount" : 1250.0,
@@ -72434,6 +72928,10 @@
           "extraChildRateModifier" : {
             "$ref" : "#/components/schemas/VariableCharge_Supplier",
             "description" : "A pricing modifier applied for each additional child guest. Typically used for child discounts or family rate adjustments. If null, no extra child adjustment applies."
+          },
+          "extraInfantRateModifier" : {
+            "$ref" : "#/components/schemas/VariableCharge_Supplier",
+            "description" : "A pricing modifier applied for every infant guest, meaning a guest at or below the property's infant age cutoff. If null, infants are not charged. On update, omitting it keeps the stored charge; send a zero charge to remove it."
           },
           "extraPaxRateModifier" : {
             "$ref" : "#/components/schemas/VariableCharge_Supplier",
@@ -73587,6 +74085,7 @@
           "checkOutTime" : "10:00",
           "childrenAllowed" : true,
           "childrenMinimumAge" : 6,
+          "infantMaximumAge" : 2,
           "internetAvailability" : "YES",
           "internetConnectionLocation" : "ENTIRE_PROPERTY",
           "internetConnectionType" : "WIFI",
@@ -73623,8 +74122,14 @@
           "childrenMinimumAge" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "When a property allows children, it can also indicate what the minimum age is for children to be allowed.",
-            "example" : 6
+            "description" : "Highest age, inclusive, that counts as a child (despite the name). -1 when the property sets none.",
+            "example" : 11
+          },
+          "infantMaximumAge" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Highest age, inclusive, that counts as an infant. Absent when the property has no infant age band. Must be between 0 and childrenMinimumAge, which has to be set. On a write, an absent or null value keeps what is stored (lowered with childrenMinimumAge, removed when that is cleared) and -1 removes it.",
+            "example" : 2
           },
           "internetAvailability" : {
             "type" : "string",
@@ -76835,9 +77340,11 @@
             "coordinates" : [ 100.5581533, 13.7370197 ],
             "type" : "Point"
           },
+          "maxAdultChildOccupancy" : 3,
           "maxAdultOccupancy" : 1,
           "maxChildOccupancy" : 0,
           "maxCribs" : 1,
+          "maxInfantOccupancy" : 2,
           "maxOccupancy" : 2,
           "maxRollaways" : 0,
           "minAgeAppropriateCode" : "1",
@@ -77027,6 +77534,13 @@
               "type" : "Point"
             }
           },
+          "maxAdultChildOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most adults plus children the room holds. Unset: no combined limit. Leave out to keep the stored value; send -1 to remove it.",
+            "example" : 3,
+            "minimum" : -1
+          },
           "maxAdultOccupancy" : {
             "type" : "integer",
             "format" : "int32",
@@ -77039,7 +77553,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
-            "description" : "Maximum number of children allowed in a room type.",
+            "description" : "Maximum number of children allowed in a room type; more children may use unused adult places.",
             "example" : 0,
             "minimum" : 0
           },
@@ -77050,6 +77564,13 @@
             "description" : "Maximum number of cribs allowed in a room type.",
             "example" : 1,
             "minimum" : 0
+          },
+          "maxInfantOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most infants the room holds; 0 means none. Unset: infants count as children for room fit. Leave out to keep the stored value; send -1 to remove it.",
+            "example" : 2,
+            "minimum" : -1
           },
           "maxOccupancy" : {
             "type" : "integer",
@@ -77267,9 +77788,11 @@
             "coordinates" : [ 100.5581533, 13.7370197 ],
             "type" : "Point"
           },
+          "maxAdultChildOccupancy" : 3,
           "maxAdultOccupancy" : 1,
           "maxChildOccupancy" : 0,
           "maxCribs" : 1,
+          "maxInfantOccupancy" : 2,
           "maxOccupancy" : 2,
           "maxRollaways" : 0,
           "minAgeAppropriateCode" : "1",
@@ -77489,6 +78012,12 @@
               "type" : "Point"
             }
           },
+          "maxAdultChildOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most adults plus children the room holds. Unset: no combined limit.",
+            "example" : 3
+          },
           "maxAdultOccupancy" : {
             "type" : "integer",
             "format" : "int32",
@@ -77501,7 +78030,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
-            "description" : "Maximum number of children allowed in a room type.",
+            "description" : "Maximum number of children allowed in a room type; more children may use unused adult places.",
             "example" : 0,
             "minimum" : 0
           },
@@ -77512,6 +78041,12 @@
             "description" : "Maximum number of cribs allowed in a room type.",
             "example" : 1,
             "minimum" : 0
+          },
+          "maxInfantOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most infants the room holds; 0 means none. Unset: infants count as children for room fit.",
+            "example" : 2
           },
           "maxOccupancy" : {
             "type" : "integer",
@@ -81656,7 +82191,7 @@
           },
           "multimedias" : {
             "type" : "array",
-            "description" : "Already-uploaded images / videos to attach.",
+            "description" : "Already-uploaded images / videos to attach. On update, omit it to keep the current media; an empty list removes all of it, except that a published add-on must keep any image it has, so removing the last one this way is refused.",
             "items" : {
               "$ref" : "#/components/schemas/SimpleMultimedia"
             }
@@ -84131,6 +84666,14 @@
             "percent" : 0.25,
             "type" : "PERCENTAGE"
           },
+          "extraInfantRateModifier" : {
+            "fixedAmount" : {
+              "amount" : 1250.0,
+              "currency" : "USD"
+            },
+            "percent" : 0.25,
+            "type" : "PERCENTAGE"
+          },
           "extraPaxRateModifier" : {
             "fixedAmount" : {
               "amount" : 1250.0,
@@ -84183,6 +84726,9 @@
             "example" : "2020-8-24"
           },
           "extraChildRateModifier" : {
+            "$ref" : "#/components/schemas/VariableCharge_SupplierDetails"
+          },
+          "extraInfantRateModifier" : {
             "$ref" : "#/components/schemas/VariableCharge_SupplierDetails"
           },
           "extraPaxRateModifier" : {
@@ -84390,6 +84936,14 @@
               "percent" : 0.25,
               "type" : "PERCENTAGE"
             },
+            "extraInfantRateModifier" : {
+              "fixedAmount" : {
+                "amount" : 1250.0,
+                "currency" : "USD"
+              },
+              "percent" : 0.25,
+              "type" : "PERCENTAGE"
+            },
             "extraPaxRateModifier" : {
               "fixedAmount" : {
                 "amount" : 1250.0,
@@ -84536,6 +85090,9 @@
           "internalExtraChildModifier" : {
             "type" : "number"
           },
+          "internalExtraInfantModifier" : {
+            "type" : "number"
+          },
           "internalExtraPaxModifier" : {
             "type" : "number"
           },
@@ -84653,6 +85210,9 @@
           "sourceExtraChildModifier" : {
             "type" : "number"
           },
+          "sourceExtraInfantModifier" : {
+            "type" : "number"
+          },
           "sourceExtraPaxModifier" : {
             "type" : "number"
           },
@@ -84691,6 +85251,9 @@
             "type" : "number"
           },
           "userSpecifiedCurrencyExtraChildModifier" : {
+            "type" : "number"
+          },
+          "userSpecifiedCurrencyExtraInfantModifier" : {
             "type" : "number"
           },
           "userSpecifiedCurrencyExtraPaxModifier" : {
@@ -84991,6 +85554,50 @@
             "direct" : true,
             "endDate" : "2028-06-17",
             "extraCharges" : {
+              "financialBreakdown" : {
+                "beneficiaryList" : [ {
+                  "accountEmail" : "reservations@thesiamresidences.com",
+                  "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                  "accountName" : "The Siam Residences, Bangkok",
+                  "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                  "amountDue" : {
+                    "percent" : 0.05,
+                    "type" : "REMAINDER"
+                  },
+                  "displayAmount" : 450.0,
+                  "displayAmountRefundModifier" : 45.0,
+                  "displayCurrency" : "USD",
+                  "internalAmount" : 450.0,
+                  "internalAmountRefundModifier" : 45.0,
+                  "internalCurrency" : "USD",
+                  "netDisplayAmount" : 450.0,
+                  "netInternalAmount" : 450.0,
+                  "netSourceAmount" : 450.0,
+                  "pendingRefunds" : [ {
+                    "displayAmountRefundModifier" : 45.0,
+                    "internalAmountRefundModifier" : 45.0,
+                    "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                    "sourceAmountRefundModifier" : 45.0
+                  } ],
+                  "reconciled" : false,
+                  "sourceAmount" : 450.0,
+                  "sourceAmountRefundModifier" : 45.0,
+                  "sourceCurrency" : "THB",
+                  "type" : "SALE"
+                } ],
+                "displayPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                },
+                "internalPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                }
+              },
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -85115,6 +85722,7 @@
                 "currency" : "USD"
               }
             },
+            "infants" : 0,
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -85304,6 +85912,7 @@
               },
               "internalChannelModifier" : -10,
               "internalExtraChildModifier" : 15,
+              "internalExtraInfantModifier" : 15,
               "internalExtraPaxModifier" : 15,
               "internalPremiumModifier" : 40,
               "internalPromotionalModifier" : -40,
@@ -85426,6 +86035,14 @@
                     "percent" : 0.25,
                     "type" : "PERCENTAGE"
                   },
+                  "extraInfantRateModifier" : {
+                    "fixedAmount" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "percent" : 0.25,
+                    "type" : "PERCENTAGE"
+                  },
                   "extraPaxRateModifier" : {
                     "fixedAmount" : {
                       "amount" : 1250.0,
@@ -85511,6 +86128,7 @@
               },
               "sourceChannelModifier" : -10,
               "sourceExtraChildModifier" : 15,
+              "sourceExtraInfantModifier" : 15,
               "sourceExtraPaxModifier" : 15,
               "sourcePremiumModifier" : 40,
               "sourcePromotionalModifier" : -40,
@@ -85541,6 +86159,7 @@
               },
               "userSpecifiedCurrencyChannelModifier" : -10,
               "userSpecifiedCurrencyExtraChildModifier" : 15,
+              "userSpecifiedCurrencyExtraInfantModifier" : 15,
               "userSpecifiedCurrencyExtraPaxModifier" : 15,
               "userSpecifiedCurrencyPremiumModifier" : 40,
               "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -85876,6 +86495,50 @@
             "direct" : true,
             "endDate" : "2028-06-17",
             "extraCharges" : {
+              "financialBreakdown" : {
+                "beneficiaryList" : [ {
+                  "accountEmail" : "reservations@thesiamresidences.com",
+                  "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                  "accountName" : "The Siam Residences, Bangkok",
+                  "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                  "amountDue" : {
+                    "percent" : 0.05,
+                    "type" : "REMAINDER"
+                  },
+                  "displayAmount" : 450.0,
+                  "displayAmountRefundModifier" : 45.0,
+                  "displayCurrency" : "USD",
+                  "internalAmount" : 450.0,
+                  "internalAmountRefundModifier" : 45.0,
+                  "internalCurrency" : "USD",
+                  "netDisplayAmount" : 450.0,
+                  "netInternalAmount" : 450.0,
+                  "netSourceAmount" : 450.0,
+                  "pendingRefunds" : [ {
+                    "displayAmountRefundModifier" : 45.0,
+                    "internalAmountRefundModifier" : 45.0,
+                    "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                    "sourceAmountRefundModifier" : 45.0
+                  } ],
+                  "reconciled" : false,
+                  "sourceAmount" : 450.0,
+                  "sourceAmountRefundModifier" : 45.0,
+                  "sourceCurrency" : "THB",
+                  "type" : "SALE"
+                } ],
+                "displayPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                },
+                "internalPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                }
+              },
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -86000,6 +86663,7 @@
                 "currency" : "USD"
               }
             },
+            "infants" : 0,
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -86189,6 +86853,7 @@
               },
               "internalChannelModifier" : -10,
               "internalExtraChildModifier" : 15,
+              "internalExtraInfantModifier" : 15,
               "internalExtraPaxModifier" : 15,
               "internalPremiumModifier" : 40,
               "internalPromotionalModifier" : -40,
@@ -86311,6 +86976,14 @@
                     "percent" : 0.25,
                     "type" : "PERCENTAGE"
                   },
+                  "extraInfantRateModifier" : {
+                    "fixedAmount" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "percent" : 0.25,
+                    "type" : "PERCENTAGE"
+                  },
                   "extraPaxRateModifier" : {
                     "fixedAmount" : {
                       "amount" : 1250.0,
@@ -86396,6 +87069,7 @@
               },
               "sourceChannelModifier" : -10,
               "sourceExtraChildModifier" : 15,
+              "sourceExtraInfantModifier" : 15,
               "sourceExtraPaxModifier" : 15,
               "sourcePremiumModifier" : 40,
               "sourcePromotionalModifier" : -40,
@@ -86426,6 +87100,7 @@
               },
               "userSpecifiedCurrencyChannelModifier" : -10,
               "userSpecifiedCurrencyExtraChildModifier" : 15,
+              "userSpecifiedCurrencyExtraInfantModifier" : 15,
               "userSpecifiedCurrencyExtraPaxModifier" : 15,
               "userSpecifiedCurrencyPremiumModifier" : 40,
               "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -86626,9 +87301,11 @@
               "coordinates" : [ 100.5581533, 13.7370197 ],
               "type" : "Point"
             },
+            "maxAdultChildOccupancy" : 3,
             "maxAdultOccupancy" : 1,
             "maxChildOccupancy" : 0,
             "maxCribs" : 1,
+            "maxInfantOccupancy" : 2,
             "maxOccupancy" : 2,
             "maxRollaways" : 0,
             "minAgeAppropriateCode" : "1",
@@ -86993,6 +87670,50 @@
       "ExtraCharges_SupplierDetails" : {
         "type" : "object",
         "example" : {
+          "financialBreakdown" : {
+            "beneficiaryList" : [ {
+              "accountEmail" : "reservations@thesiamresidences.com",
+              "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+              "accountName" : "The Siam Residences, Bangkok",
+              "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+              "amountDue" : {
+                "percent" : 0.05,
+                "type" : "REMAINDER"
+              },
+              "displayAmount" : 450.0,
+              "displayAmountRefundModifier" : 45.0,
+              "displayCurrency" : "USD",
+              "internalAmount" : 450.0,
+              "internalAmountRefundModifier" : 45.0,
+              "internalCurrency" : "USD",
+              "netDisplayAmount" : 450.0,
+              "netInternalAmount" : 450.0,
+              "netSourceAmount" : 450.0,
+              "pendingRefunds" : [ {
+                "displayAmountRefundModifier" : 45.0,
+                "internalAmountRefundModifier" : 45.0,
+                "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                "sourceAmountRefundModifier" : 45.0
+              } ],
+              "reconciled" : false,
+              "sourceAmount" : 450.0,
+              "sourceAmountRefundModifier" : 45.0,
+              "sourceCurrency" : "THB",
+              "type" : "SALE"
+            } ],
+            "displayPriceQuote" : {
+              "exchangeRate" : 33.5,
+              "source" : "USD",
+              "target" : "THB",
+              "timestamp" : 1705233000000
+            },
+            "internalPriceQuote" : {
+              "exchangeRate" : 33.5,
+              "source" : "USD",
+              "target" : "THB",
+              "timestamp" : 1705233000000
+            }
+          },
           "internalTotal" : {
             "amount" : 1250.0,
             "currency" : "USD"
@@ -87118,6 +87839,9 @@
           }
         },
         "properties" : {
+          "financialBreakdown" : {
+            "$ref" : "#/components/schemas/FinancialBreakdown_SupplierDetails"
+          },
           "internalTotal" : {
             "$ref" : "#/components/schemas/CustomMonetaryAmount"
           },
@@ -87461,9 +88185,11 @@
             "coordinates" : [ 100.5581533, 13.7370197 ],
             "type" : "Point"
           },
+          "maxAdultChildOccupancy" : 3,
           "maxAdultOccupancy" : 1,
           "maxChildOccupancy" : 0,
           "maxCribs" : 1,
+          "maxInfantOccupancy" : 2,
           "maxOccupancy" : 2,
           "maxRollaways" : 0,
           "minAgeAppropriateCode" : "1",
@@ -87683,6 +88409,12 @@
               "type" : "Point"
             }
           },
+          "maxAdultChildOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most adults plus children the room holds. Unset: no combined limit.",
+            "example" : 3
+          },
           "maxAdultOccupancy" : {
             "type" : "integer",
             "format" : "int32",
@@ -87695,7 +88427,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
-            "description" : "Maximum number of children allowed in a room type.",
+            "description" : "Maximum number of children allowed in a room type; more children may use unused adult places.",
             "example" : 0,
             "minimum" : 0
           },
@@ -87706,6 +88438,12 @@
             "description" : "Maximum number of cribs allowed in a room type.",
             "example" : 1,
             "minimum" : 0
+          },
+          "maxInfantOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most infants the room holds; 0 means none. Unset: infants count as children for room fit.",
+            "example" : 2
           },
           "maxOccupancy" : {
             "type" : "integer",
@@ -89105,6 +89843,14 @@
             "percent" : 0.25,
             "type" : "PERCENTAGE"
           },
+          "extraInfantRateModifier" : {
+            "fixedAmount" : {
+              "amount" : 1250.0,
+              "currency" : "USD"
+            },
+            "percent" : 0.25,
+            "type" : "PERCENTAGE"
+          },
           "extraPaxRateModifier" : {
             "fixedAmount" : {
               "amount" : 1250.0,
@@ -89254,6 +90000,10 @@
           "extraChildRateModifier" : {
             "$ref" : "#/components/schemas/VariableCharge_SupplierDetails",
             "description" : "A pricing modifier applied for each additional child guest. Typically used for child discounts or family rate adjustments. If null, no extra child adjustment applies."
+          },
+          "extraInfantRateModifier" : {
+            "$ref" : "#/components/schemas/VariableCharge_SupplierDetails",
+            "description" : "A pricing modifier applied for every infant guest, meaning a guest at or below the property's infant age cutoff. If null, infants are not charged. On update, omitting it keeps the stored charge; send a zero charge to remove it."
           },
           "extraPaxRateModifier" : {
             "$ref" : "#/components/schemas/VariableCharge_SupplierDetails",
@@ -89735,6 +90485,50 @@
           "direct" : true,
           "endDate" : "2028-06-17",
           "extraCharges" : {
+            "financialBreakdown" : {
+              "beneficiaryList" : [ {
+                "accountEmail" : "reservations@thesiamresidences.com",
+                "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                "accountName" : "The Siam Residences, Bangkok",
+                "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                "amountDue" : {
+                  "percent" : 0.05,
+                  "type" : "REMAINDER"
+                },
+                "displayAmount" : 450.0,
+                "displayAmountRefundModifier" : 45.0,
+                "displayCurrency" : "USD",
+                "internalAmount" : 450.0,
+                "internalAmountRefundModifier" : 45.0,
+                "internalCurrency" : "USD",
+                "netDisplayAmount" : 450.0,
+                "netInternalAmount" : 450.0,
+                "netSourceAmount" : 450.0,
+                "pendingRefunds" : [ {
+                  "displayAmountRefundModifier" : 45.0,
+                  "internalAmountRefundModifier" : 45.0,
+                  "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                  "sourceAmountRefundModifier" : 45.0
+                } ],
+                "reconciled" : false,
+                "sourceAmount" : 450.0,
+                "sourceAmountRefundModifier" : 45.0,
+                "sourceCurrency" : "THB",
+                "type" : "SALE"
+              } ],
+              "displayPriceQuote" : {
+                "exchangeRate" : 33.5,
+                "source" : "USD",
+                "target" : "THB",
+                "timestamp" : 1705233000000
+              },
+              "internalPriceQuote" : {
+                "exchangeRate" : 33.5,
+                "source" : "USD",
+                "target" : "THB",
+                "timestamp" : 1705233000000
+              }
+            },
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -89859,6 +90653,7 @@
               "currency" : "USD"
             }
           },
+          "infants" : 0,
           "internalTotal" : {
             "amount" : 1250.0,
             "currency" : "USD"
@@ -90048,6 +90843,7 @@
             },
             "internalChannelModifier" : -10,
             "internalExtraChildModifier" : 15,
+            "internalExtraInfantModifier" : 15,
             "internalExtraPaxModifier" : 15,
             "internalPremiumModifier" : 40,
             "internalPromotionalModifier" : -40,
@@ -90170,6 +90966,14 @@
                   "percent" : 0.25,
                   "type" : "PERCENTAGE"
                 },
+                "extraInfantRateModifier" : {
+                  "fixedAmount" : {
+                    "amount" : 1250.0,
+                    "currency" : "USD"
+                  },
+                  "percent" : 0.25,
+                  "type" : "PERCENTAGE"
+                },
                 "extraPaxRateModifier" : {
                   "fixedAmount" : {
                     "amount" : 1250.0,
@@ -90255,6 +91059,7 @@
             },
             "sourceChannelModifier" : -10,
             "sourceExtraChildModifier" : 15,
+            "sourceExtraInfantModifier" : 15,
             "sourceExtraPaxModifier" : 15,
             "sourcePremiumModifier" : 40,
             "sourcePromotionalModifier" : -40,
@@ -90285,6 +91090,7 @@
             },
             "userSpecifiedCurrencyChannelModifier" : -10,
             "userSpecifiedCurrencyExtraChildModifier" : 15,
+            "userSpecifiedCurrencyExtraInfantModifier" : 15,
             "userSpecifiedCurrencyExtraPaxModifier" : 15,
             "userSpecifiedCurrencyPremiumModifier" : 40,
             "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -90479,6 +91285,12 @@
             "$ref" : "#/components/schemas/ExtraCharges_SupplierDetails",
             "description" : "Per rate plan level extra charges with localized prices"
           },
+          "infants" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of the children are infants by the hotel's age bands (children includes them). 0 when the hotel has no infant band",
+            "example" : 0
+          },
           "internalTotal" : {
             "$ref" : "#/components/schemas/CustomMonetaryAmount"
           },
@@ -90640,9 +91452,11 @@
             "coordinates" : [ 100.5581533, 13.7370197 ],
             "type" : "Point"
           },
+          "maxAdultChildOccupancy" : 3,
           "maxAdultOccupancy" : 1,
           "maxChildOccupancy" : 0,
           "maxCribs" : 1,
+          "maxInfantOccupancy" : 2,
           "maxOccupancy" : 2,
           "maxRollaways" : 0,
           "minAgeAppropriateCode" : "1",
@@ -90862,6 +91676,12 @@
               "type" : "Point"
             }
           },
+          "maxAdultChildOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most adults plus children the room holds. Unset: no combined limit.",
+            "example" : 3
+          },
           "maxAdultOccupancy" : {
             "type" : "integer",
             "format" : "int32",
@@ -90874,7 +91694,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
-            "description" : "Maximum number of children allowed in a room type.",
+            "description" : "Maximum number of children allowed in a room type; more children may use unused adult places.",
             "example" : 0,
             "minimum" : 0
           },
@@ -90885,6 +91705,12 @@
             "description" : "Maximum number of cribs allowed in a room type.",
             "example" : 1,
             "minimum" : 0
+          },
+          "maxInfantOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most infants the room holds; 0 means none. Unset: infants count as children for room fit.",
+            "example" : 2
           },
           "maxOccupancy" : {
             "type" : "integer",
@@ -92495,6 +93321,7 @@
           },
           "internalChannelModifier" : -10,
           "internalExtraChildModifier" : 15,
+          "internalExtraInfantModifier" : 15,
           "internalExtraPaxModifier" : 15,
           "internalPremiumModifier" : 40,
           "internalPromotionalModifier" : -40,
@@ -92617,6 +93444,14 @@
                 "percent" : 0.25,
                 "type" : "PERCENTAGE"
               },
+              "extraInfantRateModifier" : {
+                "fixedAmount" : {
+                  "amount" : 1250.0,
+                  "currency" : "USD"
+                },
+                "percent" : 0.25,
+                "type" : "PERCENTAGE"
+              },
               "extraPaxRateModifier" : {
                 "fixedAmount" : {
                   "amount" : 1250.0,
@@ -92702,6 +93537,7 @@
           },
           "sourceChannelModifier" : -10,
           "sourceExtraChildModifier" : 15,
+          "sourceExtraInfantModifier" : 15,
           "sourceExtraPaxModifier" : 15,
           "sourcePremiumModifier" : 40,
           "sourcePromotionalModifier" : -40,
@@ -92732,6 +93568,7 @@
           },
           "userSpecifiedCurrencyChannelModifier" : -10,
           "userSpecifiedCurrencyExtraChildModifier" : 15,
+          "userSpecifiedCurrencyExtraInfantModifier" : 15,
           "userSpecifiedCurrencyExtraPaxModifier" : 15,
           "userSpecifiedCurrencyPremiumModifier" : 40,
           "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -92774,6 +93611,11 @@
           "internalExtraChildModifier" : {
             "type" : "number",
             "description" : "Extra child modifier in wink currency",
+            "example" : 15
+          },
+          "internalExtraInfantModifier" : {
+            "type" : "number",
+            "description" : "Extra infant charge in wink currency",
             "example" : 15
           },
           "internalExtraPaxModifier" : {
@@ -92864,6 +93706,11 @@
             "description" : "Extra child modifier in hotel currency",
             "example" : 15
           },
+          "sourceExtraInfantModifier" : {
+            "type" : "number",
+            "description" : "Extra infant charge in hotel currency",
+            "example" : 15
+          },
           "sourceExtraPaxModifier" : {
             "type" : "number",
             "description" : "Extra person modifier in hotel currency.",
@@ -92914,6 +93761,11 @@
           "userSpecifiedCurrencyExtraChildModifier" : {
             "type" : "number",
             "description" : "Extra child modifier in user specified currcency",
+            "example" : 15
+          },
+          "userSpecifiedCurrencyExtraInfantModifier" : {
+            "type" : "number",
+            "description" : "Extra infant charge in user specified currcency",
             "example" : 15
           },
           "userSpecifiedCurrencyExtraPaxModifier" : {
@@ -93324,6 +94176,50 @@
             "direct" : true,
             "endDate" : "2028-06-17",
             "extraCharges" : {
+              "financialBreakdown" : {
+                "beneficiaryList" : [ {
+                  "accountEmail" : "reservations@thesiamresidences.com",
+                  "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                  "accountName" : "The Siam Residences, Bangkok",
+                  "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                  "amountDue" : {
+                    "percent" : 0.05,
+                    "type" : "REMAINDER"
+                  },
+                  "displayAmount" : 450.0,
+                  "displayAmountRefundModifier" : 45.0,
+                  "displayCurrency" : "USD",
+                  "internalAmount" : 450.0,
+                  "internalAmountRefundModifier" : 45.0,
+                  "internalCurrency" : "USD",
+                  "netDisplayAmount" : 450.0,
+                  "netInternalAmount" : 450.0,
+                  "netSourceAmount" : 450.0,
+                  "pendingRefunds" : [ {
+                    "displayAmountRefundModifier" : 45.0,
+                    "internalAmountRefundModifier" : 45.0,
+                    "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                    "sourceAmountRefundModifier" : 45.0
+                  } ],
+                  "reconciled" : false,
+                  "sourceAmount" : 450.0,
+                  "sourceAmountRefundModifier" : 45.0,
+                  "sourceCurrency" : "THB",
+                  "type" : "SALE"
+                } ],
+                "displayPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                },
+                "internalPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                }
+              },
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -93448,6 +94344,7 @@
                 "currency" : "USD"
               }
             },
+            "infants" : 0,
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -93637,6 +94534,7 @@
               },
               "internalChannelModifier" : -10,
               "internalExtraChildModifier" : 15,
+              "internalExtraInfantModifier" : 15,
               "internalExtraPaxModifier" : 15,
               "internalPremiumModifier" : 40,
               "internalPromotionalModifier" : -40,
@@ -93759,6 +94657,14 @@
                     "percent" : 0.25,
                     "type" : "PERCENTAGE"
                   },
+                  "extraInfantRateModifier" : {
+                    "fixedAmount" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "percent" : 0.25,
+                    "type" : "PERCENTAGE"
+                  },
                   "extraPaxRateModifier" : {
                     "fixedAmount" : {
                       "amount" : 1250.0,
@@ -93844,6 +94750,7 @@
               },
               "sourceChannelModifier" : -10,
               "sourceExtraChildModifier" : 15,
+              "sourceExtraInfantModifier" : 15,
               "sourceExtraPaxModifier" : 15,
               "sourcePremiumModifier" : 40,
               "sourcePromotionalModifier" : -40,
@@ -93874,6 +94781,7 @@
               },
               "userSpecifiedCurrencyChannelModifier" : -10,
               "userSpecifiedCurrencyExtraChildModifier" : 15,
+              "userSpecifiedCurrencyExtraInfantModifier" : 15,
               "userSpecifiedCurrencyExtraPaxModifier" : 15,
               "userSpecifiedCurrencyPremiumModifier" : 40,
               "userSpecifiedCurrencyPromotionalModifier" : -40,
@@ -96471,6 +97379,50 @@
             "children" : 0,
             "endDate" : "2025-12-27",
             "extraCharges" : {
+              "financialBreakdown" : {
+                "beneficiaryList" : [ {
+                  "accountEmail" : "reservations@thesiamresidences.com",
+                  "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                  "accountName" : "The Siam Residences, Bangkok",
+                  "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                  "amountDue" : {
+                    "percent" : 0.05,
+                    "type" : "REMAINDER"
+                  },
+                  "displayAmount" : 450.0,
+                  "displayAmountRefundModifier" : 45.0,
+                  "displayCurrency" : "USD",
+                  "internalAmount" : 450.0,
+                  "internalAmountRefundModifier" : 45.0,
+                  "internalCurrency" : "USD",
+                  "netDisplayAmount" : 450.0,
+                  "netInternalAmount" : 450.0,
+                  "netSourceAmount" : 450.0,
+                  "pendingRefunds" : [ {
+                    "displayAmountRefundModifier" : 45.0,
+                    "internalAmountRefundModifier" : 45.0,
+                    "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                    "sourceAmountRefundModifier" : 45.0
+                  } ],
+                  "reconciled" : false,
+                  "sourceAmount" : 450.0,
+                  "sourceAmountRefundModifier" : 45.0,
+                  "sourceCurrency" : "THB",
+                  "type" : "SALE"
+                } ],
+                "displayPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                },
+                "internalPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                }
+              },
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -96705,6 +97657,7 @@
               "telephone" : "+1 212 555 1212",
               "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
             },
+            "infants" : 0,
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -97033,9 +97986,11 @@
                 "coordinates" : [ 100.5581533, 13.7370197 ],
                 "type" : "Point"
               },
+              "maxAdultChildOccupancy" : 3,
               "maxAdultOccupancy" : 1,
               "maxChildOccupancy" : 0,
               "maxCribs" : 1,
+              "maxInfantOccupancy" : 2,
               "maxOccupancy" : 2,
               "maxRollaways" : 0,
               "minAgeAppropriateCode" : "1",
@@ -98445,6 +99400,50 @@
           "children" : 0,
           "endDate" : "2025-12-27",
           "extraCharges" : {
+            "financialBreakdown" : {
+              "beneficiaryList" : [ {
+                "accountEmail" : "reservations@thesiamresidences.com",
+                "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                "accountName" : "The Siam Residences, Bangkok",
+                "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                "amountDue" : {
+                  "percent" : 0.05,
+                  "type" : "REMAINDER"
+                },
+                "displayAmount" : 450.0,
+                "displayAmountRefundModifier" : 45.0,
+                "displayCurrency" : "USD",
+                "internalAmount" : 450.0,
+                "internalAmountRefundModifier" : 45.0,
+                "internalCurrency" : "USD",
+                "netDisplayAmount" : 450.0,
+                "netInternalAmount" : 450.0,
+                "netSourceAmount" : 450.0,
+                "pendingRefunds" : [ {
+                  "displayAmountRefundModifier" : 45.0,
+                  "internalAmountRefundModifier" : 45.0,
+                  "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                  "sourceAmountRefundModifier" : 45.0
+                } ],
+                "reconciled" : false,
+                "sourceAmount" : 450.0,
+                "sourceAmountRefundModifier" : 45.0,
+                "sourceCurrency" : "THB",
+                "type" : "SALE"
+              } ],
+              "displayPriceQuote" : {
+                "exchangeRate" : 33.5,
+                "source" : "USD",
+                "target" : "THB",
+                "timestamp" : 1705233000000
+              },
+              "internalPriceQuote" : {
+                "exchangeRate" : 33.5,
+                "source" : "USD",
+                "target" : "THB",
+                "timestamp" : 1705233000000
+              }
+            },
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -98679,6 +99678,7 @@
             "telephone" : "+1 212 555 1212",
             "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
           },
+          "infants" : 0,
           "internalTotal" : {
             "amount" : 1250.0,
             "currency" : "USD"
@@ -99007,9 +100007,11 @@
               "coordinates" : [ 100.5581533, 13.7370197 ],
               "type" : "Point"
             },
+            "maxAdultChildOccupancy" : 3,
             "maxAdultOccupancy" : 1,
             "maxChildOccupancy" : 0,
             "maxCribs" : 1,
+            "maxInfantOccupancy" : 2,
             "maxOccupancy" : 2,
             "maxRollaways" : 0,
             "minAgeAppropriateCode" : "1",
@@ -99139,6 +100141,12 @@
           "guests" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "infants" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of the children are infants by the hotel's age bands (children includes them). 0 when the hotel has no infant band",
+            "example" : 0
           },
           "internalTotal" : {
             "$ref" : "#/components/schemas/CustomMonetaryAmount"
@@ -99514,6 +100522,9 @@
           "internalExtraChildModifier" : {
             "type" : "number"
           },
+          "internalExtraInfantModifier" : {
+            "type" : "number"
+          },
           "internalExtraPaxModifier" : {
             "type" : "number"
           },
@@ -99581,6 +100592,9 @@
           "sourceExtraChildModifier" : {
             "type" : "number"
           },
+          "sourceExtraInfantModifier" : {
+            "type" : "number"
+          },
           "sourceExtraPaxModifier" : {
             "type" : "number"
           },
@@ -99613,6 +100627,9 @@
             "type" : "number"
           },
           "userSpecifiedCurrencyExtraChildModifier" : {
+            "type" : "number"
+          },
+          "userSpecifiedCurrencyExtraInfantModifier" : {
             "type" : "number"
           },
           "userSpecifiedCurrencyExtraPaxModifier" : {
@@ -101400,6 +102417,7 @@
           "checkOutTime" : "10:00",
           "childrenAllowed" : true,
           "childrenMinimumAge" : 6,
+          "infantMaximumAge" : 2,
           "internetAvailability" : "YES",
           "internetConnectionLocation" : "ENTIRE_PROPERTY",
           "internetConnectionType" : "WIFI",
@@ -101436,8 +102454,14 @@
           "childrenMinimumAge" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "When a property allows children, it can also indicate what the minimum age is for children to be allowed.",
-            "example" : 6
+            "description" : "Highest age, inclusive, that counts as a child (despite the name). -1 when the property sets none.",
+            "example" : 11
+          },
+          "infantMaximumAge" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Highest age, inclusive, that counts as an infant. Absent when the property has no infant age band. Must be between 0 and childrenMinimumAge, which has to be set. On a write, an absent or null value keeps what is stored (lowered with childrenMinimumAge, removed when that is cleared) and -1 removes it.",
+            "example" : 2
           },
           "internetAvailability" : {
             "type" : "string",
@@ -106374,6 +107398,50 @@
             "children" : 0,
             "endDate" : "2025-12-27",
             "extraCharges" : {
+              "financialBreakdown" : {
+                "beneficiaryList" : [ {
+                  "accountEmail" : "reservations@thesiamresidences.com",
+                  "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                  "accountName" : "The Siam Residences, Bangkok",
+                  "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                  "amountDue" : {
+                    "percent" : 0.05,
+                    "type" : "REMAINDER"
+                  },
+                  "displayAmount" : 450.0,
+                  "displayAmountRefundModifier" : 45.0,
+                  "displayCurrency" : "USD",
+                  "internalAmount" : 450.0,
+                  "internalAmountRefundModifier" : 45.0,
+                  "internalCurrency" : "USD",
+                  "netDisplayAmount" : 450.0,
+                  "netInternalAmount" : 450.0,
+                  "netSourceAmount" : 450.0,
+                  "pendingRefunds" : [ {
+                    "displayAmountRefundModifier" : 45.0,
+                    "internalAmountRefundModifier" : 45.0,
+                    "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                    "sourceAmountRefundModifier" : 45.0
+                  } ],
+                  "reconciled" : false,
+                  "sourceAmount" : 450.0,
+                  "sourceAmountRefundModifier" : 45.0,
+                  "sourceCurrency" : "THB",
+                  "type" : "SALE"
+                } ],
+                "displayPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                },
+                "internalPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                }
+              },
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -106608,6 +107676,7 @@
               "telephone" : "+1 212 555 1212",
               "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
             },
+            "infants" : 0,
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -106792,9 +107861,11 @@
                 "coordinates" : [ 100.5581533, 13.7370197 ],
                 "type" : "Point"
               },
+              "maxAdultChildOccupancy" : 3,
               "maxAdultOccupancy" : 1,
               "maxChildOccupancy" : 0,
               "maxCribs" : 1,
+              "maxInfantOccupancy" : 2,
               "maxOccupancy" : 2,
               "maxRollaways" : 0,
               "minAgeAppropriateCode" : "1",
@@ -108174,6 +109245,50 @@
           "children" : 0,
           "endDate" : "2025-12-27",
           "extraCharges" : {
+            "financialBreakdown" : {
+              "beneficiaryList" : [ {
+                "accountEmail" : "reservations@thesiamresidences.com",
+                "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                "accountName" : "The Siam Residences, Bangkok",
+                "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                "amountDue" : {
+                  "percent" : 0.05,
+                  "type" : "REMAINDER"
+                },
+                "displayAmount" : 450.0,
+                "displayAmountRefundModifier" : 45.0,
+                "displayCurrency" : "USD",
+                "internalAmount" : 450.0,
+                "internalAmountRefundModifier" : 45.0,
+                "internalCurrency" : "USD",
+                "netDisplayAmount" : 450.0,
+                "netInternalAmount" : 450.0,
+                "netSourceAmount" : 450.0,
+                "pendingRefunds" : [ {
+                  "displayAmountRefundModifier" : 45.0,
+                  "internalAmountRefundModifier" : 45.0,
+                  "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                  "sourceAmountRefundModifier" : 45.0
+                } ],
+                "reconciled" : false,
+                "sourceAmount" : 450.0,
+                "sourceAmountRefundModifier" : 45.0,
+                "sourceCurrency" : "THB",
+                "type" : "SALE"
+              } ],
+              "displayPriceQuote" : {
+                "exchangeRate" : 33.5,
+                "source" : "USD",
+                "target" : "THB",
+                "timestamp" : 1705233000000
+              },
+              "internalPriceQuote" : {
+                "exchangeRate" : 33.5,
+                "source" : "USD",
+                "target" : "THB",
+                "timestamp" : 1705233000000
+              }
+            },
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -108408,6 +109523,7 @@
             "telephone" : "+1 212 555 1212",
             "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
           },
+          "infants" : 0,
           "internalTotal" : {
             "amount" : 1250.0,
             "currency" : "USD"
@@ -108592,9 +109708,11 @@
               "coordinates" : [ 100.5581533, 13.7370197 ],
               "type" : "Point"
             },
+            "maxAdultChildOccupancy" : 3,
             "maxAdultOccupancy" : 1,
             "maxChildOccupancy" : 0,
             "maxCribs" : 1,
+            "maxInfantOccupancy" : 2,
             "maxOccupancy" : 2,
             "maxRollaways" : 0,
             "minAgeAppropriateCode" : "1",
@@ -108718,6 +109836,12 @@
           "guests" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "infants" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of the children are infants by the hotel's age bands (children includes them). 0 when the hotel has no infant band",
+            "example" : 0
           },
           "internalTotal" : {
             "$ref" : "#/components/schemas/CustomMonetaryAmount"
@@ -108943,6 +110067,9 @@
           "internalExtraChildModifier" : {
             "type" : "number"
           },
+          "internalExtraInfantModifier" : {
+            "type" : "number"
+          },
           "internalExtraPaxModifier" : {
             "type" : "number"
           },
@@ -109004,6 +110131,9 @@
           "sourceExtraChildModifier" : {
             "type" : "number"
           },
+          "sourceExtraInfantModifier" : {
+            "type" : "number"
+          },
           "sourceExtraPaxModifier" : {
             "type" : "number"
           },
@@ -109036,6 +110166,9 @@
             "type" : "number"
           },
           "userSpecifiedCurrencyExtraChildModifier" : {
+            "type" : "number"
+          },
+          "userSpecifiedCurrencyExtraInfantModifier" : {
             "type" : "number"
           },
           "userSpecifiedCurrencyExtraPaxModifier" : {
@@ -109825,6 +110958,50 @@
       "ExtraCharges_Supplier" : {
         "type" : "object",
         "example" : {
+          "financialBreakdown" : {
+            "beneficiaryList" : [ {
+              "accountEmail" : "reservations@thesiamresidences.com",
+              "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+              "accountName" : "The Siam Residences, Bangkok",
+              "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+              "amountDue" : {
+                "percent" : 0.05,
+                "type" : "REMAINDER"
+              },
+              "displayAmount" : 450.0,
+              "displayAmountRefundModifier" : 45.0,
+              "displayCurrency" : "USD",
+              "internalAmount" : 450.0,
+              "internalAmountRefundModifier" : 45.0,
+              "internalCurrency" : "USD",
+              "netDisplayAmount" : 450.0,
+              "netInternalAmount" : 450.0,
+              "netSourceAmount" : 450.0,
+              "pendingRefunds" : [ {
+                "displayAmountRefundModifier" : 45.0,
+                "internalAmountRefundModifier" : 45.0,
+                "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                "sourceAmountRefundModifier" : 45.0
+              } ],
+              "reconciled" : false,
+              "sourceAmount" : 450.0,
+              "sourceAmountRefundModifier" : 45.0,
+              "sourceCurrency" : "THB",
+              "type" : "SALE"
+            } ],
+            "displayPriceQuote" : {
+              "exchangeRate" : 33.5,
+              "source" : "USD",
+              "target" : "THB",
+              "timestamp" : 1705233000000
+            },
+            "internalPriceQuote" : {
+              "exchangeRate" : 33.5,
+              "source" : "USD",
+              "target" : "THB",
+              "timestamp" : 1705233000000
+            }
+          },
           "internalTotal" : {
             "amount" : 1250.0,
             "currency" : "USD"
@@ -109950,6 +111127,9 @@
           }
         },
         "properties" : {
+          "financialBreakdown" : {
+            "$ref" : "#/components/schemas/FinancialBreakdown_Supplier"
+          },
           "internalTotal" : {
             "$ref" : "#/components/schemas/CustomMonetaryAmount"
           },
@@ -112168,6 +113348,50 @@
               "children" : 0,
               "endDate" : "2025-12-27",
               "extraCharges" : {
+                "financialBreakdown" : {
+                  "beneficiaryList" : [ {
+                    "accountEmail" : "reservations@thesiamresidences.com",
+                    "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                    "accountName" : "The Siam Residences, Bangkok",
+                    "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                    "amountDue" : {
+                      "percent" : 0.05,
+                      "type" : "REMAINDER"
+                    },
+                    "displayAmount" : 450.0,
+                    "displayAmountRefundModifier" : 45.0,
+                    "displayCurrency" : "USD",
+                    "internalAmount" : 450.0,
+                    "internalAmountRefundModifier" : 45.0,
+                    "internalCurrency" : "USD",
+                    "netDisplayAmount" : 450.0,
+                    "netInternalAmount" : 450.0,
+                    "netSourceAmount" : 450.0,
+                    "pendingRefunds" : [ {
+                      "displayAmountRefundModifier" : 45.0,
+                      "internalAmountRefundModifier" : 45.0,
+                      "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                      "sourceAmountRefundModifier" : 45.0
+                    } ],
+                    "reconciled" : false,
+                    "sourceAmount" : 450.0,
+                    "sourceAmountRefundModifier" : 45.0,
+                    "sourceCurrency" : "THB",
+                    "type" : "SALE"
+                  } ],
+                  "displayPriceQuote" : {
+                    "exchangeRate" : 33.5,
+                    "source" : "USD",
+                    "target" : "THB",
+                    "timestamp" : 1705233000000
+                  },
+                  "internalPriceQuote" : {
+                    "exchangeRate" : 33.5,
+                    "source" : "USD",
+                    "target" : "THB",
+                    "timestamp" : 1705233000000
+                  }
+                },
                 "internalTotal" : {
                   "amount" : 1250.0,
                   "currency" : "USD"
@@ -112402,6 +113626,7 @@
                 "telephone" : "+1 212 555 1212",
                 "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
               },
+              "infants" : 0,
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -112586,9 +113811,11 @@
                   "coordinates" : [ 100.5581533, 13.7370197 ],
                   "type" : "Point"
                 },
+                "maxAdultChildOccupancy" : 3,
                 "maxAdultOccupancy" : 1,
                 "maxChildOccupancy" : 0,
                 "maxCribs" : 1,
+                "maxInfantOccupancy" : 2,
                 "maxOccupancy" : 2,
                 "maxRollaways" : 0,
                 "minAgeAppropriateCode" : "1",
@@ -115113,9 +116340,11 @@
             "coordinates" : [ 100.5581533, 13.7370197 ],
             "type" : "Point"
           },
+          "maxAdultChildOccupancy" : 3,
           "maxAdultOccupancy" : 1,
           "maxChildOccupancy" : 0,
           "maxCribs" : 1,
+          "maxInfantOccupancy" : 2,
           "maxOccupancy" : 2,
           "maxRollaways" : 0,
           "minAgeAppropriateCode" : "1",
@@ -115335,6 +116564,12 @@
               "type" : "Point"
             }
           },
+          "maxAdultChildOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most adults plus children the room holds. Unset: no combined limit.",
+            "example" : 3
+          },
           "maxAdultOccupancy" : {
             "type" : "integer",
             "format" : "int32",
@@ -115347,7 +116582,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
-            "description" : "Maximum number of children allowed in a room type.",
+            "description" : "Maximum number of children allowed in a room type; more children may use unused adult places.",
             "example" : 0,
             "minimum" : 0
           },
@@ -115358,6 +116593,12 @@
             "description" : "Maximum number of cribs allowed in a room type.",
             "example" : 1,
             "minimum" : 0
+          },
+          "maxInfantOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most infants the room holds; 0 means none. Unset: infants count as children for room fit.",
+            "example" : 2
           },
           "maxOccupancy" : {
             "type" : "integer",
@@ -115929,8 +117170,10 @@
           },
           "includedAdultOccupancy" : 2,
           "includedChildOccupancy" : 0,
+          "maxAdultChildOccupancy" : 3,
           "maxAdultOccupancy" : 1,
           "maxChildOccupancy" : 0,
+          "maxInfantOccupancy" : 2,
           "maxOccupancy" : 2,
           "minOccupancy" : 1,
           "minRate" : {
@@ -115962,6 +117205,13 @@
             "example" : 0,
             "minimum" : 0
           },
+          "maxAdultChildOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most adults plus children the room holds. Unset: no combined limit. Leave out to keep the stored value; send -1 to remove it.",
+            "example" : 3,
+            "minimum" : -1
+          },
           "maxAdultOccupancy" : {
             "type" : "integer",
             "format" : "int32",
@@ -115974,9 +117224,16 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
-            "description" : "Maximum number of children allowed in a room type.",
+            "description" : "Maximum number of children allowed in a room type; more children may use unused adult places.",
             "example" : 0,
             "minimum" : 0
+          },
+          "maxInfantOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most infants the room holds; 0 means none. Unset: infants count as children for room fit. Leave out to keep the stored value; send -1 to remove it.",
+            "example" : 2,
+            "minimum" : -1
           },
           "maxOccupancy" : {
             "type" : "integer",
@@ -119324,9 +120581,11 @@
             "coordinates" : [ 100.5581533, 13.7370197 ],
             "type" : "Point"
           },
+          "maxAdultChildOccupancy" : 3,
           "maxAdultOccupancy" : 1,
           "maxChildOccupancy" : 0,
           "maxCribs" : 1,
+          "maxInfantOccupancy" : 2,
           "maxOccupancy" : 2,
           "maxRollaways" : 0,
           "minAgeAppropriateCode" : "1",
@@ -119546,6 +120805,12 @@
               "type" : "Point"
             }
           },
+          "maxAdultChildOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most adults plus children the room holds. Unset: no combined limit.",
+            "example" : 3
+          },
           "maxAdultOccupancy" : {
             "type" : "integer",
             "format" : "int32",
@@ -119558,7 +120823,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
-            "description" : "Maximum number of children allowed in a room type.",
+            "description" : "Maximum number of children allowed in a room type; more children may use unused adult places.",
             "example" : 0,
             "minimum" : 0
           },
@@ -119569,6 +120834,12 @@
             "description" : "Maximum number of cribs allowed in a room type.",
             "example" : 1,
             "minimum" : 0
+          },
+          "maxInfantOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most infants the room holds; 0 means none. Unset: infants count as children for room fit.",
+            "example" : 2
           },
           "maxOccupancy" : {
             "type" : "integer",

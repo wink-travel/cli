@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "39.3.0",
+    "version" : "40.0.1",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -260,7 +260,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "channel_manager_integration_get_daily_rates" ]
       },
       "put" : {
         "tags" : [ "Channel Manager" ],
@@ -438,7 +439,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "channel_manager_integration_update_daily_rates" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}" : {
@@ -629,7 +631,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "channel_manager_integration_get_property" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}/booking/{bookingIdentifier}" : {
@@ -813,7 +816,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "channel_manager_integration_get_booking" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}/booking/list" : {
@@ -821,7 +825,7 @@
         "tags" : [ "Channel Manager" ],
         "summary" : "List bookings",
         "description" : "Returns all bookings for the given property last updated between startDate and endDate (not booking creation date - a booking created before startDate but modified within the window, e.g. cancelled, is included); when endDate is omitted it defaults to startDate plus one day.",
-        "operationId" : "show-property-bookings",
+        "operationId" : "list-property-bookings",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -1011,7 +1015,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "channel_manager_integration_search_bookings" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/channel-manager/property/list" : {
@@ -1019,7 +1024,7 @@
         "tags" : [ "Channel Manager" ],
         "summary" : "List properties",
         "description" : "Returns a page of the properties your channel-manager account is connected to. Page is zero-based and size is capped at 100 records per page.",
-        "operationId" : "show-properties",
+        "operationId" : "list-properties",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -1188,7 +1193,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "channel_manager_integration_search_properties" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/channel-manager/ping" : {
@@ -1330,7 +1336,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "channel_manager_integration_ping" ]
       }
     }
   },

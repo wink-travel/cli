@@ -14,6 +14,7 @@ const fakeDocker = `#!/bin/bash
 echo "docker $*" >> "$FAKE_LOG"
 case "$1 $2" in
   "login ghcr.io") cat > /dev/null ;;
+  "logout ghcr.io") ;;
   "buildx imagetools") [[ -n "${FAKE_PUBLISHED:-}" ]] || exit 1 ;;
   "buildx build")
     while [[ $# -gt 0 ]]; do
@@ -81,6 +82,9 @@ func TestImageIsBuiltForBothArchesPushedAndSignedByDigest(t *testing.T) {
 			t.Errorf("log lacks %q:\n%s", want, logged)
 		}
 	}
+	if !strings.Contains(logged, "docker logout ghcr.io") {
+		t.Errorf("the login must be removed again:\n%s", logged)
+	}
 	if strings.Contains(logged+out, "ghp_secret_token") {
 		t.Errorf("the token must not be on a command line or in the output:\n%s\n%s", logged, out)
 	}
@@ -95,6 +99,9 @@ func TestImageAlreadyPublishedIsLeftAlone(t *testing.T) {
 	}
 	if strings.Contains(logged, "buildx build") || strings.Contains(logged, "cosign") {
 		t.Errorf("nothing may be built, pushed or signed again:\n%s", logged)
+	}
+	if !strings.Contains(logged, "docker logout ghcr.io") {
+		t.Errorf("the login must be removed also when nothing is pushed:\n%s", logged)
 	}
 	if !strings.Contains(out, "already published") {
 		t.Errorf("should say why it stopped: %s", out)

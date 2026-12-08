@@ -19,6 +19,14 @@ die() {
 tag=$(<"$dir/TAG")
 version=${tag#v}
 
+context=""
+# The login is kept in the agent's Docker config: take it out again, whatever happens.
+cleanup() {
+  docker logout ghcr.io > /dev/null 2>&1 || true
+  [[ -z "$context" ]] || rm -rf "$context"
+}
+trap cleanup EXIT
+
 # The token goes in on stdin, never on a command line.
 printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username wink-travel --password-stdin > /dev/null
 
@@ -28,7 +36,6 @@ if docker buildx imagetools inspect "$image:$version" > /dev/null 2>&1; then
 fi
 
 context=$(mktemp -d)
-trap 'rm -rf "$context"' EXIT
 for arch in amd64 arm64; do
   archive="$dir/wink_${version}_linux_$arch.tar.gz"
   [[ -f "$archive" ]] || die "expected file is missing: $archive"

@@ -15,7 +15,7 @@
 3. **Validate** `bamboo.yml` in the UI (Specs, pick the repository, paste, Validate). Do this before the first merge: it cannot be checked from the repository.
 4. **Access.** Enable Repository Stored Specs and give the repository access to the **WS** and **WP** projects only, plus the two deployment projects if Bamboo asks. Do not pick "All projects": `master` needs no approval to merge, so a spec could reach any project.
 5. Keep **branch-level Specs off**.
-6. **Scan** by hand. Repeat after every merge that touches this directory, once you have read the diff.
+6. **Scanning** is automatic (Bamboo 13): a merge that changes this directory is picked up without a manual scan. Read the diff of such a merge first, as it changes what runs on the server.
 
 ## The release token (before the first release)
 

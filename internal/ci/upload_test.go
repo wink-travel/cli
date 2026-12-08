@@ -36,6 +36,9 @@ func newUpload(t *testing.T) upload {
 	mustWrite(t, filepath.Join(u.dir, "checksums.txt"), "sums", 0o600)
 	mustWrite(t, filepath.Join(u.dir, "wink_linux.tar.gz"), "linux", 0o600)
 	mustWrite(t, filepath.Join(u.dir, "wink_windows.zip"), "windows", 0o600)
+	mustWrite(t, filepath.Join(u.dir, "wink_linux.tar.gz.sbom.json"), "sbom1", 0o600)
+	mustWrite(t, filepath.Join(u.dir, "wink_windows.zip.sbom.json"), "sbom2", 0o600)
+	mustWrite(t, filepath.Join(u.dir, "checksums.txt.bundle"), "sig", 0o600)
 	mustWrite(t, u.assets, "", 0o600)
 	u.env = []string{
 		"PATH=" + bin + string(os.PathListSeparator) + os.Getenv("PATH"),
@@ -74,7 +77,7 @@ func TestUploadSendsChecksumsLast(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	want := "wink_linux.tar.gz wink_windows.zip checksums.txt"
+	want := "wink_linux.tar.gz wink_windows.zip wink_linux.tar.gz.sbom.json wink_windows.zip.sbom.json checksums.txt.bundle checksums.txt"
 	if got := strings.Join(uploaded, " "); got != want {
 		t.Errorf("uploaded %q, want %q", got, want)
 	}
@@ -87,9 +90,22 @@ func TestUploadRerunSkipsIdenticalAssets(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	want := "wink_windows.zip checksums.txt"
+	want := "wink_windows.zip wink_linux.tar.gz.sbom.json wink_windows.zip.sbom.json checksums.txt.bundle checksums.txt"
 	if got := strings.Join(uploaded, " "); got != want {
 		t.Errorf("uploaded %q, want %q", got, want)
+	}
+}
+
+func TestUploadNeedsTheSignatureAndOneSBOMPerArchive(t *testing.T) {
+	for _, missing := range []string{"checksums.txt.bundle", "wink_windows.zip.sbom.json"} {
+		u := newUpload(t)
+		if err := os.Remove(filepath.Join(u.dir, missing)); err != nil {
+			t.Fatal(err)
+		}
+		out, uploaded, err := u.run(t)
+		if err == nil || len(uploaded) != 0 {
+			t.Errorf("without %s: expected failure with no uploads, got err=%v uploads=%v\n%s", missing, err, uploaded, out)
+		}
 	}
 }
 

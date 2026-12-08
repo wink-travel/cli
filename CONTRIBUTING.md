@@ -60,4 +60,4 @@ Only organization owners can release. From a clean, up-to-date `master`:
 ./release.bash
 ```
 
-The script writes the changelog through a pull request, tags `vX.Y.Z` and creates the GitHub release. The tag starts the Bamboo production plan, which attaches the archives. If a release goes wrong, fix forward with a new patch version. Don't push release tags by hand.
+The script writes the changelog through a pull request, tags `vX.Y.Z` and creates the GitHub release. The tag starts the Bamboo production plan, which builds the archives, an SBOM for each and a signature of `checksums.txt`, attaches them, and pushes the signed image `ghcr.io/wink-travel/cli`. If a release goes wrong, fix forward with a new patch version. Don't push release tags by hand.

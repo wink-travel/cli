@@ -3,7 +3,7 @@
 # deployment with GH_TOKEN set. It never creates a release and never replaces an asset, so running
 # it again after a partial upload is safe.
 #
-#   upload-release.sh <directory holding TAG, the archives and checksums.txt>
+#   upload-release.sh <directory holding TAG, the archives, their .sbom.json files, checksums.txt and its .bundle>
 set -euo pipefail
 
 repo=wink-travel/cli
@@ -31,8 +31,14 @@ done
 
 assets=$(gh release view "$tag" --repo "$repo" --json assets --jq '.assets[] | "\(.name) \(.state) \(.digest // "")"')
 
-# checksums.txt goes last: its presence means every archive is there.
-files=("$dir"/*.tar.gz "$dir"/*.zip "$dir/checksums.txt")
+# checksums.txt goes last: its presence means everything else is there, signature included.
+shopt -s nullglob
+archives=("$dir"/*.tar.gz "$dir"/*.zip)
+sboms=("$dir"/*.sbom.json)
+shopt -u nullglob
+[[ ${#archives[@]} -gt 0 ]] || die "no archives in $dir"
+[[ ${#sboms[@]} -eq ${#archives[@]} ]] || die "${#archives[@]} archives but ${#sboms[@]} SBOMs in $dir: every archive needs one"
+files=("${archives[@]}" "${sboms[@]}" "$dir/checksums.txt.bundle" "$dir/checksums.txt")
 missing=()
 
 # Compare everything before uploading anything.

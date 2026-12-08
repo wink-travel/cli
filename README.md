@@ -24,6 +24,8 @@ The platform already offers an MCP server with about 500 tools spread over 16 to
 # install (once releases exist)
 brew install wink-travel/tap/wink-cli
 go install github.com/wink-travel/cli/cmd/wink@latest
+# or in a CI job
+docker run --rm ghcr.io/wink-travel/cli:latest version
 
 # sign in with the OAuth 2.0 device flow: opens your browser, you approve, done
 wink auth login
@@ -289,6 +291,21 @@ wink schema extranet activity create       # JSON Schema (2020-12) of its argume
 - `wink commands` and `wink schema` (see [above](#finding-commands-from-a-program)) are the CLI's counterpart to MCP `tools/list`.
 - `wink commands --mcp-tool <tool_name>` maps an MCP tool name to its CLI command, which helps when migrating prompts and skills.
 - A ready-made agent skill will be published in [wink-travel/wink-skills](https://github.com/wink-travel/wink-skills).
+
+## Verifying a download
+
+Each release carries `checksums.txt`, its signature `checksums.txt.bundle`, and one SBOM (`*.sbom.json`, SPDX) per archive. The signature is made with the project's cosign key, whose public half is [`cosign.pub`](cosign.pub) in this repository (check it against the file at the release tag). Releases are built on Bamboo, which has no GitHub OIDC, so the signing is key-based, not keyless, and nothing is written to a public transparency log.
+
+```bash
+cosign verify-blob --key cosign.pub --bundle checksums.txt.bundle --insecure-ignore-tlog checksums.txt
+sha256sum --check --ignore-missing checksums.txt   # shasum -a 256 -c on macOS
+```
+
+`--insecure-ignore-tlog` only says that no transparency-log entry is looked for; the signature itself is checked against the key. The container image is signed the same way:
+
+```bash
+cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/wink-travel/cli:<version>
+```
 
 ## Development
 

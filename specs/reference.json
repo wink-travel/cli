@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "39.3.0",
+    "version" : "40.0.1",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -113,7 +113,7 @@
         "tags" : [ "Timezone" ],
         "summary" : "List",
         "description" : "Returns every available timezone formatted with its GMT offset (e.g. \"GMT+7:00\"), one entry per distinct offset.",
-        "operationId" : "show-timezones",
+        "operationId" : "list-timezones",
         "responses" : {
           "400" : {
             "description" : "Bad Request — missing or invalid request parameter or body",
@@ -229,7 +229,7 @@
         "tags" : [ "Timezone" ],
         "summary" : "Search By City",
         "description" : "Returns timezones whose full English display name starts with the supplied city path variable (case-insensitive); yields an empty list when the city is blank.",
-        "operationId" : "show-timezones-for-name",
+        "operationId" : "list-timezones-for-name",
         "parameters" : [ {
           "name" : "city",
           "in" : "path",
@@ -359,7 +359,7 @@
         "tags" : [ "Social Network" ],
         "summary" : "List Social Networks",
         "description" : "Lists the supported social network types as identifier/label pairs (e.g., FACEBOOK/Facebook, INSTAGRAM/Instagram). Use these values in pickers and form dropdowns where users specify their social media profile information.",
-        "operationId" : "show-social-networks",
+        "operationId" : "list-social-networks",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -487,7 +487,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "social_networks_search" ]
       }
     },
     "/reference-data/perk/list" : {
@@ -495,7 +496,7 @@
         "tags" : [ "Perk" ],
         "summary" : "List all perks",
         "description" : "Retrieves every perk available in the platform's reference data, sorted by display order (ascending). Each perk includes a unique identifier, guarantee status, platform tier, and localized descriptions in multiple languages. This endpoint is public and does not require authentication.",
-        "operationId" : "show-perks",
+        "operationId" : "list-perks",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -630,7 +631,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "perks_search" ]
       }
     },
     "/reference-data/ota/{category}" : {
@@ -638,7 +640,7 @@
         "tags" : [ "OTA" ],
         "summary" : "List Codes by OTA Category (deprecated)",
         "description" : "List every OTA code belonging to the requested category as code/name pairs. Common categories include LOC (location), RTS (room type status), and RRC (room rate code).\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** The OTA vocabulary is now published as a static reference at https://wink.travel/developers/taxonomy. Hardcode the codes from there rather than fetching them.",
-        "operationId" : "show-available-codes-for-category",
+        "operationId" : "list-available-codes-for-category",
         "parameters" : [ {
           "name" : "category",
           "in" : "path",
@@ -776,7 +778,8 @@
         "deprecated" : true,
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "listOtaCodesForCategory" ]
       }
     },
     "/reference-data/ota/list" : {
@@ -784,7 +787,7 @@
         "tags" : [ "OTA" ],
         "summary" : "List OTA Categories (deprecated)",
         "description" : "List the supported OTA code categories as code/name pairs. Categories represent groupings of OTA codes (e.g., LOC for location codes, RTS for room type status).\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** The OTA vocabulary is now published as a static reference at https://wink.travel/developers/taxonomy. Hardcode the codes from there rather than fetching them.",
-        "operationId" : "show-available-ota-categories",
+        "operationId" : "list-available-ota-categories",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -913,7 +916,8 @@
         "deprecated" : true,
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "listOtaCategories" ]
       }
     },
     "/reference-data/lookup/property/{name}" : {
@@ -1055,7 +1059,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "hotel_lookup_search" ]
       }
     },
     "/reference-data/lifestyle/list" : {
@@ -1063,7 +1068,7 @@
         "tags" : [ "Lifestyle" ],
         "summary" : "List Traveler Lifestyles",
         "description" : "Returns the full set of supported traveler lifestyles as identifier/label key-value pairs (e.g., LIFESTYLE_ADVENTURE/Adventure, LIFESTYLE_LUXURY/Luxury). Use these in search filters and preference pickers to help travelers find properties aligned with their travel style. Open reference data requiring no authentication.",
-        "operationId" : "show-lifestyles",
+        "operationId" : "list-lifestyles",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -1191,7 +1196,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "lifestyle_search" ]
       }
     },
     "/reference-data/language/list" : {
@@ -1199,7 +1205,7 @@
         "tags" : [ "Language" ],
         "summary" : "List Supported Languages (deprecated)",
         "description" : "Returns the complete list of languages the platform supports. Each language includes ISO 639-1/639-3 codes, ISO 3166-1 country codes, and localized display names in the target language. Derived from the platform configuration.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** The supported-language list is now published as a static reference at https://wink.travel/developers/taxonomy. Hardcode the tags from there rather than fetching them.",
-        "operationId" : "show-languages",
+        "operationId" : "list-languages",
         "responses" : {
           "400" : {
             "description" : "Bad Request — missing or invalid request parameter or body",
@@ -1321,7 +1327,8 @@
         "deprecated" : true,
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "language_search" ]
       }
     },
     "/reference-data/geo/{geoNameId}" : {
@@ -1515,7 +1522,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "geo_name_get" ]
       }
     },
     "/reference-data/geo/city/search" : {
@@ -1523,7 +1531,7 @@
         "tags" : [ "Geo Data" ],
         "summary" : "Match cities",
         "description" : "Returns cities and islands whose name phonetically matches the supplied term using a sounds-like search.",
-        "operationId" : "search-for-cities",
+        "operationId" : "list-matching-cities",
         "parameters" : [ {
           "name" : "term",
           "in" : "query",
@@ -1719,7 +1727,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "geo_name_search_cities" ]
       }
     },
     "/reference-data/geo-ip/timezone/list" : {
@@ -1727,7 +1736,7 @@
         "tags" : [ "Geo Data" ],
         "summary" : "List IANA time zones",
         "description" : "Return the full list of 600+ supported IANA time-zone identifiers for use in location-aware scheduling and UI dropdowns.",
-        "operationId" : "show-timezones_1",
+        "operationId" : "list-geo-ip-timezones",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -1851,7 +1860,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "geo_ip_search_timezones" ]
       }
     },
     "/reference-data/geo-ip/country/list" : {
@@ -1859,7 +1869,7 @@
         "tags" : [ "Geo Data" ],
         "summary" : "List countries",
         "description" : "Return all 249 supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows.",
-        "operationId" : "show-countries",
+        "operationId" : "list-geo-ip-countries",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -1990,7 +2000,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "geo_ip_search_countries" ]
       }
     },
     "/reference-data/geo-ip/continent/list" : {
@@ -1998,7 +2009,7 @@
         "tags" : [ "Geo Data" ],
         "summary" : "List continents",
         "description" : "Return the seven continents as ISO 3166-1 code / name pairs for use in location-selection dropdowns and filters.",
-        "operationId" : "show-continents",
+        "operationId" : "list-continents",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -2126,7 +2137,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "geo_ip_search_continents" ]
       }
     },
     "/reference-data/geo-ip/city/{searchTerm}" : {
@@ -2134,7 +2146,7 @@
         "tags" : [ "Geo Data" ],
         "summary" : "Search cities by name",
         "description" : "Return all cities whose name matches the given search term, as lightweight geo records with coordinates, geoname identifiers, and timezone information.",
-        "operationId" : "search-for-city",
+        "operationId" : "list-cities-by-name",
         "parameters" : [ {
           "name" : "searchTerm",
           "in" : "path",
@@ -2281,7 +2293,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "geo_ip_search_city" ]
       }
     },
     "/reference-data/fx/{sourceCurrency}/{targetCurrency}" : {
@@ -2437,7 +2450,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "currency_get_exchange_rate" ]
       }
     },
     "/reference-data/fx/{currency}" : {
@@ -2445,7 +2459,7 @@
         "tags" : [ "Currency" ],
         "summary" : "Rates for target",
         "description" : "Returns exchange-rate quotes from the given target currency to every supported source currency.",
-        "operationId" : "show-exchange-rate-for-target-currency",
+        "operationId" : "list-exchange-rates-for-target-currency",
         "parameters" : [ {
           "name" : "currency",
           "in" : "path",
@@ -2577,7 +2591,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "currency_search_exchange_rates" ]
       }
     },
     "/reference-data/currency/list" : {
@@ -2585,7 +2600,7 @@
         "tags" : [ "Currency" ],
         "summary" : "List currencies (deprecated)",
         "description" : "Returns the ISO currency codes the platform supports for pricing and exchange-rate lookups.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** The supported-currency list is now published as a static reference at https://wink.travel/developers/taxonomy. Hardcode the codes from there rather than fetching them. The /reference-data/fx/** lookups are unaffected.",
-        "operationId" : "show-currencies",
+        "operationId" : "list-currencies",
         "responses" : {
           "400" : {
             "description" : "Bad Request — missing or invalid request parameter or body",
@@ -2704,7 +2719,7 @@
         "tags" : [ "Country" ],
         "summary" : "Show countries",
         "description" : "Returns all supported countries as lightweight records, sorted by country name. Open reference data requiring no authentication.",
-        "operationId" : "show-countries_1",
+        "operationId" : "list-countries",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -2829,7 +2844,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "country_search" ]
       }
     },
     "/reference-data/channel-manager/list" : {
@@ -2837,7 +2853,7 @@
         "tags" : [ "Rate Provider" ],
         "summary" : "List",
         "description" : "Returns all channel managers / rate providers available on Wink as identifier/name pairs.",
-        "operationId" : "show-channel-managers",
+        "operationId" : "list-channel-managers",
         "parameters" : [ {
           "name" : "Wink-Version",
           "in" : "header",
@@ -2965,7 +2981,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "rate_provider_search" ]
       }
     },
     "/api/location" : {

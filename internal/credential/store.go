@@ -34,6 +34,9 @@ type Options struct {
 	Insecure bool
 	// Warn tells the person something they should know.
 	Warn func(string)
+	// NoKeychainNotice leaves out the warning that a login is saved unencrypted for want of a keychain. It
+	// is for a cache of short-lived tokens; every other warning is still given.
+	NoKeychainNotice bool
 }
 
 // Store keeps the logins of profiles, named by their random profile ids. A login is encrypted with a
@@ -231,7 +234,9 @@ func (s *Store) newKey(ctx context.Context, profileID, path, existing string) (k
 		return nil, false, failure("the login of this profile is protected by a keychain that is not available here; " +
 			"to replace it with a plain file, " + insecureHint)
 	}
-	s.options.Warn(fmt.Sprintf("There is no keychain here, so the login is saved unencrypted in %s. To silence this, %s.", path, insecureHint))
+	if !s.options.NoKeychainNotice {
+		s.options.Warn(fmt.Sprintf("There is no keychain here, so the login is saved unencrypted in %s. To silence this, %s.", path, insecureHint))
+	}
 	return nil, false, nil
 }
 

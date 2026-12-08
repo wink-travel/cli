@@ -1,0 +1,70 @@
+package ci
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// ghStub is a gh that logs every call. $BY_LABEL and $BY_TITLE are the numbers its two searches find.
+const ghStub = `#!/usr/bin/env bash
+echo "$*" >> "$CALLS"
+case "$*" in
+  "issue list"*"--label"*) echo "${BY_LABEL:-}" ;;
+  "issue list"*"--author @me"*) echo "${BY_TITLE:-}" ;;
+  "issue create"*) echo "https://github.com/wink-travel/cli/issues/7" ;;
+  "issue edit"*) [ -z "${NO_EDIT:-}" ] || exit 1 ;;
+esac
+`
+
+func reportIssue(t *testing.T, env ...string) (out, calls string, err error) {
+	t.Helper()
+	dir := t.TempDir()
+	log, report := filepath.Join(dir, "calls.txt"), filepath.Join(dir, "report.txt")
+	if err := os.WriteFile(filepath.Join(dir, "gh"), []byte(ghStub), 0o700); err != nil { //nolint:gosec // a script to run
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(report, []byte("FAIL  webhooks list\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	env = append(env, "CALLS="+log, "PATH="+dir+string(os.PathListSeparator)+os.Getenv("PATH"), "E2E_ISSUE_DRY_RUN=")
+	out, err = command(repoPath(t), env, "bash", repoPath(t, "scripts", "e2e-report-issue.sh"), report, "https://bamboo.invalid/b/1")
+	made, _ := os.ReadFile(log) //nolint:gosec // a temp file
+	return out, string(made), err
+}
+
+func TestE2EIssueIsCreatedAndThenLabelled(t *testing.T) {
+	out, calls, err := reportIssue(t)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if !strings.Contains(calls, "issue create") || !strings.Contains(calls, "issue edit https://github.com/wink-travel/cli/issues/7") {
+		t.Errorf("not created and labelled:\n%s", calls)
+	}
+}
+
+// A run of bad nights is one issue, also when the label did not stick to it.
+func TestE2EIssueIsFoundByTitleWhenItHasNoLabel(t *testing.T) {
+	out, calls, err := reportIssue(t, "BY_TITLE=66")
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if !strings.Contains(calls, "issue comment 66") || strings.Contains(calls, "issue create") {
+		t.Errorf("a second issue was opened:\n%s", calls)
+	}
+}
+
+func TestE2EIssueIsFoundByLabel(t *testing.T) {
+	_, calls, err := reportIssue(t, "BY_LABEL=12")
+	if err != nil || !strings.Contains(calls, "issue comment 12") {
+		t.Errorf("%v\n%s", err, calls)
+	}
+}
+
+func TestE2EIssueSaysSoWhenItCannotBeLabelled(t *testing.T) {
+	out, _, err := reportIssue(t, "NO_EDIT=1")
+	if err != nil || !strings.Contains(out, "WARN") {
+		t.Errorf("%v\n%s", err, out)
+	}
+}

@@ -50,11 +50,26 @@ func (a profileAdvice) login() string {
 	return "run " + a.command("login")
 }
 
+// loginCommand is how a message names the command that logs in.
+const loginCommand = `"wink auth login"`
+
+// withProfile names the profile in a message that suggests a login without being about a missing one,
+// such as a refreshed login that could not be saved, when the command line named the profile. The code
+// and the cause stay as they were; any other error is returned as it is.
+func (a profileAdvice) withProfile(err error) error {
+	var typed *clierr.Error
+	if !a.named || !errors.As(err, &typed) || !strings.Contains(err.Error(), loginCommand) {
+		return err
+	}
+	return &clierr.Error{Code: typed.Code, Title: typed.Title, Status: typed.Status, Cause: err,
+		Detail: strings.ReplaceAll(err.Error(), loginCommand, a.command("login"))}
+}
+
 // explained words a failure to use the stored login for the profile it is about. A failure it knows
 // nothing about is returned as it is.
 func (a profileAdvice) explained(ctx context.Context, err error) error {
 	if clierr.CodeOf(err) != clierr.AuthRequired {
-		return err
+		return a.withProfile(err)
 	}
 	say := func(detail string) error {
 		return &clierr.Error{Code: clierr.AuthRequired, Title: "Not logged in", Detail: detail, Cause: err}
@@ -69,7 +84,7 @@ func (a profileAdvice) explained(ctx context.Context, err error) error {
 	login, found, inspectErr := a.store.Inspect(ctx, a.settings.LoginID)
 	switch {
 	case inspectErr != nil:
-		return err
+		return a.withProfile(err)
 	case !found:
 		return say("the stored login cannot be read: " + a.login())
 	case login.Hosts != a.settings.Hosts:

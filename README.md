@@ -57,14 +57,24 @@ wink webhooks list                                      # of the selected accoun
 wink extranet guest-room show <room-type>               # the last id of the path is the argument
 wink extranet rate-plan list --account "Hotel Example"  # another account, for this command
 wink webhooks --help                                    # what there is to do with webhooks
+wink booking-engine lookup show <url-name> --type CITY               # query parameters are options
+wink webhooks create --data @webhook.json               # a request body
 ```
 
 - Discover them with `--help`: on a group, on a resource, and on a command, where it shows the description, the method and path, and what to give.
 - The account in force fills the account in the path (`--account`, `WINK_ACCOUNT` or the profile). The last other id of the path is the argument, and ids before it are required flags.
 - Three commands never use the selected account, so that they cannot act on one you did not name: `wink settings managing-entity remove`, `wink settings manager accept-invite` and `reject-invite` take the account id as their argument.
-- **Not usable yet:** operations that require a request body or query parameters, or take an upload. Such a command sends nothing, exits 2 and shows the `wink api` call to use ([#14](https://github.com/wink-travel/cli/issues/14)). Optional bodies and query parameters cannot be given either; use `wink api` for them.
-- Three commands can only be refused by the platform today, because they need one of two query parameters that the specs call optional: `wink booking-engine inventory show-property-content`, `inventory list-property-reviews` and `network-grid search-by-city`. Use `wink api` with the parameter written in the path, such as `wink api '/api/public/network/grid/city?geoNameId=<id>' -X POST` (the other two are `GET`s and need no `-X`).
-- **Nothing asks for confirmation.** A `delete` or `remove` runs as soon as you run it ([#17](https://github.com/wink-travel/cli/issues/17)).
+- **Query parameters** are options, named like the parameter in the spec (`--hotel-identifier`). A required one must be given, a list is given by repeating the option (`--include A --include B`), and a true or false one is `--flag` or `--flag=false`. Dates are `2026-01-31`, times `2026-01-31T09:30:00Z`. Where the spec has a fixed list of values the option accepts them in any case (`--state active` sends `ACTIVE`) and says which are allowed when it is wrong. Nothing you do not give is sent, defaults included.
+- **Request bodies** are given with `--data`: `--data @webhook.json` reads a file, `--data -` standard input, and anything else is the JSON itself (`--data '{"name":"x"}'`). It must be one JSON value, and it is sent as you gave it. A body typed on the command line stays in your shell history and is shown by `ps` to other users of the machine: give one that holds a secret with `--data @file` or `--data -`. A command whose body is required says so when neither `--data` nor an option of its fields is given.
+- **Body fields** that hold one value (text, numbers, true or false, dates, a fixed list of values) are options too: `wink webhooks update <id> --name "Front desk" --enabled=false`. With `--data` they are merged and the options win; the body is then written again with its keys in order, and a key given twice keeps its last value. `--data` alone is sent untouched, byte for byte. A value in `--data` is sent as you typed it: only an option writes a fixed-list value in the spec's spelling. A body typed in options stays in your shell history and is shown by `ps` just as `--data` is, so give a secret field with `--data @file` or `--data -`. An empty `--name ""` is sent as empty text (a date, a number or a fixed-list option cannot be empty). Nested objects and lists have no option: give them in `--data`. A field whose option name is taken has none either. `--help` lists them and says which are required.
+- **The body is checked before anything is sent**: a required field that is missing or null, a field of another type, a value that is not one of the fixed list (in any case), or a field the spec does not know is exit 2 with nothing sent (a body edited from what a `get` returned may hold fields the request does not take: `wink api` sends a body as it is). The message names the fields and never shows their values. Only the top level is checked, and a body that is a list, has no schema or is composed of others is not. `wink api` sends whatever you give it.
+- **`--paginate`** is an option of the commands whose answer is a page of a list that they ask for in the usual way (the query parameter `page` of a `GET`, or a body); one list is shown as a page but asks with `pageNumber`, and has no `--paginate` (it is in their `--help`; `wink api --paginate` is the same code). It fetches every page and shows one answer with all the items in `content`; if a page fails, nothing is shown. A command that searches with a `POST` needs `page`/`size` or `skip`/`take` in its body (as options or in `--data`), as with `wink api`; without them the command is exit 2 and sends nothing.
+- **`--if-match <version>`** is an option of the commands that update a record only if it has not changed: give the `version` field of the record you read, and it is sent as the `If-Match` header, as you wrote it. Without it the platform does not check. When the platform answers 412, or 409 about the version, the error says that the record has changed and to read it again.
+- **Tables** (`-o table`) show a short list of columns for each list command, chosen from the fields of its answer (at most eight; `id`, `identifier`, `name`, `title` and `status` first, and none for a list whose rows have none of them) and shown whatever the data holds. For a page they are the rows of its `content`, and one page of several is told on standard error (`page 1 of 4, 37 items`). `--columns a,b` replaces the list. `-o json`, `-o yaml`, `--jq` and `--template` always see the whole answer, and `wink api` has no default columns, as it does not know the operation. Output stays JSON unless you ask for a table.
+- **Uploads** (the `upload-media`-style commands, for example `wink extranet spa upload-media <id> --file a.jpg --file b.png`) take `--file PATH`: repeatable where the command takes several files, once where it takes one. wink reads and checks every file first, so a missing, empty or unreadable file, a directory or a pipe, or more than 64 MiB of files in all, is exit 2 and nothing is sent. A large upload may need a longer `--timeout` (the default is 60 seconds for the whole request). Only the file's name goes to the platform (not its folder), with a content type from its extension, or from what the file starts with. A dry run lists each part's name, file name, type and size, never what the files hold. Other request headers cannot be set; use `wink api` with `-H` for those.
+- A few operations require a body that holds nothing, such as `wink user booking resend-confirmation-email <booking>`: give it `--data '{}'`.
+- A few commands need one of two optional parameters, such as `wink booking-engine inventory show-property-content` with `--url-name` or `--hotel-identifier`. The commands cannot know that, and the platform answers 400 when neither is given.
+- **Changes ask first only where they are hard to undo**, and only in these commands: see [Safe changes](#safe-changes). A command that is not on that list runs as soon as you run it, and with `--data` that includes almost all that change data. Try `--dry-run` first.
 - Output, errors, retries and exit codes are those of `wink api`. The `channel-manager` commands go to the integrations server.
 - Names follow the specs. An update of the specs can add, remove or rename commands.
 
@@ -73,8 +83,34 @@ wink webhooks --help                                    # what there is to do wi
 | Method | When to use it | How |
 |---|---|---|
 | Device flow ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)) | People, and agents on a developer machine | `wink auth login` |
-| Machine client (`client_credentials`) | CI and unattended agents | planned: create an application in **My Account → Applications**, then set `WINK_CLIENT_ID` / `WINK_CLIENT_SECRET` |
-| Pre-issued token | Anything that already holds a bearer token | planned: `WINK_TOKEN=…` |
+| Machine client (`client_credentials`) | CI and unattended agents | create an application in **My Account → Applications**, then set `WINK_CLIENT_ID` / `WINK_CLIENT_SECRET`, or `wink auth login --client-credentials` |
+| Pre-issued token | Anything that already holds a bearer token | `WINK_TOKEN=…` |
+
+When more than one is present, **`WINK_TOKEN` comes first, then a machine client from the environment, then the stored login of the profile.** `wink auth status` reports which is in use (`source`: `WINK_TOKEN`, `WINK_CLIENT_ID` or `profile`).
+
+### CI and unattended agents
+
+> **A machine client acts as the user who created the application.** Every call it makes is made as that user, and is limited to the accounts that user manages, and to the scopes picked for the application. Create it from a user whose access is no wider than the job needs.
+
+```bash
+# nothing is stored: each command takes the credential from the environment
+export WINK_CLIENT_ID=… WINK_CLIENT_SECRET=…
+wink api /api/profile
+
+# or a bearer token that something else already holds, used as it is
+WINK_TOKEN=… wink api /api/profile
+
+# or keep the client in a profile; the secret is read from standard input, never from a flag
+wink auth login --client-credentials --client-id "$ID" --client-secret-stdin <<<"$SECRET"
+```
+
+- A machine client's tokens last 8 hours and come with no refresh token. wink mints a new one shortly before the old one ends, and again if the platform rejects it. A token that is still good is kept between runs (in the credential store, under an id made from the client and the sign-in server), so a pipeline of many commands asks for one. A cache that cannot be written only costs another token. It is made from the client, the secret and the server, so a wrong or rotated secret finds none. Where there is no keychain the cached token, which is good for hours, is in a plain `0600` file, and wink does not warn about it.
+- A credential of the environment is sent only to the hosts of one of Wink's environments. If `WINK_API_HOST`, `WINK_IAM_HOST` or `WINK_INTEGRATIONS_HOST` name others, as for a test server, set `WINK_ALLOW_CUSTOM_HOSTS=true` to say so.
+- The secret is never accepted as a flag value, which would put it in shell history and process lists. `--client-secret-stdin` reads it from standard input; `WINK_CLIENT_SECRET` also works. From the environment it is never written to disk. With `wink auth login --client-credentials` it is stored with the login, encrypted like a refresh token, because nothing else can mint the next token. It is never shown, also not by `--debug`, and never in `config.yaml`.
+- `WINK_CLIENT_ID` without `WINK_CLIENT_SECRET` (or the reverse) is an error, so that a job meant to use a client never falls back to some other login.
+- `WINK_TOKEN` is sent as given: it is not refreshed, stored or checked for when it ends, and wink does not know when the platform will refuse it. An empty `WINK_TOKEN` is the same as none.
+- A machine client takes the scopes of its application: `--scopes` and `--no-browser` do not apply.
+- `wink auth logout` does not end a credential of the environment, and says so. A stored machine login is removed along with its secret; to end the client itself, delete the application.
 
 ```bash
 wink auth login                 # production
@@ -179,11 +215,13 @@ wink api '/api/booking/list?size=50' --paginate               # every page of a 
 wink api /api/managing-entity/{account}/extranet/booking/grid -F take=100 --paginate   # of a grid
 wink api <path> -f name="My hook" -F active=true              # a POST with a JSON body
 wink api <path> -X PUT --input body.json                      # a body from a file, or - for stdin
+wink api <path> --form name=text --form files=@photo.jpg      # a multipart form: text parts, and files with @
 ```
 
-- **Nothing asks for confirmation.** A request that changes data is sent as soon as you run it.
+- **`wink api` never asks.** A request that changes data is sent as soon as you run it. `--dry-run` shows it instead.
 - `{account}` and `{managingEntityIdentifier}` work in the path and in a query written in it.
 - `-f` sends a string; `-F` sends `true`, `false`, `null` and numbers as such, and `@file` as the file's text. With `-X GET`, or with `--input`, fields go to the query. Nested values need `--input`.
+- `--form name=text` and `--form name=@file` send a multipart form (a POST unless `-X` says otherwise; the content type is set for you). It cannot be combined with `-f`, `-F`, `--input` or a `Content-Type` header, nor sent with `-X GET` or `HEAD`, and `@-` is not accepted, since a part needs a file name. A text part cannot start with `@`: it would be read as a file. Files are checked as for the resource commands (64 MiB of files in all, and only the file's name is sent).
 - `-H 'Name: value'` sets a header, `--host api|integrations` the server, and `-i` shows the status and headers.
 - Output is JSON, also on a terminal, unless a flag or setting says otherwise. Other kinds of answer, such as CSV or PDF, are written as they come.
 - `--paginate` follows a `GET`, or a `POST` whose body has `page`/`size` or `skip`/`take`, and prints one page object with every item in `content`, so `--jq '.content[]'` works with or without it. If any page fails, nothing is printed. A `POST` page is never sent twice, so a long grid can end in exit 6.
@@ -219,11 +257,36 @@ These rules apply to the requests commands send to the platform, with two except
 | 6 | rate limited |
 | 7 | server error |
 
+## Safe changes
+
+Agents make mistakes, so a command that changes data can be looked at first, and one that is hard to undo does not run by accident.
+
+- `--dry-run` is an option of the resource commands and of `wink api`. It prints the request that would be sent and sends **nothing**: no request, no lookup of an account, no use of your login (it works logged out). The answer is one object, in the usual output formats: `dryRun`, `method`, `url`, `headers` (the token is `[redacted]`), `body`, `destructive` and `account`. An account given by name cannot be looked up, so the URL shows `ACCOUNT-ID` and `account` says which name a real run looks up. What is checked before sending is still checked, so a dry run finds mistakes. The body is shown as it would be sent and may hold secrets that you gave it: keep that output out of logs. For an upload or `--form` the body is the list of parts (name, file name, type, size), never their content.
+- About 75 commands ask first, because they are hard to undo: every `delete`, the cancels and refunds of bookings, `rotate-secret`, the changes of payout and bank accounts, withdrawals, and a few more. The list is [`internal/generate/destructive.yaml`](internal/generate/destructive.yaml).
+- On a terminal the command shows what it will do, to which account, and asks `Continue? [y/N]`; only `y` or `yes` goes on, and anything else is exit 1 with nothing sent. **Without a terminal it refuses (exit 2)** unless you pass `--yes` or set `WINK_ASSUME_YES=true` (or `1`). No terminal is never taken for a yes, also not when standard input holds the body (`--data -`). A `WINK_ASSUME_YES` that is neither true nor false is exit 2.
+- After a command that is not a `GET` was answered, one line goes to standard error with the method, the path, the status and the account, so that a transcript records what was done. Standard output holds the answer only.
+- A command that changes data and gets no answer after it was sent, or an answer from a gateway (502 or 504, exit 7), says that the request **may have been carried out**: look before sending it again. A 500 or 503 does not say so, as the platform itself answered. This holds for `wink api` too.
+- `wink api` never asks and prints no such line. Commands that change data but are not on the list run at once.
+- For an agent: use `--dry-run` to see a request, and pass `--yes` deliberately, not by habit.
+
+## Finding commands from a program
+
+An agent can learn what `wink` can do without scraping `--help`. Both commands work logged out, and are built from the same table as the commands themselves, so they cannot drift from them.
+
+```sh
+wink commands --json                       # every command: path, description, accountScoped, destructive, HTTP method and path
+wink commands --group extranet             # one group
+wink commands --search "cancel a booking"  # ranked on names and descriptions, best first
+wink schema extranet activity create       # JSON Schema (2020-12) of its arguments, flags and body, and of its answer
+```
+
+- `wink schema` writes `{"command", "input", "output"}`. `input` has up to three parts: `arguments`, `flags` (by option name, without the options every command takes, such as `--profile` and `-o`) and `body` (the fields of the body with their types and allowed values; a body the generator checks lists every name it may have). The options that set one field of the body are left to `body`.
+- `output` is there for a list answer only, and then only as far as the generator keeps it: the fields that a table shows by default (without their types), and the usual counts of a page.
+- Hand-written commands (`api`, `auth`, `config` and so on) are listed too, with their options; they have no HTTP method, path or output schema, and are never marked destructive.
+
 ## Using `wink` from agents (planned)
 
-- `wink commands --json` returns the full command catalog, and `wink schema <command>` returns a JSON Schema for the command's inputs. Together they are the CLI's counterpart to MCP `tools/list`.
-- `--dry-run` prints the HTTP request a command would send, without sending it.
-- Destructive commands ask for confirmation on a terminal. Without a terminal they refuse unless you pass `--yes`.
+- `wink commands` and `wink schema` (see [above](#finding-commands-from-a-program)) are the CLI's counterpart to MCP `tools/list`.
 - `wink commands --mcp-tool <tool_name>` maps an MCP tool name to its CLI command, which helps when migrating prompts and skills.
 - A ready-made agent skill will be published in [wink-travel/wink-skills](https://github.com/wink-travel/wink-skills).
 

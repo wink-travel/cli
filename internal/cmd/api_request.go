@@ -14,6 +14,7 @@ import (
 	"github.com/wink-travel/cli/internal/apiargs"
 	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/config"
+	"github.com/wink-travel/cli/internal/form"
 	"github.com/wink-travel/cli/internal/output"
 	"github.com/wink-travel/cli/internal/paginate"
 	"github.com/wink-travel/cli/internal/version"
@@ -25,6 +26,10 @@ const apiAccept = "application/json, */*;q=0.8"
 type preparedCall struct {
 	request api.Request
 	client  *api.Client
+	// meta is what a dry run shows besides the request.
+	meta callMeta
+	// shape is what the answer is shown with.
+	shape answerShape
 }
 
 // arguments are what the command line says, read and checked without sending anything.
@@ -35,6 +40,8 @@ type arguments struct {
 	queryFields []apiargs.Field
 	// usedStdin says that standard input was read, so nobody can be asked anything on it.
 	usedStdin bool
+	// form says what the parts of a form are, which a dry run shows in place of its body.
+	form []form.Summary
 }
 
 // prepareCall does everything up to sending. Only looking up an account by name sends anything, and
@@ -54,16 +61,32 @@ func (s *session) prepareCall(cmd *cobra.Command, info version.Info, path string
 		return preparedCall{}, err
 	}
 	if needsAccount {
-		asking := *s
-		asking.streams.InTTY = s.streams.InTTY && !read.usedStdin
-		id, err := asking.placeholderID(cmd, client, settings, request.Header)
+		id, err := s.accountIDFor(cmd, client, settings, request.Header, read.usedStdin)
 		if err != nil {
 			return preparedCall{}, err
 		}
 		request.Path, request.Query = apiargs.Fill(request.Path, request.Query, id)
 	}
 	request.Query = apiargs.AddTo(request.Query, read.queryFields)
-	return preparedCall{request: request, client: client}, nil
+	call := preparedCall{request: request, client: client}
+	call.meta.form = read.form
+	if needsAccount {
+		call.meta.account = settings.Account
+	}
+	return call, nil
+}
+
+// accountIDFor is placeholderID for a command that may have read standard input: nobody can be
+// asked anything on it, so a choice between accounts is then an error.
+func (s *session) accountIDFor(cmd *cobra.Command, client account.Doer, settings config.Settings, header http.Header, usedStdin bool) (string, error) {
+	asking := *s
+	asking.streams.InTTY = s.streams.InTTY && !usedStdin
+	id, err := asking.placeholderID(cmd, client, settings, header)
+	// In a dry run nothing is sent, so a name cannot be looked up: the URL says so.
+	if _, dry := wouldSend(err); dry {
+		return dryAccountMarker, nil
+	}
+	return id, err
 }
 
 // placeholderID is the account that placeholders stand for. With the caller's own credential it has
@@ -112,11 +135,15 @@ func (s *session) readArguments(cmd *cobra.Command, arg string, f apiFlags) (arg
 			return none, clierr.Usagef("--input: %v", err)
 		}
 	}
-	method, err := methodOf(cmd, f, hasInput || len(fields) > 0)
+	method, err := methodOf(cmd, f, hasInput || len(fields) > 0 || len(f.form) > 0)
 	if err != nil {
 		return none, err
 	}
 	request, err := target(cmd, arg, f)
+	if err != nil {
+		return none, err
+	}
+	built, err := formBody(f, method, hasInput || len(fields) > 0, request.Header)
 	if err != nil {
 		return none, err
 	}
@@ -128,12 +155,16 @@ func (s *session) readArguments(cmd *cobra.Command, arg string, f apiFlags) (arg
 	} else {
 		request.Body = apiargs.Body(fields)
 	}
+	if built.Body != nil {
+		request.Body = built.Body
+		request.Header.Set("Content-Type", built.ContentType)
+	}
 	whole := request
 	whole.Query = apiargs.AddTo(request.Query, queryFields)
 	if err := checkPaging(f, whole); err != nil {
 		return none, err
 	}
-	return arguments{request: request, queryFields: queryFields, usedStdin: in.used}, nil
+	return arguments{request: request, queryFields: queryFields, usedStdin: in.used, form: built.Summary}, nil
 }
 
 func checkPaging(f apiFlags, request api.Request) error {

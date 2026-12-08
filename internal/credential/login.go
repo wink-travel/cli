@@ -54,4 +54,8 @@ type Login struct {
 	Scopes       []string
 	// Hosts are the servers the login was made against, and the only ones it may be used with.
 	Hosts config.Hosts
+	// ClientID and ClientSecret are those of a machine client. A login of that kind has no refresh token,
+	// so they are what mints its next access token. A cached token holds the id only.
+	ClientID     string
+	ClientSecret Secret
 }

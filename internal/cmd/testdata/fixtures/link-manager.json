@@ -1,0 +1,21 @@
+{
+  "_note": "Hand-shaped from the published spec with invented values: nothing here was recorded from a live account, so no secret can be in it. Replay by TestFixtures.",
+  "command": [
+    "link-manager",
+    "shortened-url",
+    "list"
+  ],
+  "method": "GET",
+  "path": "/api/managing-entity/{account}/wink-links/shortened-url/list",
+  "status": 200,
+  "response": [
+    {
+      "id": "bbbbbbbb-0000-4000-8000-000000000001",
+      "title": "Summer offer",
+      "type": "OFFER"
+    }
+  ],
+  "want": [
+    "Summer offer"
+  ]
+}

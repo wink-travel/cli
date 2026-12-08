@@ -1,0 +1,25 @@
+{
+  "_note": "Hand-shaped from the published spec with invented values: nothing here was recorded from a live account, so no secret can be in it. Replay by TestFixtures.",
+  "command": [
+    "booking-engine",
+    "lookup",
+    "list-searchable-cities"
+  ],
+  "method": "GET",
+  "path": "/api/public/{account}/search/city/list",
+  "status": 200,
+  "response": [
+    {
+      "name": "Copenhagen",
+      "countryCode": "DK"
+    },
+    {
+      "name": "Lisbon",
+      "countryCode": "PT"
+    }
+  ],
+  "want": [
+    "Copenhagen",
+    "Lisbon"
+  ]
+}

@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "39.3.0",
+    "version" : "40.0.1",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -48,7 +48,7 @@
         "tags" : [ "Webhook" ],
         "summary" : "Show",
         "description" : "Returns a single webhook by its identifier within the given managing entity.",
-        "operationId" : "load-webhook",
+        "operationId" : "show-webhook",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -200,7 +200,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_get" ]
       },
       "delete" : {
         "tags" : [ "Webhook" ],
@@ -350,7 +351,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_delete" ]
       },
       "patch" : {
         "tags" : [ "Webhook" ],
@@ -512,7 +514,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_update" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/webhook/list" : {
@@ -520,7 +523,7 @@
         "tags" : [ "Webhook" ],
         "summary" : "List",
         "description" : "Returns every webhook registered by the given managing entity.",
-        "operationId" : "show-webhooks",
+        "operationId" : "list-webhooks",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -666,7 +669,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/webhook/event/{eventId}" : {
@@ -674,7 +678,7 @@
         "tags" : [ "Webhook events" ],
         "summary" : "Show event",
         "description" : "One outbox event including the exact JSON body delivered to subscribers.",
-        "operationId" : "load-event",
+        "operationId" : "show-event",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -818,7 +822,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_event_get" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/webhook/event/list" : {
@@ -826,7 +831,7 @@
         "tags" : [ "Webhook" ],
         "summary" : "List events",
         "description" : "Returns the full set of subscribable event types as identifier/name pairs, so callers know which triggers a webhook can listen for.",
-        "operationId" : "show-webhook-events",
+        "operationId" : "list-webhook-event-types",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -963,7 +968,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_search_events" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/webhook/delivery/{deliveryId}" : {
@@ -971,7 +977,7 @@
         "tags" : [ "Webhook deliveries" ],
         "summary" : "Show delivery",
         "description" : "One delivery, including its full attempt history.",
-        "operationId" : "load-delivery",
+        "operationId" : "show-delivery",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -1113,7 +1119,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_delivery_get" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/webhook" : {
@@ -1255,7 +1262,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/webhook/{id}/test" : {
@@ -1395,7 +1403,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_send_test_event" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/webhook/{id}/rotate-secret" : {
@@ -1551,7 +1560,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_rotate_secret" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/webhook/{id}/redeliver-dead" : {
@@ -1695,7 +1705,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_redeliver_dead" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/webhook/event/grid" : {
@@ -1851,7 +1862,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_event_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/webhook/delivery/{deliveryId}/redeliver" : {
@@ -1994,7 +2006,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_delivery_redeliver" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/webhook/delivery/{deliveryId}/cancel" : {
@@ -2137,7 +2150,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_delivery_cancel" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/webhook/delivery/grid" : {
@@ -2300,7 +2314,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "webhook_delivery_search" ]
       }
     }
   },
@@ -3304,6 +3319,12 @@
             "type" : "integer",
             "format" : "int32",
             "description" : "Children.",
+            "example" : 0
+          },
+          "infants" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of the children are infants by the property's age bands when booked (children includes them).",
             "example" : 0
           },
           "nights" : {

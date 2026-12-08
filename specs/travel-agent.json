@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "39.3.0",
+    "version" : "40.0.1",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -1799,6 +1799,50 @@
                     "children" : 0,
                     "endDate" : "2025-12-27",
                     "extraCharges" : {
+                      "financialBreakdown" : {
+                        "beneficiaryList" : [ {
+                          "accountEmail" : "reservations@thesiamresidences.com",
+                          "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                          "accountName" : "The Siam Residences, Bangkok",
+                          "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                          "amountDue" : {
+                            "percent" : 0.05,
+                            "type" : "REMAINDER"
+                          },
+                          "displayAmount" : 450.0,
+                          "displayAmountRefundModifier" : 45.0,
+                          "displayCurrency" : "USD",
+                          "internalAmount" : 450.0,
+                          "internalAmountRefundModifier" : 45.0,
+                          "internalCurrency" : "USD",
+                          "netDisplayAmount" : 450.0,
+                          "netInternalAmount" : 450.0,
+                          "netSourceAmount" : 450.0,
+                          "pendingRefunds" : [ {
+                            "displayAmountRefundModifier" : 45.0,
+                            "internalAmountRefundModifier" : 45.0,
+                            "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                            "sourceAmountRefundModifier" : 45.0
+                          } ],
+                          "reconciled" : false,
+                          "sourceAmount" : 450.0,
+                          "sourceAmountRefundModifier" : 45.0,
+                          "sourceCurrency" : "THB",
+                          "type" : "SALE"
+                        } ],
+                        "displayPriceQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "internalPriceQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        }
+                      },
                       "internalTotal" : {
                         "amount" : 1250.0,
                         "currency" : "USD"
@@ -2033,6 +2077,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -2197,9 +2242,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -2584,7 +2631,8 @@
         "deprecated" : true,
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "agent_booking_get" ]
       },
       "patch" : {
         "tags" : [ "Booking" ],
@@ -4350,6 +4398,50 @@
                     "children" : 0,
                     "endDate" : "2025-12-27",
                     "extraCharges" : {
+                      "financialBreakdown" : {
+                        "beneficiaryList" : [ {
+                          "accountEmail" : "reservations@thesiamresidences.com",
+                          "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                          "accountName" : "The Siam Residences, Bangkok",
+                          "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                          "amountDue" : {
+                            "percent" : 0.05,
+                            "type" : "REMAINDER"
+                          },
+                          "displayAmount" : 450.0,
+                          "displayAmountRefundModifier" : 45.0,
+                          "displayCurrency" : "USD",
+                          "internalAmount" : 450.0,
+                          "internalAmountRefundModifier" : 45.0,
+                          "internalCurrency" : "USD",
+                          "netDisplayAmount" : 450.0,
+                          "netInternalAmount" : 450.0,
+                          "netSourceAmount" : 450.0,
+                          "pendingRefunds" : [ {
+                            "displayAmountRefundModifier" : 45.0,
+                            "internalAmountRefundModifier" : 45.0,
+                            "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                            "sourceAmountRefundModifier" : 45.0
+                          } ],
+                          "reconciled" : false,
+                          "sourceAmount" : 450.0,
+                          "sourceAmountRefundModifier" : 45.0,
+                          "sourceCurrency" : "THB",
+                          "type" : "SALE"
+                        } ],
+                        "displayPriceQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "internalPriceQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        }
+                      },
                       "internalTotal" : {
                         "amount" : 1250.0,
                         "currency" : "USD"
@@ -4584,6 +4676,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -4748,9 +4841,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -5135,7 +5230,8 @@
         "deprecated" : true,
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "agent_booking_cancel" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/travel-agent/report/csv" : {
@@ -5287,7 +5383,7 @@
         "tags" : [ "Booking" ],
         "summary" : "Show grid (deprecated)",
         "description" : "Returns a paginated, filterable grid of bookings the agency facilitated, excluding failed bookings.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** Use the `wink.partner.v1.Booking/SearchBookings` gRPC rpc instead.",
-        "operationId" : "show-booking-grid-as-travel-agent",
+        "operationId" : "search-bookings-as-travel-agent",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
           "in" : "path",
@@ -7039,6 +7135,50 @@
                       "children" : 0,
                       "endDate" : "2025-12-27",
                       "extraCharges" : {
+                        "financialBreakdown" : {
+                          "beneficiaryList" : [ {
+                            "accountEmail" : "reservations@thesiamresidences.com",
+                            "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                            "accountName" : "The Siam Residences, Bangkok",
+                            "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                            "amountDue" : {
+                              "percent" : 0.05,
+                              "type" : "REMAINDER"
+                            },
+                            "displayAmount" : 450.0,
+                            "displayAmountRefundModifier" : 45.0,
+                            "displayCurrency" : "USD",
+                            "internalAmount" : 450.0,
+                            "internalAmountRefundModifier" : 45.0,
+                            "internalCurrency" : "USD",
+                            "netDisplayAmount" : 450.0,
+                            "netInternalAmount" : 450.0,
+                            "netSourceAmount" : 450.0,
+                            "pendingRefunds" : [ {
+                              "displayAmountRefundModifier" : 45.0,
+                              "internalAmountRefundModifier" : 45.0,
+                              "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                              "sourceAmountRefundModifier" : 45.0
+                            } ],
+                            "reconciled" : false,
+                            "sourceAmount" : 450.0,
+                            "sourceAmountRefundModifier" : 45.0,
+                            "sourceCurrency" : "THB",
+                            "type" : "SALE"
+                          } ],
+                          "displayPriceQuote" : {
+                            "exchangeRate" : 33.5,
+                            "source" : "USD",
+                            "target" : "THB",
+                            "timestamp" : 1705233000000
+                          },
+                          "internalPriceQuote" : {
+                            "exchangeRate" : 33.5,
+                            "source" : "USD",
+                            "target" : "THB",
+                            "timestamp" : 1705233000000
+                          }
+                        },
                         "internalTotal" : {
                           "amount" : 1250.0,
                           "currency" : "USD"
@@ -7273,6 +7413,7 @@
                         "telephone" : "+1 212 555 1212",
                         "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                       },
+                      "infants" : 0,
                       "internalTotal" : {
                         "amount" : 1250.0,
                         "currency" : "USD"
@@ -7437,9 +7578,11 @@
                           "coordinates" : [ 100.5581533, 13.7370197 ],
                           "type" : "Point"
                         },
+                        "maxAdultChildOccupancy" : 3,
                         "maxAdultOccupancy" : 1,
                         "maxChildOccupancy" : 0,
                         "maxCribs" : 1,
+                        "maxInfantOccupancy" : 2,
                         "maxOccupancy" : 2,
                         "maxRollaways" : 0,
                         "minAgeAppropriateCode" : "1",
@@ -7832,7 +7975,8 @@
         "deprecated" : true,
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "agent_booking_search" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/booking/agent" : {
@@ -7975,7 +8119,8 @@
         "deprecated" : true,
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "agent_booking_create" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/travel-agent/booking/{bookingIdentifier}/resend" : {
@@ -8131,7 +8276,8 @@
         "deprecated" : true,
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "agent_booking_resend" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/travel-agent/booking/{bookingIdentifier}/immediate-refund" : {
@@ -9899,6 +10045,50 @@
                     "children" : 0,
                     "endDate" : "2025-12-27",
                     "extraCharges" : {
+                      "financialBreakdown" : {
+                        "beneficiaryList" : [ {
+                          "accountEmail" : "reservations@thesiamresidences.com",
+                          "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                          "accountName" : "The Siam Residences, Bangkok",
+                          "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                          "amountDue" : {
+                            "percent" : 0.05,
+                            "type" : "REMAINDER"
+                          },
+                          "displayAmount" : 450.0,
+                          "displayAmountRefundModifier" : 45.0,
+                          "displayCurrency" : "USD",
+                          "internalAmount" : 450.0,
+                          "internalAmountRefundModifier" : 45.0,
+                          "internalCurrency" : "USD",
+                          "netDisplayAmount" : 450.0,
+                          "netInternalAmount" : 450.0,
+                          "netSourceAmount" : 450.0,
+                          "pendingRefunds" : [ {
+                            "displayAmountRefundModifier" : 45.0,
+                            "internalAmountRefundModifier" : 45.0,
+                            "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                            "sourceAmountRefundModifier" : 45.0
+                          } ],
+                          "reconciled" : false,
+                          "sourceAmount" : 450.0,
+                          "sourceAmountRefundModifier" : 45.0,
+                          "sourceCurrency" : "THB",
+                          "type" : "SALE"
+                        } ],
+                        "displayPriceQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "internalPriceQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        }
+                      },
                       "internalTotal" : {
                         "amount" : 1250.0,
                         "currency" : "USD"
@@ -10133,6 +10323,7 @@
                       "telephone" : "+1 212 555 1212",
                       "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
                     },
+                    "infants" : 0,
                     "internalTotal" : {
                       "amount" : 1250.0,
                       "currency" : "USD"
@@ -10297,9 +10488,11 @@
                         "coordinates" : [ 100.5581533, 13.7370197 ],
                         "type" : "Point"
                       },
+                      "maxAdultChildOccupancy" : 3,
                       "maxAdultOccupancy" : 1,
                       "maxChildOccupancy" : 0,
                       "maxCribs" : 1,
+                      "maxInfantOccupancy" : 2,
                       "maxOccupancy" : 2,
                       "maxRollaways" : 0,
                       "minAgeAppropriateCode" : "1",
@@ -10684,7 +10877,8 @@
         "deprecated" : true,
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "managing_entity_booking_immediate_refund" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/travel-agent/booking/group/{groupIdentifier}/immediate-refund" : {
@@ -10852,7 +11046,8 @@
         "deprecated" : true,
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "managing_entity_booking_immediate_group_refund" ]
       }
     }
   },
@@ -13745,6 +13940,50 @@
             "children" : 0,
             "endDate" : "2025-12-27",
             "extraCharges" : {
+              "financialBreakdown" : {
+                "beneficiaryList" : [ {
+                  "accountEmail" : "reservations@thesiamresidences.com",
+                  "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                  "accountName" : "The Siam Residences, Bangkok",
+                  "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                  "amountDue" : {
+                    "percent" : 0.05,
+                    "type" : "REMAINDER"
+                  },
+                  "displayAmount" : 450.0,
+                  "displayAmountRefundModifier" : 45.0,
+                  "displayCurrency" : "USD",
+                  "internalAmount" : 450.0,
+                  "internalAmountRefundModifier" : 45.0,
+                  "internalCurrency" : "USD",
+                  "netDisplayAmount" : 450.0,
+                  "netInternalAmount" : 450.0,
+                  "netSourceAmount" : 450.0,
+                  "pendingRefunds" : [ {
+                    "displayAmountRefundModifier" : 45.0,
+                    "internalAmountRefundModifier" : 45.0,
+                    "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                    "sourceAmountRefundModifier" : 45.0
+                  } ],
+                  "reconciled" : false,
+                  "sourceAmount" : 450.0,
+                  "sourceAmountRefundModifier" : 45.0,
+                  "sourceCurrency" : "THB",
+                  "type" : "SALE"
+                } ],
+                "displayPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                },
+                "internalPriceQuote" : {
+                  "exchangeRate" : 33.5,
+                  "source" : "USD",
+                  "target" : "THB",
+                  "timestamp" : 1705233000000
+                }
+              },
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -13979,6 +14218,7 @@
               "telephone" : "+1 212 555 1212",
               "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
             },
+            "infants" : 0,
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -14143,9 +14383,11 @@
                 "coordinates" : [ 100.5581533, 13.7370197 ],
                 "type" : "Point"
               },
+              "maxAdultChildOccupancy" : 3,
               "maxAdultOccupancy" : 1,
               "maxChildOccupancy" : 0,
               "maxCribs" : 1,
+              "maxInfantOccupancy" : 2,
               "maxOccupancy" : 2,
               "maxRollaways" : 0,
               "minAgeAppropriateCode" : "1",
@@ -15516,6 +15758,50 @@
           "children" : 0,
           "endDate" : "2025-12-27",
           "extraCharges" : {
+            "financialBreakdown" : {
+              "beneficiaryList" : [ {
+                "accountEmail" : "reservations@thesiamresidences.com",
+                "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                "accountName" : "The Siam Residences, Bangkok",
+                "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                "amountDue" : {
+                  "percent" : 0.05,
+                  "type" : "REMAINDER"
+                },
+                "displayAmount" : 450.0,
+                "displayAmountRefundModifier" : 45.0,
+                "displayCurrency" : "USD",
+                "internalAmount" : 450.0,
+                "internalAmountRefundModifier" : 45.0,
+                "internalCurrency" : "USD",
+                "netDisplayAmount" : 450.0,
+                "netInternalAmount" : 450.0,
+                "netSourceAmount" : 450.0,
+                "pendingRefunds" : [ {
+                  "displayAmountRefundModifier" : 45.0,
+                  "internalAmountRefundModifier" : 45.0,
+                  "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                  "sourceAmountRefundModifier" : 45.0
+                } ],
+                "reconciled" : false,
+                "sourceAmount" : 450.0,
+                "sourceAmountRefundModifier" : 45.0,
+                "sourceCurrency" : "THB",
+                "type" : "SALE"
+              } ],
+              "displayPriceQuote" : {
+                "exchangeRate" : 33.5,
+                "source" : "USD",
+                "target" : "THB",
+                "timestamp" : 1705233000000
+              },
+              "internalPriceQuote" : {
+                "exchangeRate" : 33.5,
+                "source" : "USD",
+                "target" : "THB",
+                "timestamp" : 1705233000000
+              }
+            },
             "internalTotal" : {
               "amount" : 1250.0,
               "currency" : "USD"
@@ -15750,6 +16036,7 @@
             "telephone" : "+1 212 555 1212",
             "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
           },
+          "infants" : 0,
           "internalTotal" : {
             "amount" : 1250.0,
             "currency" : "USD"
@@ -15914,9 +16201,11 @@
               "coordinates" : [ 100.5581533, 13.7370197 ],
               "type" : "Point"
             },
+            "maxAdultChildOccupancy" : 3,
             "maxAdultOccupancy" : 1,
             "maxChildOccupancy" : 0,
             "maxCribs" : 1,
+            "maxInfantOccupancy" : 2,
             "maxOccupancy" : 2,
             "maxRollaways" : 0,
             "minAgeAppropriateCode" : "1",
@@ -16036,6 +16325,12 @@
           "guests" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "infants" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of the children are infants by the hotel's age bands (children includes them). 0 when the hotel has no infant band",
+            "example" : 0
           },
           "internalTotal" : {
             "$ref" : "#/components/schemas/CustomMonetaryAmount"
@@ -16261,6 +16556,9 @@
           "internalExtraChildModifier" : {
             "type" : "number"
           },
+          "internalExtraInfantModifier" : {
+            "type" : "number"
+          },
           "internalExtraPaxModifier" : {
             "type" : "number"
           },
@@ -16322,6 +16620,9 @@
           "sourceExtraChildModifier" : {
             "type" : "number"
           },
+          "sourceExtraInfantModifier" : {
+            "type" : "number"
+          },
           "sourceExtraPaxModifier" : {
             "type" : "number"
           },
@@ -16354,6 +16655,9 @@
             "type" : "number"
           },
           "userSpecifiedCurrencyExtraChildModifier" : {
+            "type" : "number"
+          },
+          "userSpecifiedCurrencyExtraInfantModifier" : {
             "type" : "number"
           },
           "userSpecifiedCurrencyExtraPaxModifier" : {
@@ -17361,6 +17665,50 @@
       "ExtraCharges_Agent" : {
         "type" : "object",
         "example" : {
+          "financialBreakdown" : {
+            "beneficiaryList" : [ {
+              "accountEmail" : "reservations@thesiamresidences.com",
+              "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+              "accountName" : "The Siam Residences, Bangkok",
+              "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+              "amountDue" : {
+                "percent" : 0.05,
+                "type" : "REMAINDER"
+              },
+              "displayAmount" : 450.0,
+              "displayAmountRefundModifier" : 45.0,
+              "displayCurrency" : "USD",
+              "internalAmount" : 450.0,
+              "internalAmountRefundModifier" : 45.0,
+              "internalCurrency" : "USD",
+              "netDisplayAmount" : 450.0,
+              "netInternalAmount" : 450.0,
+              "netSourceAmount" : 450.0,
+              "pendingRefunds" : [ {
+                "displayAmountRefundModifier" : 45.0,
+                "internalAmountRefundModifier" : 45.0,
+                "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                "sourceAmountRefundModifier" : 45.0
+              } ],
+              "reconciled" : false,
+              "sourceAmount" : 450.0,
+              "sourceAmountRefundModifier" : 45.0,
+              "sourceCurrency" : "THB",
+              "type" : "SALE"
+            } ],
+            "displayPriceQuote" : {
+              "exchangeRate" : 33.5,
+              "source" : "USD",
+              "target" : "THB",
+              "timestamp" : 1705233000000
+            },
+            "internalPriceQuote" : {
+              "exchangeRate" : 33.5,
+              "source" : "USD",
+              "target" : "THB",
+              "timestamp" : 1705233000000
+            }
+          },
           "internalTotal" : {
             "amount" : 1250.0,
             "currency" : "USD"
@@ -17486,6 +17834,9 @@
           }
         },
         "properties" : {
+          "financialBreakdown" : {
+            "$ref" : "#/components/schemas/FinancialBreakdown_Agent"
+          },
           "internalTotal" : {
             "$ref" : "#/components/schemas/CustomMonetaryAmount"
           },
@@ -18081,9 +18432,11 @@
             "coordinates" : [ 100.5581533, 13.7370197 ],
             "type" : "Point"
           },
+          "maxAdultChildOccupancy" : 3,
           "maxAdultOccupancy" : 1,
           "maxChildOccupancy" : 0,
           "maxCribs" : 1,
+          "maxInfantOccupancy" : 2,
           "maxOccupancy" : 2,
           "maxRollaways" : 0,
           "minAgeAppropriateCode" : "1",
@@ -18295,6 +18648,12 @@
               "type" : "Point"
             }
           },
+          "maxAdultChildOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most adults plus children the room holds. Unset: no combined limit.",
+            "example" : 3
+          },
           "maxAdultOccupancy" : {
             "type" : "integer",
             "format" : "int32",
@@ -18307,7 +18666,7 @@
             "type" : "integer",
             "format" : "int32",
             "default" : 0,
-            "description" : "Maximum number of children allowed in a room type.",
+            "description" : "Maximum number of children allowed in a room type; more children may use unused adult places.",
             "example" : 0,
             "minimum" : 0
           },
@@ -18318,6 +18677,12 @@
             "description" : "Maximum number of cribs allowed in a room type.",
             "example" : 1,
             "minimum" : 0
+          },
+          "maxInfantOccupancy" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Most infants the room holds; 0 means none. Unset: infants count as children for room fit.",
+            "example" : 2
           },
           "maxOccupancy" : {
             "type" : "integer",
@@ -20444,6 +20809,50 @@
               "children" : 0,
               "endDate" : "2025-12-27",
               "extraCharges" : {
+                "financialBreakdown" : {
+                  "beneficiaryList" : [ {
+                    "accountEmail" : "reservations@thesiamresidences.com",
+                    "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                    "accountName" : "The Siam Residences, Bangkok",
+                    "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                    "amountDue" : {
+                      "percent" : 0.05,
+                      "type" : "REMAINDER"
+                    },
+                    "displayAmount" : 450.0,
+                    "displayAmountRefundModifier" : 45.0,
+                    "displayCurrency" : "USD",
+                    "internalAmount" : 450.0,
+                    "internalAmountRefundModifier" : 45.0,
+                    "internalCurrency" : "USD",
+                    "netDisplayAmount" : 450.0,
+                    "netInternalAmount" : 450.0,
+                    "netSourceAmount" : 450.0,
+                    "pendingRefunds" : [ {
+                      "displayAmountRefundModifier" : 45.0,
+                      "internalAmountRefundModifier" : 45.0,
+                      "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                      "sourceAmountRefundModifier" : 45.0
+                    } ],
+                    "reconciled" : false,
+                    "sourceAmount" : 450.0,
+                    "sourceAmountRefundModifier" : 45.0,
+                    "sourceCurrency" : "THB",
+                    "type" : "SALE"
+                  } ],
+                  "displayPriceQuote" : {
+                    "exchangeRate" : 33.5,
+                    "source" : "USD",
+                    "target" : "THB",
+                    "timestamp" : 1705233000000
+                  },
+                  "internalPriceQuote" : {
+                    "exchangeRate" : 33.5,
+                    "source" : "USD",
+                    "target" : "THB",
+                    "timestamp" : 1705233000000
+                  }
+                },
                 "internalTotal" : {
                   "amount" : 1250.0,
                   "currency" : "USD"
@@ -20678,6 +21087,7 @@
                 "telephone" : "+1 212 555 1212",
                 "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
               },
+              "infants" : 0,
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -20842,9 +21252,11 @@
                   "coordinates" : [ 100.5581533, 13.7370197 ],
                   "type" : "Point"
                 },
+                "maxAdultChildOccupancy" : 3,
                 "maxAdultOccupancy" : 1,
                 "maxChildOccupancy" : 0,
                 "maxCribs" : 1,
+                "maxInfantOccupancy" : 2,
                 "maxOccupancy" : 2,
                 "maxRollaways" : 0,
                 "minAgeAppropriateCode" : "1",
@@ -22223,6 +22635,7 @@
           "checkOutTime" : "10:00",
           "childrenAllowed" : true,
           "childrenMinimumAge" : 6,
+          "infantMaximumAge" : 2,
           "internetAvailability" : "YES",
           "internetConnectionLocation" : "ENTIRE_PROPERTY",
           "internetConnectionType" : "WIFI",
@@ -22259,8 +22672,14 @@
           "childrenMinimumAge" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "When a property allows children, it can also indicate what the minimum age is for children to be allowed.",
-            "example" : 6
+            "description" : "Highest age, inclusive, that counts as a child (despite the name). -1 when the property sets none.",
+            "example" : 11
+          },
+          "infantMaximumAge" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Highest age, inclusive, that counts as an infant. Absent when the property has no infant age band. Must be between 0 and childrenMinimumAge, which has to be set. On a write, an absent or null value keeps what is stored (lowered with childrenMinimumAge, removed when that is cleared) and -1 removes it.",
+            "example" : 2
           },
           "internetAvailability" : {
             "type" : "string",
@@ -23572,7 +23991,7 @@
           "identifier" : {
             "type" : "string",
             "format" : "uuid",
-            "description" : "Unique ancillary item identifier",
+            "description" : "Unique ancillary item identifier. Optional: one is generated when it is omitted or blank.",
             "example" : "d5a4f2e3-7b0e-4a6d-8c5f-4d9e3b1a6c75"
           },
           "quantity" : {
@@ -25367,6 +25786,50 @@
               "children" : 0,
               "endDate" : "2025-12-27",
               "extraCharges" : {
+                "financialBreakdown" : {
+                  "beneficiaryList" : [ {
+                    "accountEmail" : "reservations@thesiamresidences.com",
+                    "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                    "accountName" : "The Siam Residences, Bangkok",
+                    "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                    "amountDue" : {
+                      "percent" : 0.05,
+                      "type" : "REMAINDER"
+                    },
+                    "displayAmount" : 450.0,
+                    "displayAmountRefundModifier" : 45.0,
+                    "displayCurrency" : "USD",
+                    "internalAmount" : 450.0,
+                    "internalAmountRefundModifier" : 45.0,
+                    "internalCurrency" : "USD",
+                    "netDisplayAmount" : 450.0,
+                    "netInternalAmount" : 450.0,
+                    "netSourceAmount" : 450.0,
+                    "pendingRefunds" : [ {
+                      "displayAmountRefundModifier" : 45.0,
+                      "internalAmountRefundModifier" : 45.0,
+                      "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                      "sourceAmountRefundModifier" : 45.0
+                    } ],
+                    "reconciled" : false,
+                    "sourceAmount" : 450.0,
+                    "sourceAmountRefundModifier" : 45.0,
+                    "sourceCurrency" : "THB",
+                    "type" : "SALE"
+                  } ],
+                  "displayPriceQuote" : {
+                    "exchangeRate" : 33.5,
+                    "source" : "USD",
+                    "target" : "THB",
+                    "timestamp" : 1705233000000
+                  },
+                  "internalPriceQuote" : {
+                    "exchangeRate" : 33.5,
+                    "source" : "USD",
+                    "target" : "THB",
+                    "timestamp" : 1705233000000
+                  }
+                },
                 "internalTotal" : {
                   "amount" : 1250.0,
                   "currency" : "USD"
@@ -25601,6 +26064,7 @@
                 "telephone" : "+1 212 555 1212",
                 "userIdentifier" : "c3a9f2e1-8b4d-4c7a-a1e2-5f0b6d9e2c84"
               },
+              "infants" : 0,
               "internalTotal" : {
                 "amount" : 1250.0,
                 "currency" : "USD"
@@ -25765,9 +26229,11 @@
                   "coordinates" : [ 100.5581533, 13.7370197 ],
                   "type" : "Point"
                 },
+                "maxAdultChildOccupancy" : 3,
                 "maxAdultOccupancy" : 1,
                 "maxChildOccupancy" : 0,
                 "maxCribs" : 1,
+                "maxInfantOccupancy" : 2,
                 "maxOccupancy" : 2,
                 "maxRollaways" : 0,
                 "minAgeAppropriateCode" : "1",

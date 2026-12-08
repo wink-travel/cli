@@ -21,13 +21,24 @@ Commits must be signed, review threads must be resolved, and pull requests are s
 
 Never edit `specs/` by hand: `make specs` writes it, and a test refuses a file that no longer matches its checksum.
 
+A spec update can add an operation with a word in its name or path that may mean harm, money or access (cancel, refund, remove, rotate, grant, invite, payout, …). `make generate` then stops and names it: decide in `internal/generate/destructive.yaml` whether it asks first (`destructive`) or was looked at and is fine (`reviewed`), and say in the pull request which list it went into. Every `DELETE` asks without being listed.
+
+The table also records which answers are pages (`--paginate`), which operations take `If-Match` (`--if-match`), the default columns of a table, the fields of each JSON body (the plain ones that get an option, the other names, the required ones, and whether the body is checked), and for each upload the name of its file part and whether it takes a list (`Part`, `Parts`). The generator stops on an upload that is anything but one file or a list of files. A spec update that changes them shows in the diff of the table, and `TestCommittedCounts` names the numbers to update on purpose. A `$ref` in an answer that cannot be followed stops `make generate`, naming the operation.
+
 Never edit `internal/cmd/generated/` by hand either: `make generate` writes it from `specs/`, and a test fails when the two differ. So `make specs` is followed by `make generate`, and the diff of the generated table is where a reviewer sees commands appear, go or be renamed. When two operations would get one name, generation fails: name them in `internal/generate/overrides.yaml`.
+
+## Tests
+
+- `make test` runs the tests with `-race`. `make cover` also fails when the total coverage, with `internal/cmd/generated/` left out, is under 80% (`COVER_MIN` changes it). `make ci` runs `cover`, so Bamboo enforces it.
+- Commands are replayed against recorded answers in `internal/cmd/testdata/fixtures/`, one operation per group. A fixture holds invented values shaped by the spec, never a copy of a live answer: scrub anything that could be a secret before you add one.
+- `make fuzz` fuzzes how `-f` / `-F` values become a body (`FUZZTIME=1m make fuzz` for longer). A failing input is saved under `testdata/fuzz/`: commit it.
+- `make e2e` runs the staging smoke suite and needs a staging machine client (`WINK_CLIENT_ID`, `WINK_CLIENT_SECRET`). Bamboo runs it every night.
 
 ## Continuous integration
 
-Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer either creates a plan branch for your branch or runs `make ci` locally.
+Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer runs `make ci` locally, or builds your commit on Bamboo by running `WS-CLI` manually with that commit as a custom revision. We don't use plan branches.
 
-Maintainers: branch builds run on a shared build agent. Read the whole diff before building a branch, and never create plan branches for code from a fork.
+Maintainers: such a build runs on a shared build agent. Read the whole diff first, and never build code from a fork. A custom revision build that passes also triggers the **Staging CLI** deployment, which publishes nothing.
 
 ## Tools
 

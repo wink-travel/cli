@@ -137,17 +137,101 @@ func entryOf(o operation.Operation) string {
 		}
 		out.WriteString("},\n")
 	}
-	flag("Body", o.Body)
-	flag("Upload", o.Upload)
-	if len(o.Query) > 0 {
-		fmt.Fprintf(&out, "Query: %#v,\n", o.Query)
+	if o.Body != operation.NoBody {
+		fmt.Fprintf(&out, "Body: %s,\n", bodyNames[o.Body])
 	}
+	flag("Upload", o.Upload)
+	text("Part", o.Part)
+	flag("Parts", o.Parts)
+	out.WriteString(queryEntry(o))
 	flag("Deprecated", o.Deprecated)
+	flag("Destructive", o.Destructive)
+	flag("IfMatch", o.IfMatch)
+	flag("Paged", o.Paged)
+	if len(o.Columns) > 0 {
+		fmt.Fprintf(&out, "Columns: []string{%s},\n", quotedList(o.Columns))
+	}
+	out.WriteString(bodyEntry(o))
 	out.WriteString("},\n")
 	return out.String()
 }
 
+// queryEntry is the query parameters of an operation as Go source.
+func queryEntry(o operation.Operation) string {
+	if len(o.Query) == 0 {
+		return ""
+	}
+	var out strings.Builder
+	out.WriteString("Query: []operation.Query{\n")
+	for _, q := range o.Query {
+		out.WriteString(queryAsSource(q) + ",\n")
+	}
+	out.WriteString("},\n")
+	return out.String()
+}
+
+// bodyEntry is what the table records of a JSON body.
+func bodyEntry(o operation.Operation) string {
+	var out strings.Builder
+	if len(o.Fields) > 0 {
+		out.WriteString("Fields: []operation.Field{\n")
+		for _, f := range o.Fields {
+			out.WriteString(fieldAsSource(f) + ",\n")
+		}
+		out.WriteString("},\n")
+	}
+	if len(o.Others) > 0 {
+		fmt.Fprintf(&out, "Others: []string{%s},\n", quotedList(o.Others))
+	}
+	if len(o.Required) > 0 {
+		fmt.Fprintf(&out, "Required: []string{%s},\n", quotedList(o.Required))
+	}
+	if o.Checked {
+		out.WriteString("Checked: true,\n")
+	}
+	return out.String()
+}
+
+// fieldAsSource is one field of a body as Go source.
+func fieldAsSource(f operation.Field) string {
+	out := fmt.Sprintf("{Name: %s, Label: %s, Kind: %s", strconv.Quote(f.Name), strconv.Quote(f.Label), kindNames[f.Kind])
+	if len(f.Values) > 0 {
+		out += ", Values: []string{" + quotedList(f.Values) + "}"
+	}
+	return out + "}"
+}
+
 var hostNames = map[operation.Host]string{operation.API: "operation.API", operation.Integrations: "operation.Integrations"}
+
+var bodyNames = map[operation.Body]string{
+	operation.OptionalBody: "operation.OptionalBody", operation.RequiredBody: "operation.RequiredBody",
+}
+
+var kindNames = map[operation.Kind]string{
+	operation.Text: "operation.Text", operation.Integer: "operation.Integer", operation.Boolean: "operation.Boolean",
+	operation.List: "operation.List", operation.Date: "operation.Date", operation.DateTime: "operation.DateTime", operation.Number: "operation.Number",
+}
+
+// queryAsSource is one query parameter as Go source.
+func queryAsSource(q operation.Query) string {
+	out := fmt.Sprintf("{Name: %s, Label: %s, Kind: %s", strconv.Quote(q.Name), strconv.Quote(q.Label), kindNames[q.Kind])
+	if q.Required {
+		out += ", Required: true"
+	}
+	if len(q.Values) > 0 {
+		out += ", Values: []string{" + quotedList(q.Values) + "}"
+	}
+	return out + "}"
+}
+
+// quotedList is the strings as Go source, separated by commas.
+func quotedList(values []string) string {
+	quoted := make([]string, len(values))
+	for i, v := range values {
+		quoted[i] = strconv.Quote(v)
+	}
+	return strings.Join(quoted, ", ")
+}
 
 func paramOf(p operation.Param) string {
 	return fmt.Sprintf("{Name: %s, Label: %s}", strconv.Quote(p.Name), strconv.Quote(p.Label))

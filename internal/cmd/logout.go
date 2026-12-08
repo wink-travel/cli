@@ -120,6 +120,9 @@ func (l *logoutRun) run(ctx context.Context, all bool) error {
 	if err != nil {
 		return err
 	}
+	if name := envCredentialName(l.session.streams.Getenv); name != "" {
+		say(l.cmd, "Warning: %s is set, and signing out does not end it: unset it in your environment.", name)
+	}
 	var results []logoutResult
 	var failures []string
 	var stopped error
@@ -235,6 +238,11 @@ func (l *logoutRun) profile(ctx context.Context, name string) (logoutResult, err
 func (l *logoutRun) revoke(ctx context.Context, name string, login credential.Login, unread error) bool {
 	if unread != nil {
 		say(l.cmd, "Warning: the login of profile %q could not be read, so its token was not revoked (%v).", name, unread)
+		return false
+	}
+	if login.Kind == credential.ClientCredentials {
+		say(l.cmd, "Warning: the login of profile %q is a machine client: its client secret is removed from this computer, and its access "+
+			"token stays usable until it expires. To end the client itself, delete the application under My Account -> Applications.", name)
 		return false
 	}
 	if login.RefreshToken == "" {

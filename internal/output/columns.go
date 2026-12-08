@@ -51,8 +51,9 @@ func isNested(value any) bool {
 	}
 }
 
-// selectColumns returns the requested columns, or the fields that hold a plain value in any row.
-func selectColumns(rows []map[string]any, requested []string) ([]string, error) {
+// selectColumns returns the requested columns, or else the defaults that some row has, or else the
+// fields that hold a plain value in any row.
+func selectColumns(rows []map[string]any, requested, defaults []string) ([]string, error) {
 	all, scalar := map[string]bool{}, map[string]bool{}
 	for _, row := range rows {
 		for key, value := range row {
@@ -63,6 +64,9 @@ func selectColumns(rows []map[string]any, requested []string) ([]string, error) 
 		}
 	}
 	if len(requested) == 0 {
+		if shown := slices.DeleteFunc(slices.Clone(defaults), func(name string) bool { return !all[name] }); len(shown) > 0 {
+			return shown, nil
+		}
 		// Nested fields are hidden to keep rows short, unless there is nothing else to show.
 		if len(scalar) == 0 {
 			return orderKeys(all), nil
@@ -101,10 +105,10 @@ func cell(value any) string {
 }
 
 // grid lays data out as a header and rows. An empty header means data is a single value.
-func grid(data any, requested []string) (header []string, rows [][]string, err error) {
+func grid(data any, requested, defaults []string) (header []string, rows [][]string, err error) {
 	switch v := data.(type) {
 	case []any:
-		return listGrid(v, requested)
+		return listGrid(v, requested, defaults)
 	case map[string]any:
 		return objectGrid(v, requested)
 	default:
@@ -112,7 +116,7 @@ func grid(data any, requested []string) (header []string, rows [][]string, err e
 	}
 }
 
-func listGrid(items []any, requested []string) ([]string, [][]string, error) {
+func listGrid(items []any, requested, defaults []string) ([]string, [][]string, error) {
 	if len(items) == 0 {
 		return nil, nil, nil
 	}
@@ -127,7 +131,7 @@ func listGrid(items []any, requested []string) ([]string, [][]string, error) {
 		}
 		return []string{"VALUE"}, rows, nil
 	}
-	columns, err := selectColumns(records, requested)
+	columns, err := selectColumns(records, requested, defaults)
 	if err != nil || len(columns) == 0 {
 		return nil, nil, err
 	}

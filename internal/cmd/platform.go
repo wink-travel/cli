@@ -6,7 +6,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/wink-travel/cli/internal/api"
-	"github.com/wink-travel/cli/internal/auth"
 	"github.com/wink-travel/cli/internal/config"
 	"github.com/wink-travel/cli/internal/version"
 )
@@ -19,7 +18,7 @@ func apiOptions(cmd *cobra.Command, info version.Info, hosts config.Hosts) api.O
 	if on, _ := flags.GetBool("debug"); on {
 		debug = cmd.ErrOrStderr()
 	}
-	return api.Options{Hosts: hosts, Version: info.Version, Timeout: timeout, Debug: debug}
+	return api.Options{Hosts: hosts, Version: info.Version, Timeout: timeout, Debug: debug, DryRun: dryRunOn(cmd)}
 }
 
 // platform returns a client that calls with the login of the selected profile, and the settings of
@@ -44,9 +43,10 @@ func (s *session) platformFrom(cmd *cobra.Command, info version.Info, file confi
 		return nil, config.Settings{}, err
 	}
 	options := apiOptions(cmd, info, settings.Hosts)
-	options.Tokens = auth.NewSource(auth.SourceOptions{
-		Store: store, ProfileID: settings.LoginID, API: options,
-		Warn: func(warning string) { say(cmd, "Warning: %s", warning) },
-	})
+	tokens, _, err := s.tokens(cmd, store, settings, options)
+	if err != nil {
+		return nil, config.Settings{}, err
+	}
+	options.Tokens = tokens
 	return api.New(options), settings, nil
 }

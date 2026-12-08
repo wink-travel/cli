@@ -33,7 +33,11 @@ func Files(specDir string) (map[string][]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	operations, err := Build(bodies, overrides)
+	marks, err := parseMarks(committedMarks)
+	if err != nil {
+		return nil, err
+	}
+	operations, err := BuildWith(bodies, overrides, marks)
 	if err != nil {
 		return nil, err
 	}

@@ -1,0 +1,16 @@
+{
+  "_note": "Hand-shaped from the published spec with invented values: nothing here was recorded from a live account, so no secret can be in it. Replay by TestFixtures.",
+  "command": [
+    "channel-manager",
+    "ping"
+  ],
+  "method": "GET",
+  "path": "/api/managing-entity/{account}/channel-manager/ping",
+  "status": 200,
+  "response": {
+    "status": "OK"
+  },
+  "want": [
+    "OK"
+  ]
+}

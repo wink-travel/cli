@@ -11,6 +11,48 @@ const (
 	Integrations Host = "integrations"
 )
 
+// Kind is what a query parameter holds.
+type Kind string
+
+// The kinds of query parameter that the specs have.
+const (
+	Text     Kind = "text"
+	Integer  Kind = "integer"
+	Boolean  Kind = "boolean"
+	List     Kind = "list"
+	Date     Kind = "date"
+	DateTime Kind = "date-time"
+	// Number is a field of a body that may have a fraction; no query parameter is one.
+	Number Kind = "number"
+)
+
+// Query is a query parameter, offered as the option --Label.
+type Query struct {
+	Name, Label string
+	Kind        Kind
+	Required    bool
+	// Values are the allowed values in the spec's spelling, or none when any is allowed.
+	Values []string
+}
+
+// Field is a plain field of a JSON body, offered as the option --Label.
+type Field struct {
+	Name, Label string
+	Kind        Kind
+	// Values are the allowed values in the spec's spelling, or none when any is allowed.
+	Values []string
+}
+
+// Body is what an operation takes as a JSON body.
+type Body int
+
+// An operation takes no body, one that may be left out, or one that must be given.
+const (
+	NoBody Body = iota
+	OptionalBody
+	RequiredBody
+)
+
 // Param is a path parameter a person gives: its name in the path, and what it is called as a flag or
 // an argument.
 type Param struct{ Name, Label string }
@@ -32,9 +74,32 @@ type Operation struct {
 	PositionalIsAccount bool
 	// Flags are the required flags, in the order of the path.
 	Flags []Param
-	// Body marks a required request body, and Upload a multipart one.
-	Body, Upload bool
-	// Query are the names of the required query parameters.
-	Query      []string
+	// Body is the JSON body, and Upload marks a multipart one, which excludes a JSON body.
+	Body   Body
+	Upload bool
+	// Part is the name of the one file part of an upload, and Parts says that it takes a list of files.
+	Part  string
+	Parts bool
+	// Query are the query parameters, in the order of the spec.
+	Query      []Query
 	Deprecated bool
+	// Destructive marks an operation that asks before it is sent: every DELETE, and those that
+	// destructive.yaml names.
+	Destructive bool
+	// IfMatch marks an operation that takes the header If-Match, offered as --if-match.
+	IfMatch bool
+	// Paged marks an operation whose answer is a page of a list, which --paginate follows.
+	Paged bool
+	// Columns are the fields of an item of the answer that a table shows by default, in order.
+	Columns []string
+	// Fields are the plain top-level fields of the JSON body that have an option, in the order of the spec.
+	Fields []Field
+	// Others are the other top-level names of the body: those that are not plain, and plain ones whose
+	// option name was taken. They are reachable through --data only.
+	Others []string
+	// Required are the names the schema requires.
+	Required []string
+	// Checked marks a body that is checked against its schema before it is sent: an object schema that
+	// lists its properties and is not composed of others.
+	Checked bool
 }

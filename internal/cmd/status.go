@@ -29,7 +29,10 @@ const (
 )
 
 type authStatus struct {
-	Profile   string   `json:"profile"`
+	// Source is what the credential comes from: WINK_TOKEN, WINK_CLIENT_ID or the stored login of the
+	// profile. The profile is not named for the first two, which no profile has a say in.
+	Source    string   `json:"source"`
+	Profile   string   `json:"profile,omitempty"`
 	Env       string   `json:"env"`
 	Issuer    string   `json:"issuer,omitempty"`
 	State     string   `json:"state"`
@@ -116,7 +119,7 @@ func (r *statusRun) one(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	status, failure := r.check(ctx, settings)
+	status, failure := r.checkOne(ctx, settings)
 	// An interrupt says nothing about the login, however far the check got.
 	if ctx.Err() != nil {
 		return ctx.Err()
@@ -147,6 +150,9 @@ func (r *statusRun) ownSettings(name string) (config.Settings, error) {
 }
 
 func (r *statusRun) every(ctx context.Context) error {
+	if name := envCredentialName(r.session.streams.Getenv); name != "" {
+		say(r.cmd, "Warning: %s is set and replaces the stored login in every command but this: the profiles below are not what is used.", name)
+	}
 	var rows []authStatus
 	var failures []error
 	for _, name := range r.file.Names() {
@@ -220,7 +226,7 @@ func (r *statusRun) advice(settings config.Settings) profileAdvice {
 
 // check finds the state of the login for the settings, and what to fail with when it is not ok.
 func (r *statusRun) check(ctx context.Context, settings config.Settings) (authStatus, error) {
-	status := authStatus{Profile: settings.Profile, Env: settings.Env}
+	status := authStatus{Source: sourceProfile, Profile: settings.Profile, Env: settings.Env}
 	before, err := r.store.Load(ctx, settings.LoginID, settings.Hosts)
 	// As read now: the check may end the login.
 	status.Storage = r.store.Protection(settings.LoginID)
@@ -265,10 +271,13 @@ func (r *statusRun) advised(ctx context.Context, settings config.Settings, err e
 // answered 404, which still means the token was accepted.
 func (r *statusRun) confirm(ctx context.Context, settings config.Settings) error {
 	options := apiOptions(r.cmd, r.info, settings.Hosts)
-	options.Tokens = auth.NewSource(auth.SourceOptions{
-		Store: r.store, ProfileID: settings.LoginID, API: options,
-		Warn: func(warning string) { say(r.cmd, "Warning: %s", warning) },
-	})
+	options.Tokens = r.session.profileTokens(r.cmd, r.store, settings, options)
+	return r.tried(ctx, options)
+}
+
+// tried asks the platform for the profile of the user, which any token it accepts may do. A user
+// without a profile record is answered 404, which still means the token was accepted.
+func (r *statusRun) tried(ctx context.Context, options api.Options) error {
 	response, err := api.New(options).Do(ctx, api.Request{Path: profilePath})
 	// Only the platform's own answer: a refresh that failed keeps the status of the sign-in server.
 	if response != nil && response.Status == http.StatusNotFound {

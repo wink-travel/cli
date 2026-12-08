@@ -20,9 +20,11 @@ const ownAuth = "Authorization: Bearer fake-own-token-7777"
 // echo is a fake platform that answers with what it was sent.
 type echo struct {
 	accounts
-	mu   sync.Mutex
-	seen []*http.Request
-	body []string
+	mu sync.Mutex
+	// total counts every request, the list of accounts included.
+	total int
+	seen  []*http.Request
+	body  []string
 	// answer, when set, answers instead.
 	answer func(http.ResponseWriter, *http.Request)
 }
@@ -37,6 +39,9 @@ func newEcho(t *testing.T) *echo {
 	e.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		content, _ := io.ReadAll(r.Body)
 		w.Header().Set("Content-Type", "application/json")
+		e.mu.Lock()
+		e.total++
+		e.mu.Unlock()
 		if r.URL.Path == "/api/managing-entity/list" {
 			_, _ = io.WriteString(w, "["+accountJSON(hotelID, "Fake Hotel One", "fake-one")+"]")
 			return

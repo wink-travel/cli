@@ -2,6 +2,7 @@ package generate
 
 import (
 	"cmp"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -15,10 +16,12 @@ import (
 // reservedCommands and reservedFlags are the names wink has already. A test of package cmd keeps
 // them true; they are listed here so that the generator needs none of the code it writes.
 var (
-	reservedCommands = []string{"account", "api", "auth", "completion", "config", "exit-codes", "help", "version"}
+	reservedCommands = []string{"account", "api", "auth", "commands", "completion", "config", "exit-codes", "help", "schema", "version"}
 	reservedFlags    = []string{"account", "columns", "debug", "env", "help", "jq", "no-color", "output", "profile",
-		"template", "timeout", "version"}
-	nameShape = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+		"template", "timeout", "version", "yes"}
+	// ownOptions are the options that a command declares itself, so that nothing else can be called that.
+	ownOptions = []string{"data", "dry-run", "file", "if-match", "paginate"}
+	nameShape  = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 )
 
 // ReservedCommands are the names a group cannot have.
@@ -30,6 +33,11 @@ func ReservedFlags() []string { return slices.Clone(reservedFlags) }
 // Build turns one spec per group into the operations, one command each, sorted by name. overrides
 // name those the rules cannot. Nothing is dropped or renamed to make way: it is an error.
 func Build(specs map[string][]byte, overrides []Override) ([]operation.Operation, error) {
+	return BuildWith(specs, overrides, Marks{})
+}
+
+// BuildWith is Build with the lists of destructive operations.
+func BuildWith(specs map[string][]byte, overrides []Override, marks Marks) ([]operation.Operation, error) {
 	names, err := overridesByOperation(overrides)
 	if err != nil {
 		return nil, err
@@ -42,7 +50,7 @@ func Build(specs map[string][]byte, overrides []Override) ([]operation.Operation
 		if slices.Contains(reservedCommands, group) {
 			return nil, fmt.Errorf("the group %q is a command of wink already", group)
 		}
-		host, raws, err := readDocument(specs[group])
+		host, schemas, raws, err := readDocument(specs[group])
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", group, err)
 		}
@@ -51,7 +59,7 @@ func Build(specs map[string][]byte, overrides []Override) ([]operation.Operation
 			if group == accountGroup {
 				read[raw.method+" "+raw.path] = true
 			}
-			o, err := describe(group, host, raw, names[key])
+			o, err := describe(group, host, schemas, raw, names[key])
 			delete(names, key)
 			if err != nil {
 				failures = append(failures, fmt.Errorf("%s (%s %s): %w", key, raw.method, raw.path, err))
@@ -67,7 +75,8 @@ func Build(specs map[string][]byte, overrides []Override) ([]operation.Operation
 		failures = append(failures, goneExceptions(read)...)
 	}
 	slices.SortStableFunc(found, byName)
-	if err := errors.Join(append(failures, clashes(found)...)...); err != nil {
+	found, unmarked := applyMarks(found, marks)
+	if err := errors.Join(slices.Concat(failures, unmarked, clashes(found))...); err != nil {
 		return nil, err
 	}
 	return found, nil
@@ -89,7 +98,7 @@ func overridesByOperation(overrides []Override) (map[string]*Override, error) {
 	return names, nil
 }
 
-func describe(group string, host operation.Host, raw rawOperation, override *Override) (operation.Operation, error) {
+func describe(group string, host operation.Host, schemas map[string]json.RawMessage, raw rawOperation, override *Override) (operation.Operation, error) {
 	o := operation.Operation{Group: group, ID: raw.ID, Method: raw.method, Path: raw.path, Host: host,
 		Deprecated: raw.Deprecated}
 	o.Short, o.Long = help(raw.Description, raw.Deprecated)
@@ -99,7 +108,19 @@ func describe(group string, host operation.Host, raw rawOperation, override *Ove
 	if err := arguments(&o); err != nil {
 		return o, err
 	}
-	return o, needs(&o, raw)
+	if err := needs(&o, raw); err != nil {
+		return o, err
+	}
+	var err error
+	if o.Paged, o.Columns, err = answerOf(schemas, raw); err != nil {
+		return o, err
+	}
+	sent, err := bodyFieldsOf(schemas, raw, takenLabels(o))
+	o.Fields, o.Others, o.Required, o.Checked = sent.fields, sent.others, sent.required, sent.checked
+	if err == nil && o.Upload {
+		o.Part, o.Parts, err = uploadOf(schemas, raw)
+	}
+	return o, err
 }
 
 // name sets the resource and verb, from the override where it has them.

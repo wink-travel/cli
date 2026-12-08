@@ -1,0 +1,22 @@
+{
+  "_note": "Hand-shaped from the published spec with invented values: nothing here was recorded from a live account, so no secret can be in it. Replay by TestFixtures.",
+  "command": [
+    "reference",
+    "country",
+    "list"
+  ],
+  "method": "GET",
+  "path": "/reference-data/country/list",
+  "status": 200,
+  "response": [
+    {
+      "name": "Denmark",
+      "capital": "Copenhagen",
+      "currencyCode": "DKK"
+    }
+  ],
+  "want": [
+    "Denmark",
+    "DKK"
+  ]
+}

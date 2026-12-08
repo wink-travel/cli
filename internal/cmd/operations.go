@@ -46,29 +46,30 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 		Use:   o.Verb,
 		Short: o.Short,
 		Long:  strings.TrimSpace(o.Long + "\n\n" + o.Method + " " + o.Path),
-		Args:  cobra.NoArgs,
+		Args:  takes(0, 0),
 		RunE:  func(cmd *cobra.Command, args []string) error { return s.runOperation(cmd, info, o, args) },
 	}
 	if o.Positional.Name != "" {
 		command.Use += " <" + o.Positional.Label + ">"
-		command.Args = cobra.ExactArgs(1)
+		command.Args = takes(1, 1)
 	}
 	for _, p := range o.Flags {
 		command.Flags().String(p.Label, "", p.Label+" of the path")
 	}
+	addQueryOptions(command, o.Query)
+	addDataOption(command, o.Body)
+	addFieldOptions(command, o)
+	addFileOption(command, o)
+	addDryRunOption(command)
+	addPaginateOption(command, o)
+	addIfMatchOption(command, o)
 	command.Example = example(o)
-	if unsupported(o) {
-		// The refusal is what there is to say, so nothing is asked for first.
-		command.Long += "\n\nNot usable yet: wink cannot send " + lacking(o) + " (" + moreThanAPath + ")."
-		if o.Positional.Name != "" {
-			command.Args = cobra.MaximumNArgs(1)
-		}
-		return command
-	}
 	for _, p := range o.Flags {
 		// The flag was declared above, so this cannot fail.
 		_ = command.MarkFlagRequired(p.Label)
 	}
+	requireQueryOptions(command, o.Query)
+	requireDataOption(command, o)
 	return command
 }
 
@@ -84,6 +85,21 @@ func example(o operation.Operation) string {
 	}
 	for _, p := range o.Flags {
 		words = append(words, "--"+p.Label, "<"+p.Label+">")
+	}
+	for _, q := range o.Query {
+		switch {
+		case !q.Required:
+		case q.Kind == operation.Boolean:
+			words = append(words, "--"+q.Label)
+		default:
+			words = append(words, "--"+q.Label, "<"+q.Label+">")
+		}
+	}
+	if o.Body != operation.NoBody {
+		words = append(words, "--data", "@body.json")
+	}
+	if o.Upload {
+		words = append(words, "--file", "<file>")
 	}
 	return strings.Join(words, " ")
 }

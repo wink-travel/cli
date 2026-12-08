@@ -180,7 +180,8 @@ func TestConfigUsageErrors(t *testing.T) {
 		{[]string{"configurations", "delete", "nope"}, "nope"},
 		{[]string{"configurations", "delete", "work"}, "active"},
 		{[]string{"configurations", "delete", "default"}, "default"},
-		{[]string{"configurations", "bogus"}, "bogus"},
+		// What is not a typo of a command is not repeated: it may be part of a value.
+		{[]string{"configurations", "bogus"}, "wink config configurations"},
 		{[]string{"set", "token", "x"}, "api_host"},
 		{[]string{"get", "id"}, "api_host"},
 		{[]string{"unset", "nope"}, "api_host"},

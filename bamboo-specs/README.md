@@ -5,6 +5,7 @@
 | Plan | Trigger | What it does | Deployment |
 |---|---|---|---|
 | `WS-CLI` | every merge to `master` | `make ci`, then `X.Y.Z-rc.<build>` archives kept as artifacts | **Staging CLI**: shows them, publishes nothing |
+| `WS-CLIE` | every night at 02:00 | the smoke suite against staging (`make e2e`); a failure opens or updates the issue labelled `e2e-failure` | none |
 | `WP-CLI` | a `vX.Y.Z` tag | verifies the tag, `make ci`, release archives | **CLI**: attaches them to the GitHub release |
 
 ## Enabling the specs (once, Bamboo admin)
@@ -23,11 +24,21 @@ Add the variable `CLI_RELEASE_SECRET` to the **Production** environment of the *
 - A fine-grained token with `contents: write` on `wink-travel/cli` only.
 - Owned by an account that is **not an organization admin**, so the token cannot create `v*` tags and start a production build by itself.
 
+## The nightly e2e (before the first run)
+
+Add these **plan variables** to `WS-CLIE` in the Bamboo UI. Never put them in a file: the repository is public.
+
+- `E2E_STAGING_CLIENT_ID` and `E2E_STAGING_CLIENT_SECRET`: a machine client made on **staging** (My Account → Applications) by the same review account that `monorepo-typescript` uses (`E2E_STAGING_EMAIL`; its password cannot be reused, as wink has no password login). The suite acts on staging's "B TEST", the e2e property of that repository (`E2E_MANAGING_ENTITY_ID`); set `WINK_E2E_ACCOUNT` to change it.
+
+The issue is written with the existing Bamboo **global** variable `GITHUB_PRIVATE_ACCESS_KEY`; nothing to add for it. It must be able to write issues on `wink-travel/cli`, and check in a build log that it is masked.
+
+The suite is `scripts/e2e-smoke.sh`. It runs against the build of `master`, and it creates and then deletes one disabled webhook. A webhook that survives (the report says so) can be deleted with `wink webhooks delete <id>`.
+
 ## Security rules
 
 - This repository is public: no secret ever goes in these files.
 - Read secrets from the environment (`$bamboo_NAME`). An inline `${bamboo.NAME}` is printed in the build log.
-- Plan branches are created by hand only. Read the whole diff first, and never build code from a fork: the agent is shared with other projects.
+- We don't use plan branches, and the specs never create one by themselves. To build a commit that is not on `master`, push its branch and run `WS-CLI` manually with the commit as a custom revision. Read the whole diff first, and never build code from a fork: the agent is shared with other projects.
 - `go test ./internal/ci/` enforces the first points.
 
 ## When something fails

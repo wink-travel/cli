@@ -1,0 +1,17 @@
+{
+  "_note": "Hand-shaped from the published spec with invented values: nothing here was recorded from a live account, so no secret can be in it. Replay by TestFixtures.",
+  "command": [
+    "studio",
+    "analytics",
+    "show-booking-overview"
+  ],
+  "method": "GET",
+  "path": "/api/managing-entity/{account}/studio/booking/overview",
+  "status": 200,
+  "response": {
+    "totalBookings": 42
+  },
+  "want": [
+    "42"
+  ]
+}

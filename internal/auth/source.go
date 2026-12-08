@@ -77,7 +77,7 @@ func (s *Source) Unexpired(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if login.RefreshToken == "" && !login.Expiry.After(s.options.Now()) {
+	if !renewable(login) && !login.Expiry.After(s.options.Now()) {
 		return "", &clierr.Error{Code: clierr.AuthRequired, Title: "Not logged in",
 			Detail: `the login has expired: run "wink auth login"`, Cause: ErrExpired}
 	}
@@ -94,7 +94,7 @@ func (s *Source) tokenOf(ctx context.Context, login credential.Login) (string, e
 // Refresh replaces a token the platform rejected. It returns "" when it cannot be replaced.
 func (s *Source) Refresh(ctx context.Context, rejected string) (string, error) {
 	login, err := s.load(ctx)
-	if err != nil || login.RefreshToken == "" {
+	if err != nil || !renewable(login) {
 		return "", err
 	}
 	return s.renew(ctx, login, rejected)
@@ -104,7 +104,7 @@ func (s *Source) Refresh(ctx context.Context, rejected string) (string, error) {
 // enough left, or, after a rejection, a token other than the rejected one.
 func (s *Source) settled(login credential.Login, rejected string) bool {
 	switch {
-	case login.RefreshToken == "":
+	case !renewable(login):
 		return true
 	case rejected != "":
 		return login.AccessToken.Reveal() != rejected
@@ -158,7 +158,7 @@ func (s *Source) renew(ctx context.Context, before credential.Login, rejected st
 func (s *Source) exchanged(ctx context.Context, current credential.Login) (credential.Login, error) {
 	limited, cancel := context.WithTimeout(context.WithoutCancel(ctx), refreshLimit)
 	defer cancel()
-	tokens, err := exchange(limited, s.client, current.RefreshToken, s.options.Now())
+	tokens, err := s.newTokens(limited, current)
 	if err != nil {
 		return current, err
 	}
@@ -172,6 +172,21 @@ func (s *Source) exchanged(ctx context.Context, current credential.Login) (crede
 		next.Scopes = tokens.Scopes
 	}
 	return next, nil
+}
+
+// newTokens gets new tokens for the login: by its refresh token, or, for a machine client, by signing the
+// client in again.
+func (s *Source) newTokens(ctx context.Context, current credential.Login) (Tokens, error) {
+	if current.RefreshToken == "" {
+		return Mint(ctx, s.client, current.ClientID, current.ClientSecret, s.options.Now())
+	}
+	return exchange(ctx, s.client, current.RefreshToken, s.options.Now())
+}
+
+// renewable reports a login that can get new tokens: it holds a refresh token, or the secret of a
+// machine client.
+func renewable(login credential.Login) bool {
+	return login.RefreshToken != "" || login.Kind == credential.ClientCredentials && login.ClientSecret != ""
 }
 
 // outcome turns the end of an attempt into what the caller gets.

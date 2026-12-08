@@ -6,11 +6,11 @@
 |---|---|---|---|
 | `WS-CLI` | every merge to `master` | `make ci`, then `X.Y.Z-rc.<build>` archives kept as artifacts | **Staging CLI**: shows them, publishes nothing |
 | `WS-CLIE` | every night at 02:00 | the smoke suite against staging (`make e2e`); a failure opens or updates the issue labelled `e2e-failure` | none |
-| `WP-CLI` | a `vX.Y.Z` tag | verifies the tag, `make ci`, release archives | **CLI**: attaches them to the GitHub release |
+| `WP-CLI` | a `vX.Y.Z` tag | verifies the tag, `make ci`, release archives, SBOMs, a signed `checksums.txt` | **CLI**: attaches them to the GitHub release, then pushes and signs `ghcr.io/wink-travel/cli` |
 
 ## Enabling the specs (once, Bamboo admin)
 
-1. **Agent.** Check that the build agent has `git`, `go` (any recent version: `GOTOOLCHAIN=auto` fetches the one the repository asks for), `git-cliff` and `gh`. Without `git-cliff` the staging build fails.
+1. **Agent.** Check that the build agent has `git`, `go` (any recent version: `GOTOOLCHAIN=auto` fetches the one the repository asks for), `git-cliff`, `gh`, `syft` and `cosign` (version 3; `brew install syft cosign`, once), and for the release also Docker with buildx. Without `git-cliff` or `syft` the staging build fails.
 2. **Linked repository.** Create one named `cli` for `wink-travel/cli`, branch `master`.
 3. **Validate** `bamboo.yml` in the UI (Specs, pick the repository, paste, Validate). Do this before the first merge: it cannot be checked from the repository.
 4. **Access.** Enable Repository Stored Specs and give the repository access to the **WS** and **WP** projects only, plus the two deployment projects if Bamboo asks. Do not pick "All projects": `master` needs no approval to merge, so a spec could reach any project.
@@ -23,6 +23,15 @@ Add the variable `CLI_RELEASE_SECRET` to the **Production** environment of the *
 
 - A fine-grained token with `contents: write` on `wink-travel/cli` only.
 - Owned by an account that is **not an organization admin**, so the token cannot create `v*` tags and start a production build by itself.
+
+## The signing key and the image token (before the first release)
+
+Add these as **global variables**, or on the **Production** environment of the **CLI** deployment and the `WP-CLI` plan:
+
+- `COSIGN_PRIVATE_KEY`: the whole text of the cosign private key (`cosign.key`, an encrypted key), and `COSIGN_PASSWORD`: its password. The plan signs `checksums.txt` with them and the deployment signs the image. They are read from the environment and never written to disk. The public key is [`cosign.pub`](../cosign.pub) in the repository root.
+- The image is pushed with the existing global variable `GITHUB_PRIVATE_ACCESS_KEY` (the one the nightly uses for issues); nothing to add. It also needs to write packages to `ghcr.io/wink-travel` (a classic token with `write:packages`, or access to the package). Fine-grained tokens cannot write to ghcr.io, so if the first push is denied, make it a classic token or add a separate `GHCR_TOKEN`.
+
+To rotate the key: `COSIGN_PASSWORD=… cosign generate-key-pair`, replace `cosign.pub` in a pull request, update both variables, and tell users the new key in the release notes. Releases signed with the old key keep verifying against the old public key in their tag.
 
 ## The nightly e2e (before the first run)
 

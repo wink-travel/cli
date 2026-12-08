@@ -347,13 +347,21 @@ Default Job:
             url=https://github.com/wink-travel/cli.git
             git remote set-url origin "$url" 2>/dev/null || git remote add origin "$url"
 
+            # Read from the environment so the key stays out of the build log and off the disk.
+            export COSIGN_PRIVATE_KEY="${bamboo_COSIGN_PRIVATE_KEY:?COSIGN_PRIVATE_KEY is not set}"
+            export COSIGN_PASSWORD="${bamboo_COSIGN_PASSWORD:?COSIGN_PASSWORD is not set}"
+
             tag=$(git describe --tags --exact-match --match 'v*')
             GORELEASER_CURRENT_TAG="$tag" go tool -modfile=tools/go.mod goreleaser release --clean --skip=publish
 
+            # The signature must verify against the public key in the repository before anything is published.
+            cosign verify-blob --key cosign.pub --bundle dist/checksums.txt.bundle --insecure-ignore-tlog dist/checksums.txt
+
             mkdir -p out
-            cp dist/*.tar.gz dist/*.zip dist/checksums.txt scripts/upload-release.sh out/
+            cp dist/*.tar.gz dist/*.zip dist/*.sbom.json dist/checksums.txt dist/checksums.txt.bundle out/
+            cp scripts/upload-release.sh scripts/push-image.sh Dockerfile out/
             echo "$tag" > out/TAG
-        description: Check and cross-compile
+        description: Check, cross-compile, SBOM and sign
   artifacts:
     - name: wink release files
       location: out
@@ -411,7 +419,7 @@ version: 2
 deployment:
   name: CLI
   source-plan: WP-CLI
-  description: Attaches the archives to the GitHub release
+  description: Attaches the archives to the GitHub release and pushes the container image
 release-naming:
   next-version-name: release-1
   applies-to-branches: false
@@ -420,7 +428,7 @@ release-naming:
 environments:
   - Production
 Production:
-  description: Attaches the archives to the GitHub release
+  description: Attaches the archives to the GitHub release and pushes the container image
   triggers:
     - build-success:
         description: Successful build
@@ -443,6 +451,19 @@ Production:
             export GH_TOKEN="${bamboo_CLI_RELEASE_SECRET:?CLI_RELEASE_SECRET is not set}"
             bash ./upload-release.sh .
         description: Upload to the GitHub release
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            export PATH="/opt/homebrew/bin:$PATH"
+
+            # Only after the release has its files: an image never exists for a release that failed.
+            export GHCR_TOKEN="${bamboo_GITHUB_PRIVATE_ACCESS_KEY:?GITHUB_PRIVATE_ACCESS_KEY is not set}"
+            export COSIGN_PRIVATE_KEY="${bamboo_COSIGN_PRIVATE_KEY:?COSIGN_PRIVATE_KEY is not set}"
+            export COSIGN_PASSWORD="${bamboo_COSIGN_PASSWORD:?COSIGN_PASSWORD is not set}"
+            bash ./push-image.sh .
+        description: Push and sign the container image
   final-tasks: []
   variables: {}
   requirements: []

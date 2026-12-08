@@ -6,3 +6,7 @@ e2e-report.txt
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# A signing key must never be committed.
+cosign.key
+*.key

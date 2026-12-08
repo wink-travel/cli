@@ -66,6 +66,20 @@ func TestSpecsDeclareOnlyPlansOfTheCLI(t *testing.T) {
 	}
 }
 
+// The release signs with a key and pushes an image: both secrets come from the environment of the plan and
+// of the deployment, and are required there.
+func TestReleaseSecretsComeFromTheEnvironment(t *testing.T) {
+	content := specs(t)
+	for name, wantAtLeast := range map[string]int{"bamboo_COSIGN_PRIVATE_KEY": 2, "bamboo_COSIGN_PASSWORD": 2, "bamboo_GITHUB_PRIVATE_ACCESS_KEY": 2} {
+		if got := strings.Count(content, "${"+name+":?"); got < wantAtLeast {
+			t.Errorf("%s must be required from the environment in %d places, found %d", name, wantAtLeast, got)
+		}
+	}
+	if !strings.Contains(content, "cosign verify-blob --key cosign.pub") {
+		t.Error("the production build must verify the signature before anything is published")
+	}
+}
+
 // goreleaser reads the origin remote even when it publishes nothing.
 func TestProductionBuildSetsTheOriginRemote(t *testing.T) {
 	if !strings.Contains(specs(t), `git remote set-url origin "$url"`) {

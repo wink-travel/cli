@@ -45,7 +45,7 @@ ci: build vet lint cover vuln
 
 ## Cross-compiled archives and checksums in dist/, without a tag. RC_VERSION overrides the version.
 snapshot:
-	$(TOOL) goreleaser release --snapshot --clean
+	$(TOOL) goreleaser release --snapshot --clean --skip=sign
 
 ## The resource commands, from specs/ into internal/cmd/generated/.
 generate:

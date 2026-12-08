@@ -70,7 +70,7 @@ func TestSpecsDeclareOnlyPlansOfTheCLI(t *testing.T) {
 // of the deployment, and are required there.
 func TestReleaseSecretsComeFromTheEnvironment(t *testing.T) {
 	content := specs(t)
-	for name, wantAtLeast := range map[string]int{"bamboo_COSIGN_PRIVATE_KEY": 2, "bamboo_COSIGN_PASSWORD": 2, "bamboo_GITHUB_PRIVATE_ACCESS_KEY": 2} {
+	for name, wantAtLeast := range map[string]int{"bamboo_COSIGN_PRIVATE_KEY": 2, "bamboo_COSIGN_PASSWORD": 2, "bamboo_GHCR_TOKEN": 1} {
 		if got := strings.Count(content, "${"+name+":?"); got < wantAtLeast {
 			t.Errorf("%s must be required from the environment in %d places, found %d", name, wantAtLeast, got)
 		}

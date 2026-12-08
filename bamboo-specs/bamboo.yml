@@ -459,7 +459,7 @@ Production:
             export PATH="/opt/homebrew/bin:$PATH"
 
             # Only after the release has its files: an image never exists for a release that failed.
-            export GHCR_TOKEN="${bamboo_GITHUB_PRIVATE_ACCESS_KEY:?GITHUB_PRIVATE_ACCESS_KEY is not set}"
+            export GHCR_TOKEN="${bamboo_GHCR_TOKEN:?GHCR_TOKEN is not set}"
             export COSIGN_PRIVATE_KEY="${bamboo_COSIGN_PRIVATE_KEY:?COSIGN_PRIVATE_KEY is not set}"
             export COSIGN_PASSWORD="${bamboo_COSIGN_PASSWORD:?COSIGN_PASSWORD is not set}"
             bash ./push-image.sh .

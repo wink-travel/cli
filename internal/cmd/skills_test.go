@@ -181,7 +181,17 @@ func TestSkillsNeedNoLoginOrConfig(t *testing.T) {
 	home := t.TempDir()
 	mustMkdir(t, home, ".claude")
 	o := invokeSkills(t, home, "", t.TempDir(), "skills", "install")
-	if o.code != 0 || o.stderr != "" {
+	if o.code != 0 {
 		t.Errorf("%d: %s", o.code, o.stderr)
+	}
+	mustExist(t, home, ".claude", "skills", "wink-cli", "SKILL.md")
+}
+
+func TestSkillsInstallHonoursTheOutputFormat(t *testing.T) {
+	home := t.TempDir()
+	mustMkdir(t, home, ".claude")
+	o := invokeSkills(t, home, "", t.TempDir(), "skills", "install", "-o", "yaml")
+	if o.code != 0 || !strings.Contains(o.stdout, "result: unchanged") && !strings.Contains(o.stdout, "result: written") || strings.HasPrefix(strings.TrimSpace(o.stdout), "[") {
+		t.Errorf("%d: %s", o.code, o.stdout)
 	}
 }

@@ -37,7 +37,8 @@ func (r skillResult) line() string {
 
 // newSkillsCommand returns "wink skills".
 func newSkillsCommand(info version.Info, s *session) *cobra.Command {
-	group := &cobra.Command{Use: "skills", Short: "Install the agent skills that ship with wink"}
+	group := &cobra.Command{Use: "skills", Short: "Install the agent skills that ship with wink",
+		Annotations: map[string]string{settingsAnnotation: settingsOptional}}
 	group.AddCommand(newSkillsInstallCommand(info, s))
 	return group
 }
@@ -54,8 +55,8 @@ func newSkillsInstallCommand(info version.Info, s *session) *cobra.Command {
 		Short: "Install agent skills for Claude Code and Codex",
 		Long: "Install the skills bundled with wink (all of them, or the names given) where Claude Code and Codex read them.\n" +
 			"A skill that was edited locally is left alone and reported as refused unless --force is given.",
-		// Skills are local files: no login and no config file are needed.
-		Annotations: map[string]string{settingsAnnotation: settingsNone},
+		// Skills are local files: no login is needed, and a broken config file only warns.
+		Annotations: map[string]string{settingsAnnotation: settingsOptional},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return s.installSkills(cmd, info, args, f)
 		},

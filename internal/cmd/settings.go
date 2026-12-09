@@ -18,8 +18,6 @@ const (
 	settingsOptional = "optional"
 	// settingsFile commands work on the config file and resolve nothing before they run.
 	settingsFile = "file"
-	// settingsNone commands never read the config file, so a broken one cannot stop them.
-	settingsNone = "none"
 )
 
 // session is what one invocation of wink learned before running its command.
@@ -83,7 +81,7 @@ func readsNoConfig(cmd *cobra.Command) bool {
 
 // load resolves the settings of the command about to run.
 func (s *session) load(cmd *cobra.Command) error {
-	if readsNoConfig(cmd) || cmd.Annotations[settingsAnnotation] == settingsNone {
+	if readsNoConfig(cmd) {
 		return nil
 	}
 	in := inputs(cmd, s.streams.Getenv)

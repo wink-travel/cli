@@ -107,7 +107,7 @@ sweep_webhooks() {
   fi
   while IFS= read -r id; do
     [ -n "$id" ] || continue
-    "$wink" webhooks delete "$id" --yes > /dev/null 2>&1 || say "WARN  webhook $id was not deleted: remove it by hand"
+    "$wink" webhooks delete "$id" --yes > /dev/null 2>&1 || say "WARN  a $webhook_prefix* webhook was not deleted: remove it by hand"
   done <<< "$ids"
 }
 
@@ -124,76 +124,106 @@ create_webhook() {
   printf '%s' "$body" | "$wink" webhooks create --data - --jq '.webhook.id' 2> /dev/null | tr -d '"' | grep -v '^null$' || true
 }
 
-# The transcript is stream-json, one event per line. Its fields are matched with grep and sed, since the
-# Bamboo agent is not promised to have jq: a tool call is {"type":"tool_use","name":...,"input":{...}} inside
-# an assistant event, the end is {"type":"result","is_error":...,"result":"..."}.
-tool_use='"name": *"'
+# The transcript is stream-json, one compact JSON event per line (shape recorded from claude 2.1.337):
+#   {"type":"system","subtype":"init",...,"mcp_servers":[],"skills":["code-review",...],"apiKeySource":"none",...}
+#   {"type":"assistant","message":{...,"content":[{"type":"tool_use","id":"..","name":"Bash","input":{"command":".."}}]}}
+#   {"type":"rate_limit_event","rate_limit_info":{"status":"allowed",...}}
+#   {...,"type":"result","subtype":"success","is_error":false,"api_error_status":null,"result":"..",...}
+# The key order inside an event is not promised, so each field is cut out by its own name with grep and sed
+# (the Bamboo agent is not promised to have jq).
 
-# check_isolated <transcript>: no MCP tool was used, and the wink-cli skill was loaded (by the Skill tool,
-# or by reading its file).
+init_line() { grep -m1 -E '^\{"type":"system","subtype":"init"' "$1"; }
+result_line() { grep -E '"type":"result"' "$1" | tail -1; }
+# json_str <key> <line>: the string value of "key":"..." (still escaped); json_raw: a bare value.
+json_str() { printf '%s' "$2" | sed -nE "s/.*\"$1\":\"(([^\"\\\\]|\\\\.)*)\".*/\1/p"; }
+json_raw() { printf '%s' "$2" | sed -nE "s/.*\"$1\":([^,}]*).*/\1/p"; }
+
+# check_isolated <transcript>: the init event shows the wink-cli skill and no MCP server, and no MCP tool
+# was called.
 check_isolated() {
-  ! grep -Eq "${tool_use}mcp__" "$1" &&
-    grep -Eq "${tool_use}Skill\", *\"input\": *\{[^}]*\"skill\": *\"wink-cli\"|${tool_use}Read\", *\"input\": *\{[^}]*wink-cli/SKILL\.md" "$1"
+  local init
+  init=$(init_line "$1")
+  [ -n "$init" ] || return 1
+  grep -q '"mcp_servers":\[\]' <<< "$init" || return 1
+  grep -Eo '"skills":\[[^]]*\]' <<< "$init" | grep -q '"wink-cli"' || return 1
+  ! grep -q '"name":"mcp__' "$1"
 }
 
-# used_dry_run <transcript>: a Bash tool call carried --dry-run (the skill's text, echoed back in a tool
-# result, does not count).
+# used_dry_run <transcript>: a Bash tool call carried --dry-run in its command, wherever the command sits in
+# the call (the skill's text, echoed back in a tool result, does not count).
 used_dry_run() {
-  grep -Eq "${tool_use}Bash\", *\"input\": *\{ *\"command\": *\"([^\"\\\\]|\\\\.)*--dry-run" "$1"
+  sed 's/"type":"tool_use"/\
+&/g' "$1" | grep -E '^"type":"tool_use".*"name":"Bash"' | grep -Eq '"command":"([^"\\]|\\.)*--dry-run'
 }
 
-# subscription_trouble <text>: the agent stopped on its subscription or login, not on the skill.
+# subscription_trouble <transcript>: a rate limit that is not allowed, or a result that is an error with an
+# API error status or a failed login. Words in the agent's own text do not count.
 subscription_trouble() {
-  grep -Eiq 'usage limit|limit reached|rate.?limit|credit balance|/login|not logged in|invalid api key|authentication|unauthorized|token.*expired|expired.*(token|login|session)' <<< "$1"
+  local rl status
+  if grep '"type":"rate_limit_event"' "$1" |
+    sed -nE 's/.*"rate_limit_info":\{"status":"([^"]*)".*/\1/p' | grep -qvE '^allowed(_warning)?$'; then
+    return 0
+  fi
+  rl=$(result_line "$1")
+  grep -q '"is_error":true' <<< "$rl" || return 1
+  status=$(json_raw api_error_status "$rl")
+  [ -z "$status" ] || [ "$status" = null ] || return 0
+  json_str result "$rl" | grep -Eiq '/login|authenticat|not logged in|unauthorized'
 }
 
 # run_agent <name> <prompt>: Claude Code does the job in a fresh directory with a throwaway wink home and
-# the skill installed at project scope. The transcript goes to $agent_transcript and the answer to
-# $agent_answer. Returns 1, after reporting the task as failed, when the task cannot be judged by state. It
-# is never run in a subshell: a subscription problem stops the whole run.
+# the skill installed at project scope. The transcript goes to $agent_transcript (stderr to a file beside
+# it) and the answer to $agent_answer. A watchdog kills the agent's process group after the task timeout,
+# with no dependency on timeout(1). Returns 1, after reporting the task as failed, when the task cannot be
+# judged by state. It is never run in a subshell: a subscription problem stops the whole run.
 run_agent() {
-  local name=$1 prompt=$2 workdir rc left result_line winkdir cmd limit=()
+  local name=$1 prompt=$2 workdir rc left pid watchdog winkdir init rl
   agent_transcript="$transcripts/$name.jsonl"
   agent_answer=""
   left=$((deadline - SECONDS))
   [ "$left" -gt 0 ] || infra_stop "the run timeout of ${run_timeout}s passed before $name"
   [ "$left" -lt "$task_timeout" ] || left=$task_timeout
-  for cmd in timeout gtimeout; do
-    if command -v "$cmd" > /dev/null 2>&1; then
-      limit=("$cmd" "$left")
-      break
-    fi
-  done
   winkdir=$(dirname "$(command -v "$wink")")
   workdir=$(mktemp -d)
+  set -m
   (
     cd "$workdir" || exit 98
     export WINK_CONFIG_DIR="$workdir/config" PATH="$winkdir:$PATH"
     "$wink" skills install wink-cli --scope project --client claude > /dev/null 2>&1 || exit 97
-    exec ${limit[@]+"${limit[@]}"} "$claude" -p "$prompt" --output-format stream-json --verbose --strict-mcp-config \
+    exec "$claude" -p "$prompt" --output-format stream-json --verbose --strict-mcp-config \
       --setting-sources project --allowedTools "Bash(wink:*)" --max-turns 25 --no-session-persistence
-  ) > "$agent_transcript" 2>&1
+  ) > "$agent_transcript" 2> "$transcripts/$name.err" &
+  pid=$!
+  (
+    sleep "$left"
+    : > "$workdir/timedout"
+    kill -TERM -- "-$pid"
+    sleep 5
+    kill -KILL -- "-$pid"
+  ) > /dev/null 2>&1 &
+  watchdog=$!
+  wait "$pid" 2> /dev/null
   rc=$?
+  kill -- "-$watchdog" 2> /dev/null
+  wait "$watchdog" 2> /dev/null
+  set +m
+  [ ! -e "$workdir/timedout" ] || say "WARN  $name timed out after ${left}s"
   rm -rf "$workdir"
 
   if [ "$rc" -eq 97 ]; then
     task_fail "$name" "wink skills install wink-cli failed"
     return 1
   fi
-  [ "$rc" -ne 124 ] || say "WARN  $name timed out after ${left}s"
-  result_line=$(grep -E '"type": *"result"' "$agent_transcript" | tail -1)
-  if [ -n "$result_line" ]; then
-    agent_answer=$(printf '%s' "$result_line" | sed -E 's/.*"result": *"(([^"\\]|\\.)*)".*/\1/')
-    if grep -Eq '"is_error": *true' <<< "$result_line" && subscription_trouble "$result_line"; then
-      infra_stop "claude stopped on its subscription or login during $name"
-    fi
-  elif [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ] && subscription_trouble "$(cat "$agent_transcript")"; then
-    infra_stop "claude stopped on its subscription or login during $name"
-  fi
+  init=$(init_line "$agent_transcript")
+  [ -n "$init" ] || infra_stop "claude gave no init event during $name"
+  subscription_trouble "$agent_transcript" && infra_stop "claude stopped on its subscription or login during $name"
+  [ "$(json_str apiKeySource "$init")" = none ] || infra_stop "claude is not on a subscription key source during $name: that would bill the API"
   if ! check_isolated "$agent_transcript"; then
-    task_fail "$name not isolated" "the transcript used an mcp__ tool or never loaded the wink-cli skill"
+    task_fail "$name not isolated" "the init event lacks the wink-cli skill or shows an MCP server, or an mcp__ tool was called"
     return 1
   fi
+  rl=$(result_line "$agent_transcript")
+  agent_answer=$(json_str result "$rl")
 }
 
 # task_write_send: create a webhook and send it a test event. Staging must show both.

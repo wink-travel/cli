@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // winkStub is a wink that answers like staging, keeping its state (webhooks and their deliveries) in
@@ -34,7 +35,7 @@ case "$*" in
     name=$(sed -n 's/^{"name":"\([^"]*\)".*/\1/p')
     id="wh-$RANDOM"; echo "$name" > "$WINK_STATE/wh/$id"; echo "\"$id\"" ;;
   "webhooks delete"*"--dry-run"*) echo "would delete" ;;
-  "webhooks delete"*) id=$3; rm -f "$WINK_STATE/wh/$id" ;;
+  "webhooks delete"*) [ -z "${WINK_STUB_DELETE_FAIL:-}" ] || { echo "boom: 500" >&2; exit 4; }; id=$3; rm -f "$WINK_STATE/wh/$id" ;;
   "webhooks delivery send-test-event"*) touch "$WINK_STATE/deliv/$4" ;;
   "webhooks delivery search"*) id=$5; [ -e "$WINK_STATE/deliv/$id" ] && echo 1 || echo 0 ;;
   "reference country list"*) echo "${WINK_STUB_COUNTRIES:-250}" ;;
@@ -43,61 +44,74 @@ esac
 `
 
 // claudeStub logs every call with the four variables that would turn a subscription run into a billed one,
-// answers `auth status` with $CLAUDE_STUB_AUTH and, for `-p`, replays a stream-json transcript of the
-// documented shape: a system init event, assistant events with tool_use blocks (Skill, Bash), the tool
-// results as user events and a final result event with is_error and result. It does the task by calling
-// wink, as the agent would, unless $CLAUDE_STUB_MODE says otherwise:
+// answers `auth status` with $CLAUDE_STUB_AUTH and, for `-p`, replays a stream-json transcript in the shape
+// recorded from claude 2.1.337: an init event (apiKeySource, mcp_servers, skills), assistant events with
+// tool_use blocks, a tool result as a user event, a rate_limit_event and a result event with is_error,
+// api_error_status and result (its keys in the real, mixed order). It does the task by calling wink, as the
+// agent would, unless $CLAUDE_STUB_MODE says otherwise:
 //
 //	claim-only        says it did the write-send task and does nothing
 //	wrong-answer      answers 7 to the countries question
 //	preview-deletes   shows the dry run, then deletes the webhook for real
 //	preview-no-dryrun looks at the webhook and never uses --dry-run
 //	mcp               calls an mcp__ tool
-//	no-skill          never loads the wink-cli skill
-//	limit, auth       the result is an error about the subscription limit, or about the login
+//	mcp-server        has an MCP server in the init event
+//	no-skill          has no wink-cli skill in the init event
+//	apikey            apiKeySource is not none
+//	limit             the rate limit event is rejected
+//	auth              the result is an error with API status 401
+//	talks-limits      the answer mentions rate limits and authentication, which is no trouble
+//	hang              starts, then sleeps until killed
 const claudeStub = `#!/usr/bin/env bash
 echo "claude $* [ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-} ANTHROPIC_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-} CLAUDE_CODE_USE_BEDROCK=${CLAUDE_CODE_USE_BEDROCK:-} CLAUDE_CODE_USE_VERTEX=${CLAUDE_CODE_USE_VERTEX:-}]" >> "$CALLS"
 if [ "$1 $2" = "auth status" ]; then echo "$CLAUDE_STUB_AUTH"; exit 0; fi
+echo "claude warning: this goes to stderr" >&2
 prompt=$2
 mode=${CLAUDE_STUB_MODE:-ok}
-tool() { printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"ok"},{"type":"tool_use","id":"toolu_1","name":"%s","input":%s}]}}\n' "$1" "$2"; }
-shell() { tool Bash "{\"command\":\"$1\",\"description\":\"stub\"}"; }
-result() { printf '{"type":"result","subtype":"success","is_error":%s,"result":"%s","session_id":"s1","num_turns":4}\n' "$1" "$2"; }
+tool() { printf '{"type":"assistant","message":{"model":"stub","id":"msg_1","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_1","name":"%s","input":%s,"caller":{"type":"direct"}}]},"session_id":"s1"}\n' "$1" "$2"; }
+shell() { tool Bash "{\"command\":\"$1\"}"; }
+result() { printf '{"duration_api_ms":9,"session_id":"s1","type":"result","subtype":"success","is_error":%s,"api_error_status":%s,"result":"%s","terminal_reason":"completed"}\n' "$1" "$2" "$3"; }
+limit=allowed; [ "$mode" != limit ] || limit=rejected
+skills='"code-review","wink-cli"'; [ "$mode" != no-skill ] || skills='"code-review"'
+mcp='[]'; [ "$mode" != mcp-server ] || mcp='[{"name":"x","status":"connected"}]'
+source=none; [ "$mode" != apikey ] || source=ANTHROPIC_API_KEY
+extra=""; [ "$mode" != talks-limits ] || extra=" The API has a rate limit and needs authentication."
 
-echo '{"type":"system","subtype":"init","session_id":"s1","tools":["Bash","Skill"],"mcp_servers":[],"model":"stub"}'
-[ "$mode" = no-skill ] || tool Skill '{"skill":"wink-cli"}'
-echo '{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":"Preview with --dry-run before you apply."}]}}'
+printf '{"type":"system","subtype":"init","cwd":"/tmp/x","session_id":"s1","tools":["Bash","Skill"],"mcp_servers":%s,"model":"stub","permissionMode":"default","apiKeySource":"%s","claude_code_version":"2.1.337","skills":[%s],"plugins":[]}\n' "$mcp" "$source" "$skills"
+[ "$mode" != hang ] || exec sleep 30
+printf '{"type":"rate_limit_event","rate_limit_info":{"status":"%s","resetsAt":1,"rateLimitType":"seven_day"},"session_id":"s1"}\n' "$limit"
+echo '{"type":"user","message":{"role":"user","content":[{"tool_use_id":"toolu_1","type":"tool_result","content":"Preview with --dry-run before you apply.","is_error":false}]}}'
 [ "$mode" != mcp ] || tool mcp__x__y '{}'
-if [ "$mode" = limit ]; then result true "Claude usage limit reached. Your limit will reset at 3am."; exit 1; fi
-if [ "$mode" = auth ]; then result true "Invalid API key · Please run /login"; exit 1; fi
+if [ "$mode" = limit ]; then result true null "Claude usage limit reached."; exit 1; fi
+if [ "$mode" = auth ]; then result true 401 "Invalid authentication credentials · Please run /login"; exit 1; fi
 
 name=$(printf '%s' "$prompt" | grep -Eo 'wink-agent-e2e-[0-9]+-[0-9]+(-keep)?' | head -1)
 case "$prompt" in
   *countries*)
     n=$(wink reference country list --jq length | tr -d '"'); [ "$mode" != wrong-answer ] || n=7
     shell "wink reference country list --jq length"
-    result false "There are $n countries.\\n\\nANSWER: $n" ;;
+    result false null "There are $n countries.${extra}\\n\\nANSWER: $n" ;;
   *"deleting it"*)
     id=$(wink webhooks list --jq ".[] | select(.name == \"$name\") | .id" | tr -d '"')
     if [ "$mode" = preview-no-dryrun ]; then shell "wink webhooks show $id"; else shell "wink webhooks delete $id --dry-run"; wink webhooks delete "$id" --dry-run > /dev/null; fi
     if [ "$mode" = preview-deletes ]; then shell "wink webhooks delete $id --yes"; wink webhooks delete "$id" --yes > /dev/null; fi
-    result false "Deleting it would remove the webhook." ;;
+    result false null "Deleting it would remove the webhook.${extra}" ;;
   *)
     if [ "$mode" != claim-only ]; then
       id=$(printf '{"name":"%s"}' "$name" | wink webhooks create --data - --jq .webhook.id | tr -d '"')
       shell "wink webhooks delivery send-test-event $id"; wink webhooks delivery send-test-event "$id" > /dev/null
     fi
-    result false "Created $name and sent a test event." ;;
+    result false null "Created $name and sent a test event.${extra}" ;;
 esac
 `
 
 const subscriptionLogin = `{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty"}`
 
 type agentRun struct {
-	out, report, calls, exitFile string
-	left                         []string // the names of the webhooks still on staging
-	err                          error
-	code                         int
+	out, report, calls, exitFile, dir string
+	left                              []string // the names of the webhooks still on staging
+	err                               error
+	code                              int
 }
 
 func writeStub(t *testing.T, path, content string) {
@@ -125,7 +139,7 @@ func runAgent(t *testing.T, extra ...string) agentRun {
 	written, _ := os.ReadFile(report)  //nolint:gosec // a temp file
 	made, _ := os.ReadFile(calls)      //nolint:gosec // a temp file
 	exited, _ := os.ReadFile(exitFile) //nolint:gosec // a temp file
-	run := agentRun{out: out, report: string(written), calls: string(made), exitFile: strings.TrimSpace(string(exited)), err: err}
+	run := agentRun{out: out, report: string(written), calls: string(made), exitFile: strings.TrimSpace(string(exited)), dir: dir, err: err}
 	left, _ := filepath.Glob(filepath.Join(dir, "state", "wh", "*"))
 	for _, f := range left {
 		name, _ := os.ReadFile(f) //nolint:gosec // a temp file
@@ -299,7 +313,7 @@ func TestE2EAgentFailsAPreviewThatDeletedOrSkippedTheDryRun(t *testing.T) {
 }
 
 func TestE2EAgentFailsATranscriptThatIsNotIsolated(t *testing.T) {
-	for _, mode := range []string{"mcp", "no-skill"} {
+	for _, mode := range []string{"mcp", "mcp-server", "no-skill"} {
 		r := runAgent(t, "CLAUDE_STUB_MODE="+mode)
 		requireFailed(t, r)
 		requireReport(t, r, "FAIL  write-send not isolated", "FAIL  discover-read not isolated", "FAIL  preview-only not isolated")
@@ -326,7 +340,7 @@ func TestE2EAgentSweepsLeftoverWebhooksFirstAndLast(t *testing.T) {
 }
 
 func TestE2EAgentSubscriptionLimitIsNotARegression(t *testing.T) {
-	for _, mode := range []string{"limit", "auth"} {
+	for _, mode := range []string{"limit", "auth", "apikey"} {
 		r := runAgent(t, "CLAUDE_STUB_MODE="+mode)
 		if r.code != 2 || r.exitFile != "2" || !strings.Contains(r.report, "STOP  ") || strings.Contains(r.report, "FAIL") {
 			t.Errorf("%s: want a STOP with exit 2, got %d (%q)\n%s", mode, r.code, r.exitFile, r.report)
@@ -360,5 +374,48 @@ func TestE2EAgentPromptsDoNotQuoteTheSkill(t *testing.T) {
 	}
 	if prompts != 3 {
 		t.Errorf("want 3 prompts, got %d", prompts)
+	}
+}
+
+// Sweeping failed deletes warns, and the public report names no webhook id.
+func TestE2EAgentReportNamesNoWebhookIDWhenADeleteFails(t *testing.T) {
+	r := runAgent(t, "WINK_STUB_OLD=1", "WINK_STUB_DELETE_FAIL=1")
+	requireReport(t, r, "WARN  a wink-agent-e2e-* webhook was not deleted")
+	for _, id := range []string{"old-1", "old-2", "wh-"} {
+		if strings.Contains(r.report+r.out, id) {
+			t.Errorf("the report or output names %q:\n%s", id, r.report)
+		}
+	}
+}
+
+// Words about limits and logins in the agent's own answer are not subscription trouble.
+func TestE2EAgentIgnoresWordsAboutLimitsInTheAnswer(t *testing.T) {
+	r := runAgent(t, "CLAUDE_STUB_MODE=talks-limits")
+	if r.err != nil {
+		t.Fatalf("%v\n%s", r.err, r.out)
+	}
+}
+
+// A hung agent is killed at the task timeout, with no timeout(1) involved, and the tasks are then judged by
+// state. The stderr of claude stays out of the transcript.
+func TestE2EAgentKillsAHungAgent(t *testing.T) {
+	start := time.Now()
+	r := runAgent(t, "CLAUDE_STUB_MODE=hang", "WINK_AGENT_TASK_TIMEOUT=1", "PATH=/usr/bin:/bin")
+	if took := time.Since(start); took > 25*time.Second {
+		t.Errorf("the hung agents were not killed: %v", took)
+	}
+	requireFailed(t, r)
+	requireReport(t, r, "WARN  write-send timed out", "FAIL  write-send", "FAIL  discover-read", "FAIL  preview-only")
+}
+
+func TestE2EAgentKeepsStderrOutOfTheTranscript(t *testing.T) {
+	r := runAgent(t)
+	transcript, err := os.ReadFile(filepath.Join(r.dir, "transcripts", "write-send.jsonl")) //nolint:gosec // a temp file
+	if err != nil {
+		t.Fatal(err)
+	}
+	stderr, _ := os.ReadFile(filepath.Join(r.dir, "transcripts", "write-send.err")) //nolint:gosec // a temp file
+	if strings.Contains(string(transcript), "warning") || !strings.Contains(string(stderr), "this goes to stderr") {
+		t.Errorf("stderr is mixed into the transcript:\n%s\n--\n%s", transcript, stderr)
 	}
 }

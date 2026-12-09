@@ -4,7 +4,7 @@ description: Use when you need to call the Wink Platform (wink.travel) from a sh
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # wink-cli
@@ -80,7 +80,7 @@ Prefer these generated commands. Fall back to `wink api <path>` only when no com
 
 1. Say what you are about to change, and on which account and environment, and get the user's go-ahead.
 2. Preview with `--dry-run`. It sends nothing and needs no login; it prints the method, URL, body and whether the command is `destructive`. Mistakes in the body are still caught.
-3. Run it for real. About 75 commands that are hard to undo (every delete, cancels and refunds, `rotate-secret`, payout changes) ask first; with no terminal they refuse with exit 2. **Add `--yes` (or `WINK_ASSUME_YES=true`) only after the user has explicitly approved that exact change**, never as a habit and never to get past the refusal.
+3. Run it for real. Commands that are hard to undo (every delete, cancels and refunds, `rotate-secret`, payout changes) ask first; with no terminal they refuse with exit 2. **Add `--yes` (or `WINK_ASSUME_YES=true`) only after the user has explicitly approved that exact change**, never as a habit and never to get past the refusal.
 4. Other write commands, and every `wink api` call, run at once without asking. A write that gets no answer may still have been carried out: look before you send it again.
 
 ## 7. Exit codes

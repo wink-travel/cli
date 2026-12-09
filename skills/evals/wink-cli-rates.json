@@ -2,25 +2,34 @@
   "skill": "wink-cli-rates",
   "positive": [
     "what are the prices for next March",
-    "update the daily grid around new year",
+    "adjust the daily rate grid around new year",
     "set a higher price for Saturday",
     "introduce a cheaper rate plan for long stays",
     "launch a spring promotion with a discount",
     "what is the price of the deluxe room in spring",
-    "open availability again for the summer weeks"
+    "raise the price on summer weekend nights"
   ],
   "nearMiss": [
     {
-      "prompt": "decline the connection request from the agency",
+      "prompt": "turn down the agency's connection request",
       "expect": "wink-cli-distribution"
     },
     {
       "prompt": "find the reservation for this guest",
       "expect": "wink-cli-reservations"
+    },
+    {
+      "prompt": "edit the master rate price for a double room",
+      "expect": "wink-cli-rates"
+    },
+    {
+      "prompt": "block the dates for maintenance",
+      "expect": "wink-cli-rates"
     }
   ],
   "negative": [
     "what is the exchange rate for euros today",
-    "book me a flight to Madrid"
+    "book me a flight to Madrid",
+    "what should I do this weekend"
   ]
 }

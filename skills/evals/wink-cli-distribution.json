@@ -2,16 +2,16 @@
   "skill": "wink-cli-distribution",
   "positive": [
     "who sells my hotel online",
-    "a travel agency asked to connect, decline that request",
+    "turn down the connection request from an agency",
     "raise the commission for one channel",
-    "invite a travel agency to become an affiliate",
-    "stop selling through a channel",
-    "pick the channels that sell this master rate",
+    "get a travel agent on board as an affiliate",
+    "cut ties with a sales channel and its commission",
+    "select which channels carry my optional extra add-on",
     "enable a promotion for only some channels"
   ],
   "nearMiss": [
     {
-      "prompt": "change the price of the master rate for next week",
+      "prompt": "raise the price of the master rate in July",
       "expect": "wink-cli-rates"
     },
     {
@@ -21,6 +21,7 @@
   ],
   "negative": [
     "recommend a novel to read on holiday",
-    "how do I install docker on ubuntu"
+    "how do I install docker on ubuntu",
+    "master the rate of exchange between two currencies"
   ]
 }

@@ -119,6 +119,8 @@ func TestTriggerEvals(t *testing.T) {
 					t.Errorf("near miss %q: want %s, got %q (ok=%v) [%s]", n.Prompt, n.Expect, got, ok, describeScores(rs))
 				}
 			}
+			// Negatives belong to no Wink skill, so no skill may win them clearly. The one exception: a negative in
+			// wink-cli's own file may be won by wink-cli, because generic CLI prompts are legitimately the core skill's.
 			for _, p := range f.Negative {
 				rs := Score(p, bundled)
 				got, ok := Winner(rs, TriggerMargin)
@@ -147,13 +149,34 @@ func TestFixturesAreNotEmbedded(t *testing.T) {
 
 var quotedPhrase = regexp.MustCompile(`"([^"]+)"`)
 
+// maxPhraseOverlap is the share of a quoted phrase's terms a prompt may reuse before it counts as a copy.
+const maxPhraseOverlap = 0.7
+
+func sharedShare(prompt, phrase string) float64 {
+	phraseTerms := newSet(terms(phrase))
+	if len(phraseTerms) == 0 {
+		return 0
+	}
+	promptTerms := newSet(terms(prompt))
+	shared := 0
+	for w := range phraseTerms {
+		if promptTerms[w] {
+			shared++
+		}
+	}
+	return float64(shared) / float64(len(phraseTerms))
+}
+
 func TestFixturePromptsDoNotQuoteDescriptions(t *testing.T) {
 	bundled := loadBundled(t)
 	var phrases []string
 	for _, s := range bundled {
 		for _, m := range quotedPhrase.FindAllStringSubmatch(s.Description, -1) {
-			phrases = append(phrases, strings.ToLower(m[1]))
+			phrases = append(phrases, m[1])
 		}
+	}
+	if len(phrases) == 0 {
+		t.Fatal("no quoted example phrases found in the bundled descriptions: the guard would check nothing")
 	}
 	for name, f := range loadFixtures(t, bundled) {
 		prompts := append([]string{}, f.Positive...)
@@ -163,10 +186,19 @@ func TestFixturePromptsDoNotQuoteDescriptions(t *testing.T) {
 		}
 		for _, p := range prompts {
 			for _, ph := range phrases {
-				if strings.Contains(strings.ToLower(p), ph) {
-					t.Errorf("%s: prompt %q contains the description phrase %q verbatim", name, p, ph)
+				if share := sharedShare(p, ph); share > maxPhraseOverlap {
+					t.Errorf("%s: prompt %q reuses %.0f%% of the description phrase %q", name, p, share*100, ph)
 				}
 			}
 		}
+	}
+}
+
+func TestSharedShare(t *testing.T) {
+	if got := sharedShare("cancel the booking", "cancel this booking"); got != 1 {
+		t.Fatalf("copy should share everything, got %v", got)
+	}
+	if got := sharedShare("send a test booking", "make a test booking"); got > maxPhraseOverlap {
+		t.Fatalf("a reworded prompt must pass, got %v", got)
 	}
 }

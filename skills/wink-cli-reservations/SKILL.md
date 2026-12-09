@@ -1,10 +1,10 @@
 ---
 name: wink-cli-reservations
-description: Use when the user wants to look at or act on guest bookings and reviews on the Wink Platform, for example "show our upcoming bookings", "find the booking for this guest", "cancel this booking", "request a refund", "resend the confirmation email", "reply to a guest review", "give me a calendar feed of bookings", "make a test booking" or "block a meeting room on a date". Covers extranet booking, review, calendar-sync, scheduler and test-booking. Not for sales figures, dashboards or reports (wink-cli-analytics, which keeps booking show-overview), prices, availability or rate plans (wink-cli-rates), rooms, add-ons or cancellation policy content (wink-cli-property), sales channels (wink-cli-distribution), or webhooks and account admin (wink-cli-settings).
+description: Use when the user wants to look at or act on guest bookings and reviews on the Wink Platform, for example "show our upcoming bookings", "find the booking for this guest", "cancel this booking", "request a refund", "resend the confirmation email", "reply to a guest review", "give me a calendar feed of bookings", "make a test booking" or "hold a meeting room for a conference". Covers extranet booking, review, calendar-sync, scheduler and test-booking. Not for sales figures, dashboards or reports (wink-cli-analytics, which keeps booking show-overview), prices, availability or rate plans (wink-cli-rates), rooms, add-ons or cancellation policy content (wink-cli-property), sales channels (wink-cli-distribution), or webhooks and account admin (wink-cli-settings).
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # wink-cli-reservations

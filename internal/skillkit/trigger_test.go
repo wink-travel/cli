@@ -94,11 +94,11 @@ func TestTriggerPluralsFold(t *testing.T) {
 }
 
 func TestTriggerWithoutNotForHasNoNegativeTerms(t *testing.T) {
-	got, ok := winnerOf(t, "sign in and choose the account")
+	got, ok := winnerOf(t, "signing in and choosing the account")
 	if !ok || got != "wink-cli" {
 		t.Fatalf("got %q ok=%v", got, ok)
 	}
-	for _, r := range Score("sign in and choose the account", triggerSkills()) {
+	for _, r := range Score("signing in and choosing the account", triggerSkills()) {
 		if r.Skill == "wink-cli" && r.Score <= 0 {
 			t.Fatalf("core skill score must be positive: %v", r)
 		}
@@ -109,7 +109,7 @@ func TestTriggerWinnerEdgeCases(t *testing.T) {
 	if _, ok := Winner(nil, TriggerMargin); ok {
 		t.Fatal("no results, no winner")
 	}
-	if got, ok := Winner([]Result{{Skill: "x", Score: 1}}, TriggerMargin); !ok || got != "x" {
+	if got, ok := Winner([]Result{{Skill: "x", Score: MinTriggerScore}}, TriggerMargin); !ok || got != "x" {
 		t.Fatalf("single positive result wins, got %q %v", got, ok)
 	}
 	if _, ok := Winner([]Result{{Skill: "x", Score: -1}, {Skill: "y", Score: -2}}, TriggerMargin); ok {
@@ -118,17 +118,17 @@ func TestTriggerWinnerEdgeCases(t *testing.T) {
 }
 
 func TestTriggerWinnerLeadEqualToMarginIsOK(t *testing.T) {
-	got, ok := Winner([]Result{{Skill: "x", Score: 2}, {Skill: "y", Score: 1}}, 1)
+	got, ok := Winner([]Result{{Skill: "x", Score: 4}, {Skill: "y", Score: 3}}, 1)
 	if !ok || got != "x" {
 		t.Fatalf("a lead equal to the margin wins, got %q %v", got, ok)
 	}
-	if _, ok := Winner([]Result{{Skill: "x", Score: 1.5}, {Skill: "y", Score: 1}}, 1); ok {
+	if _, ok := Winner([]Result{{Skill: "x", Score: 4.5}, {Skill: "y", Score: 4}}, 1); ok {
 		t.Fatal("a lead below the margin has no winner")
 	}
 }
 
 func TestTriggerWinnerFloorsNegativeRunnerUp(t *testing.T) {
-	if _, ok := Winner([]Result{{Skill: "x", Score: 1}, {Skill: "y", Score: -5}}, 2); ok {
+	if _, ok := Winner([]Result{{Skill: "x", Score: 4}, {Skill: "y", Score: -5}}, 5); ok {
 		t.Fatal("a negative runner-up must not inflate the lead past the margin")
 	}
 }
@@ -161,5 +161,21 @@ func TestStem(t *testing.T) {
 		if got := stem(in); got != want {
 			t.Errorf("stem(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestTriggerWinnerNeedsMinimumScore(t *testing.T) {
+	if _, ok := Winner([]Result{{Skill: "x", Score: MinTriggerScore - 0.5}}, TriggerMargin); ok {
+		t.Fatal("a top score below the floor has no winner")
+	}
+	if got, ok := Winner([]Result{{Skill: "x", Score: MinTriggerScore}, {Skill: "y", Score: 0}}, TriggerMargin); !ok || got != "x" {
+		t.Fatalf("a top score at the floor wins, got %q %v", got, ok)
+	}
+}
+
+func TestTriggerSingleQuotedWordAbstains(t *testing.T) {
+	skills := []Skill{{Name: "a", Description: "Use when the user wants to handle guests, for example \"cancel this booking\"."}}
+	if got, ok := Winner(Score("please cancel my subscription", skills), TriggerMargin); ok {
+		t.Fatalf("one shared quoted word must abstain, got %q", got)
 	}
 }

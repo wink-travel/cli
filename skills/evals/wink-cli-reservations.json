@@ -2,7 +2,7 @@
   "skill": "wink-cli-reservations",
   "positive": [
     "list the upcoming bookings",
-    "find the booking made by this guest",
+    "look up which guest made the booking",
     "cancel this reservation for the guest",
     "refund the guest for the booking",
     "send the confirmation email again",
@@ -17,10 +17,16 @@
     {
       "prompt": "switch the room cancellation policy to flexible",
       "expect": "wink-cli-property"
+    },
+    {
+      "prompt": "send a test booking",
+      "expect": "wink-cli-reservations"
     }
   ],
   "negative": [
     "suggest a hobby for retirement",
-    "what year did the Berlin wall fall"
+    "what year did the Berlin wall fall",
+    "give me a recipe for pancakes",
+    "block my number from my phone"
   ]
 }

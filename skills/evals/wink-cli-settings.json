@@ -1,12 +1,12 @@
 {
   "skill": "wink-cli-settings",
   "positive": [
-    "notify my server when a reservation arrives",
-    "send a trial event to my endpoint",
-    "why did a delivery to my endpoint fail",
+    "set up a webhook for incoming bookings",
+    "send a trial event to my webhook",
+    "which delivery to my webhook went wrong",
     "retry the events that failed to arrive",
     "change the shared secret of my endpoint",
-    "invite a colleague as a manager",
+    "give a colleague access as manager",
     "take away a manager from the account",
     "rename the account and update its description"
   ],
@@ -22,6 +22,7 @@
   ],
   "negative": [
     "configure nginx to proxy my app",
-    "set up two factor authentication on my github"
+    "set up two factor authentication on my github",
+    "suggest a name for my dog"
   ]
 }

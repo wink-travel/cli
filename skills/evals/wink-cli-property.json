@@ -1,12 +1,12 @@
 {
   "skill": "wink-cli-property",
   "positive": [
-    "update the hotel profile text",
-    "add another room type to the inventory",
+    "rewrite the property profile blurb",
+    "create one more type of room for the inventory",
     "edit what the room description says",
-    "upload new photos of the lobby",
+    "replace the lobby photos in the media gallery",
     "add a cancellation policy for the property",
-    "offer breakfast as an add-on",
+    "configure breakfast for guests in the inventory",
     "edit the spa and restaurant details"
   ],
   "nearMiss": [
@@ -15,12 +15,13 @@
       "expect": "wink-cli-rates"
     },
     {
-      "prompt": "reply to the review a guest left about the room",
+      "prompt": "answer what a guest wrote in their review of the room",
       "expect": "wink-cli-reservations"
     }
   ],
   "negative": [
     "paint my fence a bright colour",
-    "translate this paragraph into French"
+    "translate this paragraph into French",
+    "what room should I paint first"
   ]
 }

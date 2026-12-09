@@ -11,6 +11,10 @@ const (
 	// TriggerMargin is how far the best skill must lead the runner-up for the prompt to count as routed.
 	TriggerMargin = 1.0
 
+	// MinTriggerScore is the least score the best skill needs to count as routed: one quoted word (2.0) is
+	// not enough, so an unrelated prompt that shares a single common word with a description abstains.
+	MinTriggerScore = 3.0
+
 	looseTermWeight  = 1.0 // a word of the "Use when" half or its "Covers" list
 	quotedTermWeight = 2.0 // a word of a quoted example phrase
 	negativeWeight   = 1.0 // a word of the "Not for" half
@@ -26,7 +30,9 @@ type Result struct {
 var (
 	wordPattern   = regexp.MustCompile("[a-z0-9]+")
 	quotedPattern = regexp.MustCompile(`"([^"]+)"`)
-	stopWords     = newSet(strings.Fields(`a an and any are as at be but by can do for from get has have how i if in into is it
+	// stopWords also holds "wink", "cli" and "platform": they appear in every description, so they carry no
+	// signal, and the core skill's "any mention of wink" trigger has no weight in this scorer.
+	stopWords = newSet(strings.Fields(`a an and any are as at be but by can do for from get has have how i if in into is it
 		its me my of on or our so that the their them then there these this to up us was we what when where which who
 		will with you your user wants want need needs use not also such other like just should would could please
 		wink cli platform`))
@@ -56,10 +62,10 @@ func Score(prompt string, skills []Skill) []Result {
 	return out
 }
 
-// Winner names the top skill when its score is positive and it leads the runner-up by at least margin.
-// A tie, an empty list or an all-zero score has no winner.
+// Winner names the top skill when its score reaches MinTriggerScore and it leads the runner-up by at least margin.
+// A tie, an empty list or a score below the floor has no winner.
 func Winner(rs []Result, margin float64) (string, bool) {
-	if len(rs) == 0 || rs[0].Score <= 0 {
+	if len(rs) == 0 || rs[0].Score < MinTriggerScore {
 		return "", false
 	}
 	second := 0.0

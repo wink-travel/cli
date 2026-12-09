@@ -41,7 +41,7 @@ func rowsOf(t *testing.T, o outcome) []skillRow {
 func mustMkdir(t *testing.T, parts ...string) string {
 	t.Helper()
 	dir := filepath.Join(parts...)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o755); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 	return dir
@@ -124,7 +124,7 @@ func TestSkillsInstallRefusesEditedSkillExit2AndKeepsOthers(t *testing.T) {
 		t.Fatal(o.stderr)
 	}
 	claude := filepath.Join(home, ".claude", "skills", "wink-cli", "SKILL.md")
-	if err := os.WriteFile(claude, []byte("mine"), 0o644); err != nil {
+	if err := os.WriteFile(claude, []byte("mine"), 0o644); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 	if err := os.RemoveAll(filepath.Join(home, ".codex", "skills")); err != nil {
@@ -135,7 +135,7 @@ func TestSkillsInstallRefusesEditedSkillExit2AndKeepsOthers(t *testing.T) {
 	if o.code != 2 || len(rows) != 2 || rows[0].Result != "refused" || rows[0].Reason == "" || rows[1].Result != "written" {
 		t.Errorf("%d %+v %s", o.code, rows, o.stderr)
 	}
-	if got, _ := os.ReadFile(claude); string(got) != "mine" {
+	if got, _ := os.ReadFile(claude); string(got) != "mine" { //nolint:gosec // a path in a test temp dir
 		t.Errorf("the edit was lost: %q", got)
 	}
 	mustExist(t, home, ".codex", "skills", "wink-cli", "SKILL.md")
@@ -146,14 +146,14 @@ func TestSkillsInstallForce(t *testing.T) {
 	mustMkdir(t, home, ".claude")
 	invokeSkills(t, home, "", cwd, "skills", "install")
 	claude := filepath.Join(home, ".claude", "skills", "wink-cli", "SKILL.md")
-	if err := os.WriteFile(claude, []byte("mine"), 0o644); err != nil {
+	if err := os.WriteFile(claude, []byte("mine"), 0o644); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 	o := invokeSkills(t, home, "", cwd, "skills", "install", "--force")
 	if rows := rowsOf(t, o); o.code != 0 || rows[0].Result != "written" {
 		t.Errorf("%d %+v %s", o.code, rows, o.stderr)
 	}
-	if got, _ := os.ReadFile(claude); string(got) == "mine" {
+	if got, _ := os.ReadFile(claude); string(got) == "mine" { //nolint:gosec // a path in a test temp dir
 		t.Error("--force kept the edit")
 	}
 }
@@ -174,7 +174,7 @@ func TestSkillsInstallUnknownNameWritesNothing(t *testing.T) {
 
 func TestSkillsNeedNoLoginOrConfig(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "config.yaml"), []byte("a: [unclosed\n\t- : :"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "config.yaml"), []byte("a: [unclosed\n\t- : :"), 0o644); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 	t.Setenv("WINK_CONFIG_DIR", dir)

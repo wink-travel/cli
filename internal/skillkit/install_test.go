@@ -34,7 +34,7 @@ func TestInstallWritesFilesAndManifest(t *testing.T) {
 		t.Fatalf("outcome = %+v", out)
 	}
 	for _, f := range s.Files {
-		got, err := os.ReadFile(filepath.Join(dest, filepath.FromSlash(f.Path)))
+		got, err := os.ReadFile(filepath.Join(dest, filepath.FromSlash(f.Path))) //nolint:gosec // a path in a test temp dir
 		if err != nil || string(got) != string(f.Data) {
 			t.Fatalf("file %s: %q %v", f.Path, got, err)
 		}
@@ -97,7 +97,7 @@ func TestInstallOverwritesAnOutdatedSkill(t *testing.T) {
 	if out.Result != "written" {
 		t.Fatalf("result = %s", out.Result)
 	}
-	got, _ := os.ReadFile(filepath.Join(dest, "SKILL.md"))
+	got, _ := os.ReadFile(filepath.Join(dest, "SKILL.md")) //nolint:gosec // a path in a test temp dir
 	if string(got) != "# new\n" {
 		t.Errorf("content = %q", got)
 	}
@@ -108,14 +108,14 @@ func TestInstallRefusesAnEditedSkill(t *testing.T) {
 	s := installSkill()
 	mustInstall(t, dest, s, false)
 	p := filepath.Join(dest, "SKILL.md")
-	if err := os.WriteFile(p, []byte("mine"), 0o644); err != nil {
+	if err := os.WriteFile(p, []byte("mine"), 0o644); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 	out := mustInstall(t, dest, s, false)
 	if out.Result != "refused" || out.Reason == "" || !strings.Contains(out.Reason, dest) {
 		t.Fatalf("outcome = %+v", out)
 	}
-	if got, _ := os.ReadFile(p); string(got) != "mine" {
+	if got, _ := os.ReadFile(p); string(got) != "mine" { //nolint:gosec // a path in a test temp dir
 		t.Errorf("edit lost: %q", got)
 	}
 }
@@ -125,7 +125,7 @@ func TestInstallRefusesAnExtraFile(t *testing.T) {
 	s := installSkill()
 	mustInstall(t, dest, s, false)
 	extra := filepath.Join(dest, "notes.md")
-	if err := os.WriteFile(extra, []byte("x"), 0o644); err != nil {
+	if err := os.WriteFile(extra, []byte("x"), 0o644); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 	if out := mustInstall(t, dest, s, false); out.Result != "refused" {
@@ -140,8 +140,8 @@ func TestForceReplacesAModifiedSkill(t *testing.T) {
 	dest := filepath.Join(t.TempDir(), "wink-cli")
 	s := installSkill()
 	mustInstall(t, dest, s, false)
-	_ = os.WriteFile(filepath.Join(dest, "SKILL.md"), []byte("mine"), 0o644)
-	_ = os.WriteFile(filepath.Join(dest, "notes.md"), []byte("x"), 0o644)
+	_ = os.WriteFile(filepath.Join(dest, "SKILL.md"), []byte("mine"), 0o644) //nolint:gosec // test file modes
+	_ = os.WriteFile(filepath.Join(dest, "notes.md"), []byte("x"), 0o644)    //nolint:gosec // test file modes
 	if out := mustInstall(t, dest, s, true); out.Result != "written" {
 		t.Fatalf("result = %s", out.Result)
 	}
@@ -159,13 +159,13 @@ func TestForceNeverFollowsASymlink(t *testing.T) {
 	}
 	root := t.TempDir()
 	target := filepath.Join(root, "elsewhere")
-	if err := os.MkdirAll(target, 0o755); err != nil {
+	if err := os.MkdirAll(target, 0o755); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 	keep := filepath.Join(target, "keep.txt")
-	_ = os.WriteFile(keep, []byte("keep"), 0o644)
+	_ = os.WriteFile(keep, []byte("keep"), 0o644) //nolint:gosec // test file modes
 	dest := filepath.Join(root, "skills", "wink-cli")
-	_ = os.MkdirAll(filepath.Dir(dest), 0o755)
+	_ = os.MkdirAll(filepath.Dir(dest), 0o755) //nolint:gosec // test file modes
 	if err := os.Symlink(target, dest); err != nil {
 		t.Fatal(err)
 	}
@@ -173,7 +173,7 @@ func TestForceNeverFollowsASymlink(t *testing.T) {
 	if out.Result != "refused" {
 		t.Fatalf("result = %s", out.Result)
 	}
-	if got, _ := os.ReadFile(keep); string(got) != "keep" {
+	if got, _ := os.ReadFile(keep); string(got) != "keep" { //nolint:gosec // a path in a test temp dir
 		t.Errorf("target touched")
 	}
 	if entries, _ := os.ReadDir(target); len(entries) != 1 {
@@ -186,20 +186,20 @@ func TestForceNeverFollowsASymlink(t *testing.T) {
 
 func TestInstallAFileInTheWayIsRefused(t *testing.T) {
 	dest := filepath.Join(t.TempDir(), "wink-cli")
-	_ = os.WriteFile(dest, []byte("file"), 0o644)
+	_ = os.WriteFile(dest, []byte("file"), 0o644) //nolint:gosec // test file modes
 	for _, force := range []bool{false, true} {
 		if out := mustInstall(t, dest, installSkill(), force); out.Result != "refused" {
 			t.Fatalf("force=%v result = %s", force, out.Result)
 		}
 	}
-	if got, _ := os.ReadFile(dest); string(got) != "file" {
+	if got, _ := os.ReadFile(dest); string(got) != "file" { //nolint:gosec // a path in a test temp dir
 		t.Errorf("file changed: %q", got)
 	}
 }
 
 func TestInstallManifestPathIsADirectoryIsRefused(t *testing.T) {
 	dest := filepath.Join(t.TempDir(), "wink-cli")
-	if err := os.MkdirAll(filepath.Join(dest, ManifestFile), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dest, ManifestFile), 0o755); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 	out, err := Install(dest, installSkill(), "v1", false)
@@ -215,17 +215,17 @@ func TestInstallInAReadOnlyParentLeavesTheOldSkill(t *testing.T) {
 	parent := filepath.Join(t.TempDir(), "skills")
 	dest := filepath.Join(parent, "wink-cli")
 	mustInstall(t, dest, installSkill(), false)
-	if err := os.Chmod(parent, 0o555); err != nil {
+	if err := os.Chmod(parent, 0o555); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = os.Chmod(parent, 0o755) })
+	t.Cleanup(func() { _ = os.Chmod(parent, 0o755) }) //nolint:gosec // test file modes
 	next := installSkill()
 	next.Files[0].Data = []byte("# new\n")
 	if _, err := Install(dest, next, "v1", false); err == nil {
 		t.Fatal("expected an error")
 	}
-	_ = os.Chmod(parent, 0o755)
-	if got, _ := os.ReadFile(filepath.Join(dest, "SKILL.md")); string(got) != "# skill\n" {
+	_ = os.Chmod(parent, 0o755)                                                             //nolint:gosec // test file modes
+	if got, _ := os.ReadFile(filepath.Join(dest, "SKILL.md")); string(got) != "# skill\n" { //nolint:gosec // a path in a test temp dir
 		t.Errorf("old skill damaged: %q", got)
 	}
 	entries, _ := os.ReadDir(parent)
@@ -259,7 +259,7 @@ func TestInstallFailedSwapRestoresTheOldSkill(t *testing.T) {
 		t.Fatalf("restore did not run, rename calls = %d", calls)
 	}
 	for _, f := range installSkill().Files {
-		got, err := os.ReadFile(filepath.Join(dest, filepath.FromSlash(f.Path)))
+		got, err := os.ReadFile(filepath.Join(dest, filepath.FromSlash(f.Path))) //nolint:gosec // a path in a test temp dir
 		if err != nil || string(got) != string(f.Data) {
 			t.Errorf("%s not restored: %q %v", f.Path, got, err)
 		}

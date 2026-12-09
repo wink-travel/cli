@@ -8,7 +8,7 @@ import (
 
 func mkdir(t *testing.T, p string) {
 	t.Helper()
-	if err := os.MkdirAll(p, 0o755); err != nil {
+	if err := os.MkdirAll(p, 0o755); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 }
@@ -61,7 +61,7 @@ func TestProjectRoot(t *testing.T) {
 	}
 	wt := t.TempDir()
 	mkdir(t, filepath.Join(wt, "x"))
-	if err := os.WriteFile(filepath.Join(wt, ".git"), []byte("gitdir: /elsewhere"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(wt, ".git"), []byte("gitdir: /elsewhere"), 0o644); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 	if got := ProjectRoot(filepath.Join(wt, "x")); got != wt {

@@ -18,10 +18,10 @@ func writeInstall(t *testing.T, dir string, s Skill, m Manifest) {
 	t.Helper()
 	for _, f := range s.Files {
 		p := filepath.Join(dir, filepath.FromSlash(f.Path))
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil { //nolint:gosec // test file modes
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(p, f.Data, 0o644); err != nil {
+		if err := os.WriteFile(p, f.Data, 0o644); err != nil { //nolint:gosec // test file modes
 			t.Fatal(err)
 		}
 	}
@@ -29,7 +29,7 @@ func writeInstall(t *testing.T, dir string, s Skill, m Manifest) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, ManifestFile), b, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ManifestFile), b, 0o644); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 }
@@ -46,7 +46,7 @@ func TestInspect(t *testing.T) {
 		setup func(t *testing.T, root string) string
 		want  State
 	}{
-		{"absent", func(t *testing.T, root string) string { return filepath.Join(root, "none") }, StateNotInstalled},
+		{"absent", func(_ *testing.T, root string) string { return filepath.Join(root, "none") }, StateNotInstalled},
 		{"current", func(t *testing.T, root string) string {
 			writeInstall(t, root, bundled, goodManifest(bundled))
 			return root
@@ -57,14 +57,14 @@ func TestInspect(t *testing.T) {
 		}, StateOutdated},
 		{"edited file", func(t *testing.T, root string) string {
 			writeInstall(t, root, bundled, goodManifest(bundled))
-			if err := os.WriteFile(filepath.Join(root, "ref/a.md"), []byte("edit"), 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(root, "ref/a.md"), []byte("edit"), 0o644); err != nil { //nolint:gosec // test file modes
 				t.Fatal(err)
 			}
 			return root
 		}, StateModified},
 		{"extra file", func(t *testing.T, root string) string {
 			writeInstall(t, root, bundled, goodManifest(bundled))
-			if err := os.WriteFile(filepath.Join(root, "extra.md"), []byte("x"), 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(root, "extra.md"), []byte("x"), 0o644); err != nil { //nolint:gosec // test file modes
 				t.Fatal(err)
 			}
 			return root
@@ -85,7 +85,7 @@ func TestInspect(t *testing.T) {
 		}, StateModified},
 		{"manifest unreadable json", func(t *testing.T, root string) string {
 			writeInstall(t, root, bundled, goodManifest(bundled))
-			if err := os.WriteFile(filepath.Join(root, ManifestFile), []byte("{"), 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(root, ManifestFile), []byte("{"), 0o644); err != nil { //nolint:gosec // test file modes
 				t.Fatal(err)
 			}
 			return root
@@ -105,26 +105,26 @@ func TestInspect(t *testing.T) {
 		{"schema missing", func(t *testing.T, root string) string {
 			writeInstall(t, root, bundled, goodManifest(bundled))
 			b := []byte(`{"name":"wink-cli","files":{}}`)
-			if err := os.WriteFile(filepath.Join(root, ManifestFile), b, 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(root, ManifestFile), b, 0o644); err != nil { //nolint:gosec // test file modes
 				t.Fatal(err)
 			}
 			return root
 		}, StateModified},
 		{"dest is a file", func(t *testing.T, root string) string {
 			p := filepath.Join(root, "f")
-			if err := os.WriteFile(p, []byte("x"), 0o644); err != nil {
+			if err := os.WriteFile(p, []byte("x"), 0o644); err != nil { //nolint:gosec // test file modes
 				t.Fatal(err)
 			}
 			return p
 		}, StateModified},
 		{"dest is a symlink", func(t *testing.T, root string) string {
-			real := filepath.Join(root, "real")
-			if err := os.Mkdir(real, 0o755); err != nil {
+			target := filepath.Join(root, "real")
+			if err := os.Mkdir(target, 0o755); err != nil { //nolint:gosec // test file modes
 				t.Fatal(err)
 			}
-			writeInstall(t, real, bundled, goodManifest(bundled))
+			writeInstall(t, target, bundled, goodManifest(bundled))
 			link := filepath.Join(root, "link")
-			if err := os.Symlink(real, link); err != nil {
+			if err := os.Symlink(target, link); err != nil {
 				t.Skip("symlinks unavailable")
 			}
 			return link

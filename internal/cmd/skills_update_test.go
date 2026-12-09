@@ -13,9 +13,9 @@ import (
 // release would have shipped, and restores the real ones when the returned function is called.
 func withOlderBundle(t *testing.T) (restore func()) {
 	t.Helper()
-	real := bundledSkills
+	bundled := bundledSkills
 	bundledSkills = func() ([]skillkit.Skill, error) {
-		all, err := real()
+		all, err := bundled()
 		if err != nil {
 			return nil, err
 		}
@@ -30,7 +30,7 @@ func withOlderBundle(t *testing.T) (restore func()) {
 		}
 		return old, nil
 	}
-	return func() { bundledSkills = real }
+	return func() { bundledSkills = bundled }
 }
 
 func installOlder(t *testing.T, home, cwd string, args ...string) {
@@ -47,7 +47,7 @@ func TestSkillsUpdateRefreshesAnOutdatedInstall(t *testing.T) {
 	mustMkdir(t, home, ".claude")
 	installOlder(t, home, cwd)
 	file := filepath.Join(home, ".claude", "skills", "wink-cli", "SKILL.md")
-	if got, _ := os.ReadFile(file); !strings.Contains(string(got), "older release") {
+	if got, _ := os.ReadFile(file); !strings.Contains(string(got), "older release") { //nolint:gosec // a path in a test temp dir
 		t.Fatal("setup: the old content was not installed")
 	}
 	o := invokeSkills(t, home, "", cwd, "skills", "update")
@@ -55,7 +55,7 @@ func TestSkillsUpdateRefreshesAnOutdatedInstall(t *testing.T) {
 	if o.code != 0 || len(rows) != 1 || rows[0].Result != "written" || rows[0].Client != "claude" || rows[0].Scope != "user" {
 		t.Fatalf("%d %+v %s", o.code, rows, o.stderr)
 	}
-	if got, _ := os.ReadFile(file); strings.Contains(string(got), "older release") {
+	if got, _ := os.ReadFile(file); strings.Contains(string(got), "older release") { //nolint:gosec // a path in a test temp dir
 		t.Error("the file was not rewritten")
 	}
 }
@@ -92,7 +92,7 @@ func TestSkillsUpdateRefusesAnEditedSkill(t *testing.T) {
 	mustMkdir(t, home, ".claude")
 	installOlder(t, home, cwd)
 	file := filepath.Join(home, ".claude", "skills", "wink-cli", "SKILL.md")
-	if err := os.WriteFile(file, []byte("mine"), 0o644); err != nil {
+	if err := os.WriteFile(file, []byte("mine"), 0o644); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 	o := invokeSkills(t, home, "", cwd, "skills", "update")
@@ -100,7 +100,7 @@ func TestSkillsUpdateRefusesAnEditedSkill(t *testing.T) {
 	if o.code != 2 || len(rows) != 1 || rows[0].Result != "refused" || rows[0].Reason == "" {
 		t.Fatalf("%d %+v %s", o.code, rows, o.stderr)
 	}
-	if got, _ := os.ReadFile(file); string(got) != "mine" {
+	if got, _ := os.ReadFile(file); string(got) != "mine" { //nolint:gosec // a path in a test temp dir
 		t.Errorf("the edit was lost: %q", got)
 	}
 	o = invokeSkills(t, home, "", cwd, "skills", "update", "--force")
@@ -119,7 +119,7 @@ func TestSkillsUpdateNarrowedByClient(t *testing.T) {
 	if o.code != 0 || len(rows) != 1 || rows[0].Client != "codex" {
 		t.Fatalf("%d %+v %s", o.code, rows, o.stderr)
 	}
-	got, _ := os.ReadFile(filepath.Join(home, ".claude", "skills", "wink-cli", "SKILL.md"))
+	got, _ := os.ReadFile(filepath.Join(home, ".claude", "skills", "wink-cli", "SKILL.md")) //nolint:gosec // a path in a test temp dir
 	if !strings.Contains(string(got), "older release") {
 		t.Error("claude was updated although --client codex was given")
 	}

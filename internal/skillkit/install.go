@@ -65,7 +65,7 @@ func isRealDir(p string) bool {
 // previous directory if anything fails.
 func writeAtomically(dest string, s Skill, cliVersion string) error {
 	parent := filepath.Dir(dest)
-	if err := os.MkdirAll(parent, 0o755); err != nil {
+	if err := os.MkdirAll(parent, 0o755); err != nil { //nolint:gosec // skills are shared, readable directories
 		return fmt.Errorf("create %s: %w", parent, err)
 	}
 	tmp, err := os.MkdirTemp(parent, "."+filepath.Base(dest)+".tmp-")
@@ -80,7 +80,7 @@ func writeAtomically(dest string, s Skill, cliVersion string) error {
 }
 
 func stage(dir string, s Skill, cliVersion string) error {
-	if err := os.Chmod(dir, 0o755); err != nil {
+	if err := os.Chmod(dir, 0o755); err != nil { //nolint:gosec // skill files are meant to be readable
 		return fmt.Errorf("stage %s: %w", dir, err)
 	}
 	for _, f := range s.Files {
@@ -97,10 +97,10 @@ func stage(dir string, s Skill, cliVersion string) error {
 }
 
 func writeFile(p string, data []byte) error {
-	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil { //nolint:gosec // skills are shared, readable directories
 		return fmt.Errorf("create %s: %w", filepath.Dir(p), err)
 	}
-	if err := os.WriteFile(p, data, 0o644); err != nil {
+	if err := os.WriteFile(p, data, 0o644); err != nil { //nolint:gosec // skill files are meant to be readable
 		return fmt.Errorf("write %s: %w", p, err)
 	}
 	return nil
@@ -123,7 +123,7 @@ func swap(dest, tmp string) error {
 		_ = os.RemoveAll(tmp)
 		if old != "" {
 			if rerr := rename(old, dest); rerr != nil {
-				return fmt.Errorf("install %s: %w (restoring the old copy also failed: %v; it is at %s)", dest, err, rerr, old)
+				return fmt.Errorf("install %s: %w (restoring the old copy also failed: %w; it is at %s)", dest, err, rerr, old)
 			}
 		}
 		return fmt.Errorf("install %s: %w", dest, err)

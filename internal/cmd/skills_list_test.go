@@ -27,7 +27,7 @@ func TestSkillsListShowsStatePerInstall(t *testing.T) {
 		t.Fatal(o.stderr)
 	}
 	edited := filepath.Join(home, ".codex", "skills", "wink-cli", "SKILL.md")
-	if err := os.WriteFile(edited, []byte("mine\n"), 0o644); err != nil {
+	if err := os.WriteFile(edited, []byte("mine\n"), 0o644); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
 	o := invokeSkills(t, home, "", cwd, "skills", "list")

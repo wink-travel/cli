@@ -99,7 +99,7 @@ func TestExitCodeBlockIsCurrent(t *testing.T) {
 		t.Fatal(err)
 	}
 	if *update {
-		if err := os.WriteFile(skillFilePath, want, 0o644); err != nil {
+		if err := os.WriteFile(skillFilePath, want, 0o644); err != nil { //nolint:gosec // test file modes
 			t.Fatal(err)
 		}
 		return

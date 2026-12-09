@@ -278,6 +278,126 @@ plan-permissions:
     permissions:
       - view
 
+# ======================== NIGHTLY AGENT E2E (WS) ========================
+# Claude Code, on the build agent's own subscription login (never an API key), does three real jobs with
+# the CLI and the wink-cli skill against staging. A failed job (exit 1) opens, or comments on, the issue
+# labelled agent-e2e-failure; a run that could not happen (exit 2) only fails the build and its email.
+# Same plan variables as WS-CLIE: E2E_STAGING_CLIENT_ID, E2E_STAGING_CLIENT_SECRET, and the global
+# GITHUB_PRIVATE_ACCESS_KEY (masked). The agent needs `claude` installed and logged in.
+---
+version: 2
+plan:
+  project-key: WS
+  key: CLIA
+  name: CLI nightly agent e2e
+  enabled: true
+  rerunnable: true
+  description: Runs agent tasks with the wink CLI and skills against staging every night
+stages:
+  - Default Stage:
+      manual: false
+      final: false
+      jobs:
+        - Default Job
+Default Job:
+  key: JOB1
+  other:
+    clean-working-dir: true
+  tasks:
+    - checkout:
+        force-clean-build: true
+        description: Checkout Default Repository
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            . scripts/ci-env.sh staging
+
+            # The variables are read from the environment, so they stay out of the build log.
+            export WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?E2E_STAGING_CLIENT_ID is not set}"
+            export WINK_CLIENT_SECRET="${bamboo_E2E_STAGING_CLIENT_SECRET:?E2E_STAGING_CLIENT_SECRET is not set}"
+            export WINK_E2E_REPORT="$PWD/e2e-agent-report.txt"
+            export WINK_E2E_EXITFILE="$PWD/e2e-agent-exit.txt"
+            export WINK_E2E_TRANSCRIPTS="$PWD/e2e-agent-transcripts"
+
+            make e2e-agent
+        description: Run the agent tasks against staging
+  final-tasks:
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            . scripts/ci-env.sh staging
+
+            # Exit 1 is a failed task, a regression of the skills or the CLI. Exit 2 is a run that could
+            # not happen (no login, staging down), and is not worth an issue.
+            if [ "$(cat e2e-agent-exit.txt 2>/dev/null || true)" = "1" ]; then
+              export GH_TOKEN="${bamboo_GITHUB_PRIVATE_ACCESS_KEY:?GITHUB_PRIVATE_ACCESS_KEY is not set}"
+              export E2E_ISSUE_TITLE='Nightly agent e2e is failing'
+              export E2E_ISSUE_LABEL='agent-e2e-failure'
+              export E2E_ISSUE_LABEL_DESCRIPTION='The nightly agent e2e failed'
+              export E2E_ISSUE_INTRO='The nightly agent e2e against staging failed.'
+              scripts/e2e-report-issue.sh e2e-agent-report.txt "${bamboo_resultsUrl:-unknown}"
+            fi
+        description: Open or update the issue when a task failed
+  artifacts:
+    - name: agent e2e report
+      location: .
+      pattern: e2e-agent-report.txt
+      shared: false
+      required: false
+    - name: agent e2e transcripts
+      location: .
+      pattern: e2e-agent-transcripts/*
+      shared: false
+      required: false
+repositories:
+  - cli:
+      scope: global
+triggers:
+  - cron:
+      expression: 0 0 3 ? * *
+branches:
+  create: manually
+  delete: never
+  link-to-jira: false
+notifications:
+  - events:
+      - plan-failed
+    recipients:
+      - emails:
+          - bjorn+bamboo@wink.travel
+labels: []
+dependencies:
+  require-all-stages-passing: false
+  enabled-for-branches: false
+  block-strategy: none
+  plans: []
+other:
+  concurrent-build-plugin:
+    number-of-concurrent-builds: system-default
+    execution-strategy: block-triggering
+---
+version: 2
+plan:
+  key: WS-CLIA
+plan-permissions:
+  - users:
+      - admin
+    permissions:
+      - view
+      - edit
+      - build
+      - clone
+      - admin
+      - view-configuration
+  - roles:
+      - logged-in
+    permissions:
+      - view
+
 # ======================== PRODUCTION (WP) ========================
 # Builds a release tag, never a merge: release.bash pushes vX.Y.Z and the `tag:` trigger starts the
 # plan. `tag:` with `filter:` is not in the published YAML reference, but Bamboo 12.1.3 accepts it.

@@ -7,7 +7,7 @@ LDFLAGS := -X $(MODULE)/internal/version.version=$(VERSION) \
            -X $(MODULE)/internal/version.date=$(DATE)
 TOOL    := go tool -modfile=tools/go.mod
 
-.PHONY: build test cover fuzz vet lint vuln ci e2e snapshot generate specs
+.PHONY: build test cover fuzz vet lint vuln ci e2e e2e-agent snapshot generate specs
 
 build:
 	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o bin/wink ./cmd/wink
@@ -39,6 +39,11 @@ fuzz:
 ## The staging smoke suite. Needs WINK_CLIENT_ID and WINK_CLIENT_SECRET of a staging machine client.
 e2e: build
 	WINK_BIN=bin/wink scripts/e2e-smoke.sh
+
+## The nightly agent e2e: Claude Code on a subscription login does real jobs with the CLI against staging.
+## Needs WINK_CLIENT_ID and WINK_CLIENT_SECRET of a staging machine client and a logged-in claude. Never an API key.
+e2e-agent: build
+	WINK_BIN=bin/wink scripts/e2e-agent.sh
 
 ## Everything a change must pass. Bamboo runs this same target.
 ci: build vet lint cover vuln

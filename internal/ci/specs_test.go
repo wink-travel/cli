@@ -33,7 +33,7 @@ func TestSpecsGrantNothingToAnonymousUsers(t *testing.T) {
 // Branch builds run on a shared agent, so nothing may start them automatically.
 func TestSpecsCreateBranchPlansOnlyByHand(t *testing.T) {
 	content := specs(t)
-	if got := strings.Count(content, "create: manually"); got != 3 {
+	if got := strings.Count(content, "create: manually"); got != 4 {
 		t.Errorf("every build plan needs \"create: manually\", found %d", got)
 	}
 	if strings.Contains(content, "for-pull-request") || strings.Contains(content, "for-new-branch") {
@@ -52,6 +52,74 @@ func TestNightlyE2EPlanReadsItsSecretsFromTheEnvironment(t *testing.T) {
 	}
 	if !strings.Contains(content, "key: CLIE\n") || !strings.Contains(content, "cron:") {
 		t.Error("the nightly plan needs a cron trigger")
+	}
+}
+
+// planSection is the document of one plan, from its definition to the next plan's.
+func planSection(t *testing.T, key string) string {
+	t.Helper()
+	content := specs(t)
+	start := strings.Index(content, "\n  key: "+key+"\n")
+	if start < 0 {
+		t.Fatalf("no plan %s in the specs", key)
+	}
+	rest := content[start+1:]
+	if end := strings.Index(rest, "\n# ========"); end >= 0 {
+		rest = rest[:end]
+	}
+	return rest
+}
+
+// The agent e2e holds the same staging client and issue token, and drives claude on the agent's own
+// subscription login: it must never be given an API key.
+func TestNightlyAgentPlanReadsItsSecretsFromTheEnvironment(t *testing.T) {
+	plan := planSection(t, "CLIA")
+	for _, name := range []string{"bamboo_E2E_STAGING_CLIENT_ID", "bamboo_E2E_STAGING_CLIENT_SECRET", "bamboo_GITHUB_PRIVATE_ACCESS_KEY"} {
+		if !strings.Contains(plan, "${"+name+":?") {
+			t.Errorf("%s must be read from the environment and required by WS-CLIA", name)
+		}
+	}
+	if !strings.Contains(plan, "expression: 0 0 3 ? * *") {
+		t.Error("WS-CLIA runs at 03:00, after the smoke suite")
+	}
+	if !strings.Contains(plan, "make e2e-agent") {
+		t.Error("WS-CLIA must run make e2e-agent")
+	}
+	if strings.Contains(plan, "ANTHROPIC") || strings.Contains(plan, "API_KEY") {
+		t.Error("WS-CLIA runs on a subscription login: no API variable")
+	}
+	if !strings.Contains(plan, "key: WS-CLIA\n") {
+		t.Error("WS-CLIA needs its permissions block")
+	}
+}
+
+// Exit 2 is "could not run" (no login, staging down), which fails the build and its notification, but is
+// not a regression of the skills: only exit 1 opens the issue.
+func TestNightlyAgentPlanOpensItsOwnIssue(t *testing.T) {
+	plan := planSection(t, "CLIA")
+	_, afterFinal, _ := strings.Cut(plan, "final-tasks:")
+	final, _, _ := strings.Cut(afterFinal, "artifacts:")
+	for _, want := range []string{
+		"E2E_ISSUE_TITLE='Nightly agent e2e is failing'",
+		"E2E_ISSUE_LABEL='agent-e2e-failure'",
+		"E2E_ISSUE_INTRO='The nightly agent e2e against staging failed.'",
+		"scripts/e2e-report-issue.sh e2e-agent-report.txt",
+	} {
+		if !strings.Contains(final, want) {
+			t.Errorf("the final task lacks %q", want)
+		}
+	}
+	if !strings.Contains(final, `= "1" ]`) || !strings.Contains(final, "e2e-agent-exit.txt") {
+		t.Error("the issue must be opened only when the exit file says 1")
+	}
+	if strings.Contains(final, "bamboo_buildFailed") {
+		t.Error("buildFailed cannot tell a failed task (1) from a run that could not happen (2)")
+	}
+	if !strings.Contains(plan, "pattern: e2e-agent-transcripts/*") || !strings.Contains(plan, "pattern: e2e-agent-report.txt") {
+		t.Error("the report and the transcripts must be artifacts")
+	}
+	if strings.Contains(plan, "shared: true") {
+		t.Error("the agent artifacts may hold what staging answered: not shared")
 	}
 }
 

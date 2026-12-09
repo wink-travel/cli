@@ -6,6 +6,7 @@
 |---|---|---|---|
 | `WS-CLI` | every merge to `master` | `make ci`, then `X.Y.Z-rc.<build>` archives kept as artifacts | **Staging CLI**: shows them, publishes nothing |
 | `WS-CLIE` | every night at 02:00 | the smoke suite against staging (`make e2e`); a failure opens or updates the issue labelled `e2e-failure` | none |
+| `WS-CLIA` | every night at 03:00 | Claude Code does three jobs with the CLI and skills against staging (`make e2e-agent`); a failed job (exit 1) opens or updates the issue labelled `agent-e2e-failure`, a run that could not happen (exit 2) only fails the build | none |
 | `WP-CLI` | a `vX.Y.Z` tag | verifies the tag, `make ci`, release archives, SBOMs, a signed `checksums.txt` | **CLI**: attaches them to the GitHub release, then pushes and signs `ghcr.io/wink-travel/cli` |
 
 ## Enabling the specs (once, Bamboo admin)
@@ -42,6 +43,14 @@ Add these **plan variables** to `WS-CLIE` in the Bamboo UI. Never put them in a 
 The issue is written with the existing Bamboo **global** variable `GITHUB_PRIVATE_ACCESS_KEY`; nothing to add for it. It must be able to write issues on `wink-travel/cli`, and check in a build log that it is masked.
 
 The suite is `scripts/e2e-smoke.sh`. It runs against the build of `master`, and it creates and then deletes one disabled webhook. A webhook that survives (the report says so) can be deleted with `wink webhooks delete <id>`.
+
+## The nightly agent e2e (before the first run)
+
+`WS-CLIA` uses the same plan variables as `WS-CLIE` (`E2E_STAGING_CLIENT_ID`, `E2E_STAGING_CLIENT_SECRET`; add them to this plan too) and the global `GITHUB_PRIVATE_ACCESS_KEY`. Check that `WS-CLIA` is a free plan key on the server before the first scan.
+
+- The build agent needs `claude` installed and logged in with a subscription (`claude login`, once, as the user that runs the agent). Set **no** API key variable on the plan: the script drops `ANTHROPIC_API_KEY` so a run is never billed.
+- The suite is `scripts/e2e-agent.sh`. Exit 1 means a task failed and opens the issue; exit 2 means it could not run (login expired, staging down) and only fails the build. Renew the login when exit 2 repeats.
+- The report and the transcripts are kept as artifacts of the build, not shared: transcripts show what staging answered.
 
 ## Security rules
 

@@ -69,6 +69,18 @@ func TestE2EIssueSaysSoWhenItCannotBeLabelled(t *testing.T) {
 	}
 }
 
+// The label is created with a description that fits the suite, not always the smoke suite's.
+func TestE2EIssueLabelDescriptionCanBeOverridden(t *testing.T) {
+	_, calls, err := reportIssue(t, "E2E_ISSUE_LABEL=agent-e2e-failure", "E2E_ISSUE_LABEL_DESCRIPTION=The nightly agent e2e failed")
+	if err != nil || !strings.Contains(calls, "label create agent-e2e-failure") || !strings.Contains(calls, "--description The nightly agent e2e failed") {
+		t.Errorf("%v\n%s", err, calls)
+	}
+	_, calls, err = reportIssue(t)
+	if err != nil || !strings.Contains(calls, "--description The nightly staging e2e failed") {
+		t.Errorf("the default description changed: %v\n%s", err, calls)
+	}
+}
+
 // The agent e2e reports through the same script, under its own title and label.
 func TestE2EIssueTitleAndLabelCanBeOverridden(t *testing.T) {
 	report := filepath.Join(t.TempDir(), "report.txt")

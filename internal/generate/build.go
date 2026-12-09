@@ -16,7 +16,7 @@ import (
 // reservedCommands and reservedFlags are the names wink has already. A test of package cmd keeps
 // them true; they are listed here so that the generator needs none of the code it writes.
 var (
-	reservedCommands = []string{"account", "api", "auth", "commands", "completion", "config", "exit-codes", "help", "schema", "version"}
+	reservedCommands = []string{"account", "api", "auth", "commands", "completion", "config", "exit-codes", "help", "schema", "skills", "version"}
 	reservedFlags    = []string{"account", "columns", "debug", "env", "help", "jq", "no-color", "output", "profile",
 		"template", "timeout", "version", "yes"}
 	// ownOptions are the options that a command declares itself, so that nothing else can be called that.

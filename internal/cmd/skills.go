@@ -124,7 +124,7 @@ func (s *session) installSkills(cmd *cobra.Command, info version.Info, names []s
 			results = append(results, installOne(dest, t, k, info.Version, f.force))
 		}
 	}
-	return s.finishSkills(cmd, results, "install")
+	return s.finishSkills(cmd, results, "install", "")
 }
 
 // installOne installs k at dest. An I/O error becomes a "failed" result, so that the other
@@ -137,8 +137,9 @@ func installOne(dest string, t skillkit.Target, k skillkit.Skill, cliVersion str
 	return skillResult{Skill: k.Name, Client: t.Client, Scope: t.Scope, Dest: out.Dest, Result: out.Result, Reason: out.Reason}
 }
 
-// finishSkills renders every result, then reports refusals (exit 2) and failures (exit 1).
-func (s *session) finishSkills(cmd *cobra.Command, results []skillResult, verb string) error {
+// finishSkills renders every result, then reports refusals (exit 2) and failures (exit 1). The text
+// forms print emptyLine when there is no result; JSON and YAML stay an empty list.
+func (s *session) finishSkills(cmd *cobra.Command, results []skillResult, verb, emptyLine string) error {
 	if results == nil {
 		results = []skillResult{}
 	}
@@ -153,7 +154,11 @@ func (s *session) finishSkills(cmd *cobra.Command, results []skillResult, verb s
 			failed++
 		}
 	}
-	if err := s.render(cmd, output.Result{Data: results, Line: strings.Join(lines, "\n")}); err != nil {
+	line := strings.Join(lines, "\n")
+	if len(results) == 0 {
+		line = emptyLine
+	}
+	if err := s.render(cmd, output.Result{Data: results, Line: line}); err != nil {
 		return err
 	}
 	if failed > 0 {

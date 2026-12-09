@@ -82,5 +82,5 @@ func (s *session) updateSkills(cmd *cobra.Command, info version.Info, names []st
 			results = append(results, installOne(dest, t, k, info.Version, f.force))
 		}
 	}
-	return s.finishSkills(cmd, results, "update")
+	return s.finishSkills(cmd, results, "update", "no wink skills are installed; run wink skills install")
 }

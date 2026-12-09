@@ -119,6 +119,15 @@ func TestSkillsUpdateWithNothingInstalledIsAnEmptyListExit0(t *testing.T) {
 	}
 }
 
+func TestSkillsUpdateWithNothingInstalledSaysSoInText(t *testing.T) {
+	home := t.TempDir()
+	mustMkdir(t, home, ".claude")
+	o := invokeSkills(t, home, t.TempDir(), "skills", "update", "-o", "text")
+	if o.code != 0 || !strings.Contains(o.stdout, "no wink skills are installed; run wink skills install") {
+		t.Errorf("%d %q %s", o.code, o.stdout, o.stderr)
+	}
+}
+
 func TestSkillsUpdateRefusesAnEditedSkill(t *testing.T) {
 	home, cwd := t.TempDir(), t.TempDir()
 	mustMkdir(t, home, ".claude")

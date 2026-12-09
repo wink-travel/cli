@@ -100,3 +100,75 @@ func TestSkillsPathUnknownSkillIsExit2(t *testing.T) {
 		t.Errorf("no name: %d: %s", o.code, o.stderr)
 	}
 }
+
+// listedInstallsFixture builds one outdated, one current and one modified install.
+func listedInstallsFixture(t *testing.T) (home, cwd string) {
+	t.Helper()
+	home, cwd = t.TempDir(), t.TempDir()
+	mustMkdir(t, home, ".claude")
+	mustMkdir(t, home, ".codex")
+	installOlder(t, home, cwd, "--scope", "project", "--client", "claude")
+	if o := invokeSkills(t, home, cwd, "skills", "install"); o.code != 0 {
+		t.Fatal(o.stderr)
+	}
+	edited := filepath.Join(home, ".agents", "skills", "wink-cli", "SKILL.md")
+	if err := os.WriteFile(edited, []byte("mine\n"), 0o644); err != nil { //nolint:gosec // test file modes
+		t.Fatal(err)
+	}
+	return home, cwd
+}
+
+func TestSkillsListTableAndTextShowStateAndDestPerInstall(t *testing.T) {
+	home, cwd := listedInstallsFixture(t)
+	want := map[string]string{
+		"current":  filepath.Join(home, ".claude", "skills", "wink-cli"),
+		"modified": filepath.Join(home, ".agents", "skills", "wink-cli"),
+		"outdated": filepath.Join(cwd, ".claude", "skills", "wink-cli"),
+	}
+	for _, format := range []string{"table", "text"} {
+		o := invokeSkills(t, home, cwd, "skills", "list", "-o", format)
+		if o.code != 0 {
+			t.Fatalf("%s: %d: %s", format, o.code, o.stderr)
+		}
+		for state, dest := range want {
+			var row string
+			for _, line := range strings.Split(o.stdout, "\n") {
+				if strings.Contains(line, dest) {
+					row = line
+				}
+			}
+			if row == "" || !strings.Contains(row, state) || !strings.Contains(row, "wink-cli") {
+				t.Errorf("%s: no row with dest %s and state %s in:\n%s", format, dest, state, o.stdout)
+			}
+		}
+		if strings.Contains(o.stdout, "not-installed") {
+			t.Errorf("%s: a missing install should have no row:\n%s", format, o.stdout)
+		}
+	}
+}
+
+func TestSkillsListTableOfNothingInstalledIsOneNotInstalledRow(t *testing.T) {
+	home, cwd := t.TempDir(), t.TempDir()
+	mustMkdir(t, home, ".claude")
+	o := invokeSkills(t, home, cwd, "skills", "list", "-o", "table")
+	if o.code != 0 || strings.Count(o.stdout, "wink-cli") != 1 || !strings.Contains(o.stdout, "not-installed") {
+		t.Errorf("%d: %s", o.code, o.stdout)
+	}
+}
+
+func TestSkillsListJSONKeepsNestedShape(t *testing.T) {
+	home, cwd := listedInstallsFixture(t)
+	o := invokeSkills(t, home, cwd, "skills", "list", "-o", "json")
+	var raw []map[string]any
+	if err := json.Unmarshal([]byte(o.stdout), &raw); err != nil || len(raw) == 0 {
+		t.Fatalf("%v: %q", err, o.stdout)
+	}
+	for _, key := range []string{"name", "version", "description", "installs"} {
+		if _, ok := raw[0][key]; !ok {
+			t.Errorf("missing %q in %v", key, raw[0])
+		}
+	}
+	if len(raw[0]) != 4 || len(raw[0]["installs"].([]any)) != 4 {
+		t.Errorf("shape changed: %v", raw[0])
+	}
+}

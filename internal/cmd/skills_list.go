@@ -33,7 +33,9 @@ func newSkillsListCommand(s *session) *cobra.Command {
 		Use:   "list",
 		Short: "List the bundled agent skills and where they are installed",
 		Long: "List the skills bundled with wink, and for each its state at every client and scope:\n" +
-			"not-installed, current, outdated (an older release) or modified (edited locally).",
+			"not-installed, current, outdated (an older release) or modified (edited locally).\n" +
+			"A table or text shows one row per install (skill, client, scope, state, dest); JSON keeps every\n" +
+			"destination, including those where the skill is not installed, under \"installs\".",
 		Args:        takes(0, 0),
 		Annotations: map[string]string{settingsAnnotation: settingsOptional},
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -67,7 +69,47 @@ func (s *session) listSkills(cmd *cobra.Command) error {
 	}
 	options := s.options(cmd)
 	options.DefaultColumns = []string{"name", "version", "description"}
+	if format, err := output.Resolve(options, s.streams.TTY, true); err == nil && (format == output.Table || format == output.Text) {
+		rows := installRows(listing)
+		options.DefaultColumns = []string{"skill", "client", "scope", "state", "dest"}
+		return s.renderWith(cmd, options, output.Result{Data: rows, Line: installLines(rows)})
+	}
 	return s.renderWith(cmd, options, output.Result{Data: listing, Line: strings.Join(lines, "\n")})
+}
+
+// installRow is one line of the table and text forms of "skills list": one install of one skill.
+type installRow struct {
+	Skill  string `json:"skill"`
+	Client string `json:"client"`
+	Scope  string `json:"scope"`
+	State  string `json:"state"`
+	Dest   string `json:"dest"`
+}
+
+// installRows flattens the listing to one row per install that exists. A skill installed nowhere
+// gets a single not-installed row with no client, scope or dest, so it is not silently absent.
+func installRows(listing []skillListing) []installRow {
+	rows := []installRow{}
+	for _, k := range listing {
+		before := len(rows)
+		for _, i := range k.Installs {
+			if i.State != string(skillkit.StateNotInstalled) {
+				rows = append(rows, installRow{Skill: k.Name, Client: i.Client, Scope: i.Scope, State: i.State, Dest: i.Dest})
+			}
+		}
+		if len(rows) == before {
+			rows = append(rows, installRow{Skill: k.Name, State: string(skillkit.StateNotInstalled)})
+		}
+	}
+	return rows
+}
+
+func installLines(rows []installRow) string {
+	lines := make([]string, len(rows))
+	for i, r := range rows {
+		lines[i] = strings.TrimSpace(strings.Join([]string{r.Skill, r.Client, r.Scope, r.State, r.Dest}, " "))
+	}
+	return strings.Join(lines, "\n")
 }
 
 // inspectAll reports the state of skill k at every target.

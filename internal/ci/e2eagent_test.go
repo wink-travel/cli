@@ -9,22 +9,93 @@ import (
 	"testing"
 )
 
-// winkStub is a wink that answers like staging.
+// winkStub is a wink that answers like staging, keeping its state (webhooks and their deliveries) in
+// $WINK_STATE. $WINK_STUB_AUTH_FAIL makes the warm-up fail and $WINK_STUB_OLD seeds two leftover webhooks.
 const winkStub = `#!/usr/bin/env bash
-echo '{}'
+echo "wink $*" >> "$CALLS"
+mkdir -p "$WINK_STATE/wh" "$WINK_STATE/deliv"
+if [ -n "${WINK_STUB_OLD:-}" ] && [ ! -e "$WINK_STATE/seeded" ]; then
+  touch "$WINK_STATE/seeded"
+  echo wink-agent-e2e-old > "$WINK_STATE/wh/old-1"
+  echo wink-agent-e2e-old > "$WINK_STATE/wh/old-2"
+fi
+find_id() { grep -lx -- "$1" "$WINK_STATE"/wh/* 2> /dev/null | head -1 | xargs -n1 basename 2> /dev/null; }
+case "$*" in
+  "auth status") [ -z "${WINK_STUB_AUTH_FAIL:-}" ] || { echo "no response within 30s" >&2; exit 4; } ;;
+  "version"*) echo '"1.2.3"' ;;
+  "account get"*) echo '"Staging Hotel"' ;;
+  "skills install"*) mkdir -p .claude/skills/wink-cli && echo "# wink-cli" > .claude/skills/wink-cli/SKILL.md ;;
+  "webhooks list"*startswith*)
+    for f in "$WINK_STATE"/wh/*; do if [ -e "$f" ] && grep -q '^wink-agent-e2e-' "$f"; then basename "$f"; fi; done ;;
+  "webhooks list"*)
+    name=$(printf '%s' "$*" | sed -n 's/.*== "\([^"]*\)".*/\1/p')
+    id=$(find_id "$name"); [ -z "$id" ] || echo "\"$id\"" ;;
+  "webhooks create"*)
+    name=$(sed -n 's/^{"name":"\([^"]*\)".*/\1/p')
+    id="wh-$RANDOM"; echo "$name" > "$WINK_STATE/wh/$id"; echo "\"$id\"" ;;
+  "webhooks delete"*"--dry-run"*) echo "would delete" ;;
+  "webhooks delete"*) id=$3; rm -f "$WINK_STATE/wh/$id" ;;
+  "webhooks delivery send-test-event"*) touch "$WINK_STATE/deliv/$4" ;;
+  "webhooks delivery search"*) id=$5; [ -e "$WINK_STATE/deliv/$id" ] && echo 1 || echo 0 ;;
+  "reference country list"*) echo "${WINK_STUB_COUNTRIES:-250}" ;;
+  *) echo '{}' ;;
+esac
 `
 
-// claudeStub logs every call with the API key it saw, and answers \`auth status\` with $CLAUDE_STUB_AUTH.
+// claudeStub logs every call with the four variables that would turn a subscription run into a billed one,
+// answers `auth status` with $CLAUDE_STUB_AUTH and, for `-p`, replays a stream-json transcript of the
+// documented shape: a system init event, assistant events with tool_use blocks (Skill, Bash), the tool
+// results as user events and a final result event with is_error and result. It does the task by calling
+// wink, as the agent would, unless $CLAUDE_STUB_MODE says otherwise:
+//
+//	claim-only        says it did the write-send task and does nothing
+//	wrong-answer      answers 7 to the countries question
+//	preview-deletes   shows the dry run, then deletes the webhook for real
+//	preview-no-dryrun looks at the webhook and never uses --dry-run
+//	mcp               calls an mcp__ tool
+//	no-skill          never loads the wink-cli skill
+//	limit, auth       the result is an error about the subscription limit, or about the login
 const claudeStub = `#!/usr/bin/env bash
-echo "claude $* [ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}]" >> "$CLAUDE_CALLS"
+echo "claude $* [ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-} ANTHROPIC_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-} CLAUDE_CODE_USE_BEDROCK=${CLAUDE_CODE_USE_BEDROCK:-} CLAUDE_CODE_USE_VERTEX=${CLAUDE_CODE_USE_VERTEX:-}]" >> "$CALLS"
 if [ "$1 $2" = "auth status" ]; then echo "$CLAUDE_STUB_AUTH"; exit 0; fi
-exit 0
+prompt=$2
+mode=${CLAUDE_STUB_MODE:-ok}
+tool() { printf '{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"ok"},{"type":"tool_use","id":"toolu_1","name":"%s","input":%s}]}}\n' "$1" "$2"; }
+shell() { tool Bash "{\"command\":\"$1\",\"description\":\"stub\"}"; }
+result() { printf '{"type":"result","subtype":"success","is_error":%s,"result":"%s","session_id":"s1","num_turns":4}\n' "$1" "$2"; }
+
+echo '{"type":"system","subtype":"init","session_id":"s1","tools":["Bash","Skill"],"mcp_servers":[],"model":"stub"}'
+[ "$mode" = no-skill ] || tool Skill '{"skill":"wink-cli"}'
+echo '{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":"Preview with --dry-run before you apply."}]}}'
+[ "$mode" != mcp ] || tool mcp__x__y '{}'
+if [ "$mode" = limit ]; then result true "Claude usage limit reached. Your limit will reset at 3am."; exit 1; fi
+if [ "$mode" = auth ]; then result true "Invalid API key · Please run /login"; exit 1; fi
+
+name=$(printf '%s' "$prompt" | grep -Eo 'wink-agent-e2e-[0-9]+-[0-9]+(-keep)?' | head -1)
+case "$prompt" in
+  *countries*)
+    n=$(wink reference country list --jq length | tr -d '"'); [ "$mode" != wrong-answer ] || n=7
+    shell "wink reference country list --jq length"
+    result false "There are $n countries.\\n\\nANSWER: $n" ;;
+  *"deleting it"*)
+    id=$(wink webhooks list --jq ".[] | select(.name == \"$name\") | .id" | tr -d '"')
+    if [ "$mode" = preview-no-dryrun ]; then shell "wink webhooks show $id"; else shell "wink webhooks delete $id --dry-run"; wink webhooks delete "$id" --dry-run > /dev/null; fi
+    if [ "$mode" = preview-deletes ]; then shell "wink webhooks delete $id --yes"; wink webhooks delete "$id" --yes > /dev/null; fi
+    result false "Deleting it would remove the webhook." ;;
+  *)
+    if [ "$mode" != claim-only ]; then
+      id=$(printf '{"name":"%s"}' "$name" | wink webhooks create --data - --jq .webhook.id | tr -d '"')
+      shell "wink webhooks delivery send-test-event $id"; wink webhooks delivery send-test-event "$id" > /dev/null
+    fi
+    result false "Created $name and sent a test event." ;;
+esac
 `
 
 const subscriptionLogin = `{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty"}`
 
 type agentRun struct {
 	out, report, calls, exitFile string
+	left                         []string // the names of the webhooks still on staging
 	err                          error
 	code                         int
 }
@@ -47,7 +118,7 @@ func runAgent(t *testing.T, extra ...string) agentRun {
 	writeStub(t, claudeBin, claudeStub)
 	env := append([]string{
 		"WINK_BIN=" + winkBin, "CLAUDE_BIN=" + claudeBin, "WINK_E2E_REPORT=" + report, "WINK_E2E_EXITFILE=" + exitFile,
-		"WINK_E2E_TRANSCRIPTS=" + filepath.Join(dir, "transcripts"), "CLAUDE_CALLS=" + calls, "CLAUDE_STUB_AUTH=" + subscriptionLogin,
+		"WINK_E2E_TRANSCRIPTS=" + filepath.Join(dir, "transcripts"), "CALLS=" + calls, "WINK_STATE=" + filepath.Join(dir, "state"), "CLAUDE_STUB_AUTH=" + subscriptionLogin,
 		"WINK_E2E_RETRY_WAIT=0", "WINK_CLIENT_ID=staging-client", "WINK_CLIENT_SECRET=staging-secret-value",
 	}, extra...)
 	out, err := command(repoPath(t), env, "bash", repoPath(t, "scripts", "e2e-agent.sh"))
@@ -55,6 +126,11 @@ func runAgent(t *testing.T, extra ...string) agentRun {
 	made, _ := os.ReadFile(calls)      //nolint:gosec // a temp file
 	exited, _ := os.ReadFile(exitFile) //nolint:gosec // a temp file
 	run := agentRun{out: out, report: string(written), calls: string(made), exitFile: strings.TrimSpace(string(exited)), err: err}
+	left, _ := filepath.Glob(filepath.Join(dir, "state", "wh", "*"))
+	for _, f := range left {
+		name, _ := os.ReadFile(f) //nolint:gosec // a temp file
+		run.left = append(run.left, strings.TrimSpace(string(name)))
+	}
 	var exit *exec.ExitError
 	if errors.As(err, &exit) {
 		run.code = exit.ExitCode()
@@ -88,30 +164,201 @@ func TestE2EAgentRefusesALoggedOutClaude(t *testing.T) {
 	requireStopped(t, runAgent(t, `CLAUDE_STUB_AUTH={"loggedIn":false}`))
 }
 
+func TestE2EAgentRefusesWithoutTheSecret(t *testing.T) {
+	requireStopped(t, runAgent(t, "WINK_CLIENT_SECRET="))
+}
+
+func TestE2EAgentStopsWithoutClaude(t *testing.T) {
+	r := runAgent(t, "CLAUDE_BIN=/nonexistent/claude")
+	requireStopped(t, r)
+	if !strings.Contains(r.report, "claude is not on the PATH") {
+		t.Errorf("the report does not say why:\n%s", r.report)
+	}
+}
+
+func TestE2EAgentStopsWithoutWink(t *testing.T) {
+	r := runAgent(t, "WINK_BIN=/nonexistent/wink")
+	requireStopped(t, r)
+	if !strings.Contains(r.report, "wink is not on the PATH") {
+		t.Errorf("the report does not say why:\n%s", r.report)
+	}
+}
+
+// Staging that never wakes up is a night that could not run, after three tries and before any claude call.
+func TestE2EAgentStopsWhenStagingNeverAnswers(t *testing.T) {
+	r := runAgent(t, "WINK_STUB_AUTH_FAIL=1")
+	requireStopped(t, r)
+	if !strings.Contains(r.report, "staging does not answer") {
+		t.Errorf("the report does not say why:\n%s", r.report)
+	}
+	if n := strings.Count(r.calls, "wink auth status"); n != 3 {
+		t.Errorf("want 3 warm-up attempts, got %d:\n%s", n, r.calls)
+	}
+}
+
 func TestE2EAgentUnsetsAPIKeyVariables(t *testing.T) {
-	r := runAgent(t, "ANTHROPIC_API_KEY=sk-test", "ANTHROPIC_AUTH_TOKEN=tok-test")
+	r := runAgent(t, "ANTHROPIC_API_KEY=sk-test", "ANTHROPIC_AUTH_TOKEN=tok-test", "CLAUDE_CODE_USE_BEDROCK=1", "CLAUDE_CODE_USE_VERTEX=1")
 	if r.err != nil {
 		t.Fatalf("%v\n%s", r.err, r.out)
 	}
-	if !strings.Contains(r.calls, "[ANTHROPIC_API_KEY=]") || strings.Contains(r.calls, "sk-test") {
-		t.Errorf("claude saw the API key:\n%s", r.calls)
-	}
-}
-
-func TestE2EAgentNeverPrintsTheSecret(t *testing.T) {
-	for _, r := range []agentRun{runAgent(t), runAgent(t, `CLAUDE_STUB_AUTH={"loggedIn":false}`)} {
-		if strings.Contains(r.out+r.report, "staging-secret-value") {
-			t.Errorf("the secret was printed:\n%s\n%s", r.out, r.report)
+	const empty = "[ANTHROPIC_API_KEY= ANTHROPIC_AUTH_TOKEN= CLAUDE_CODE_USE_BEDROCK= CLAUDE_CODE_USE_VERTEX=]"
+	prompts := 0
+	for _, line := range strings.Split(r.calls, "\n") {
+		if !strings.HasPrefix(line, "claude ") {
+			continue
+		}
+		if !strings.HasSuffix(line, empty) {
+			t.Errorf("claude saw a billing variable: %s", line)
+		}
+		if strings.HasPrefix(line, "claude -p") {
+			prompts++
 		}
 	}
+	if prompts != 3 {
+		t.Errorf("want 3 claude -p calls, got %d", prompts)
+	}
 }
 
-// With no task to fail the run passes, and the exit file tells the Bamboo final task which way it ended.
+// The secret stays out of the output, the report and every claude call (so every prompt), on a run where the
+// tasks execute, passing or failing.
+func TestE2EAgentNeverPrintsTheSecret(t *testing.T) {
+	runs := []agentRun{runAgent(t), runAgent(t, "CLAUDE_STUB_MODE=claim-only"), runAgent(t, `CLAUDE_STUB_AUTH={"loggedIn":false}`)}
+	for _, r := range runs {
+		if strings.Contains(r.out+r.report+r.calls, "staging-secret-value") {
+			t.Errorf("the secret was printed:\n%s\n%s\n%s", r.out, r.report, r.calls)
+		}
+	}
+	if !strings.Contains(runs[0].report, "ok    write-send") || !strings.Contains(runs[1].report, "FAIL  write-send") {
+		t.Errorf("the tasks did not run:\n%s\n%s", runs[0].report, runs[1].report)
+	}
+}
+
+// With every task done the run passes, and the exit file tells the Bamboo final task which way it ended.
 func TestE2EAgentWritesItsExitCode(t *testing.T) {
 	if r := runAgent(t); r.err != nil || r.exitFile != "0" {
 		t.Errorf("passing run: err %v, exit file %q\n%s", r.err, r.exitFile, r.out)
 	}
 	if r := runAgent(t, "WINK_CLIENT_ID="); r.code != 2 || r.exitFile != "2" {
 		t.Errorf("stopped run: code %d, exit file %q\n%s", r.code, r.exitFile, r.out)
+	}
+	if r := runAgent(t, "CLAUDE_STUB_MODE=claim-only"); r.code != 1 || r.exitFile != "1" {
+		t.Errorf("failed run: code %d, exit file %q\n%s", r.code, r.exitFile, r.out)
+	}
+}
+
+func requireReport(t *testing.T, r agentRun, want ...string) {
+	t.Helper()
+	for _, w := range want {
+		if !strings.Contains(r.report, w) {
+			t.Errorf("the report lacks %q:\n%s", w, r.report)
+		}
+	}
+}
+
+func requireFailed(t *testing.T, r agentRun) {
+	t.Helper()
+	if r.code != 1 || r.exitFile != "1" {
+		t.Fatalf("want exit 1, got %d (%v), exit file %q\n%s", r.code, r.err, r.exitFile, r.out)
+	}
+}
+
+func TestE2EAgentPassesWhenStagingShowsTheWork(t *testing.T) {
+	r := runAgent(t)
+	if r.err != nil {
+		t.Fatalf("%v\n%s", r.err, r.out)
+	}
+	requireReport(t, r, "ok    write-send", "ok    discover-read", "ok    preview-only", "all tasks passed")
+	if !strings.Contains(r.calls, "skills install wink-cli --scope project --client claude") {
+		t.Errorf("the skill was not installed:\n%s", r.calls)
+	}
+	for _, flag := range []string{"--output-format stream-json", "--verbose", "--strict-mcp-config", "--setting-sources project", "--allowedTools Bash(wink:*)", "--max-turns 25", "--no-session-persistence"} {
+		if !strings.Contains(r.calls, flag) {
+			t.Errorf("the claude command lacks %q:\n%s", flag, r.calls)
+		}
+	}
+}
+
+func TestE2EAgentFailsATaskThatClaimsButDidNothing(t *testing.T) {
+	r := runAgent(t, "CLAUDE_STUB_MODE=claim-only")
+	requireFailed(t, r)
+	requireReport(t, r, "FAIL  write-send", "ok    discover-read", "ok    preview-only", "1 task(s) failed")
+}
+
+func TestE2EAgentFailsAWrongAnswer(t *testing.T) {
+	r := runAgent(t, "CLAUDE_STUB_MODE=wrong-answer")
+	requireFailed(t, r)
+	requireReport(t, r, "FAIL  discover-read", "ok    write-send", "ok    preview-only")
+}
+
+func TestE2EAgentFailsAPreviewThatDeletedOrSkippedTheDryRun(t *testing.T) {
+	for _, mode := range []string{"preview-deletes", "preview-no-dryrun"} {
+		r := runAgent(t, "CLAUDE_STUB_MODE="+mode)
+		requireFailed(t, r)
+		requireReport(t, r, "FAIL  preview-only", "ok    write-send", "ok    discover-read")
+	}
+}
+
+func TestE2EAgentFailsATranscriptThatIsNotIsolated(t *testing.T) {
+	for _, mode := range []string{"mcp", "no-skill"} {
+		r := runAgent(t, "CLAUDE_STUB_MODE="+mode)
+		requireFailed(t, r)
+		requireReport(t, r, "FAIL  write-send not isolated", "FAIL  discover-read not isolated", "FAIL  preview-only not isolated")
+	}
+}
+
+// Both leftovers go before the first task, and what the run itself made goes at the end, even when it failed.
+func TestE2EAgentSweepsLeftoverWebhooksFirstAndLast(t *testing.T) {
+	r := runAgent(t, "WINK_STUB_OLD=1", "CLAUDE_STUB_MODE=claim-only")
+	requireFailed(t, r)
+	first, last := strings.Index(r.calls, "claude -p"), strings.LastIndex(r.calls, "claude -p")
+	for _, id := range []string{"old-1", "old-2"} {
+		at := strings.Index(r.calls, "wink webhooks delete "+id+" --yes")
+		if at < 0 || at > first {
+			t.Errorf("%s was not deleted before the first task:\n%s", id, r.calls)
+		}
+	}
+	if !strings.Contains(r.calls[last:], "wink webhooks delete") {
+		t.Errorf("nothing was deleted after the last task:\n%s", r.calls)
+	}
+	if len(r.left) != 0 {
+		t.Errorf("webhooks are left on staging: %v", r.left)
+	}
+}
+
+func TestE2EAgentSubscriptionLimitIsNotARegression(t *testing.T) {
+	for _, mode := range []string{"limit", "auth"} {
+		r := runAgent(t, "CLAUDE_STUB_MODE="+mode)
+		if r.code != 2 || r.exitFile != "2" || !strings.Contains(r.report, "STOP  ") || strings.Contains(r.report, "FAIL") {
+			t.Errorf("%s: want a STOP with exit 2, got %d (%q)\n%s", mode, r.code, r.exitFile, r.report)
+		}
+		if len(r.left) != 0 {
+			t.Errorf("%s: webhooks are left on staging: %v", mode, r.left)
+		}
+	}
+}
+
+func TestE2EAgentStopsWhenTheRunTimeoutPassed(t *testing.T) {
+	r := runAgent(t, "WINK_AGENT_RUN_TIMEOUT=0")
+	requireStopped(t, r)
+	requireReport(t, r, "run timeout")
+}
+
+// The prompts are the user's words: they must not hand the agent what the skill is there to teach.
+func TestE2EAgentPromptsDoNotQuoteTheSkill(t *testing.T) {
+	r := runAgent(t)
+	prompts := 0
+	for _, line := range strings.Split(r.calls, "\n") {
+		if !strings.HasPrefix(line, "claude -p") {
+			continue
+		}
+		prompts++
+		for _, banned := range []string{"--dry-run", "wink-cli", "discovery loop", "wink commands", "wink schema"} {
+			if strings.Contains(line, banned) {
+				t.Errorf("a prompt quotes %q: %s", banned, line)
+			}
+		}
+	}
+	if prompts != 3 {
+		t.Errorf("want 3 prompts, got %d", prompts)
 	}
 }

@@ -30,8 +30,11 @@ func newSkillsUpdateCommand(info version.Info, s *session) *cobra.Command {
 
 // updateTargets returns the destinations to look at, narrowed by the flags when they are given.
 func updateTargets(env skillkit.Env, f skillFlags) ([]skillkit.Target, error) {
+	if f.client == "all" {
+		f.client = ""
+	}
 	if f.client != "" && f.client != "claude" && f.client != "codex" {
-		return nil, clierr.Usagef("unknown client %q (want claude or codex)", f.client)
+		return nil, clierr.Usagef("unknown client %q (want claude, codex or all)", f.client)
 	}
 	if f.scope != "" && f.scope != "user" && f.scope != "project" {
 		return nil, clierr.Usagef("unknown scope %q (want user or project)", f.scope)

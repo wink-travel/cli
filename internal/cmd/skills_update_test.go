@@ -55,6 +55,25 @@ func TestSkillsUpdateReportsAFailedDestinationAndCarriesOn(t *testing.T) {
 	}
 }
 
+func TestSkillsUpdateAndPathAcceptClientAll(t *testing.T) {
+	home, cwd := t.TempDir(), t.TempDir()
+	mustMkdir(t, home, ".claude")
+	if o := invokeSkills(t, home, "", cwd, "skills", "install"); o.code != 0 {
+		t.Fatal(o.stderr)
+	}
+	if o := invokeSkills(t, home, "", cwd, "skills", "update", "--client", "all"); o.code != 0 || len(rowsOf(t, o)) == 0 {
+		t.Errorf("update: %d %s", o.code, o.stderr)
+	}
+	if o := invokeSkills(t, home, "", cwd, "skills", "path", "wink-cli", "--client", "all"); o.code != 0 {
+		t.Errorf("path: %d %s", o.code, o.stderr)
+	}
+	for _, cmd := range [][]string{{"skills", "update", "--client", "bogus"}, {"skills", "path", "wink-cli", "--client", "bogus"}} {
+		if o := invokeSkills(t, home, "", cwd, cmd...); o.code != 2 {
+			t.Errorf("%v: %d %s", cmd, o.code, o.stderr)
+		}
+	}
+}
+
 func TestSkillsUpdateRefreshesAnOutdatedInstall(t *testing.T) {
 	home, cwd := t.TempDir(), t.TempDir()
 	mustMkdir(t, home, ".claude")

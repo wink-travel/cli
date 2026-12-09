@@ -18,12 +18,12 @@ type skillRow struct {
 	Reason string `json:"reason"`
 }
 
-// invokeSkills runs wink from cwd with the given HOME and CODEX_HOME.
-func invokeSkills(t *testing.T, home, codexHome, cwd string, args ...string) outcome {
+// invokeSkills runs wink from cwd with the given HOME.
+func invokeSkills(t *testing.T, home, cwd string, args ...string) outcome {
 	t.Helper()
 	t.Setenv("HOME", home)
 	t.Chdir(cwd)
-	values := map[string]string{"HOME": home, "CODEX_HOME": codexHome, "WINK_CONFIG_DIR": os.Getenv("WINK_CONFIG_DIR")}
+	values := map[string]string{"HOME": home, "WINK_CONFIG_DIR": os.Getenv("WINK_CONFIG_DIR")}
 	io, stdout, stderr := testIO(false)
 	io.Getenv = func(k string) string { return values[k] }
 	code := Execute(testInfo, args, io)
@@ -59,7 +59,7 @@ func TestSkillsInstallUserScopeBothClients(t *testing.T) {
 	home, cwd := t.TempDir(), t.TempDir()
 	mustMkdir(t, home, ".claude")
 	mustMkdir(t, home, ".codex")
-	o := invokeSkills(t, home, "", cwd, "skills", "install")
+	o := invokeSkills(t, home, cwd, "skills", "install")
 	if o.code != 0 {
 		t.Fatalf("%d: %s", o.code, o.stderr)
 	}
@@ -67,7 +67,7 @@ func TestSkillsInstallUserScopeBothClients(t *testing.T) {
 	if len(rows) != 2 || rows[0].Result != "written" || rows[1].Result != "written" || rows[0].Skill != "wink-cli" {
 		t.Errorf("rows: %+v", rows)
 	}
-	for _, root := range []string{".claude", ".codex"} {
+	for _, root := range []string{".claude", ".agents"} {
 		mustExist(t, home, root, "skills", "wink-cli", "SKILL.md")
 		mustExist(t, home, root, "skills", "wink-cli", ".wink-skill.json")
 	}
@@ -76,21 +76,21 @@ func TestSkillsInstallUserScopeBothClients(t *testing.T) {
 func TestSkillsInstallSkipsAMissingClientHome(t *testing.T) {
 	home, cwd := t.TempDir(), t.TempDir()
 	mustMkdir(t, home, ".claude")
-	o := invokeSkills(t, home, "", cwd, "skills", "install")
+	o := invokeSkills(t, home, cwd, "skills", "install")
 	if rows := rowsOf(t, o); o.code != 0 || len(rows) != 1 || rows[0].Client != "claude" {
 		t.Errorf("%d %+v %s", o.code, rows, o.stderr)
 	}
 }
 
 func TestSkillsInstallNothingToInstallIsExit2(t *testing.T) {
-	o := invokeSkills(t, t.TempDir(), "", t.TempDir(), "skills", "install")
+	o := invokeSkills(t, t.TempDir(), t.TempDir(), "skills", "install")
 	if o.code != 2 || !strings.Contains(o.stderr, "--client") {
 		t.Errorf("%d: %s", o.code, o.stderr)
 	}
 }
 
 func TestSkillsInstallWithoutHomeIsExit2(t *testing.T) {
-	o := invokeSkills(t, "", "", t.TempDir(), "skills", "install", "--client", "claude")
+	o := invokeSkills(t, "", t.TempDir(), "skills", "install", "--client", "claude")
 	if o.code != 2 || !strings.Contains(o.stderr, "HOME is not set") {
 		t.Errorf("%d: %s", o.code, o.stderr)
 	}
@@ -98,7 +98,7 @@ func TestSkillsInstallWithoutHomeIsExit2(t *testing.T) {
 
 func TestSkillsInstallBadFlagValuesAreExit2(t *testing.T) {
 	for _, args := range [][]string{{"--client", "vim"}, {"--scope", "galaxy"}} {
-		o := invokeSkills(t, t.TempDir(), "", t.TempDir(), append([]string{"skills", "install"}, args...)...)
+		o := invokeSkills(t, t.TempDir(), t.TempDir(), append([]string{"skills", "install"}, args...)...)
 		if o.code != 2 {
 			t.Errorf("%v: %d: %s", args, o.code, o.stderr)
 		}
@@ -109,7 +109,7 @@ func TestSkillsInstallProjectScopeUsesTheGitRoot(t *testing.T) {
 	repo := t.TempDir()
 	mustMkdir(t, repo, ".git")
 	sub := mustMkdir(t, repo, "a", "b")
-	o := invokeSkills(t, t.TempDir(), "", sub, "skills", "install", "--scope", "project", "--client", "all")
+	o := invokeSkills(t, t.TempDir(), sub, "skills", "install", "--scope", "project", "--client", "all")
 	if o.code != 0 {
 		t.Fatalf("%d: %s", o.code, o.stderr)
 	}
@@ -121,17 +121,17 @@ func TestSkillsInstallRefusesEditedSkillExit2AndKeepsOthers(t *testing.T) {
 	home, cwd := t.TempDir(), t.TempDir()
 	mustMkdir(t, home, ".claude")
 	mustMkdir(t, home, ".codex")
-	if o := invokeSkills(t, home, "", cwd, "skills", "install"); o.code != 0 {
+	if o := invokeSkills(t, home, cwd, "skills", "install"); o.code != 0 {
 		t.Fatal(o.stderr)
 	}
 	claude := filepath.Join(home, ".claude", "skills", "wink-cli", "SKILL.md")
 	if err := os.WriteFile(claude, []byte("mine"), 0o644); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
-	if err := os.RemoveAll(filepath.Join(home, ".codex", "skills")); err != nil {
+	if err := os.RemoveAll(filepath.Join(home, ".agents", "skills")); err != nil {
 		t.Fatal(err)
 	}
-	o := invokeSkills(t, home, "", cwd, "skills", "install")
+	o := invokeSkills(t, home, cwd, "skills", "install")
 	rows := rowsOf(t, o)
 	if o.code != 2 || len(rows) != 2 || rows[0].Result != "refused" || rows[0].Reason == "" || rows[1].Result != "written" {
 		t.Errorf("%d %+v %s", o.code, rows, o.stderr)
@@ -139,7 +139,7 @@ func TestSkillsInstallRefusesEditedSkillExit2AndKeepsOthers(t *testing.T) {
 	if got, _ := os.ReadFile(claude); string(got) != "mine" { //nolint:gosec // a path in a test temp dir
 		t.Errorf("the edit was lost: %q", got)
 	}
-	mustExist(t, home, ".codex", "skills", "wink-cli", "SKILL.md")
+	mustExist(t, home, ".agents", "skills", "wink-cli", "SKILL.md")
 }
 
 func readOnlyDir(t *testing.T, dir string) {
@@ -157,26 +157,17 @@ func TestSkillsInstallReportsAFailedDestinationAndCarriesOn(t *testing.T) {
 	home, cwd := t.TempDir(), t.TempDir()
 	mustMkdir(t, home, ".codex")
 	readOnlyDir(t, mustMkdir(t, home, ".claude", "skills"))
-	o := invokeSkills(t, home, "", cwd, "skills", "install")
+	o := invokeSkills(t, home, cwd, "skills", "install")
 	rows := rowsOf(t, o)
 	if o.code != 1 || len(rows) != 2 || rows[0].Result != "failed" || rows[0].Reason == "" || rows[1].Result != "written" {
 		t.Errorf("%d %+v %s", o.code, rows, o.stderr)
 	}
-	mustExist(t, home, ".codex", "skills", "wink-cli", "SKILL.md")
-}
-
-func TestSkillsInstallRejectsARelativeCodexHome(t *testing.T) {
-	home, cwd := t.TempDir(), t.TempDir()
-	mustMkdir(t, home, ".claude")
-	o := invokeSkills(t, home, "rel/codex", cwd, "skills", "install")
-	if o.code != 2 || !strings.Contains(o.stderr, "CODEX_HOME") {
-		t.Errorf("%d %s", o.code, o.stderr)
-	}
+	mustExist(t, home, ".agents", "skills", "wink-cli", "SKILL.md")
 }
 
 func TestSkillsInstallRejectsARelativeHome(t *testing.T) {
 	cwd := t.TempDir()
-	o := invokeSkills(t, ".", "", cwd, "skills", "install", "--scope", "user")
+	o := invokeSkills(t, ".", cwd, "skills", "install", "--scope", "user")
 	if o.code != 2 || !strings.Contains(o.stderr, "HOME") {
 		t.Errorf("%d %s", o.code, o.stderr)
 	}
@@ -187,7 +178,7 @@ func TestSkillsInstallRejectsARelativeHome(t *testing.T) {
 
 // The wink-cli skill tells agents to read .error.title and .error.detail from stderr.
 func TestUsageErrorHasTheShapeTheSkillDocuments(t *testing.T) {
-	o := invokeSkills(t, t.TempDir(), "", t.TempDir(), "skills", "install", "no-such-skill")
+	o := invokeSkills(t, t.TempDir(), t.TempDir(), "skills", "install", "no-such-skill")
 	var body struct {
 		Error struct{ Title, Detail string } `json:"error"`
 	}
@@ -202,7 +193,7 @@ func TestUsageErrorHasTheShapeTheSkillDocuments(t *testing.T) {
 func TestSkillsInstallIgnoresARepeatedName(t *testing.T) {
 	home, cwd := t.TempDir(), t.TempDir()
 	mustMkdir(t, home, ".claude")
-	o := invokeSkills(t, home, "", cwd, "skills", "install", "wink-cli", "wink-cli")
+	o := invokeSkills(t, home, cwd, "skills", "install", "wink-cli", "wink-cli")
 	if rows := rowsOf(t, o); o.code != 0 || len(rows) != 1 {
 		t.Errorf("%d %+v %s", o.code, rows, o.stderr)
 	}
@@ -211,12 +202,12 @@ func TestSkillsInstallIgnoresARepeatedName(t *testing.T) {
 func TestSkillsInstallForce(t *testing.T) {
 	home, cwd := t.TempDir(), t.TempDir()
 	mustMkdir(t, home, ".claude")
-	invokeSkills(t, home, "", cwd, "skills", "install")
+	invokeSkills(t, home, cwd, "skills", "install")
 	claude := filepath.Join(home, ".claude", "skills", "wink-cli", "SKILL.md")
 	if err := os.WriteFile(claude, []byte("mine"), 0o644); err != nil { //nolint:gosec // test file modes
 		t.Fatal(err)
 	}
-	o := invokeSkills(t, home, "", cwd, "skills", "install", "--force")
+	o := invokeSkills(t, home, cwd, "skills", "install", "--force")
 	if rows := rowsOf(t, o); o.code != 0 || rows[0].Result != "written" {
 		t.Errorf("%d %+v %s", o.code, rows, o.stderr)
 	}
@@ -229,7 +220,7 @@ func TestSkillsInstallUnknownNameWritesNothing(t *testing.T) {
 	for _, name := range []string{"nope", "../x"} {
 		home := t.TempDir()
 		mustMkdir(t, home, ".claude")
-		o := invokeSkills(t, home, "", t.TempDir(), "skills", "install", "wink-cli", name)
+		o := invokeSkills(t, home, t.TempDir(), "skills", "install", "wink-cli", name)
 		if o.code != 2 || !strings.Contains(o.stderr, "wink-cli") {
 			t.Errorf("%s: %d: %s", name, o.code, o.stderr)
 		}
@@ -247,7 +238,7 @@ func TestSkillsNeedNoLoginOrConfig(t *testing.T) {
 	t.Setenv("WINK_CONFIG_DIR", dir)
 	home := t.TempDir()
 	mustMkdir(t, home, ".claude")
-	o := invokeSkills(t, home, "", t.TempDir(), "skills", "install")
+	o := invokeSkills(t, home, t.TempDir(), "skills", "install")
 	if o.code != 0 {
 		t.Errorf("%d: %s", o.code, o.stderr)
 	}
@@ -257,7 +248,7 @@ func TestSkillsNeedNoLoginOrConfig(t *testing.T) {
 func TestSkillsInstallHonoursTheOutputFormat(t *testing.T) {
 	home := t.TempDir()
 	mustMkdir(t, home, ".claude")
-	o := invokeSkills(t, home, "", t.TempDir(), "skills", "install", "-o", "yaml")
+	o := invokeSkills(t, home, t.TempDir(), "skills", "install", "-o", "yaml")
 	if o.code != 0 || !strings.Contains(o.stdout, "result: unchanged") && !strings.Contains(o.stdout, "result: written") || strings.HasPrefix(strings.TrimSpace(o.stdout), "[") {
 		t.Errorf("%d: %s", o.code, o.stdout)
 	}

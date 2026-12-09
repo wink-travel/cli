@@ -25,9 +25,5 @@ func skillEnv(s *session) (skillkit.Env, error) {
 	if home != "" && !filepath.IsAbs(home) {
 		return skillkit.Env{}, clierr.Usagef("HOME must be an absolute path, got %q", home)
 	}
-	codexHome := s.streams.Getenv("CODEX_HOME")
-	if codexHome != "" && !filepath.IsAbs(codexHome) {
-		return skillkit.Env{}, clierr.Usagef("CODEX_HOME must be an absolute path, got %q", codexHome)
-	}
-	return skillkit.Env{Home: home, CodexHome: codexHome, Cwd: cwd}, nil
+	return skillkit.Env{Home: home, Cwd: cwd}, nil
 }

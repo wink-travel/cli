@@ -20,7 +20,7 @@ func TestTargetsPaths(t *testing.T) {
 	got := AllTargets(env)
 	want := []Target{
 		{"claude", "user", filepath.Join(home, ".claude", "skills")},
-		{"codex", "user", filepath.Join(home, ".codex", "skills")},
+		{"codex", "user", filepath.Join(home, ".agents", "skills")},
 		{"claude", "project", filepath.Join(cwd, ".claude", "skills")},
 		{"codex", "project", filepath.Join(cwd, ".agents", "skills")},
 	}
@@ -37,14 +37,6 @@ func TestTargetsPaths(t *testing.T) {
 		if err != nil || len(g) != 1 || g[0] != w {
 			t.Errorf("Targets(%s,%s)=%v,%v", w.Client, w.Scope, g, err)
 		}
-	}
-}
-
-func TestTargetsCodexHomeOverride(t *testing.T) {
-	home, ch := t.TempDir(), t.TempDir()
-	g, err := Targets(Env{Home: home, CodexHome: ch}, "codex", "user")
-	if err != nil || g[0].Root != filepath.Join(ch, "skills") {
-		t.Fatalf("%v %v", g, err)
 	}
 }
 
@@ -81,11 +73,15 @@ func TestTargetsAllSkipsMissingClientHome(t *testing.T) {
 	if err != nil || len(g) != 1 || g[0].Client != "codex" {
 		t.Fatalf("explicit: %v %v", g, err)
 	}
-	// CodexHome existence counts
-	ch := t.TempDir()
-	g, err = Targets(Env{Home: home, CodexHome: ch}, "all", "user")
-	if err != nil || len(g) != 2 {
-		t.Fatalf("codexhome: %v %v", g, err)
+	// ~/.agents alone does not mark Codex as installed; ~/.codex does
+	mkdir(t, filepath.Join(home, ".agents"))
+	if g, err = Targets(Env{Home: home}, "all", "user"); err != nil || len(g) != 1 {
+		t.Fatalf("agents only: %v %v", g, err)
+	}
+	mkdir(t, filepath.Join(home, ".codex"))
+	g, err = Targets(Env{Home: home}, "all", "user")
+	if err != nil || len(g) != 2 || g[1].Root != filepath.Join(home, ".agents", "skills") {
+		t.Fatalf("codex marker: %v %v", g, err)
 	}
 }
 

@@ -305,10 +305,10 @@ wink skills path wink-cli   # the directories it is installed in
 
 - `--client claude|codex|all` picks the client (default `all`).
 - `--scope user|project` picks where to install (default `user`). The project root is the nearest ancestor directory that has a `.git`.
-- At user scope a client whose home directory does not exist (`~/.claude`, `~/.codex`) is skipped, not created.
+- Codex reads user-scope skills from `~/.agents/skills` and project skills from `.agents/skills`; Claude Code from `~/.claude/skills` and `.claude/skills`.
+- With `--client all` at user scope a client that is not installed (no `~/.claude`, no `~/.codex`) is skipped, not created. An explicit `--client` always writes.
 - A manifest records what `wink` wrote. A skill that was edited since is refused with exit 2 unless you pass `--force`. A symlink or a file in the way is never overwritten, even with `--force`. An install written by a newer `wink` is refused with a message to upgrade `wink`.
 - An I/O error at one destination is reported as `failed` (exit 1); the other destinations are still tried and every result is printed.
-- `CODEX_HOME`, when set, must be an absolute path.
 
 ## Verifying a download
 

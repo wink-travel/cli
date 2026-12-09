@@ -9,9 +9,8 @@ import (
 
 // Env carries the environment inputs that decide where skills live.
 type Env struct {
-	Home      string // user home directory
-	CodexHome string // $CODEX_HOME; empty means the default ~/.codex
-	Cwd       string // working directory
+	Home string // user home directory
+	Cwd  string // working directory
 }
 
 // Target is one place a skill can be installed.
@@ -44,18 +43,17 @@ func ProjectRoot(cwd string) string {
 	}
 }
 
-func (e Env) codexHome() string {
-	if e.CodexHome != "" {
-		return e.CodexHome
-	}
-	return filepath.Join(e.Home, ".codex")
-}
-
+// clientHome is the directory whose existence shows that a client is installed
+// (used to skip clients at user scope with --client all). For Codex it is
+// ~/.codex, Codex's own state directory (config.toml), not the install root:
+// skills go to ~/.agents/skills (OpenAI's documented user location; CODEX_HOME
+// plays no part in skill discovery), and ~/.agents may be shared with other
+// tools and exist without Codex.
 func (e Env) clientHome(client string) string {
 	if client == clientClaude {
 		return filepath.Join(e.Home, ".claude")
 	}
-	return e.codexHome()
+	return filepath.Join(e.Home, ".codex")
 }
 
 func (e Env) root(client, scope string) string {
@@ -63,7 +61,7 @@ func (e Env) root(client, scope string) string {
 	case client == clientClaude && scope == scopeUser:
 		return filepath.Join(e.Home, ".claude", "skills")
 	case client == clientCodex && scope == scopeUser:
-		return filepath.Join(e.codexHome(), "skills")
+		return filepath.Join(e.Home, ".agents", "skills")
 	case client == clientClaude:
 		return filepath.Join(ProjectRoot(e.Cwd), ".claude", "skills")
 	default:

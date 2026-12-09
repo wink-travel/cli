@@ -71,9 +71,11 @@ None of these needs a login or a readable config file: they carry the `settingsA
 | client | user | project |
 |---|---|---|
 | claude | `~/.claude/skills` | `.claude/skills` |
-| codex | `$CODEX_HOME/skills`, default `~/.codex/skills` | `.agents/skills` |
+| codex | `~/.agents/skills` | `.agents/skills` |
 
-Project paths are relative to the nearest ancestor of the working directory that holds a `.git` (a directory, or a file as in a worktree or submodule; found by walking up, no `git` binary needed), else the working directory itself; the command prints the resolved paths. User and project installs, and the two clients, are independent of each other; `.agents/skills` may be shared with other tools, and a skill of ours is only touched when it carries our manifest. With the default `--client all` at user scope, a client whose home directory does not exist is skipped (no stray `~/.codex`); if that leaves nothing, exit 2 asks for an explicit `--client`. An explicit `--client` always writes.
+Changed after review: OpenAI's docs list `~/.agents/skills` for user scope (`CODEX_HOME` is not part of skill discovery, so it is not read).
+
+Project paths are relative to the nearest ancestor of the working directory that holds a `.git` (a directory, or a file as in a worktree or submodule; found by walking up, no `git` binary needed), else the working directory itself; the command prints the resolved paths. User and project installs, and the two clients, are independent of each other; `.agents/skills` may be shared with other tools, and a skill of ours is only touched when it carries our manifest. With the default `--client all` at user scope, a client that is not installed is skipped, judged by `~/.claude` and `~/.codex` (Codex's own state directory; `~/.agents` may be shared with other tools and exist without Codex), so no stray directories are created; if that leaves nothing, exit 2 asks for an explicit `--client`. An explicit `--client` always writes.
 
 **Overwrite protection.** Each installed skill has `.wink-skill.json`: `{"schema": 1, "name", "skillVersion", "cliVersion", "files": {"<relative path>": "<sha256>"}}`. **File hashes decide** every state (`current`, `outdated`, `modified`): `metadata.version` and `cliVersion` are informational (shown by `list`), so a dev build or a `go install @latest` build with an odd version string behaves the same. A manifest with a `schema` higher than the binary knows, or with none, is treated as unknown content and refused without `--force` (the message says to upgrade wink). A destination is:
 
@@ -100,7 +102,7 @@ Package and helper names, the exact wording of the skill beyond the outline abov
 ## Tests (public repo: fakes only, no real home directory)
 
 - `skillkit`: frontmatter rules (each rule has a failing case), every bundled skill validates, manifest round trip, hashing, all install states (absent, untouched-outdated, identical, edited, extra file, no manifest, symlink, file in the way), `--force`, interrupted write leaves the old skill, `update` only touches installed skills.
-- Destinations: each client × scope, `CODEX_HOME`, the git-root rule, the skipped-client rule and its exit 2, all under `t.TempDir()` with `HOME` redirected.
+- Destinations: each client × scope, the `~/.codex` marker, the git-root rule, the skipped-client rule and its exit 2, all under `t.TempDir()` with `HOME` redirected.
 - Commands: `list`, `install`, `update`, `path` through `NewRootCommand`, JSON output, exit codes, no login needed with a broken config.
 - Example check: the checker on good and bad fixtures; the real bundled skills pass; the exit-code block is current.
 - Coverage of the new packages ≥ 80%; `go test ./...` in the existing CI picks all of it up.

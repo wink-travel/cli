@@ -16,7 +16,7 @@
 - Installed files `0644`, directories `0755`; nothing is ever written outside the destination directory.
 - Frontmatter: `name` = folder, `^[a-z0-9]+(-[a-z0-9]+)*$`, ≤ 64; `description` non-empty ≤ 1024; `license: Apache-2.0`; `compatibility` ≤ 500; `metadata.version`; top-level keys only from `name, description, license, compatibility, metadata, allowed-tools, argument-hint, disable-model-invocation, user-invocable, model, effort, context, agent, hooks`.
 - Manifest `.wink-skill.json`: `{"schema":1,"name","skillVersion","cliVersion","files":{relpath:sha256hex}}`. **File hashes decide every state**; versions are informational.
-- Destinations: claude user `~/.claude/skills`, project `.claude/skills`; codex user `$CODEX_HOME/skills` (default `~/.codex/skills`), project `.agents/skills`. Defaults: scope `user`, client `all`.
+- Destinations: claude user `~/.claude/skills`, project `.claude/skills`; codex user `~/.agents/skills`, project `.agents/skills`. Defaults: scope `user`, client `all`.
 - Commit messages: `<type>(scope): lowercase imperative`, ending with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. TDD; `make cover` stays ≥ 80%; `make lint` clean. Never hand-edit `internal/cmd/generated/`.
 - Skill text is English (the CLI is English-only; the i18n rule does not apply).
 
@@ -85,20 +85,20 @@
 **Files:** Create `internal/skillkit/targets.go`, `targets_test.go`
 
 **Interfaces:**
-- Produces: `type Env struct{ Home, CodexHome, Cwd string }` (`CodexHome` empty = default); `type Target struct{ Client, Scope, Root string }`; `func ProjectRoot(cwd string) string` (nearest ancestor holding `.git` as dir or file, else `cwd`); `func Targets(env Env, client, scope string) ([]Target, error)` where `client` is `claude|codex|all` and `scope` `user|project`; `func AllTargets(env Env) []Target` (the four, for `update`/`list`/`path`).
-- Rules: unknown client/scope → `ErrUsage`-style error (`errors.New`, command layer maps to exit 2). `Home == ""` for a user scope → error saying HOME is not set. With `client=="all"` at user scope, drop a client whose home directory (`~/.claude`, or `CodexHome`/`~/.codex`) does not exist; if none is left → error telling the caller to pass `--client`. An explicit `claude`/`codex` is never dropped. Project scope never drops.
+- Produces: `type Env struct{ Home, Cwd string }`; `type Target struct{ Client, Scope, Root string }`; `func ProjectRoot(cwd string) string` (nearest ancestor holding `.git` as dir or file, else `cwd`); `func Targets(env Env, client, scope string) ([]Target, error)` where `client` is `claude|codex|all` and `scope` `user|project`; `func AllTargets(env Env) []Target` (the four, for `update`/`list`/`path`).
+- Rules: unknown client/scope → `ErrUsage`-style error (`errors.New`, command layer maps to exit 2). `Home == ""` for a user scope → error saying HOME is not set. With `client=="all"` at user scope, drop a client whose home directory (`~/.claude`, or `~/.codex`) does not exist; if none is left → error telling the caller to pass `--client`. An explicit `claude`/`codex` is never dropped. Project scope never drops.
 
-- [ ] **Step 1: Failing tests** under `t.TempDir()`: every client × scope path; `CodexHome` override; `.git` as directory, as file (worktree), none; the skip rule and its error; explicit client not skipped; empty Home; bad flag values.
+- [ ] **Step 1: Failing tests** under `t.TempDir()`: every client × scope path; `.git` as directory, as file (worktree), none; the skip rule and its error; explicit client not skipped; empty Home; bad flag values.
 - [ ] **Step 2–4**, **Step 5:** commit `feat(skills): resolve where skills are installed (#29)`.
 
 ### Task 6: `wink skills install`
 
-**Files:** Create `internal/cmd/skills.go` (the `skills` group + `install`), `internal/cmd/skills_env.go` (`skillEnv(s *session) skillkit.Env`: `Home` from `os.UserHomeDir` falling back to `s.streams.Getenv("HOME")`, `CodexHome` from `s.streams.Getenv("CODEX_HOME")`, `Cwd` from `os.Getwd`), `internal/cmd/skills_test.go`. Modify `internal/cmd/root.go` (add `newSkillsCommand(info, s)` to the `AddCommand` list), `internal/cmd/catalog_test.go` (add `"skills install"`, `"skills list"`, `"skills path"`, `"skills update"` to `coreCommands`), regenerate goldens.
+**Files:** Create `internal/cmd/skills.go` (the `skills` group + `install`), `internal/cmd/skills_env.go` (`skillEnv(s *session) skillkit.Env`: `Home` from `os.UserHomeDir` falling back to `s.streams.Getenv("HOME")`, `Cwd` from `os.Getwd`), `internal/cmd/skills_test.go`. Modify `internal/cmd/root.go` (add `newSkillsCommand(info, s)` to the `AddCommand` list), `internal/cmd/catalog_test.go` (add `"skills install"`, `"skills list"`, `"skills path"`, `"skills update"` to `coreCommands`), regenerate goldens.
 
 **Interfaces:**
 - Consumes: `skills.FS`, `skillkit.Bundled/Targets/Install`.
 - Produces: `func newSkillsCommand(info version.Info, s *session) *cobra.Command`; `install [name…] --client --scope --force`. Result data: a JSON list of `{"skill","client","scope","dest","result","reason"?}`. Exit 2 (`clierr.Usagef`) when any outcome is `refused` (after rendering the whole list), or a name is not bundled (listing the bundled names; checked before writing anything; names containing a path separator are never bundled).
-- Test helper: `invokeSkills(t, home, codexHome, cwd string, args ...string) outcome` builds `output.IO` with a `Getenv` serving those values and calls `Execute`; it uses `t.Chdir(cwd)`.
+- Test helper: `invokeSkills(t, home, cwd string, args ...string) outcome` builds `output.IO` with a `Getenv` serving those values and calls `Execute`; it uses `t.Chdir(cwd)`.
 
 - [ ] **Step 1: Failing tests:** `TestSkillsInstallUserScopeBothClients` (home has `.claude` and `.codex`: both dirs get `wink-cli/SKILL.md` + manifest; exit 0; JSON list of two `written`); `TestSkillsInstallSkipsAMissingClientHome`; `TestSkillsInstallNothingToInstallIsExit2`; `TestSkillsInstallProjectScopeUsesTheGitRoot` (cwd in a subdirectory of a repo with `.git`); `TestSkillsInstallRefusesEditedSkillExit2AndKeepsOthers` (edited in claude, codex still written, exit 2); `TestSkillsInstallForce`; `TestSkillsInstallUnknownNameWritesNothing` (`nope` and `../x`); `TestSkillsNeedNoLoginOrConfig` (WINK_CONFIG_DIR holding garbage → still exit 0).
 - [ ] **Step 2–4:** red; implement; green; run `go test ./internal/cmd -run Catalog -update` and review the golden diff (only the new commands appear). **Step 5:** commit `feat(skills): add wink skills install (#29)`.

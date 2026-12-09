@@ -42,6 +42,9 @@ func updateTargets(env skillkit.Env, f skillFlags) ([]skillkit.Target, error) {
 	if env.Home == "" && f.scope != "project" {
 		return nil, clierr.Usagef("HOME is not set; cannot resolve user-scope skill directories (--scope project does not need it)")
 	}
+	if f.scope == "project" && skillkit.ProjectIsHome(env) {
+		return nil, clierr.Usagef("%s", skillkit.ErrProjectIsHome.Error())
+	}
 	var out []skillkit.Target
 	for _, t := range skillkit.AllTargets(env) {
 		if (f.client == "" || f.client == t.Client) && (f.scope == "" || f.scope == t.Scope) {

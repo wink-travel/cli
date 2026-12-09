@@ -69,7 +69,33 @@ func (e Env) root(client, scope string) string {
 	}
 }
 
-// AllTargets returns the four client/scope destinations.
+// ProjectIsHome reports whether project scope would resolve to the home directory itself, which is
+// where user scope lives: cwd is $HOME, or $HOME is a git repository (dotfiles) holding cwd.
+func ProjectIsHome(env Env) bool {
+	return env.Home != "" && env.Cwd != "" && filepath.Clean(ProjectRoot(env.Cwd)) == filepath.Clean(env.Home)
+}
+
+// ErrProjectIsHome is returned when project scope is asked for but the project root is the home directory.
+var ErrProjectIsHome = errors.New("the project directory is the home directory, where user scope already installs; run this from inside a project")
+
+// dedupe keeps the first target for each cleaned Root, so a destination is never reported or written twice.
+func dedupe(in []Target) []Target {
+	seen := map[string]bool{}
+	var out []Target
+	for _, t := range in {
+		root := filepath.Clean(t.Root)
+		if seen[root] {
+			continue
+		}
+		seen[root] = true
+		out = append(out, t)
+	}
+	return out
+}
+
+// AllTargets returns the client/scope destinations, user scope before project scope. A project
+// scope destination that is the same directory as a user scope one (project root equals home) is
+// left out, so the entry reports scope user.
 func AllTargets(env Env) []Target {
 	var out []Target
 	for _, scope := range []string{scopeUser, scopeProject} {
@@ -77,7 +103,7 @@ func AllTargets(env Env) []Target {
 			out = append(out, Target{client, scope, env.root(client, scope)})
 		}
 	}
-	return out
+	return dedupe(out)
 }
 
 // Targets resolves the destinations for a client (claude|codex|all) and scope
@@ -99,6 +125,9 @@ func Targets(env Env, client, scope string) ([]Target, error) {
 	if scope == scopeUser && env.Home == "" {
 		return nil, errors.New("HOME is not set; cannot resolve user-scope skill directories")
 	}
+	if scope == scopeProject && ProjectIsHome(env) {
+		return nil, ErrProjectIsHome
+	}
 	var out []Target
 	for _, c := range clients {
 		if scope == scopeUser && client == clientAll {
@@ -108,6 +137,7 @@ func Targets(env Env, client, scope string) ([]Target, error) {
 		}
 		out = append(out, Target{c, scope, env.root(c, scope)})
 	}
+	out = dedupe(out)
 	if len(out) == 0 {
 		return nil, errors.New("no agent client directory found (~/.claude, ~/.codex); pass --client claude or --client codex")
 	}

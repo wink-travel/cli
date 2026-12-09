@@ -3,6 +3,7 @@ package skillkit
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -109,5 +110,40 @@ func TestTargetsErrors(t *testing.T) {
 	}
 	if _, err := Targets(env, "claude", "global"); err == nil {
 		t.Error("bad scope")
+	}
+}
+
+func TestTargetsDeduplicateWhenTheProjectRootIsHome(t *testing.T) {
+	home := t.TempDir()
+	mkdir(t, filepath.Join(home, ".claude"))
+	mkdir(t, filepath.Join(home, ".codex"))
+	env := Env{Home: home, Cwd: home}
+	got := AllTargets(env)
+	want := []Target{
+		{"claude", "user", filepath.Join(home, ".claude", "skills")},
+		{"codex", "user", filepath.Join(home, ".agents", "skills")},
+	}
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+		t.Errorf("AllTargets: got %v want %v", got, want)
+	}
+	if g, err := Targets(env, "all", "user"); err != nil || len(g) != 2 {
+		t.Errorf("user scope: %v %v", g, err)
+	}
+	// a .git at home puts the project root at home from any subdirectory
+	mkdir(t, filepath.Join(home, ".git"))
+	mkdir(t, filepath.Join(home, "sub"))
+	if got := AllTargets(Env{Home: home, Cwd: filepath.Join(home, "sub")}); len(got) != 2 {
+		t.Errorf("dotfiles repo: got %v", got)
+	}
+}
+
+func TestTargetsRefuseProjectScopeAtHome(t *testing.T) {
+	home := t.TempDir()
+	_, err := Targets(Env{Home: home, Cwd: home}, "claude", "project")
+	if err == nil || !strings.Contains(err.Error(), "home directory") || !strings.Contains(err.Error(), "inside a project") {
+		t.Errorf("err = %v", err)
+	}
+	if !ProjectIsHome(Env{Home: home, Cwd: home + "/"}) || ProjectIsHome(Env{Home: home, Cwd: t.TempDir()}) || ProjectIsHome(Env{Cwd: home}) {
+		t.Error("ProjectIsHome")
 	}
 }

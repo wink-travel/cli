@@ -172,3 +172,43 @@ func TestSkillsListJSONKeepsNestedShape(t *testing.T) {
 		t.Errorf("shape changed: %v", raw[0])
 	}
 }
+
+func TestSkillsFromTheHomeDirectoryDoNotListUserInstallsTwice(t *testing.T) {
+	home := t.TempDir()
+	mustMkdir(t, home, ".claude")
+	mustMkdir(t, home, ".codex")
+	if o := invokeSkills(t, home, home, "skills", "install"); o.code != 0 {
+		t.Fatal(o.stderr)
+	}
+	var listed []listedSkill
+	o := invokeSkills(t, home, home, "skills", "list", "-o", "json")
+	if err := json.Unmarshal([]byte(o.stdout), &listed); err != nil || len(listed) == 0 {
+		t.Fatalf("%v: %q", err, o.stdout)
+	}
+	if len(listed[0].Installs) != 2 {
+		t.Fatalf("installs: %+v", listed[0].Installs)
+	}
+	for _, i := range listed[0].Installs {
+		if i.Scope != "user" {
+			t.Errorf("scope %q, want user: %+v", i.Scope, i)
+		}
+	}
+}
+
+func TestSkillsProjectScopeAtHomeIsExit2(t *testing.T) {
+	home := t.TempDir()
+	mustMkdir(t, home, ".claude")
+	for _, args := range [][]string{
+		{"skills", "install", "--scope", "project"},
+		{"skills", "update", "--scope", "project"},
+		{"skills", "path", "wink-cli", "--scope", "project"},
+	} {
+		o := invokeSkills(t, home, home, args...)
+		if o.code != 2 || !strings.Contains(o.stderr, "home directory") {
+			t.Errorf("%v: %d: %s", args, o.code, o.stderr)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(home, ".claude", "skills")); err == nil {
+		t.Error("nothing should have been written")
+	}
+}

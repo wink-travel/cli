@@ -51,9 +51,11 @@ task_fail() {
   failures+=("$1")
 }
 
-# infra_stop <why>: the run cannot happen, which is not a regression.
+# infra_stop <why>: the run cannot go on, which is not a regression in itself: exit 2, unless a task already
+# failed, which must not be hidden: then exit 1.
 infra_stop() {
   say "STOP  $1"
+  [ "${#failures[@]}" -eq 0 ] || exit 1
   exit 2
 }
 
@@ -71,6 +73,17 @@ trap finish EXIT
 [ -n "${WINK_CLIENT_SECRET:-}" ] || infra_stop "WINK_CLIENT_SECRET is not set"
 command -v "$wink" > /dev/null 2>&1 || infra_stop "wink is not on the PATH"
 command -v "$claude" > /dev/null 2>&1 || infra_stop "claude is not on the PATH"
+# Both are used from inside each task's directory, so a relative path (make e2e-agent gives bin/wink) must
+# be made absolute now.
+absolute() {
+  case $1 in
+    /*) printf '%s' "$1" ;;
+    */*) printf '%s' "$PWD/$1" ;;
+    *) command -v "$1" ;;
+  esac
+}
+wink=$(absolute "$wink")
+claude=$(absolute "$claude")
 
 # Only a subscription login may run: an API key login would bill. No jq here (the repo's scripts do not
 # use it and the Bamboo agent is not promised to have it), so the two fields are read with sed.
@@ -183,7 +196,7 @@ run_agent() {
   left=$((deadline - SECONDS))
   [ "$left" -gt 0 ] || infra_stop "the run timeout of ${run_timeout}s passed before $name"
   [ "$left" -lt "$task_timeout" ] || left=$task_timeout
-  winkdir=$(dirname "$(command -v "$wink")")
+  winkdir=$(dirname "$wink")
   workdir=$(mktemp -d)
   set -m
   (

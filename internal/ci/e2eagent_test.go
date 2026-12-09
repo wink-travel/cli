@@ -61,6 +61,7 @@ esac
 //	limit             the rate limit event is rejected
 //	auth              the result is an error with API status 401
 //	talks-limits      the answer mentions rate limits and authentication, which is no trouble
+//	claim-then-limit  claim-only for the first task, then the rate limit hits on the second
 //	hang              starts, then sleeps until killed
 const claudeStub = `#!/usr/bin/env bash
 echo "claude $* [ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-} ANTHROPIC_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-} CLAUDE_CODE_USE_BEDROCK=${CLAUDE_CODE_USE_BEDROCK:-} CLAUDE_CODE_USE_VERTEX=${CLAUDE_CODE_USE_VERTEX:-}]" >> "$CALLS"
@@ -68,6 +69,9 @@ if [ "$1 $2" = "auth status" ]; then echo "$CLAUDE_STUB_AUTH"; exit 0; fi
 echo "claude warning: this goes to stderr" >&2
 prompt=$2
 mode=${CLAUDE_STUB_MODE:-ok}
+if [ "$mode" = claim-then-limit ]; then
+  case "$prompt" in *countries*) mode=limit ;; *) mode=claim-only ;; esac
+fi
 tool() { printf '{"type":"assistant","message":{"model":"stub","id":"msg_1","type":"message","role":"assistant","content":[{"type":"tool_use","id":"toolu_1","name":"%s","input":%s,"caller":{"type":"direct"}}]},"session_id":"s1"}\n' "$1" "$2"; }
 shell() { tool Bash "{\"command\":\"$1\"}"; }
 result() { printf '{"duration_api_ms":9,"session_id":"s1","type":"result","subtype":"success","is_error":%s,"api_error_status":%s,"result":"%s","terminal_reason":"completed"}\n' "$1" "$2" "$3"; }
@@ -125,13 +129,23 @@ func writeStub(t *testing.T, path, content string) {
 // client, a subscription login and the given extras (later entries win).
 func runAgent(t *testing.T, extra ...string) agentRun {
 	t.Helper()
-	dir := t.TempDir()
+	return runAgentIn(t, t.TempDir(), "", extra...)
+}
+
+// runAgentIn is runAgent with the stubs in dir; a non-empty rel is the path of dir from the repository,
+// which the script is then given as a relative WINK_BIN and CLAUDE_BIN (as make e2e-agent does).
+func runAgentIn(t *testing.T, dir, rel string, extra ...string) agentRun {
+	t.Helper()
 	winkBin, claudeBin := filepath.Join(dir, "wink"), filepath.Join(dir, "claude")
+	winkEnv, claudeEnv := winkBin, claudeBin
+	if rel != "" {
+		winkEnv, claudeEnv = filepath.Join(rel, "wink"), filepath.Join(rel, "claude")
+	}
 	report, calls, exitFile := filepath.Join(dir, "report.txt"), filepath.Join(dir, "calls.txt"), filepath.Join(dir, "exit.txt")
 	writeStub(t, winkBin, winkStub)
 	writeStub(t, claudeBin, claudeStub)
 	env := append([]string{
-		"WINK_BIN=" + winkBin, "CLAUDE_BIN=" + claudeBin, "WINK_E2E_REPORT=" + report, "WINK_E2E_EXITFILE=" + exitFile,
+		"WINK_BIN=" + winkEnv, "CLAUDE_BIN=" + claudeEnv, "WINK_E2E_REPORT=" + report, "WINK_E2E_EXITFILE=" + exitFile,
 		"WINK_E2E_TRANSCRIPTS=" + filepath.Join(dir, "transcripts"), "CALLS=" + calls, "WINK_STATE=" + filepath.Join(dir, "state"), "CLAUDE_STUB_AUTH=" + subscriptionLogin,
 		"WINK_E2E_RETRY_WAIT=0", "WINK_CLIENT_ID=staging-client", "WINK_CLIENT_SECRET=staging-secret-value",
 	}, extra...)
@@ -418,4 +432,27 @@ func TestE2EAgentKeepsStderrOutOfTheTranscript(t *testing.T) {
 	if strings.Contains(string(transcript), "warning") || !strings.Contains(string(stderr), "this goes to stderr") {
 		t.Errorf("stderr is mixed into the transcript:\n%s\n--\n%s", transcript, stderr)
 	}
+}
+
+// make e2e-agent gives the script bin/wink: a path relative to the repository, which must still work after
+// the script has moved into each task's directory.
+func TestE2EAgentWorksWithRelativeBinaries(t *testing.T) {
+	root := repoPath(t)
+	dir, err := os.MkdirTemp(root, ".e2e-agent-rel-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	r := runAgentIn(t, dir, filepath.Base(dir))
+	if r.err != nil {
+		t.Fatalf("%v\n%s", r.err, r.out)
+	}
+	requireReport(t, r, "ok    write-send", "ok    discover-read", "ok    preview-only")
+}
+
+// A run that stops after a task already failed is still a regression: exit 1, with the STOP in the report.
+func TestE2EAgentStopAfterAFailedTaskStillExitsOne(t *testing.T) {
+	r := runAgent(t, "CLAUDE_STUB_MODE=claim-then-limit")
+	requireFailed(t, r)
+	requireReport(t, r, "FAIL  write-send", "STOP  ")
 }

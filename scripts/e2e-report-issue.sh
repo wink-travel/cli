@@ -18,7 +18,7 @@ intro=${E2E_ISSUE_INTRO:-The nightly smoke suite against staging failed.}
 # The repository is public: the issue names the failed steps only. What staging answered stays in the
 # build's report artifact, since it may hold account names or ids.
 if [ -s "$report" ]; then
-  steps=$(grep -E '^(FAIL|WARN) |step\(s\) failed' "$report" | head -c 2000 || true)
+  steps=$(grep -E '^(FAIL|WARN) |(step|task)\(s\) failed' "$report" | head -c 2000 || true)
 else
   steps="The run stopped before the suite started (a missing variable or a failed build)."
 fi

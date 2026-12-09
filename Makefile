@@ -43,7 +43,7 @@ e2e: build
 ## The nightly agent e2e: Claude Code on a subscription login does real jobs with the CLI against staging.
 ## Needs WINK_CLIENT_ID and WINK_CLIENT_SECRET of a staging machine client and a logged-in claude. Never an API key.
 e2e-agent: build
-	WINK_BIN=bin/wink scripts/e2e-agent.sh
+	WINK_BIN=$(CURDIR)/bin/wink scripts/e2e-agent.sh
 
 ## Everything a change must pass. Bamboo runs this same target.
 ci: build vet lint cover vuln

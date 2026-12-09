@@ -108,3 +108,15 @@ func TestE2EIssueTitleAndLabelCanBeOverridden(t *testing.T) {
 		}
 	}
 }
+
+// The agent script ends with "N task(s) failed": the issue shows that line, as it shows the smoke suite's.
+func TestE2EIssueShowsTheAgentSummaryLine(t *testing.T) {
+	report := filepath.Join(t.TempDir(), "report.txt")
+	if err := os.WriteFile(report, []byte("ok    discover-read\nFAIL  write-send\n\n1 task(s) failed: write-send\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out, err := command(repoPath(t), []string{"E2E_ISSUE_DRY_RUN=1"}, "bash", repoPath(t, "scripts", "e2e-report-issue.sh"), report, "https://bamboo.invalid/b/1")
+	if err != nil || !strings.Contains(out, "1 task(s) failed: write-send") || strings.Contains(out, "ok    discover-read") {
+		t.Errorf("%v\n%s", err, out)
+	}
+}

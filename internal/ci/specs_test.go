@@ -102,6 +102,7 @@ func TestNightlyAgentPlanOpensItsOwnIssue(t *testing.T) {
 	for _, want := range []string{
 		"E2E_ISSUE_TITLE='Nightly agent e2e is failing'",
 		"E2E_ISSUE_LABEL='agent-e2e-failure'",
+		"E2E_ISSUE_LABEL_DESCRIPTION=",
 		"E2E_ISSUE_INTRO='The nightly agent e2e against staging failed.'",
 		"scripts/e2e-report-issue.sh e2e-agent-report.txt",
 	} {

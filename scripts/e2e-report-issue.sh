@@ -3,13 +3,16 @@
 # run of bad nights is one issue. Needs gh and GH_TOKEN (issues: write on the repository only).
 # Usage: scripts/e2e-report-issue.sh <report file> <build url>
 # E2E_ISSUE_DRY_RUN=1 prints what it would do and touches nothing.
+# E2E_ISSUE_TITLE, E2E_ISSUE_LABEL and E2E_ISSUE_INTRO (the first line of the body) let another nightly
+# suite report under its own issue.
 set -euo pipefail
 
 report=${1:?usage: e2e-report-issue.sh <report file> <build url>}
 url=${2:?usage: e2e-report-issue.sh <report file> <build url>}
 repo=wink-travel/cli
-label=e2e-failure
-title="Nightly staging e2e is failing"
+label=${E2E_ISSUE_LABEL:-e2e-failure}
+title=${E2E_ISSUE_TITLE:-Nightly staging e2e is failing}
+intro=${E2E_ISSUE_INTRO:-The nightly smoke suite against staging failed.}
 
 # The repository is public: the issue names the failed steps only. What staging answered stays in the
 # build's report artifact, since it may hold account names or ids.
@@ -18,10 +21,10 @@ if [ -s "$report" ]; then
 else
   steps="The run stopped before the suite started (a missing variable or a failed build)."
 fi
-body=$(printf 'The nightly smoke suite against staging failed.\n\nBuild: %s\n\n```\n%s\n```\n' "$url" "$steps")
+body=$(printf '%s\n\nBuild: %s\n\n```\n%s\n```\n' "$intro" "$url" "$steps")
 
 if [ "${E2E_ISSUE_DRY_RUN:-}" = "1" ]; then
-  echo "would open or update the issue '$title' on $repo:"
+  echo "would open or update the issue '$title' (label '$label') on $repo:"
   echo "$body"
   exit 0
 fi

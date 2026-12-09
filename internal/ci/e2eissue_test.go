@@ -68,3 +68,31 @@ func TestE2EIssueSaysSoWhenItCannotBeLabelled(t *testing.T) {
 		t.Errorf("%v\n%s", err, out)
 	}
 }
+
+// The agent e2e reports through the same script, under its own title and label.
+func TestE2EIssueTitleAndLabelCanBeOverridden(t *testing.T) {
+	report := filepath.Join(t.TempDir(), "report.txt")
+	if err := os.WriteFile(report, []byte("FAIL  webhooks list\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	dry := func(env ...string) string {
+		t.Helper()
+		out, err := command(repoPath(t), append([]string{"E2E_ISSUE_DRY_RUN=1"}, env...), "bash", repoPath(t, "scripts", "e2e-report-issue.sh"), report, "https://bamboo.invalid/b/1")
+		if err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		return out
+	}
+	out := dry("E2E_ISSUE_TITLE=Nightly agent e2e is failing", "E2E_ISSUE_LABEL=agent-e2e-failure", "E2E_ISSUE_INTRO=The nightly agent e2e failed.")
+	for _, want := range []string{"Nightly agent e2e is failing", "agent-e2e-failure", "The nightly agent e2e failed."} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the output lacks %q:\n%s", want, out)
+		}
+	}
+	out = dry()
+	for _, want := range []string{"Nightly staging e2e is failing", "e2e-failure", "The nightly smoke suite against staging failed."} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the default output lacks %q:\n%s", want, out)
+		}
+	}
+}

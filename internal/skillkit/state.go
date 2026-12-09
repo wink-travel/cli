@@ -76,6 +76,23 @@ func Inspect(dest string, s Skill) (State, error) {
 	return StateOutdated, nil
 }
 
+// HasManifest reports whether dest is a real directory holding a wink manifest for the skill called
+// name (of any schema), as opposed to a directory or symlink that wink did not write.
+func HasManifest(dest, name string) bool {
+	if !isRealDir(dest) {
+		return false
+	}
+	data, err := os.ReadFile(filepath.Join(dest, ManifestFile)) //nolint:gosec // a path wink builds from the install targets, not user-supplied file content
+	if err != nil {
+		return false
+	}
+	var head struct {
+		Schema int    `json:"schema"`
+		Name   string `json:"name"`
+	}
+	return json.Unmarshal(data, &head) == nil && head.Schema >= manifestSchema && head.Name == name
+}
+
 // InstalledByNewerWink reports whether dest holds a manifest written by a newer wink: one whose
 // schema is newer than this wink knows, or whose skill version is greater than that of s.
 func InstalledByNewerWink(dest string, s Skill) bool {

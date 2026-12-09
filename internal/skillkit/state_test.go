@@ -143,3 +143,22 @@ func TestInspect(t *testing.T) {
 		})
 	}
 }
+
+func TestHasManifest(t *testing.T) {
+	s := testSkill("x")
+	managed := filepath.Join(t.TempDir(), "wink-cli")
+	writeInstall(t, managed, s, goodManifest(s))
+	other := filepath.Join(t.TempDir(), "wink-cli")
+	writeInstall(t, other, s, Manifest{Schema: 1, Name: "other", Files: s.Hashes()})
+	bare := filepath.Join(t.TempDir(), "wink-cli")
+	mkdir(t, bare)
+	link := filepath.Join(t.TempDir(), "wink-cli")
+	if err := os.Symlink(managed, link); err != nil {
+		t.Fatal(err)
+	}
+	for dest, want := range map[string]bool{managed: true, other: false, bare: false, link: false, filepath.Join(bare, "missing"): false} {
+		if got := HasManifest(dest, s.Name); got != want {
+			t.Errorf("HasManifest(%s) = %v, want %v", dest, got, want)
+		}
+	}
+}

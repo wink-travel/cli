@@ -131,7 +131,8 @@ func newSkillsPathCommand(s *session) *cobra.Command {
 	command := &cobra.Command{
 		Use:   "path <name>",
 		Short: "Print the directories a bundled skill is installed in",
-		Long: "Print the directory of every install of the named skill, one per line (a JSON list when piped).\n" +
+		Long: "Print the directory of every install of the named skill that wink wrote (it carries a wink manifest),\n" +
+			"one per line (a JSON list when piped).\n" +
 			"Exits 5 when the skill is bundled but not installed anywhere.",
 		Args:        takes(1, 1),
 		Annotations: map[string]string{settingsAnnotation: settingsOptional},
@@ -163,7 +164,8 @@ func (s *session) pathOfSkill(cmd *cobra.Command, name string, f skillFlags) err
 	}
 	dirs := []string{}
 	for _, i := range installs {
-		if i.State != string(skillkit.StateNotInstalled) {
+		// A modified state alone is not enough: a directory or symlink wink did not write is modified too.
+		if i.State != string(skillkit.StateNotInstalled) && skillkit.HasManifest(i.Dest, chosen[0].Name) {
 			dirs = append(dirs, i.Dest)
 		}
 	}

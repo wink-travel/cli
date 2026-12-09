@@ -212,3 +212,33 @@ func TestSkillsProjectScopeAtHomeIsExit2(t *testing.T) {
 		t.Error("nothing should have been written")
 	}
 }
+
+func TestSkillsPathSkipsADirectoryWinkDidNotWrite(t *testing.T) {
+	home, cwd := t.TempDir(), t.TempDir()
+	mustMkdir(t, home, ".claude")
+	mustMkdir(t, home, ".claude", "skills", "wink-cli") // hand-made, no manifest
+	if err := os.Symlink(cwd, filepath.Join(mustMkdir(t, home, ".agents", "skills"), "wink-cli")); err != nil {
+		t.Fatal(err)
+	}
+	o := invokeSkills(t, home, cwd, "skills", "path", "wink-cli")
+	if o.code != 5 || strings.Contains(o.stdout, "wink-cli") {
+		t.Errorf("foreign dirs must not count: %d: %q %s", o.code, o.stdout, o.stderr)
+	}
+}
+
+func TestSkillsPathStillPrintsAnEditedManagedInstall(t *testing.T) {
+	home, cwd := t.TempDir(), t.TempDir()
+	mustMkdir(t, home, ".claude")
+	if o := invokeSkills(t, home, cwd, "skills", "install"); o.code != 0 {
+		t.Fatal(o.stderr)
+	}
+	dest := filepath.Join(home, ".claude", "skills", "wink-cli")
+	if err := os.WriteFile(filepath.Join(dest, "SKILL.md"), []byte("mine\n"), 0o644); err != nil { //nolint:gosec // test file modes
+		t.Fatal(err)
+	}
+	o := invokeSkills(t, home, cwd, "skills", "path", "wink-cli")
+	var dirs []string
+	if err := json.Unmarshal([]byte(o.stdout), &dirs); err != nil || o.code != 0 || len(dirs) != 1 || dirs[0] != dest {
+		t.Errorf("%d %v: %q %s", o.code, err, o.stdout, o.stderr)
+	}
+}

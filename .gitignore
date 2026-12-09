@@ -3,6 +3,9 @@
 /out/
 coverage.out
 e2e-report.txt
+e2e-agent-report.txt
+e2e-agent-exit.txt
+e2e-agent-transcripts/
 .DS_Store
 Thumbs.db
 desktop.ini

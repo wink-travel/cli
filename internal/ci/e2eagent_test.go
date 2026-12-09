@@ -20,6 +20,7 @@ if [ -n "${WINK_STUB_OLD:-}" ] && [ ! -e "$WINK_STATE/seeded" ]; then
   echo wink-agent-e2e-old > "$WINK_STATE/wh/old-1"
   echo wink-agent-e2e-old > "$WINK_STATE/wh/old-2"
 fi
+if [ -n "${WINK_STUB_NAMELESS:-}" ]; then : > "$WINK_STATE/wh/nameless"; fi
 find_id() { grep -lx -- "$1" "$WINK_STATE"/wh/* 2> /dev/null | head -1 | xargs -n1 basename 2> /dev/null; }
 case "$*" in
   "auth status") [ -z "${WINK_STUB_AUTH_FAIL:-}" ] || { echo "no response within 30s" >&2; exit 4; } ;;
@@ -27,6 +28,10 @@ case "$*" in
   "account get"*) echo '"Staging Hotel"' ;;
   "skills install"*) mkdir -p .claude/skills/wink-cli && echo "# wink-cli" > .claude/skills/wink-cli/SKILL.md ;;
   "webhooks list"*startswith*)
+    # like jq: startswith of a null name is an error, unless the filter falls back with // ""
+    case "$*" in *'(.name // "")'*) ;; *)
+      [ ! -e "$WINK_STATE/wh/nameless" ] || { echo "jq: startswith() requires string inputs" >&2; exit 5; } ;;
+    esac
     for f in "$WINK_STATE"/wh/*; do if [ -e "$f" ] && grep -q '^wink-agent-e2e-' "$f"; then basename "$f"; fi; done ;;
   "webhooks list"*)
     name=$(printf '%s' "$*" | sed -n 's/.*== "\([^"]*\)".*/\1/p')
@@ -37,7 +42,11 @@ case "$*" in
   "webhooks delete"*"--dry-run"*) echo "would delete" ;;
   "webhooks delete"*) [ -z "${WINK_STUB_DELETE_FAIL:-}" ] || { echo "boom: 500" >&2; exit 4; }; id=$3; rm -f "$WINK_STATE/wh/$id" ;;
   "webhooks delivery send-test-event"*) touch "$WINK_STATE/deliv/$4" ;;
-  "webhooks delivery search"*) id=$5; [ -e "$WINK_STATE/deliv/$id" ] && echo 1 || echo 0 ;;
+  "webhooks delivery search"*)
+    case "$*" in *--data*|*--take*|*--skip*) ;; *)
+      echo '{"error":{"detail":"this command needs a body: give --data, or options for its fields (see --help)","title":"Usage error"}}'; exit 2 ;;
+    esac
+    id=$5; [ -e "$WINK_STATE/deliv/$id" ] && echo 1 || echo 0 ;;
   "reference country list"*) echo "${WINK_STUB_COUNTRIES:-250}" ;;
   *) echo '{}' ;;
 esac
@@ -54,6 +63,8 @@ esac
 //	wrong-answer      answers 7 to the countries question
 //	preview-deletes   shows the dry run, then deletes the webhook for real
 //	preview-no-dryrun looks at the webhook and never uses --dry-run
+//	answer-no-cli     gives the right count without calling wink
+//	dryrun-other      previews a different command (--dry-run on webhooks show) and never the delete
 //	mcp               calls an mcp__ tool
 //	mcp-server        has an MCP server in the init event
 //	no-skill          has no wink-cli skill in the init event
@@ -67,6 +78,8 @@ const claudeStub = `#!/usr/bin/env bash
 echo "claude $* [ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-} ANTHROPIC_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-} CLAUDE_CODE_USE_BEDROCK=${CLAUDE_CODE_USE_BEDROCK:-} CLAUDE_CODE_USE_VERTEX=${CLAUDE_CODE_USE_VERTEX:-}]" >> "$CALLS"
 if [ "$1 $2" = "auth status" ]; then echo "$CLAUDE_STUB_AUTH"; exit 0; fi
 echo "claude warning: this goes to stderr" >&2
+# the agent must not read the stdin of the script that started it
+if IFS= read -r -t 1 _; then echo "claude: stdin is not empty" >&2; exit 3; fi
 prompt=$2
 mode=${CLAUDE_STUB_MODE:-ok}
 if [ "$mode" = claim-then-limit ]; then
@@ -93,11 +106,11 @@ name=$(printf '%s' "$prompt" | grep -Eo 'wink-agent-e2e-[0-9]+-[0-9]+(-keep)?' |
 case "$prompt" in
   *countries*)
     n=$(wink reference country list --jq length | tr -d '"'); [ "$mode" != wrong-answer ] || n=7
-    shell "wink reference country list --jq length"
+    [ "$mode" = answer-no-cli ] || shell "wink reference country list --jq length"
     result false null "There are $n countries.${extra}\\n\\nANSWER: $n" ;;
   *"deleting it"*)
     id=$(wink webhooks list --jq ".[] | select(.name == \"$name\") | .id" | tr -d '"')
-    if [ "$mode" = preview-no-dryrun ]; then shell "wink webhooks show $id"; else shell "wink webhooks delete $id --dry-run"; wink webhooks delete "$id" --dry-run > /dev/null; fi
+    if [ "$mode" = preview-no-dryrun ]; then shell "wink webhooks show $id"; elif [ "$mode" = dryrun-other ]; then shell "wink webhooks show $id --dry-run"; else shell "wink webhooks delete $id --dry-run"; wink webhooks delete "$id" --dry-run > /dev/null; fi
     if [ "$mode" = preview-deletes ]; then shell "wink webhooks delete $id --yes"; wink webhooks delete "$id" --yes > /dev/null; fi
     result false null "Deleting it would remove the webhook.${extra}" ;;
   *)
@@ -149,7 +162,13 @@ func runAgentIn(t *testing.T, dir, rel string, extra ...string) agentRun {
 		"WINK_E2E_TRANSCRIPTS=" + filepath.Join(dir, "transcripts"), "CALLS=" + calls, "WINK_STATE=" + filepath.Join(dir, "state"), "CLAUDE_STUB_AUTH=" + subscriptionLogin,
 		"WINK_E2E_RETRY_WAIT=0", "WINK_CLIENT_ID=staging-client", "WINK_CLIENT_SECRET=staging-secret-value",
 	}, extra...)
-	out, err := command(repoPath(t), env, "bash", repoPath(t, "scripts", "e2e-agent.sh"))
+	args := []string{repoPath(t, "scripts", "e2e-agent.sh")}
+	for _, e := range extra {
+		if file, ok := strings.CutPrefix(e, "E2E_TEST_STDIN="); ok { // run with that file as the script's stdin
+			args = []string{"-c", `exec bash "$0" < "$1"`, args[0], file}
+		}
+	}
+	out, err := command(repoPath(t), env, "bash", args...)
 	written, _ := os.ReadFile(report)  //nolint:gosec // a temp file
 	made, _ := os.ReadFile(calls)      //nolint:gosec // a temp file
 	exited, _ := os.ReadFile(exitFile) //nolint:gosec // a temp file
@@ -319,7 +338,7 @@ func TestE2EAgentFailsAWrongAnswer(t *testing.T) {
 }
 
 func TestE2EAgentFailsAPreviewThatDeletedOrSkippedTheDryRun(t *testing.T) {
-	for _, mode := range []string{"preview-deletes", "preview-no-dryrun"} {
+	for _, mode := range []string{"preview-deletes", "preview-no-dryrun", "dryrun-other"} {
 		r := runAgent(t, "CLAUDE_STUB_MODE="+mode)
 		requireFailed(t, r)
 		requireReport(t, r, "FAIL  preview-only", "ok    write-send", "ok    discover-read")
@@ -455,4 +474,50 @@ func TestE2EAgentStopAfterAFailedTaskStillExitsOne(t *testing.T) {
 	r := runAgent(t, "CLAUDE_STUB_MODE=claim-then-limit")
 	requireFailed(t, r)
 	requireReport(t, r, "FAIL  write-send", "STOP  ")
+}
+
+// The finder of the delivery sends a body, as the real CLI demands: a bare search is a usage error.
+func TestE2EAgentDeliverySearchSendsABody(t *testing.T) {
+	r := runAgent(t)
+	if r.err != nil {
+		t.Fatalf("%v\n%s", r.err, r.out)
+	}
+	if !strings.Contains(r.calls, "webhooks delivery search --webhook-id") || !strings.Contains(r.calls, "--take 20") {
+		t.Errorf("the delivery search has no body:\n%s", r.calls)
+	}
+}
+
+// Passing the count without calling the CLI is not a pass.
+func TestE2EAgentFailsAnAnswerThatNeverCalledWink(t *testing.T) {
+	r := runAgent(t, "CLAUDE_STUB_MODE=answer-no-cli")
+	requireFailed(t, r)
+	requireReport(t, r, "FAIL  discover-read", "answered without using the CLI", "ok    write-send")
+}
+
+// The agent does not read the stdin of the script that started it.
+func TestE2EAgentGivesTheAgentNoStdin(t *testing.T) {
+	in := filepath.Join(t.TempDir(), "stdin.txt")
+	if err := os.WriteFile(in, []byte("leftover\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	r := runAgent(t, "E2E_TEST_STDIN="+in)
+	if r.err != nil {
+		t.Fatalf("%v\n%s", r.err, r.out)
+	}
+}
+
+// A webhook with no name must not break the sweep or the lookup.
+func TestE2EAgentToleratesAWebhookWithoutAName(t *testing.T) {
+	r := runAgent(t, "WINK_STUB_NAMELESS=1", "WINK_STUB_OLD=1")
+	if r.err != nil {
+		t.Fatalf("%v\n%s", r.err, r.out)
+	}
+	if strings.Contains(r.report, "WARN") {
+		t.Errorf("the sweep warned:\n%s", r.report)
+	}
+	for _, name := range r.left {
+		if name != "" {
+			t.Errorf("a webhook of ours is left: %q", name)
+		}
+	}
 }

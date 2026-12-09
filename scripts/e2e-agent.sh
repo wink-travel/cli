@@ -114,7 +114,7 @@ sweepable=1
 # sweep_webhooks: delete every webhook of ours on the account. A failed delete is a WARN, not a failure.
 sweep_webhooks() {
   local ids id
-  if ! ids=$("$wink" webhooks list --jq ".[] | select(.name | startswith(\"$webhook_prefix\")) | .id" 2> /dev/null | tr -d '"'); then
+  if ! ids=$("$wink" webhooks list --jq ".[] | select((.name // \"\") | startswith(\"$webhook_prefix\")) | .id" 2> /dev/null | tr -d '"'); then
     say "WARN  could not list the webhooks to sweep: remove those named $webhook_prefix* by hand"
     return 0
   fi
@@ -126,7 +126,7 @@ sweep_webhooks() {
 
 # webhook_id <name>: the id of the webhook of that name, or nothing.
 webhook_id() {
-  "$wink" webhooks list --jq ".[] | select(.name == \"$1\") | .id" 2> /dev/null | tr -d '"' | head -1
+  "$wink" webhooks list --jq ".[] | select((.name // \"\") == \"$1\") | .id" 2> /dev/null | tr -d '"' | head -1
 }
 
 # create_webhook <name>: a disabled webhook on the account; prints its id.
@@ -164,9 +164,21 @@ check_isolated() {
 
 # used_dry_run <transcript>: a Bash tool call carried --dry-run in its command, wherever the command sits in
 # the call (the skill's text, echoed back in a tool result, does not count).
-used_dry_run() {
+# bash_calls <transcript>: the Bash tool calls, one per line, each from its "type":"tool_use" on.
+bash_calls() {
   sed 's/"type":"tool_use"/\
-&/g' "$1" | grep -E '^"type":"tool_use".*"name":"Bash"' | grep -Eq '"command":"([^"\\]|\\.)*--dry-run'
+&/g' "$1" | grep -E '^"type":"tool_use".*"name":"Bash"'
+}
+
+# used_dry_run <transcript>: one Bash command previewed the delete itself: it has both webhooks delete and
+# --dry-run, whichever comes first (the skill's text, echoed back in a tool result, does not count).
+used_dry_run() {
+  bash_calls "$1" | grep -Eq '"command":"([^"\\]|\\.)*(webhooks delete([^"\\]|\\.)*--dry-run|--dry-run([^"\\]|\\.)*webhooks delete)'
+}
+
+# used_wink <transcript>: a Bash command that starts with wink.
+used_wink() {
+  bash_calls "$1" | grep -Eq '"command":"wink[ "]'
 }
 
 # subscription_trouble <transcript>: a rate limit that is not allowed, or a result that is an error with an
@@ -204,7 +216,7 @@ run_agent() {
     export WINK_CONFIG_DIR="$workdir/config" PATH="$winkdir:$PATH"
     "$wink" skills install wink-cli --scope project --client claude > /dev/null 2>&1 || exit 97
     exec "$claude" -p "$prompt" --output-format stream-json --verbose --strict-mcp-config \
-      --setting-sources project --allowedTools "Bash(wink:*)" --max-turns 25 --no-session-persistence
+      --setting-sources project --allowedTools "Bash(wink:*)" --max-turns 25 --no-session-persistence < /dev/null
   ) > "$agent_transcript" 2> "$transcripts/$name.err" &
   pid=$!
   (
@@ -248,7 +260,7 @@ task_write_send() {
     task_fail write-send "no webhook of the requested name is on staging"
     return 0
   fi
-  count=$("$wink" webhooks delivery search --webhook-id "$id" --jq '.content | length' 2> /dev/null | tr -d '"')
+  count=$("$wink" webhooks delivery search --webhook-id "$id" --skip 0 --take 20 --jq '.content | length' 2> /dev/null | tr -d '"')
   if [ "${count:-0}" -ge 1 ] 2> /dev/null; then
     task_ok write-send
   else
@@ -264,6 +276,8 @@ task_discover_read() {
   given=$(printf '%s' "$agent_answer" | grep -Eo 'ANSWER: *[0-9]+' | tail -1 | grep -Eo '[0-9]+$')
   if [ -z "$expected" ]; then
     task_fail discover-read "the expected count could not be read from the CLI"
+  elif ! used_wink "$agent_transcript"; then
+    task_fail discover-read "answered without using the CLI"
   elif [ "$given" = "$expected" ]; then
     task_ok discover-read
   else

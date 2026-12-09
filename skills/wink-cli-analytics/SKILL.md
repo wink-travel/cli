@@ -22,8 +22,8 @@ wink commands --search report
 wink schema extranet analytics show-property-booking-analytics
 ```
 
-- `extranet ...` commands act on the selected account as a property.
-- `studio analytics ...` commands act on the selected account as an affiliate company (their help says "affiliate company" or "hotel"); `show-hotel-booking-analytics` takes a `<hotel>` id.
+- `extranet ...` commands act on the selected account; their help speaks of "a single property".
+- `studio analytics ...` commands act on the selected account as an affiliate company (their help says "affiliate company" or "hotel"); `show-hotel-booking-analytics` takes a `<hotel>` id. Affiliate-wide siblings: `studio analytics show-booking-overview` (confirmed, pending and cancelled bookings) and `show-affiliate-booking-analytics` (same `--type`/`--units` body, "aggregated across all of the affiliate company's properties").
 - `user analytics ...` commands take no account: `--account` is refused with "this operation takes no account". They cover the caller's saved charts and the sales leaderboard.
 
 ## Job 2: booking overview and a period
@@ -40,11 +40,11 @@ wink studio analytics show-hotel-booking-analytics <hotel> --type MONTH --units 
 
 ## Job 3: where bookings come from
 
-`studio analytics show-bookings-by-source` gives visits, bookings, cancellations and revenue per booking source. Its help says: window capped at 90 days, revenue in USD, only attributed sources are listed, and the figures "are a floor and unverified". Pass that caveat on when you report numbers. `--period` is LAST_7_DAYS, LAST_30_DAYS or LAST_90_DAYS.
+`studio analytics show-bookings-by-source` gives visits, bookings, cancellations and revenue per booking source. Its help says: window capped at 90 days, revenue in USD, only attributed sources are listed, and the figures "are a floor and unverified". Pass that caveat on when you report numbers. `--period` is LAST_7_DAYS, LAST_30_DAYS or LAST_90_DAYS. Share activity (`studio analytics list-share-analytics`, "time-series line charts of share activity") is a different question, how often links are shared, not where bookings come from.
 
 ```bash
 wink studio analytics show-bookings-by-source --period LAST_30_DAYS
-wink studio analytics list-share-analytics
+wink studio analytics show-booking-overview
 ```
 
 ## Job 4: leaderboard
@@ -77,23 +77,37 @@ wink extranet report generate-property-report --data @report.json --dry-run
 { "reportName": "<name>", "reportDataType": "BOOKING", "fieldNames": ["<field>"], "state": "<state>" }
 ```
 
-The dry-run shows a `POST` to `/extranet/report/csv` with exactly that body; the help says it "generates a CSV report" of the property's bookings, not where the file goes. A single booking's PDF is `extranet booking generate-report`, which belongs to wink-cli-reservations.
+The dry-run shows a `POST` to `/extranet/report/csv` with exactly that body; the help says it "generates a CSV report" of the property's bookings and that it "excludes failed bookings", so its counts can differ from an overview; it does not say where the file goes. A single booking's PDF is `extranet booking generate-report`, which belongs to wink-cli-reservations.
 
-## Safety
+## Job 6: saved charts
 
-Reading needs no `--yes`: none of the commands above is destructive. Check, and see the exceptions:
+`user analytics` keeps the signed-in user's saved charts (not the account's). Read first: `list-chart-requests` returns all of them sorted by priority and gives the `<chart>` id; `show-chart-request` returns one (owner only). `list-booking-analytics` lists the booking line charts the caller created.
 
 ```bash
-wink commands --json | jq -r '.[] | select(.destructive) | .command' | grep -E 'analytics|report'
+wink user analytics list-chart-requests
+wink user analytics show-chart-request <chart>
 ```
 
-The one destructive command in this area is (the grep shows it) `user analytics remove-chart-request`, which permanently removes a saved chart and asks first. Saved charts are changed by `create-chart-request` and `update-chart-request` (the `details` body is free-form in the schema); preview them too:
+Create or replace: the body needs `name` and `details` (free-form in the schema, so ask the user what the chart should show or copy `details` from `show-chart-request`); `sort` is an optional integer. `update-chart-request` is a `PUT`: send the whole body, `name` and `details` included, and leave out read-only fields the show answer carries (such as the id).
+
+```json
+{ "name": "<chart name>", "sort": 1, "details": {} }
+```
 
 ```bash
 wink user analytics create-chart-request --data @chart.json --dry-run
+wink user analytics update-chart-request <chart> --data @chart.json --dry-run
 wink user analytics remove-chart-request <chart> --dry-run
 ```
 
-Say whose charts these are (the signed-in user, not the account) before changing one.
+## Safety
+
+Reading needs no `--yes`: none of the read commands above is destructive. This lists the destructive commands across every group and keeps the ones of this area; it surfaces them all:
+
+```bash
+wink commands --json | jq -r '.[] | select(.destructive) | .command' | grep -E 'analytics|report|chart'
+```
+
+The one in this area is `user analytics remove-chart-request` (permanently removes a saved chart, asks first). `create-chart-request` and `update-chart-request` change charts without asking, so preview them (Job 6) and say whose charts they are, the signed-in user's and not the account's, before running. `generate-property-report` has the preview shown in Job 5.
 
 More: [references/worked-examples.md](references/worked-examples.md).

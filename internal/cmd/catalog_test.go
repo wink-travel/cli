@@ -23,7 +23,7 @@ var update = flag.Bool("update", false, "rewrite the golden files of the catalog
 var coreCommands = []string{"account current", "account get", "account list", "account select", "api", "auth login",
 	"auth logout", "auth status", "auth token", "commands", "config configurations activate",
 	"config configurations create", "config configurations delete", "config configurations describe",
-	"config configurations list", "config get", "config list", "config set", "config unset", "schema", "skills install", "version"}
+	"config configurations list", "config get", "config list", "config set", "config unset", "schema", "skills install", "skills update", "version"}
 
 func catalogOf(t *testing.T, table []operation.Operation) (*cobra.Command, []catalog.Entry) {
 	t.Helper()

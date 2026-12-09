@@ -10,4 +10,16 @@ metadata:
 # wink-cli
 
 <!-- exit-codes:begin -->
+
+| Code | Meaning |
+| --- | --- |
+| 0 | success |
+| 1 | general error |
+| 2 | usage or validation error |
+| 3 | authentication required (log in again) |
+| 4 | forbidden: not a member of that account, or a missing scope |
+| 5 | not found |
+| 6 | rate limited |
+| 7 | server error |
+
 <!-- exit-codes:end -->

@@ -1,6 +1,6 @@
 ---
 name: wink-cli-property
-description: Use when the user wants to read or edit how their property appears on the Wink Platform, for example "update our hotel profile", "add a room type", "change the room description", "upload photos", "set a cancellation policy" or "add breakfast as an add-on". Covers the property profile, rooms (guest-room), media uploads, cancellation policies and add-ons, and the other inventory such as restaurants, spas, activities, meeting rooms, places, attractions, policies, announcements, recognitions and welcome text. Not for prices, availability or rate plans (wink-cli-rates), or bookings (wink-cli-reservations).
+description: Use when the user wants to read or edit how their property appears on the Wink Platform, for example "update our hotel profile", "add a room type", "change the room description", "upload photos", "set a cancellation policy" or "add breakfast as an add-on". Covers the property profile, rooms (guest-room), media uploads, cancellation policies and add-ons, and the other inventory such as restaurants, spas, activities, meeting rooms, places, attractions, policies, announcements, recognitions and welcome text. Not for the day-by-day price and availability grid, rate plans or promotions (wink-cli-rates), bookings or reviews (wink-cli-reservations), sales channels (wink-cli-distribution), or webhooks and account admin (wink-cli-settings).
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
@@ -18,7 +18,7 @@ wink commands --group extranet --search "room type"
 wink schema extranet guest-room patch-essentials
 ```
 
-Rooms, restaurants, spas, activities, meeting rooms, places, attractions and add-ons share one pattern: `list`, `show`, `create`, `update` (a full replace), `remove`, one `patch-<section>` command per section, and `upload-media`. Prefer a `patch-<section>` over `update`: its body is small.
+Rooms, restaurants, spas, activities, meeting rooms, places, attractions and add-ons share one pattern: `list`, `show`, `create`, `update` (a full replace), `remove`, one `patch-<section>` command per section, and `upload-media`. Prefer a `patch-<section>` over `update`: its body is small. A room's base rates and an add-on's prices are fields of those records and are edited here; the grid of prices per date belongs to `wink-cli-rates`. The `--jq` filters below are guesses at the answer's shape: look at the answer once and adjust them.
 
 ## Job 1: read and update the property profile
 
@@ -28,14 +28,22 @@ Rooms, restaurants, spas, activities, meeting rooms, places, attractions and add
 wink extranet property show-hotel-by-manager --jq '{version}'
 ```
 
-2. `update-profile` is a `PATCH` whose body takes only these fields: `architecturalStyle`, `hotelCategory`, `locationCategory`, `numberOfRooms`, `segmentCategory`, `stars` (all required), plus `hotelBrand`, `hotelChain`, `licenseNumber`, `website`, `whenBuilt`. Write `profile.json` with just those, never a copy of the whole record: the CLI refuses `id`, `version` or any field not in `wink schema extranet property update-profile` (exit 2, `"id" is not a field of this body`). Keep the `version` for `--if-match`; a stale one is refused with 409, so read again and redo the edit.
+2. `update-profile` is a `PATCH` whose body takes only these fields: `architecturalStyle`, `hotelCategory`, `locationCategory`, `numberOfRooms`, `segmentCategory`, `stars` (all required), plus `hotelBrand`, `hotelChain`, `licenseNumber`, `website`, `whenBuilt`. Write `profile.json` with just those, never a copy of the whole record: the CLI refuses `id`, `version` or any field not in `wink schema extranet property update-profile` (exit 2, `"id" is not a field of this body`). Keep the `version` for `--if-match`; if the platform refuses the update as stale, `show` again and redo the edit on the fresh copy.
 3. Preview, then run after the user's go-ahead:
 
 ```bash
 wink extranet property update-profile --data @profile.json --if-match <version> --dry-run
 ```
 
-Other property-level writes have their own commands (`property update-reservations-desk`, `update-services`, `lifestyle update`, `welcome-text update`, `policy update-property-policy`): same loop, read the schema first. `welcome-text improve` and `suggest-property` return AI text and, per their help, do not save it.
+Other property-level writes have their own commands. Read `wink schema` for each; their bodies take only the fields the schema lists. `welcome-text update` sends a localized `list` whose shape the schema does not give: copy it from the current welcome text or ask the user. `welcome-text improve` and `suggest-property` return AI text and, per their help, do not save it.
+
+```bash
+wink extranet property update-reservations-desk --data @desk.json --if-match <version> --dry-run
+wink extranet property update-services --data @services.json --if-match <version> --dry-run
+wink extranet lifestyle update --data @lifestyle.json --dry-run
+wink extranet welcome-text update --data @welcome.json --dry-run
+wink extranet policy update-property-policy --data @policy.json --dry-run
+```
 
 ## Job 2: add or change a room type
 
@@ -63,7 +71,12 @@ wink extranet media upload-multipart-files --file lobby.jpg --file pool.jpg --dr
 wink extranet guest-room upload-media <room-type> --file suite.jpg --dry-run
 ```
 
-The dry-run lists each file's name, size and type; check the order. Other things have the same `upload-media` command (`spa`, `restaurant`, `add-on upload-binary-media`). Trap: `patch-multimedia` and `media update-list` save the whole media list, so a partial list drops the rest; to remove one file use `remove-multimedia`, which asks first (the id is the argument, the room a flag):
+The dry-run lists each file's name, size and type; check the order. Other things have the same `upload-media` command (`spa`, `restaurant`, `add-on upload-binary-media`). Trap: `patch-multimedia` and `media update-list` save the whole media list, so a partial list can drop the rest (copy the current list from `show` and edit it), and neither asks first. To remove one file use `remove-multimedia`, which asks first (the id is the argument, the room a flag):
+
+```bash
+wink extranet guest-room patch-multimedia <room-type> --data @media.json --if-match <version> --dry-run
+wink extranet media update-list --data @media.json --if-match <version> --dry-run
+```
 
 ```bash
 wink extranet guest-room remove-multimedia <multimedia> --room-type <room-type> --dry-run
@@ -72,7 +85,7 @@ wink extranet guest-room remove-multimedia <multimedia> --room-type <room-type> 
 ## Job 4: set a cancellation policy
 
 1. `wink extranet cancellation-policy list`. Only `refundable` is required; the other fields are enums, listed by `wink schema extranet cancellation-policy create`: use those values exactly.
-2. Create, or update with the `version` of the policy you read (`show`), if it has one; update is a full `PUT`, so strip `id` and `version` from the body first:
+2. Create, or update with the `version` of the policy you read (`show`); update is a full `PUT`, so strip `id` and `version` from the body first:
 
 ```bash
 wink extranet cancellation-policy create --data @policy.json --dry-run
@@ -108,4 +121,4 @@ List the destructive commands here and treat each as needing explicit approval:
 wink commands --group extranet --json | jq '.[] | select(.destructive)'
 ```
 
-Every `remove` and `remove-multimedia` is among them; preview with `--dry-run` (it shows `destructive: true`). Content edits (`update`, `patch-*`, `create`, uploads) are not marked destructive, so nothing asks first: before one, say which property (`wink account current`), which room or item and which fields will change.
+Every `remove`, `remove-multimedia` and `media remove-list` is among them (the jq listing shows them all); preview with `--dry-run` (it shows `destructive: true`). Content edits (`update`, `patch-*`, `create`, uploads) are not marked destructive, so nothing asks first: before one, say which property (`wink account current`), which room or item and which fields will change.

@@ -47,4 +47,4 @@ Copy the policy into `policy.json`, delete `id` and `version` and any field `win
 wink extranet cancellation-policy update <cancellation-policy> --data @policy.json --if-match <version> --dry-run
 ```
 
-After approval run it. On a 409 or 412 someone changed the policy: read again and redo the edit. Rate plans that use this policy are affected by an update, so tell the user before you run it.
+After approval run it. If the platform refuses the update as stale, someone changed the policy: read again and redo the edit. Rate plans that use this policy are affected by an update, so tell the user before you run it.

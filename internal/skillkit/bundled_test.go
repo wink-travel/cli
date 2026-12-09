@@ -34,6 +34,44 @@ func TestBundledReadsTheEmbeddedSkills(t *testing.T) {
 	}
 }
 
+func TestBundledSetIsExactlyTheSevenSkills(t *testing.T) {
+	got, err := Bundled(skills.FS)
+	if err != nil {
+		t.Fatalf("Bundled: %v", err)
+	}
+	var names []string
+	for _, k := range got {
+		names = append(names, k.Name)
+	}
+	slices.Sort(names)
+	want := []string{"wink-cli", "wink-cli-analytics", "wink-cli-distribution", "wink-cli-property", "wink-cli-rates", "wink-cli-reservations", "wink-cli-settings"}
+	if !slices.Equal(names, want) {
+		t.Errorf("bundled skills = %v, want %v", names, want)
+	}
+}
+
+func TestCoreSkillRoutesToEveryDomainSkill(t *testing.T) {
+	got, err := Bundled(skills.FS)
+	if err != nil {
+		t.Fatalf("Bundled: %v", err)
+	}
+	var core string
+	for _, k := range got {
+		if k.Name == "wink-cli" {
+			for _, f := range k.Files {
+				if f.Path == "SKILL.md" {
+					core = string(f.Data)
+				}
+			}
+		}
+	}
+	for _, k := range got {
+		if k.Name != "wink-cli" && !strings.Contains(core, k.Name) {
+			t.Errorf("wink-cli SKILL.md does not name %s", k.Name)
+		}
+	}
+}
+
 func TestBundledRejectsAnInvalidSkill(t *testing.T) {
 	fsys := fstest.MapFS{
 		"Bad_Skill/SKILL.md": {Data: []byte("---\nname: Bad_Skill\ndescription: x\n---\nbody\n")},

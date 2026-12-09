@@ -4,7 +4,7 @@ description: Use when you need to call the Wink Platform (wink.travel) from a sh
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.2"
+  version: "1.1.0"
 ---
 
 # wink-cli
@@ -115,5 +115,20 @@ What to do:
 ## 8. Environments
 
 Settings resolve flag, then environment variable, then profile. The environment is `prod` by default; `staging` and `local` exist too. Before any write, confirm where you are: `wink auth status` shows the profile and environment in use, and `--env` / `WINK_ENV` / `--profile` / `WINK_PROFILE` change it. If the user said staging, pass `--env staging` (or use a staging profile) on every command; never test on prod when staging was meant. A profile keeps its own login, so a staging login does not work on prod and the other way round.
+
+## 9. Jobs
+
+When the task falls in one of these areas, load the matching skill next; it assumes this one has been read (sign-in, account, discovery, safety). If none fits, use the loop in section 4.
+
+| Job | Load |
+| --- | --- |
+| Prices and availability: the daily rate grid, master rates, rate plans, promotions and promotion bundles | `wink-cli-rates` |
+| How the property appears: profile, rooms, photos, cancellation policies, add-ons and other inventory | `wink-cli-property` |
+| Guest bookings and reviews: look up, cancel, refund, resend a confirmation, reply to a review, calendar feeds, test bookings | `wink-cli-reservations` |
+| Who sells the property: sales channels, connection requests, commissions, affiliates | `wink-cli-distribution` |
+| Webhooks and account administration: managers, account profile, branding | `wink-cli-settings` |
+| Numbers: booking overview, reports, saved charts, analytics | `wink-cli-analytics` |
+
+Creating a new property from a lead (registration) is in none of them: use section 4.
 
 More: [references/worked-examples.md](references/worked-examples.md) has three complete flows.

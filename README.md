@@ -294,10 +294,10 @@ wink schema extranet activity create       # JSON Schema (2020-12) of its argume
 
 ## Agent skills
 
-`wink skills` installs the `wink-cli` agent skill for Claude Code and Codex. The skill is embedded in the binary, so it always matches the `wink` that installed it.
+`wink skills` installs the Wink agent skills for Claude Code and Codex. They are embedded in the binary, so they always match the `wink` that installed them. `wink-cli` is the core skill (sign-in, account, command discovery, safety, exit codes) and routes to six domain skills: `wink-cli-rates`, `wink-cli-property`, `wink-cli-reservations`, `wink-cli-distribution`, `wink-cli-settings` and `wink-cli-analytics`. With no names, `install` and `update` handle all seven; name one to handle only it.
 
 ```sh
-wink skills install   # write the skill for each client
+wink skills install   # write the skills for each client
 wink skills update    # bring installed skills up to the version in this binary
 wink skills list      # show what is installed, per client and scope
 wink skills path wink-cli   # the directories it is installed in

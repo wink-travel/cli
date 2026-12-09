@@ -300,13 +300,15 @@ wink schema extranet activity create       # JSON Schema (2020-12) of its argume
 wink skills install   # write the skill for each client
 wink skills update    # bring installed skills up to the version in this binary
 wink skills list      # show what is installed, per client and scope
-wink skills path      # print where the skill is (or would be) installed
+wink skills path wink-cli   # the directories it is installed in
 ```
 
 - `--client claude|codex|all` picks the client (default `all`).
 - `--scope user|project` picks where to install (default `user`). The project root is the nearest ancestor directory that has a `.git`.
 - At user scope a client whose home directory does not exist (`~/.claude`, `~/.codex`) is skipped, not created.
-- A manifest records what `wink` wrote. A skill that was edited since is refused with exit 2 unless you pass `--force`. A symlink or a file in the way is never overwritten, even with `--force`.
+- A manifest records what `wink` wrote. A skill that was edited since is refused with exit 2 unless you pass `--force`. A symlink or a file in the way is never overwritten, even with `--force`. An install written by a newer `wink` is refused with a message to upgrade `wink`.
+- An I/O error at one destination is reported as `failed` (exit 1); the other destinations are still tried and every result is printed.
+- `CODEX_HOME`, when set, must be an absolute path.
 
 ## Verifying a download
 

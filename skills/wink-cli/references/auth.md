@@ -40,7 +40,7 @@ export WINK_CLIENT_SECRET=...
 wink auth status
 ```
 
-- **Machine client** (preferred for CI and scheduled jobs): the user creates an application in My Account, Applications, and gives you its id and secret as the environment variables `WINK_CLIENT_ID` and `WINK_CLIENT_SECRET`. Both must be set; one without the other is an error. To keep it in a profile, `wink auth login --client-credentials --client-secret-stdin` reads the secret from standard input.
+- **Machine client** (preferred for CI and scheduled jobs): the user creates an application in My Account, Applications, and gives you its id and secret as the environment variables `WINK_CLIENT_ID` and `WINK_CLIENT_SECRET` (the client id can also come from `--client-id`). Both must be set; one without the other is an error. To keep it in a profile, `wink auth login --client-credentials --client-secret-stdin` reads the secret from standard input.
 - **Pre-issued token**: `WINK_TOKEN` holds a bearer token. wink sends it as given, does not refresh it, and cannot tell when it ends: a rejected one exits 3.
 
 Environment credentials are sent only to Wink's own hosts. If you were told to use a test server (`WINK_API_HOST`, `WINK_IAM_HOST`, `WINK_INTEGRATIONS_HOST`), `WINK_ALLOW_CUSTOM_HOSTS=true` says that is intended; do not set it otherwise.

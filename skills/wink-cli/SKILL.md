@@ -4,7 +4,7 @@ description: Use when you need to call the Wink Platform (wink.travel) from a sh
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # wink-cli
@@ -74,7 +74,7 @@ Prefer these generated commands. Fall back to `wink api <path>` only when no com
 - Output is JSON whenever stdout is not a terminal, so you get structured data without `-o json`. Say `-o json` anyway in scripts that must not depend on a profile setting.
 - Use `--jq '<expr>'` to keep only what you need, so large answers do not fill your context: `wink webhooks list --jq '.[].name'`.
 - `--paginate` fetches every page of a list and returns one object with all items in `content`. It can be many requests: use it on purpose, and filter with `--jq '.content[]'`. Without it you get one page.
-- Errors go to stderr as JSON with `title` and `detail`. Answers may hold personal data or secrets: do not paste them into logs or messages unless the user needs them.
+- Errors go to stderr as JSON, `{"error": {"title": ..., "detail": ...}}`: read `.error.title` and `.error.detail`. Answers may hold personal data or secrets: do not paste them into logs or messages unless the user needs them.
 
 ## 6. Change things safely
 
@@ -114,6 +114,6 @@ What to do:
 
 ## 8. Environments
 
-Settings resolve flag, then environment variable, then profile. The environment is `prod` by default; `staging` and `local` exist too. Before any write, confirm where you are: `wink auth status` and `wink account current` show the profile, and `--env` / `WINK_ENV` / `--profile` / `WINK_PROFILE` change it. If the user said staging, pass `--env staging` (or use a staging profile) on every command; never test on prod when staging was meant. A profile keeps its own login, so a staging login does not work on prod and the other way round.
+Settings resolve flag, then environment variable, then profile. The environment is `prod` by default; `staging` and `local` exist too. Before any write, confirm where you are: `wink auth status` shows the profile and environment in use, and `--env` / `WINK_ENV` / `--profile` / `WINK_PROFILE` change it. If the user said staging, pass `--env staging` (or use a staging profile) on every command; never test on prod when staging was meant. A profile keeps its own login, so a staging login does not work on prod and the other way round.
 
 More: [references/worked-examples.md](references/worked-examples.md) has three complete flows.

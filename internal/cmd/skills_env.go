@@ -16,9 +16,14 @@ func skillEnv(s *session) (skillkit.Env, error) {
 	if err != nil {
 		return skillkit.Env{}, fmt.Errorf("find the working directory: %w", err)
 	}
-	home, err := os.UserHomeDir()
-	if err != nil || home == "" {
-		home = s.streams.Getenv("HOME")
+	home := s.streams.Getenv("HOME")
+	if home == "" {
+		if h, err := os.UserHomeDir(); err == nil {
+			home = h
+		}
+	}
+	if home != "" && !filepath.IsAbs(home) {
+		return skillkit.Env{}, clierr.Usagef("HOME must be an absolute path, got %q", home)
 	}
 	codexHome := s.streams.Getenv("CODEX_HOME")
 	if codexHome != "" && !filepath.IsAbs(codexHome) {

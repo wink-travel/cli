@@ -174,6 +174,17 @@ func TestSkillsInstallRejectsARelativeCodexHome(t *testing.T) {
 	}
 }
 
+func TestSkillsInstallRejectsARelativeHome(t *testing.T) {
+	cwd := t.TempDir()
+	o := invokeSkills(t, ".", "", cwd, "skills", "install", "--scope", "user")
+	if o.code != 2 || !strings.Contains(o.stderr, "HOME") {
+		t.Errorf("%d %s", o.code, o.stderr)
+	}
+	if entries, _ := os.ReadDir(cwd); len(entries) != 0 {
+		t.Errorf("wrote under the cwd: %v", entries)
+	}
+}
+
 // The wink-cli skill tells agents to read .error.title and .error.detail from stderr.
 func TestUsageErrorHasTheShapeTheSkillDocuments(t *testing.T) {
 	o := invokeSkills(t, t.TempDir(), "", t.TempDir(), "skills", "install", "no-such-skill")

@@ -49,6 +49,14 @@ func TestTriggerNotForDemotes(t *testing.T) {
 	}
 }
 
+func TestTriggerNotForSparesWordsTheSkillAlsoTriggersOn(t *testing.T) {
+	skills := []Skill{{Name: "wink-cli-a", Description: "Use when the user wants a \"master rate\" priced. Not for the master plan (wink-cli-b)."}}
+	rs := Score("master rate", skills)
+	if rs[0].Score != 4 {
+		t.Fatalf("master is a trigger word of the skill, so its Not-for mention must not subtract: got %v", rs[0].Score)
+	}
+}
+
 func TestTriggerNoOverlapHasNoWinner(t *testing.T) {
 	if got, ok := winnerOf(t, "bake a sourdough loaf"); ok {
 		t.Fatalf("unexpected winner %q", got)
@@ -152,7 +160,7 @@ func TestTriggerSentenceAfterNotForIsIgnored(t *testing.T) {
 	}
 }
 
-func TestStem(t *testing.T) {
+func TestTriggerStem(t *testing.T) {
 	for in, want := range map[string]string{
 		"bookings": "booking", "policies": "policy", "branches": "branch", "dishes": "dish",
 		"boxes": "box", "classes": "class", "class": "class", "status": "status", "analysis": "analysis",

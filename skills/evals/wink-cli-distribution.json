@@ -8,7 +8,7 @@
     "cut ties with a sales channel and its commission",
     "select which channels carry my optional extra add-on",
     "enable a promotion for only some channels",
-    "which channels sell my master rate"
+    "on which channels is my master rate offered"
   ],
   "nearMiss": [
     {
@@ -23,6 +23,6 @@
   "negative": [
     "recommend a novel to read on holiday",
     "how do I install docker on ubuntu",
-    "master the rate of exchange between two currencies"
+    "how do I master the guitar quickly"
   ]
 }

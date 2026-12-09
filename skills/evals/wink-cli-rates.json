@@ -7,7 +7,9 @@
     "introduce a cheaper rate plan for long stays",
     "launch a spring promotion with a discount",
     "what is the price of the deluxe room in spring",
-    "raise the price on summer weekend nights"
+    "raise the price on summer weekend nights",
+    "edit the master rate price for a double room",
+    "block the dates for maintenance"
   ],
   "nearMiss": [
     {
@@ -17,14 +19,6 @@
     {
       "prompt": "find the reservation for this guest",
       "expect": "wink-cli-reservations"
-    },
-    {
-      "prompt": "edit the master rate price for a double room",
-      "expect": "wink-cli-rates"
-    },
-    {
-      "prompt": "block the dates for maintenance",
-      "expect": "wink-cli-rates"
     }
   ],
   "negative": [

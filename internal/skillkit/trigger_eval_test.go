@@ -1,6 +1,7 @@
 package skillkit
 
 import (
+	"bytes"
 	"encoding/json"
 	"io/fs"
 	"os"
@@ -17,6 +18,7 @@ const (
 	evalsDir    = "../../skills/evals"
 	minPositive = 5
 	minNearMiss = 2
+	minNegative = 1
 )
 
 type nearMiss struct {
@@ -57,7 +59,9 @@ func loadFixtures(t *testing.T, bundled []Skill) map[string]evalFixture {
 			t.Fatal(err)
 		}
 		var f evalFixture
-		if err := json.Unmarshal(data, &f); err != nil {
+		dec := json.NewDecoder(bytes.NewReader(data))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&f); err != nil {
 			t.Fatalf("%s: invalid JSON: %v", p, err)
 		}
 		if !known[f.Skill] {
@@ -107,6 +111,9 @@ func TestTriggerEvals(t *testing.T) {
 			if len(f.NearMiss) < minNearMiss {
 				t.Errorf("needs >= %d near-miss prompts, has %d", minNearMiss, len(f.NearMiss))
 			}
+			if len(f.Negative) < minNegative {
+				t.Errorf("needs >= %d negative prompts, has %d", minNegative, len(f.Negative))
+			}
 			for _, p := range f.Positive {
 				rs := Score(p, bundled)
 				if got, ok := Winner(rs, TriggerMargin); !ok || got != f.Skill {
@@ -114,6 +121,9 @@ func TestTriggerEvals(t *testing.T) {
 				}
 			}
 			for _, n := range f.NearMiss {
+				if n.Expect == f.Skill {
+					t.Errorf("near miss %q expects the fixture's own skill: move it to positive", n.Prompt)
+				}
 				rs := Score(n.Prompt, bundled)
 				if got, ok := Winner(rs, TriggerMargin); !ok || got != n.Expect {
 					t.Errorf("near miss %q: want %s, got %q (ok=%v) [%s]", n.Prompt, n.Expect, got, ok, describeScores(rs))
@@ -132,7 +142,7 @@ func TestTriggerEvals(t *testing.T) {
 	}
 }
 
-func TestFixturesAreNotEmbedded(t *testing.T) {
+func TestTriggerFixturesAreNotEmbedded(t *testing.T) {
 	err := fs.WalkDir(skills.FS, ".", func(p string, _ fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -167,7 +177,7 @@ func sharedShare(prompt, phrase string) float64 {
 	return float64(shared) / float64(len(phraseTerms))
 }
 
-func TestFixturePromptsDoNotQuoteDescriptions(t *testing.T) {
+func TestTriggerFixturePromptsDoNotQuoteDescriptions(t *testing.T) {
 	bundled := loadBundled(t)
 	var phrases []string
 	for _, s := range bundled {
@@ -194,7 +204,7 @@ func TestFixturePromptsDoNotQuoteDescriptions(t *testing.T) {
 	}
 }
 
-func TestSharedShare(t *testing.T) {
+func TestTriggerSharedShare(t *testing.T) {
 	if got := sharedShare("cancel the booking", "cancel this booking"); got != 1 {
 		t.Fatalf("copy should share everything, got %v", got)
 	}

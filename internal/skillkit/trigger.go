@@ -109,6 +109,13 @@ func descriptionTerms(description string) (positive, negative map[string]float64
 			addTerms(positive, m[1], quotedTermWeight)
 		}
 	}
+	// A word the skill also triggers on cannot count against it: "master rate" is in scope for the rates skill
+	// even though its "Not for" half names a master rate in another skill's hands.
+	for t := range negative {
+		if _, ok := positive[t]; ok {
+			delete(negative, t)
+		}
+	}
 	return positive, negative
 }
 

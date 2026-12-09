@@ -1,6 +1,6 @@
 ---
 name: wink-cli-distribution
-description: Use when the user wants to see or change who sells their property on the Wink Platform, for example "which channels and affiliates sell my hotel", "who asked to connect to us", "decline this connection request", "change the commission for this channel", "invite a travel agency as an affiliate", "stop selling through this channel" or "choose which channels a master rate or add-on is sold on". Covers extranet sales-channel, sales-channel-membership, sales-channel-request and affiliate. Not for prices, availability or promotions, including switching one promotion on or off per channel with toggle-promo-availability (wink-cli-rates), bookings (wink-cli-reservations), reports on affiliate sales (wink-cli-analytics), property content (wink-cli-property), or webhooks and account administration (wink-cli-settings). Creating a new property from a lead (registration) is not covered.
+description: Use when the user wants to see or change who sells their property on the Wink Platform, for example "which channels and affiliates sell my hotel", "who asked to connect to us", "decline this connection request", "change the commission for this channel", "invite a travel agency as an affiliate", "stop selling through this channel" or "choose which channels a master rate or add-on is sold on". Covers extranet sales-channel, sales-channel-membership, sales-channel-request and affiliate. Not for prices, availability, rate plans or promotions, including the price and plan of a master rate and switching one promotion on or off per channel with toggle-promo-availability (wink-cli-rates); which channels a master rate or add-on is sold on stays here, bookings (wink-cli-reservations), reports on affiliate sales (wink-cli-analytics), property content (wink-cli-property), or webhooks and account administration (wink-cli-settings). Creating a new property from a lead (registration) is not covered.
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
@@ -48,8 +48,8 @@ wink extranet sales-channel-request create --supplier-identifier <supplier> --re
 
 `update` is a `PATCH` whose body requires all four of `blacklisted`, `commission`, `enabled` and `percentDiscount`, so a partial change must resend the other three.
 
-1. Read the channel: `show <sales-channel>`. Note its `version` if the answer has one (`list-accounts` does not show it); that is the `--if-match` value.
-2. Write the four fields to `channel.json` with the one value changed. Leave out read-only fields (`id`, `version`, `ownerIdentifier`, `createdDate`, `lastUpdate`, `channelDisabled`): the body rejects fields it does not list. If `show` carries `rateModifierIdentifiers` or `rateModifierBundleIdentifiers`, copy them into the file too; the schema gives their shape as `{}`, and I did not see what leaving them out does, so ask the user if unsure.
+1. Read the channel: `show <sales-channel>`. Note its `version` if the answer has one (`list-accounts` does not show it); that is the `--if-match` value. If `show` returns no version, leave `--if-match` out and tell the user the change is not guarded against a concurrent edit.
+2. Write the four fields to `channel.json` with the one value changed. Leave out read-only fields (`id`, `version`, `ownerIdentifier`, `createdDate`, `lastUpdate`, `channelDisabled`): the body rejects fields it does not list. If `show` carries `rateModifierIdentifiers` or `rateModifierBundleIdentifiers`, copy them into the file too; the schema gives their shape as `{}` and what leaving them out does is unknown, so ask the user if unsure.
 3. Say the old and new values and the channel owner, then preview. A stale version is rejected per the help.
 
 ```json
@@ -76,16 +76,20 @@ wink extranet sales-channel remove <sales-channel> --dry-run
 
 `replace-master-rate-sales-channels` replaces the whole membership with the ids you send (the add-on twin does the same). Read first, then send the full list you want, not only the change.
 
+The list answer gives key (channel id), label (owner) and selected; the filter below assumes a top-level array, so adjust it to the shape returned.
+
 ```bash
 wink extranet sales-channel-membership list-master-rate-sales-channels <master-rate> --jq '.[] | select(.selected)'
 wink extranet sales-channel-membership replace-master-rate-sales-channels <master-rate> --data @members.json --dry-run
+wink extranet sales-channel-membership list-add-on-sales-channels <add-on>
+wink extranet sales-channel-membership replace-add-on-sales-channels <add-on> --data @members.json --dry-run
 ```
 
 ```json
 { "salesChannelIds": ["<channel-id>", "<channel-id>"] }
 ```
 
-The list answer gives key (channel id), label (owner) and selected; adjust the filter to the shape returned. For add-ons use `list-add-on-sales-channels` and `replace-add-on-sales-channels`, same shape.
+The add-on pair takes the same `salesChannelIds` body (see its dry-run above).
 
 ## Safety
 

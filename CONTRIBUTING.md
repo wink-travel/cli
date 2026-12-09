@@ -36,7 +36,17 @@ Never edit `internal/cmd/generated/` by hand either: `make generate` writes it f
 
 ## Skills
 
-The agent skill lives in `skills/wink-cli/` and is embedded in the binary (`skills/embed.go`). A test checks every `wink ...` example in the skill, so one that names a command or flag that no longer exists fails CI. The exit-code table in the skill is generated from `internal/clierr`: after changing a code, run `go test ./internal/cmd -run ExitCodeBlock -update` and commit the result. Bump `metadata.version` in `skills/wink-cli/SKILL.md` by hand whenever the advice changes in a way agents should notice. It is informational: it is recorded in the install manifest and shown by `wink skills list`, while file hashes decide whether an install is current, outdated or modified.
+The core agent skill lives in `skills/wink-cli/` and routes to the domain skills in `skills/wink-cli-<area>/`.
+All are embedded in the binary (`skills/embed.go`), and a test pins the bundled set to those seven.
+
+- A domain skill starts its description with "Use when" and has a "Not for" sentence naming the neighbouring skills.
+- It points to `wink-cli` for sign-in and safety instead of repeating them.
+- It teaches the commands to read, `--dry-run` and run a change rather than listing them. The validator in `internal/skillkit/domain.go` checks the mechanical parts.
+- When you add or rename one, update the Jobs table in `skills/wink-cli/SKILL.md`.
+- A test checks every `wink ...` example in the skills, so one that names a command or flag that no longer exists fails CI.
+- The exit-code table in the skill is generated from `internal/clierr`: after changing a code, run `go test ./internal/cmd -run ExitCodeBlock -update` and commit the result.
+- Any content change to a skill bumps its `metadata.version` by hand (once a skill has been released), so agents notice that the advice changed.
+- The version is informational: it is recorded in the install manifest and shown by `wink skills list`, while file hashes decide whether an install is current, outdated or modified.
 
 ## Continuous integration
 

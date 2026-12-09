@@ -14,10 +14,11 @@ func TestBundledReadsTheEmbeddedSkills(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Bundled: %v", err)
 	}
-	if len(got) != 1 || got[0].Name != "wink-cli" {
-		t.Fatalf("want one skill wink-cli, got %+v", got)
+	i := slices.IndexFunc(got, func(k Skill) bool { return k.Name == "wink-cli" })
+	if i < 0 {
+		t.Fatalf("want wink-cli among the skills, got %+v", got)
 	}
-	s := got[0]
+	s := got[i]
 	if s.Version == "" || s.Description == "" {
 		t.Errorf("version/description empty: %+v", s)
 	}
@@ -30,6 +31,44 @@ func TestBundledReadsTheEmbeddedSkills(t *testing.T) {
 	}
 	if !slices.IsSorted(paths) {
 		t.Errorf("files not sorted: %v", paths)
+	}
+}
+
+func TestBundledSetIsExactlyTheSevenSkills(t *testing.T) {
+	got, err := Bundled(skills.FS)
+	if err != nil {
+		t.Fatalf("Bundled: %v", err)
+	}
+	var names []string
+	for _, k := range got {
+		names = append(names, k.Name)
+	}
+	slices.Sort(names)
+	want := []string{"wink-cli", "wink-cli-analytics", "wink-cli-distribution", "wink-cli-property", "wink-cli-rates", "wink-cli-reservations", "wink-cli-settings"}
+	if !slices.Equal(names, want) {
+		t.Errorf("bundled skills = %v, want %v", names, want)
+	}
+}
+
+func TestCoreSkillRoutesToEveryDomainSkill(t *testing.T) {
+	got, err := Bundled(skills.FS)
+	if err != nil {
+		t.Fatalf("Bundled: %v", err)
+	}
+	var core string
+	for _, k := range got {
+		if k.Name == "wink-cli" {
+			for _, f := range k.Files {
+				if f.Path == "SKILL.md" {
+					core = string(f.Data)
+				}
+			}
+		}
+	}
+	for _, k := range got {
+		if k.Name != "wink-cli" && !strings.Contains(core, k.Name) {
+			t.Errorf("wink-cli SKILL.md does not name %s", k.Name)
+		}
 	}
 }
 

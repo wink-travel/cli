@@ -5,5 +5,5 @@ import "embed"
 
 // FS holds one directory per bundled skill.
 //
-//go:embed all:wink-cli
+//go:embed all:wink-*
 var FS embed.FS

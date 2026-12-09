@@ -39,7 +39,8 @@ func (r skillResult) line() string {
 func newSkillsCommand(info version.Info, s *session) *cobra.Command {
 	group := &cobra.Command{Use: "skills", Short: "Install the agent skills that ship with wink",
 		Annotations: map[string]string{settingsAnnotation: settingsOptional}}
-	group.AddCommand(newSkillsInstallCommand(info, s), newSkillsUpdateCommand(info, s))
+	group.AddCommand(newSkillsInstallCommand(info, s), newSkillsUpdateCommand(info, s),
+		newSkillsListCommand(s), newSkillsPathCommand(s))
 	return group
 }
 

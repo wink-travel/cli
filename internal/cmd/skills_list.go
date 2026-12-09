@@ -1,0 +1,133 @@
+package cmd
+
+import (
+	"fmt"
+	"path/filepath"
+	"strings"
+
+	"github.com/spf13/cobra"
+
+	"github.com/wink-travel/cli/internal/clierr"
+	"github.com/wink-travel/cli/internal/output"
+	"github.com/wink-travel/cli/internal/skillkit"
+)
+
+// skillInstall is the state of one bundled skill at one destination.
+type skillInstall struct {
+	Client string `json:"client"`
+	Scope  string `json:"scope"`
+	Dest   string `json:"dest"`
+	State  string `json:"state"`
+}
+
+// skillListing is one bundled skill and where it is installed.
+type skillListing struct {
+	Name        string         `json:"name"`
+	Version     string         `json:"version"`
+	Description string         `json:"description"`
+	Installs    []skillInstall `json:"installs"`
+}
+
+func newSkillsListCommand(s *session) *cobra.Command {
+	return &cobra.Command{
+		Use:   "list",
+		Short: "List the bundled agent skills and where they are installed",
+		Long: "List the skills bundled with wink, and for each its state at every client and scope:\n" +
+			"not-installed, current, outdated (an older release) or modified (edited locally).",
+		Args:        takes(0, 0),
+		Annotations: map[string]string{settingsAnnotation: settingsOptional},
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return s.listSkills(cmd)
+		},
+	}
+}
+
+func (s *session) listSkills(cmd *cobra.Command) error {
+	chosen, err := selectSkills(nil)
+	if err != nil {
+		return err
+	}
+	env, err := skillEnv(s)
+	if err != nil {
+		return err
+	}
+	targets, err := updateTargets(env, skillFlags{})
+	if err != nil {
+		return err
+	}
+	listing := []skillListing{}
+	var lines []string
+	for _, k := range chosen {
+		installs, err := inspectAll(targets, k)
+		if err != nil {
+			return err
+		}
+		listing = append(listing, skillListing{Name: k.Name, Version: k.Version, Description: k.Description, Installs: installs})
+		lines = append(lines, fmt.Sprintf("%s %s: %s", k.Name, k.Version, k.Description))
+	}
+	options := s.options(cmd)
+	options.DefaultColumns = []string{"name", "version", "description"}
+	return s.renderWith(cmd, options, output.Result{Data: listing, Line: strings.Join(lines, "\n")})
+}
+
+// inspectAll reports the state of skill k at every target.
+func inspectAll(targets []skillkit.Target, k skillkit.Skill) ([]skillInstall, error) {
+	installs := make([]skillInstall, 0, len(targets))
+	for _, t := range targets {
+		dest := filepath.Join(t.Root, k.Name)
+		state, err := skillkit.Inspect(dest, k)
+		if err != nil {
+			return nil, fmt.Errorf("inspect %s: %w", k.Name, err)
+		}
+		installs = append(installs, skillInstall{Client: t.Client, Scope: t.Scope, Dest: dest, State: string(state)})
+	}
+	return installs, nil
+}
+
+func newSkillsPathCommand(s *session) *cobra.Command {
+	var f skillFlags
+	command := &cobra.Command{
+		Use:   "path <name>",
+		Short: "Print the directories a bundled skill is installed in",
+		Long: "Print the directory of every install of the named skill, one per line (a JSON list when piped).\n" +
+			"Exits 5 when the skill is bundled but not installed anywhere.",
+		Args:        takes(1, 1),
+		Annotations: map[string]string{settingsAnnotation: settingsOptional},
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return s.pathOfSkill(cmd, args[0], f)
+		},
+	}
+	command.Flags().StringVar(&f.client, "client", "", "only this agent client: claude or codex (default: all)")
+	command.Flags().StringVar(&f.scope, "scope", "", "only this scope: user or project (default: both)")
+	return command
+}
+
+func (s *session) pathOfSkill(cmd *cobra.Command, name string, f skillFlags) error {
+	chosen, err := selectSkills([]string{name})
+	if err != nil {
+		return err
+	}
+	env, err := skillEnv(s)
+	if err != nil {
+		return err
+	}
+	targets, err := updateTargets(env, f)
+	if err != nil {
+		return err
+	}
+	installs, err := inspectAll(targets, chosen[0])
+	if err != nil {
+		return err
+	}
+	dirs := []string{}
+	for _, i := range installs {
+		if i.State != string(skillkit.StateNotInstalled) {
+			dirs = append(dirs, i.Dest)
+		}
+	}
+	if len(dirs) == 0 {
+		return &clierr.Error{Code: clierr.NotFound, Title: "Not installed",
+			Detail: fmt.Sprintf("skill %q is not installed: run \"wink skills install\"", name)}
+	}
+	return s.render(cmd, output.Result{Data: dirs, Line: strings.Join(dirs, "\n")})
+}

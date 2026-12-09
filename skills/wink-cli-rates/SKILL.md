@@ -1,0 +1,92 @@
+---
+name: wink-cli-rates
+description: Use when the user wants to see or change prices and availability on the Wink Platform, for example "what are my rates for March", "close these dates", "set the price for the weekend", "add a rate plan" or "run a spring promotion". Covers the daily rate grid, master rates (room type plus rate plan), rate plans, promotions and promotion bundles. Not for property content or rooms (wink-cli-property), reservations (wink-cli-reservations), or webhooks and account admin (wink-cli-settings).
+license: Apache-2.0
+compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
+metadata:
+  version: "1.0.0"
+---
+
+# wink-cli-rates
+
+The `wink-cli` skill applies first: sign-in, the account in force, discovery, `--dry-run`, `--yes` and exit codes. This skill adds only what is particular to rates. All commands here are account-scoped and live in the `extranet` group.
+
+Find commands at runtime, never from memory:
+
+```bash
+wink commands --group extranet --search "rate"
+wink schema extranet daily-rate bulk-update-rate
+```
+
+Vocabulary: a **master rate** is one room type sold under one rate plan, and it is the id that daily rates hang on. A **rate plan** holds meals, stay and sell windows, length of stay and cancellation policy. A **promotion** is a discount or premium on top of rates. Ids of these three are not interchangeable.
+
+## Job 1: read the rate grid for a date range
+
+1. List the master rates and pick the id (and its `name`):
+
+```bash
+wink extranet master-rate list --jq '.[] | {id, name, enabled}'
+```
+
+2. Read one master rate's days. Dates are `YYYY-MM-DD`; both are required:
+
+```bash
+wink extranet daily-rate search-master-rate-rates <master-rate> --start-date 2027-03-01 --end-date 2027-03-07
+```
+
+For every master rate at once use `wink extranet daily-rate search-hotel-rates` (same two dates). `wink extranet daily-rate search` is a paged grid and takes `skip`/`take` in its body. Keep long answers short with `--jq`.
+
+## Job 2: change rates or availability for a range
+
+1. Read the current days first (Job 1) and copy the shape of the `rate` value and the `rateSource` the rows show: the schema does not describe them.
+2. Write `bulk.json`. One body changes every day in the range, for one master rate:
+
+```json
+{"startDate": "2027-03-01", "endDate": "2027-03-07", "master": true, "rateSource": "<as in the grid>", "closedOnArrival": false, "closedOnDeparture": false, "numberOfUnits": 5, "rate": "<as in the grid>"}
+```
+
+`master`, `rateSource`, `closedOnArrival`, `closedOnDeparture` and both dates are required. The two closed flags are required, so repeat their current values when you only mean to change the rate; optional fields you leave out are not part of the body.
+
+3. Preview, show the user the master rate, the dates and what changes, then run:
+
+```bash
+wink extranet daily-rate bulk-update-rate <master-rate> --data @bulk.json --dry-run
+wink extranet daily-rate bulk-update-rate <master-rate> --data @bulk.json
+```
+
+4. Read the range again (Job 1) to confirm. For different values on different days use `wink extranet daily-rate update-list --data @file.json`: its body is not described by the schema, so read `wink extranet daily-rate update-list --help` and ask the user for an example before guessing. To stop selling a whole master rate, use `wink extranet master-rate toggle <master-rate> --data '{"enabled":false}'`; it does not ask first, so get the user's approval yourself.
+
+## Job 3: create or change a rate plan
+
+1. List and read: `wink extranet rate-plan list --jq '.[] | {id, name}'`, then `wink extranet rate-plan show <rate-plan> > plan.json`.
+2. Create needs a body (`--data @plan.json`) with `name`, `enabled`, `cancellationPolicyIdentifier`, `prepaid`, `loyaltyPointsAccrue` and every meal flag (`breakfast`, `brunch`, `lunch`, `dinner`, `allInclusive`, `allInclusivePlusAlcohol`). Find the cancellation policy id with `wink commands --search "cancellation policy"`. Update is a full `PUT` with the same required fields: send the whole plan, edited, not only the changed field.
+3. **Update takes `--if-match`**: pass the `version` the `show` answer carries. A stale version is refused (409 or 412), so read again and redo your edit instead of retrying. If `show` has no `version`, leave `--if-match` out.
+
+```bash
+wink extranet rate-plan create --data @plan.json --dry-run
+wink extranet rate-plan update <rate-plan> --data @plan.json --if-match <version> --dry-run
+```
+
+4. Before changing or removing a plan, see where it sells: `wink extranet inventory-usage show-rate-plan-usage <rate-plan>`. `remove` fails while master rates, packages or add-ons use the plan, and it asks first.
+
+## Job 4: add or change a promotion
+
+1. Read what exists: `wink extranet promotion list --jq '.[] | {id, name, enabled, type}'`.
+2. Create: required are `name`, `enabled`, `type` (`DISCOUNT` or `PREMIUM`), `pricingType` (for example `PER_NIGHT`, `PER_STAY`), `descriptions` and `modifier`. Scope it with `ratePlanIdentifiers` or `masterRateIdentifiers`; the many `*RateQualifier` fields narrow who and when. The shape of `modifier` and `descriptions` is not in the schema: copy it from `wink extranet promotion show <id>` of an existing promotion, or ask the user.
+3. Update (`wink extranet promotion update <id> --data @promo.json`) is a full `PUT`: start from `show`. Grouped promotions are `promotion-bundle` (`wink commands --group extranet --search "bundle"`).
+
+```bash
+wink extranet promotion create --data @promo.json --dry-run
+```
+
+More: [references/worked-examples.md](references/worked-examples.md).
+
+## Safety
+
+List the destructive commands here and treat each as needing explicit approval:
+
+```bash
+wink commands --group extranet --json | jq '.[] | select(.destructive)'
+```
+
+`rate-plan remove`, `promotion remove-rate-modifier` and `promotion-bundle remove-rate-modifier-bundle` are among them. Rate changes are not destructive on paper but go live to every sales channel at once: before running one, say which master rate, which dates and which account will change, and check the account with `wink account current`.

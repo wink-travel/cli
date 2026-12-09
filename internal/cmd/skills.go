@@ -79,7 +79,7 @@ func selectSkills(names []string) ([]skillkit.Skill, error) {
 		return all, nil
 	}
 	var chosen []skillkit.Skill
-	for _, name := range names {
+	for _, name := range dedupe(names) {
 		i := slices.IndexFunc(all, func(k skillkit.Skill) bool { return k.Name == name })
 		if i < 0 || strings.ContainsAny(name, "/\\") {
 			var have []string
@@ -91,6 +91,17 @@ func selectSkills(names []string) ([]skillkit.Skill, error) {
 		chosen = append(chosen, all[i])
 	}
 	return chosen, nil
+}
+
+// dedupe returns names without repeats, in the order first given.
+func dedupe(names []string) []string {
+	var out []string
+	for _, n := range names {
+		if !slices.Contains(out, n) {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 func (s *session) installSkills(cmd *cobra.Command, info version.Info, names []string, f skillFlags) error {
@@ -107,27 +118,49 @@ func (s *session) installSkills(cmd *cobra.Command, info version.Info, names []s
 		return clierr.Usagef("%s", err.Error())
 	}
 	var results []skillResult
-	var lines []string
-	refused := 0
 	for _, t := range targets {
 		for _, k := range chosen {
-			out, err := skillkit.Install(filepath.Join(t.Root, k.Name), k, info.Version, f.force)
-			if err != nil {
-				return fmt.Errorf("install %s: %w", k.Name, err)
-			}
-			r := skillResult{Skill: k.Name, Client: t.Client, Scope: t.Scope, Dest: out.Dest, Result: out.Result, Reason: out.Reason}
-			results = append(results, r)
-			lines = append(lines, r.line())
-			if out.Result == skillkit.ResultRefused {
-				refused++
-			}
+			dest := filepath.Join(t.Root, k.Name)
+			results = append(results, installOne(dest, t, k, info.Version, f.force))
+		}
+	}
+	return s.finishSkills(cmd, results, "install")
+}
+
+// installOne installs k at dest. An I/O error becomes a "failed" result, so that the other
+// destinations are still tried and reported.
+func installOne(dest string, t skillkit.Target, k skillkit.Skill, cliVersion string, force bool) skillResult {
+	out, err := skillkit.Install(dest, k, cliVersion, force)
+	if err != nil {
+		return skillResult{Skill: k.Name, Client: t.Client, Scope: t.Scope, Dest: dest, Result: skillkit.ResultFailed, Reason: err.Error()}
+	}
+	return skillResult{Skill: k.Name, Client: t.Client, Scope: t.Scope, Dest: out.Dest, Result: out.Result, Reason: out.Reason}
+}
+
+// finishSkills renders every result, then reports refusals (exit 2) and failures (exit 1).
+func (s *session) finishSkills(cmd *cobra.Command, results []skillResult, verb string) error {
+	if results == nil {
+		results = []skillResult{}
+	}
+	lines := make([]string, len(results))
+	refused, failed := 0, 0
+	for i, r := range results {
+		lines[i] = r.line()
+		switch r.Result {
+		case skillkit.ResultRefused:
+			refused++
+		case skillkit.ResultFailed:
+			failed++
 		}
 	}
 	if err := s.render(cmd, output.Result{Data: results, Line: strings.Join(lines, "\n")}); err != nil {
 		return err
 	}
+	if failed > 0 {
+		return fmt.Errorf("%d skill %s(s) failed: see the reasons above", failed, verb)
+	}
 	if refused > 0 {
-		return clierr.Usagef("%d skill install(s) were refused: see the result above; use --force to replace local changes", refused)
+		return clierr.Usagef("%d skill %s(s) were refused: see the reasons above", refused, verb)
 	}
 	return nil
 }

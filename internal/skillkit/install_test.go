@@ -203,8 +203,24 @@ func TestInstallManifestPathIsADirectoryIsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	out, err := Install(dest, installSkill(), "v1", false)
-	if err != nil || out.Result != "refused" {
-		t.Fatalf("out=%+v err=%v", out, err)
+	if err == nil {
+		t.Fatalf("an I/O error must be returned, not refused: out=%+v", out)
+	}
+}
+
+func TestInstallRefusesAnInstallFromANewerWink(t *testing.T) {
+	s := installSkill()
+	dest := filepath.Join(t.TempDir(), "wink-cli")
+	writeInstall(t, dest, s, Manifest{Schema: 2, Name: s.Name, SkillVersion: s.Version, CLIVersion: "v9", Files: s.Hashes()})
+	out := mustInstall(t, dest, s, false)
+	if out.Result != "refused" || !strings.Contains(out.Reason, "newer wink") || !strings.Contains(out.Reason, "upgrade wink") {
+		t.Errorf("%+v", out)
+	}
+	if strings.Contains(out.Reason, "--force") {
+		t.Errorf("the reason must not point at --force: %q", out.Reason)
+	}
+	if out := mustInstall(t, dest, s, true); out.Result != "written" {
+		t.Errorf("--force should still replace it: %+v", out)
 	}
 }
 

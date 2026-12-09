@@ -42,6 +42,19 @@ func installOlder(t *testing.T, home, cwd string, args ...string) {
 	}
 }
 
+func TestSkillsUpdateReportsAFailedDestinationAndCarriesOn(t *testing.T) {
+	home, cwd := t.TempDir(), t.TempDir()
+	mustMkdir(t, home, ".claude")
+	mustMkdir(t, home, ".codex")
+	installOlder(t, home, cwd)
+	readOnlyDir(t, filepath.Join(home, ".claude", "skills"))
+	o := invokeSkills(t, home, "", cwd, "skills", "update")
+	rows := rowsOf(t, o)
+	if o.code != 1 || len(rows) != 2 || rows[0].Result != "failed" || rows[0].Reason == "" || rows[1].Result != "written" {
+		t.Errorf("%d %+v %s", o.code, rows, o.stderr)
+	}
+}
+
 func TestSkillsUpdateRefreshesAnOutdatedInstall(t *testing.T) {
 	home, cwd := t.TempDir(), t.TempDir()
 	mustMkdir(t, home, ".claude")

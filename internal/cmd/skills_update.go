@@ -1,14 +1,11 @@
 package cmd
 
 import (
-	"fmt"
 	"path/filepath"
-	"strings"
 
 	"github.com/spf13/cobra"
 
 	"github.com/wink-travel/cli/internal/clierr"
-	"github.com/wink-travel/cli/internal/output"
 	"github.com/wink-travel/cli/internal/skillkit"
 	"github.com/wink-travel/cli/internal/version"
 )
@@ -65,35 +62,19 @@ func (s *session) updateSkills(cmd *cobra.Command, info version.Info, names []st
 		return err
 	}
 	results := []skillResult{}
-	var lines []string
-	refused := 0
 	for _, t := range targets {
 		for _, k := range chosen {
 			dest := filepath.Join(t.Root, k.Name)
 			state, err := skillkit.Inspect(dest, k)
 			if err != nil {
-				return fmt.Errorf("inspect %s: %w", k.Name, err)
+				results = append(results, skillResult{Skill: k.Name, Client: t.Client, Scope: t.Scope, Dest: dest, Result: skillkit.ResultFailed, Reason: err.Error()})
+				continue
 			}
 			if state == skillkit.StateNotInstalled {
 				continue
 			}
-			out, err := skillkit.Install(dest, k, info.Version, f.force)
-			if err != nil {
-				return fmt.Errorf("update %s: %w", k.Name, err)
-			}
-			r := skillResult{Skill: k.Name, Client: t.Client, Scope: t.Scope, Dest: out.Dest, Result: out.Result, Reason: out.Reason}
-			results = append(results, r)
-			lines = append(lines, r.line())
-			if out.Result == skillkit.ResultRefused {
-				refused++
-			}
+			results = append(results, installOne(dest, t, k, info.Version, f.force))
 		}
 	}
-	if err := s.render(cmd, output.Result{Data: results, Line: strings.Join(lines, "\n")}); err != nil {
-		return err
-	}
-	if refused > 0 {
-		return clierr.Usagef("%d skill update(s) were refused: see the result above; use --force to replace local changes", refused)
-	}
-	return nil
+	return s.finishSkills(cmd, results, "update")
 }

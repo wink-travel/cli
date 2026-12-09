@@ -3,7 +3,9 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 
+	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/skillkit"
 )
 
@@ -18,5 +20,9 @@ func skillEnv(s *session) (skillkit.Env, error) {
 	if err != nil || home == "" {
 		home = s.streams.Getenv("HOME")
 	}
-	return skillkit.Env{Home: home, CodexHome: s.streams.Getenv("CODEX_HOME"), Cwd: cwd}, nil
+	codexHome := s.streams.Getenv("CODEX_HOME")
+	if codexHome != "" && !filepath.IsAbs(codexHome) {
+		return skillkit.Env{}, clierr.Usagef("CODEX_HOME must be an absolute path, got %q", codexHome)
+	}
+	return skillkit.Env{Home: home, CodexHome: codexHome, Cwd: cwd}, nil
 }

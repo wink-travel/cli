@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -139,6 +140,61 @@ func TestSkillsInstallRefusesEditedSkillExit2AndKeepsOthers(t *testing.T) {
 		t.Errorf("the edit was lost: %q", got)
 	}
 	mustExist(t, home, ".codex", "skills", "wink-cli", "SKILL.md")
+}
+
+func readOnlyDir(t *testing.T, dir string) {
+	t.Helper()
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("directory permissions are not enforced here")
+	}
+	if err := os.Chmod(dir, 0o555); err != nil { //nolint:gosec // test file modes
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(dir, 0o755) }) //nolint:gosec // test file modes
+}
+
+func TestSkillsInstallReportsAFailedDestinationAndCarriesOn(t *testing.T) {
+	home, cwd := t.TempDir(), t.TempDir()
+	mustMkdir(t, home, ".codex")
+	readOnlyDir(t, mustMkdir(t, home, ".claude", "skills"))
+	o := invokeSkills(t, home, "", cwd, "skills", "install")
+	rows := rowsOf(t, o)
+	if o.code != 1 || len(rows) != 2 || rows[0].Result != "failed" || rows[0].Reason == "" || rows[1].Result != "written" {
+		t.Errorf("%d %+v %s", o.code, rows, o.stderr)
+	}
+	mustExist(t, home, ".codex", "skills", "wink-cli", "SKILL.md")
+}
+
+func TestSkillsInstallRejectsARelativeCodexHome(t *testing.T) {
+	home, cwd := t.TempDir(), t.TempDir()
+	mustMkdir(t, home, ".claude")
+	o := invokeSkills(t, home, "rel/codex", cwd, "skills", "install")
+	if o.code != 2 || !strings.Contains(o.stderr, "CODEX_HOME") {
+		t.Errorf("%d %s", o.code, o.stderr)
+	}
+}
+
+// The wink-cli skill tells agents to read .error.title and .error.detail from stderr.
+func TestUsageErrorHasTheShapeTheSkillDocuments(t *testing.T) {
+	o := invokeSkills(t, t.TempDir(), "", t.TempDir(), "skills", "install", "no-such-skill")
+	var body struct {
+		Error struct{ Title, Detail string } `json:"error"`
+	}
+	if err := json.Unmarshal([]byte(o.stderr), &body); err != nil {
+		t.Fatalf("stderr is not JSON: %v: %q", err, o.stderr)
+	}
+	if o.code != 2 || body.Error.Title == "" || body.Error.Detail == "" {
+		t.Errorf("%d %+v", o.code, body)
+	}
+}
+
+func TestSkillsInstallIgnoresARepeatedName(t *testing.T) {
+	home, cwd := t.TempDir(), t.TempDir()
+	mustMkdir(t, home, ".claude")
+	o := invokeSkills(t, home, "", cwd, "skills", "install", "wink-cli", "wink-cli")
+	if rows := rowsOf(t, o); o.code != 0 || len(rows) != 1 {
+		t.Errorf("%d %+v %s", o.code, rows, o.stderr)
+	}
 }
 
 func TestSkillsInstallForce(t *testing.T) {

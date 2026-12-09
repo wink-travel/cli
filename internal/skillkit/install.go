@@ -14,12 +14,13 @@ const (
 	ResultWritten   = "written"
 	ResultUnchanged = "unchanged"
 	ResultRefused   = "refused"
+	ResultFailed    = "failed"
 )
 
 // Outcome reports what Install did at Dest.
 type Outcome struct {
 	Dest   string
-	Result string // ResultWritten, ResultUnchanged or ResultRefused
+	Result string // ResultWritten, ResultUnchanged or ResultRefused (ResultFailed is set by callers)
 	Reason string // set when refused
 }
 
@@ -28,12 +29,11 @@ var rename = os.Rename
 
 // Install writes skill s to dest unless that would clobber local edits. A
 // modified install is replaced only with force, and a symlink or non-directory
-// at dest is never replaced. The error is only for I/O failure.
+// at dest is never replaced. The error is for I/O failure, including a failure to inspect dest.
 func Install(dest string, s Skill, cliVersion string, force bool) (Outcome, error) {
 	st, err := Inspect(dest, s)
 	if err != nil {
-		// e.g. the manifest path is a directory: refuse rather than crash.
-		return refused(dest, fmt.Sprintf("cannot inspect %s: %v", dest, err)), nil
+		return Outcome{}, err
 	}
 	switch st {
 	case StateCurrent:
@@ -41,6 +41,9 @@ func Install(dest string, s Skill, cliVersion string, force bool) (Outcome, erro
 	case StateModified:
 		if !isRealDir(dest) {
 			return refused(dest, fmt.Sprintf("%s exists and is not a directory; remove it first", dest)), nil
+		}
+		if !force && InstalledByNewerWink(dest) {
+			return refused(dest, fmt.Sprintf("%s was installed by a newer wink; upgrade wink to manage it", dest)), nil
 		}
 		if !force {
 			return refused(dest, fmt.Sprintf("%s has local changes or was not installed by wink; use --force to replace it", dest)), nil

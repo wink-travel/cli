@@ -1,10 +1,10 @@
 ---
 name: wink-cli-distribution
-description: Use when the user wants to see or change who sells their property on the Wink Platform, for example "which channels and affiliates sell my hotel", "who asked to connect to us", "decline this connection request", "change the commission for this channel", "invite a travel agency as an affiliate", "stop selling through this channel", "choose which channels a master rate or add-on is sold on" or "switch a promotion on or off for these channels". Covers extranet sales-channel (including toggle-promo-availability and toggle-promo-bundle-availability), sales-channel-membership, sales-channel-request and affiliate. Not for prices, availability, rate plans or the promotions themselves, including the price and plan of a master rate (wink-cli-rates), bookings (wink-cli-reservations), reports on affiliate sales (wink-cli-analytics), property content (wink-cli-property), or webhooks and account administration (wink-cli-settings). Creating a new property from a lead (registration) is not covered.
+description: Use when the user wants to see or change who sells their property on the Wink Platform, for example "which channels and affiliates sell my hotel", "who asked to connect to us", "decline this connection request", "change the commission for this channel", "invite a travel agency as an affiliate", "stop selling through this channel", "choose which channels an add-on is sold on" or "switch a promotion on or off for these channels". Covers extranet sales-channel (including toggle-promo-availability and toggle-promo-bundle-availability, and which channels sell a master rate), sales-channel-membership, sales-channel-request and affiliate. Not for prices, availability, rate plans (a master rate's too) or the promotions themselves (wink-cli-rates), bookings (wink-cli-reservations), reports on affiliate sales (wink-cli-analytics), property content (wink-cli-property), or webhooks and account administration (wink-cli-settings). Creating a new property from a lead (registration) is not covered.
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.0"
+  version: "1.0.3"
 ---
 
 # wink-cli-distribution

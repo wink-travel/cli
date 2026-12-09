@@ -1,10 +1,10 @@
 ---
 name: wink-cli-settings
-description: Use when the user wants to set up or debug webhooks or administer an account on the Wink Platform, for example "send me an event when a booking arrives", "send a test event to my webhook", "why did this delivery fail", "redeliver the failed events", "rotate the webhook secret", "invite a colleague as manager", "change what a manager can do", "remove a manager", "change the account name or description" or "change the font and card layout of our booking pages". Covers webhooks, settings manager, settings managing-entity (profile) and settings customization (branding). Not for hotel content such as rooms, photos or policies (wink-cli-property), prices or availability (wink-cli-rates), bookings or reviews (wink-cli-reservations), sales channels (wink-cli-distribution), or reports (wink-cli-analytics).
+description: Use when the user wants to set up or debug webhooks or administer an account on the Wink Platform, for example "tell my server when a booking arrives", "ping my webhook with a sample event", "why did this delivery fail", "redeliver the failed events", "rotate the webhook secret", "invite a colleague as manager", "change what a manager can do", "remove a manager", "change the account name or description" or "change the font and card layout of our booking pages". Covers webhooks, settings manager, settings managing-entity (profile) and settings customization (branding). Not for hotel content such as rooms, photos or policies (wink-cli-property), prices or availability (wink-cli-rates), bookings or reviews (wink-cli-reservations), sales channels (wink-cli-distribution), or reports (wink-cli-analytics).
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # wink-cli-settings

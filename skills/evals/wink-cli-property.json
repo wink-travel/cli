@@ -1,0 +1,27 @@
+{
+  "skill": "wink-cli-property",
+  "positive": [
+    "rewrite the property profile blurb",
+    "create one more type of room for the inventory",
+    "edit what the room description says",
+    "replace the lobby photos in the media gallery",
+    "add a cancellation policy for the property",
+    "configure breakfast for guests in the inventory",
+    "edit the spa and restaurant details"
+  ],
+  "nearMiss": [
+    {
+      "prompt": "set the nightly price for the deluxe room in March",
+      "expect": "wink-cli-rates"
+    },
+    {
+      "prompt": "answer what a guest wrote in their review of the room",
+      "expect": "wink-cli-reservations"
+    }
+  ],
+  "negative": [
+    "paint my fence a bright colour",
+    "translate this paragraph into French",
+    "what room should I paint first"
+  ]
+}

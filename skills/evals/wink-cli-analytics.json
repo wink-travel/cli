@@ -1,0 +1,26 @@
+{
+  "skill": "wink-cli-analytics",
+  "positive": [
+    "totals of bookings per month for this year",
+    "give me a CSV report of sales for the quarter",
+    "show a report of sales numbers per quarter",
+    "how do we rank compared with other affiliates",
+    "display the saved charts on my dashboard",
+    "show an overview of reservation numbers this year"
+  ],
+  "nearMiss": [
+    {
+      "prompt": "resend the guest booking confirmation",
+      "expect": "wink-cli-reservations"
+    },
+    {
+      "prompt": "change the room price for next weekend",
+      "expect": "wink-cli-rates"
+    }
+  ],
+  "negative": [
+    "how long should I boil an egg",
+    "suggest a pet for a tiny flat",
+    "how many calories are in a banana"
+  ]
+}

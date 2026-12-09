@@ -1,0 +1,30 @@
+{
+  "skill": "wink-cli",
+  "positive": [
+    "automate unattended signing in from a build server",
+    "which command exists at runtime for this resource, and what do the exit codes mean",
+    "select the managing entity and environment for my session",
+    "keep output small when I list resources from a shell script",
+    "preview a change safely before it touches the api",
+    "debug a script that automates tasks against the wink api"
+  ],
+  "nearMiss": [
+    {
+      "prompt": "from a script, cancel guest reservations",
+      "expect": "wink-cli-reservations"
+    },
+    {
+      "prompt": "automate a webhook secret rotation through the api",
+      "expect": "wink-cli-settings"
+    },
+    {
+      "prompt": "from a script, adjust the daily rate grid and open availability",
+      "expect": "wink-cli-rates"
+    }
+  ],
+  "negative": [
+    "write a python function that sorts a list",
+    "what is the weather in Lisbon tomorrow",
+    "explain how to cook lentil soup"
+  ]
+}

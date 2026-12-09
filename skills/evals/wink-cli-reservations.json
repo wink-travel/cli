@@ -1,0 +1,29 @@
+{
+  "skill": "wink-cli-reservations",
+  "positive": [
+    "list the upcoming bookings",
+    "look up which guest made the booking",
+    "cancel this reservation for the guest",
+    "refund the guest for the booking",
+    "send the confirmation email again",
+    "answer a guest review politely",
+    "make a fake booking so I can check the flow",
+    "send a test booking"
+  ],
+  "nearMiss": [
+    {
+      "prompt": "how many bookings arrived in total this year",
+      "expect": "wink-cli-analytics"
+    },
+    {
+      "prompt": "switch the room cancellation policy to flexible",
+      "expect": "wink-cli-property"
+    }
+  ],
+  "negative": [
+    "suggest a hobby for retirement",
+    "what year did the Berlin wall fall",
+    "give me a recipe for pancakes",
+    "block my number from my phone"
+  ]
+}

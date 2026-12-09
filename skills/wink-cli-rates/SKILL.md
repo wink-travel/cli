@@ -1,10 +1,10 @@
 ---
 name: wink-cli-rates
-description: Use when the user wants to see or change prices and availability on the Wink Platform, for example "what are my rates for March", "close these dates", "set the price for the weekend", "add a rate plan" or "run a spring promotion". Covers the daily rate grid, master rates (room type plus rate plan), rate plans, promotions and promotion bundles. Not for property content or rooms (wink-cli-property), reservations (wink-cli-reservations), which channels sell a master rate or switching a promotion on or off per channel (wink-cli-distribution), booking numbers and reports (wink-cli-analytics), or webhooks and account admin (wink-cli-settings).
+description: Use when the user wants to see or change prices and availability on the Wink Platform, for example "what are my rates for March", "close or block these dates", "change the master rate", "set the price for the weekend", "add a rate plan" or "run a spring promotion". Covers the daily rate grid, master rates (room type plus rate plan), rate plans, promotions and promotion bundles. Not for property content or rooms (wink-cli-property), reservations (wink-cli-reservations), which channels sell a master rate or switching a promotion on or off per channel (wink-cli-distribution), booking numbers and reports (wink-cli-analytics), or webhooks and account admin (wink-cli-settings).
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # wink-cli-rates

@@ -74,7 +74,7 @@ func Inspect(dest string, s Skill) (State, error) {
 
 // readManifest returns ok=false when the manifest is missing or cannot be parsed.
 func readManifest(dest string) (Manifest, bool, error) {
-	data, err := os.ReadFile(filepath.Join(dest, ManifestFile)) //nolint:gosec // a path in a test temp dir
+	data, err := os.ReadFile(filepath.Join(dest, ManifestFile)) //nolint:gosec // a path wink builds from the install targets, not user-supplied file content
 	if errors.Is(err, fs.ErrNotExist) {
 		return Manifest{}, false, nil
 	}
@@ -111,7 +111,7 @@ func hashTree(dir string) (hashes map[string]string, clean bool, err error) {
 			clean = false
 			return nil
 		}
-		data, err := os.ReadFile(p) //nolint:gosec // a path in a test temp dir
+		data, err := os.ReadFile(p) //nolint:gosec // a path wink builds from the install targets, not user-supplied file content
 		if err != nil {
 			return err
 		}

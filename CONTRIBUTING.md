@@ -36,7 +36,7 @@ Never edit `internal/cmd/generated/` by hand either: `make generate` writes it f
 
 ## Skills
 
-The agent skill lives in `skills/wink-cli/` and is embedded in the binary (`skills/embed.go`). A test checks every `wink ...` example in the skill, so one that names a command or flag that no longer exists fails CI. The exit-code table in the skill is generated from `internal/clierr`: after changing a code, run `go test ./internal/cmd -run ExitCodeBlock -update` and commit the result. Bump `metadata.version` in `skills/wink-cli/SKILL.md` by hand whenever the advice changes, as `wink skills update` uses it to tell installed copies are old.
+The agent skill lives in `skills/wink-cli/` and is embedded in the binary (`skills/embed.go`). A test checks every `wink ...` example in the skill, so one that names a command or flag that no longer exists fails CI. The exit-code table in the skill is generated from `internal/clierr`: after changing a code, run `go test ./internal/cmd -run ExitCodeBlock -update` and commit the result. Bump `metadata.version` in `skills/wink-cli/SKILL.md` by hand whenever the advice changes in a way agents should notice. It is informational: it is recorded in the install manifest and shown by `wink skills list`, while file hashes decide whether an install is current, outdated or modified.
 
 ## Continuous integration
 

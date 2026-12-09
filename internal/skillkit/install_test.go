@@ -307,3 +307,50 @@ func TestInstallFailedSwapRestoresTheOldSkill(t *testing.T) {
 		t.Errorf("leftovers in parent: %v", entries)
 	}
 }
+
+// newerSkillInstall writes an install whose manifest records skillVersion, with files that differ from the bundle.
+func newerSkillInstall(t *testing.T, skillVersion string) (string, Skill) {
+	t.Helper()
+	bundled := installSkill()
+	bundled.Version = "1.0.1"
+	installed := installSkill()
+	installed.Version = skillVersion
+	installed.Files[0].Data = []byte("# other release\n")
+	dest := filepath.Join(t.TempDir(), "wink-cli")
+	writeInstall(t, dest, installed, Manifest{Schema: 1, Name: installed.Name, SkillVersion: skillVersion, CLIVersion: "v9", Files: installed.Hashes()})
+	return dest, bundled
+}
+
+func TestInstallRefusesASkillInstalledByANewerSkillVersion(t *testing.T) {
+	dest, s := newerSkillInstall(t, "9.0.0")
+	if st, err := Inspect(dest, s); err != nil || st != StateModified {
+		t.Fatalf("state %q, err %v", st, err)
+	}
+	out := mustInstall(t, dest, s, false)
+	if out.Result != "refused" || !strings.Contains(out.Reason, "newer wink") || !strings.Contains(out.Reason, "upgrade wink") || strings.Contains(out.Reason, "--force") {
+		t.Errorf("%+v", out)
+	}
+	if out := mustInstall(t, dest, s, true); out.Result != "written" {
+		t.Errorf("--force should replace it: %+v", out)
+	}
+}
+
+func TestInstallUpdatesAnEqualOrLowerOrUnparsableSkillVersion(t *testing.T) {
+	for _, v := range []string{"1.0.1", "1.0.0", "0.9.9", "1.0", "garbage", "", "2.0.0-beta"} {
+		dest, s := newerSkillInstall(t, v)
+		if st, err := Inspect(dest, s); err != nil || st != StateOutdated {
+			t.Errorf("%q: state %q, err %v", v, st, err)
+		}
+		if out := mustInstall(t, dest, s, false); out.Result != "written" {
+			t.Errorf("%q: %+v", v, out)
+		}
+	}
+}
+
+func TestInstallComparesSkillVersionsNumerically(t *testing.T) {
+	dest, s := newerSkillInstall(t, "1.10.0")
+	s.Version = "1.9.0"
+	if out := mustInstall(t, dest, s, false); out.Result != "refused" {
+		t.Errorf("1.10.0 is newer than 1.9.0: %+v", out)
+	}
+}

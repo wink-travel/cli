@@ -59,6 +59,10 @@ func Inspect(dest string, s Skill) (State, error) {
 		return StateModified, nil
 	}
 
+	if versionNewer(m.SkillVersion, s.Version) {
+		return StateModified, nil // installed by a newer wink: never reported outdated, so it is not downgraded
+	}
+
 	onDisk, clean, err := hashTree(dest)
 	if err != nil {
 		return "", err
@@ -72,17 +76,23 @@ func Inspect(dest string, s Skill) (State, error) {
 	return StateOutdated, nil
 }
 
-// InstalledByNewerWink reports whether dest holds a manifest whose schema is newer than this wink knows.
-func InstalledByNewerWink(dest string) bool {
+// InstalledByNewerWink reports whether dest holds a manifest written by a newer wink: one whose
+// schema is newer than this wink knows, or whose skill version is greater than that of s.
+func InstalledByNewerWink(dest string, s Skill) bool {
 	data, err := os.ReadFile(filepath.Join(dest, ManifestFile)) //nolint:gosec // a path wink builds from the install targets, not user-supplied file content
 	if err != nil {
 		return false
 	}
 	// Only the schema is decoded, so a newer manifest whose other fields changed shape is still recognised.
 	var head struct {
-		Schema int `json:"schema"`
+		Schema       int    `json:"schema"`
+		Name         string `json:"name"`
+		SkillVersion string `json:"skillVersion"`
 	}
-	return json.Unmarshal(data, &head) == nil && head.Schema > manifestSchema
+	if json.Unmarshal(data, &head) != nil {
+		return false
+	}
+	return head.Schema > manifestSchema || (head.Schema == manifestSchema && head.Name == s.Name && versionNewer(head.SkillVersion, s.Version))
 }
 
 // readManifest returns ok=false when the manifest is missing or cannot be parsed.

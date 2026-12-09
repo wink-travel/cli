@@ -42,7 +42,7 @@ func Install(dest string, s Skill, cliVersion string, force bool) (Outcome, erro
 		if !isRealDir(dest) {
 			return refused(dest, fmt.Sprintf("%s exists and is not a directory; remove it first", dest)), nil
 		}
-		if !force && InstalledByNewerWink(dest) {
+		if !force && InstalledByNewerWink(dest, s) {
 			return refused(dest, fmt.Sprintf("%s was installed by a newer wink; upgrade wink to manage it", dest)), nil
 		}
 		if !force {

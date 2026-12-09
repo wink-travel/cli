@@ -117,6 +117,6 @@ wink commands --group settings --json | jq -r '.[] | select(.destructive) | .com
 wink commands --group webhooks --json | jq -r '.[] | select(.destructive) | .command'
 ```
 
-Surprises: `webhooks update` and `settings manager invite` are destructive although they feel like routine edits, and so are `accept-invite`, `reject-invite`, `update-grants`, `update-owner`, `update-status`, the `bank-account` and `revolut` payout commands and `agency` changes. Not marked destructive, so nothing asks first: `send-test-event`, `redeliver`, `create` and every customization `patch-*`. Before any of them say what changes, on which account and environment (`wink auth status`).
+Surprises: `webhooks update` and `settings manager invite` are destructive although they feel like routine edits, and so are `accept-invite`, `reject-invite`, `update-grants`, `update-owner`, `update-status`, the `bank-account` and `revolut` payout commands and `agency` changes. Not marked destructive, so nothing asks first: `send-test-event`, `redeliver`, `create` and every customization `patch-*`. Before any of them say what changes, on which account and environment (`wink account current`; `wink auth status` shows only the environment and login).
 
 More: [references/worked-examples.md](references/worked-examples.md).

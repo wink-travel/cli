@@ -35,14 +35,14 @@ wink extranet property show-hotel-by-manager --jq '{version}'
 wink extranet property update-profile --data @profile.json --if-match <version> --dry-run
 ```
 
-Other property-level writes have their own commands. Read `wink schema` for each; their bodies take only the fields the schema lists. `welcome-text update` sends a localized `list` whose shape the schema does not give: copy it from the current welcome text or ask the user. `welcome-text improve` and `suggest-property` return AI text and, per their help, do not save it.
+Other property-level writes have their own commands. Read `wink schema` for each; their bodies take only the fields the schema lists. `welcome-text update` sends a localized `list` whose shape the schema does not give: copy it from the current welcome text or ask the user. `welcome-text improve` and `welcome-text suggest-property` return AI text and, per their help, do not save it.
 
 ```bash
 wink extranet property update-reservations-desk --data @desk.json --if-match <version> --dry-run
 wink extranet property update-services --data @services.json --if-match <version> --dry-run
-wink extranet lifestyle update --data @lifestyle.json --dry-run
+wink extranet lifestyle update --data @lifestyle.json --if-match <version> --dry-run
 wink extranet welcome-text update --data @welcome.json --dry-run
-wink extranet policy update-property-policy --data @policy.json --dry-run
+wink extranet policy update-property-policy --data @policy.json --if-match <version> --dry-run
 ```
 
 ## Job 2: add or change a room type

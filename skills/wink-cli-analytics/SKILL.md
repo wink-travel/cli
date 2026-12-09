@@ -77,7 +77,7 @@ wink extranet report generate-property-report --data @report.json --dry-run
 { "reportName": "<name>", "reportDataType": "BOOKING", "fieldNames": ["<field>"], "state": "<state>" }
 ```
 
-The dry-run shows a `POST` to `/extranet/report/csv` with exactly that body; the help says it "generates a CSV report" of the property's bookings and that it "excludes failed bookings", so its counts can differ from an overview; it does not say where the file goes. A single booking's PDF is `extranet booking generate-report`, which belongs to wink-cli-reservations.
+The dry-run shows a `POST` to `/extranet/report/csv` with exactly that body; the help says it "generates a CSV report" of the property's bookings and that it "excludes failed bookings", so its counts can differ from an overview; it does not say where the file goes. A single booking's PDF is a different command, `extranet booking generate-report <booking>`: per its help it streams a generated PDF of that booking's details as a file attachment, and it is not a report job.
 
 ## Job 6: saved charts
 

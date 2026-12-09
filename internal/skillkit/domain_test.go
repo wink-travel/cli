@@ -8,7 +8,7 @@ import (
 )
 
 func domainFixture() Skill {
-	md := "---\nname: wink-cli-demo\n---\n\nThe wink-cli skill applies first.\n\nRun with --dry-run first.\n"
+	md := "---\nname: wink-cli-demo\n---\n\nThe `wink-cli` skill applies first.\n\nRun with --dry-run first.\n"
 	return Skill{
 		Name:        "wink-cli-demo",
 		Description: "Use when the customer wants a demo. Not for wink-cli-other jobs.",
@@ -35,12 +35,15 @@ func TestValidateDomainSkill(t *testing.T) {
 		{"not for", func(s Skill) Skill { s.Description = "Use when the customer wants a demo."; return s }, "sentence starting with \"Not for\""},
 		{"core mention", func(s Skill) Skill {
 			return withMD(s, "---\nname: wink-cli-demo\n---\nRun with --dry-run first.\n")
-		}, "must mention wink-cli"},
+		}, "must mention `wink-cli`"},
+		{"core mention only in heading", func(s Skill) Skill {
+			return withMD(s, "---\nname: wink-cli-demo\n---\n# wink-cli-demo\n\nRun with --dry-run first.\n")
+		}, "must mention `wink-cli`"},
 		{"dry run", func(s Skill) Skill {
-			return withMD(s, "---\nname: wink-cli-demo\n---\nThe wink-cli skill applies first.\n")
+			return withMD(s, "---\nname: wink-cli-demo\n---\nThe `wink-cli` skill applies first.\n")
 		}, "must mention --dry-run"},
 		{"too long", func(s Skill) Skill {
-			return withMD(s, "---\nname: wink-cli-demo\n---\nwink-cli --dry-run\n"+strings.Repeat("line\n", 130))
+			return withMD(s, "---\nname: wink-cli-demo\n---\n`wink-cli` --dry-run\n"+strings.Repeat("line\n", 130))
 		}, "at most 130 lines"},
 	}
 	for _, c := range cases {
@@ -61,7 +64,7 @@ func TestValidateDomainSkill(t *testing.T) {
 
 func TestValidateDomainSkillIgnoresMentionsInFrontmatter(t *testing.T) {
 	s := domainFixture()
-	s.Files = []File{{Path: "SKILL.md", Data: []byte("---\nname: wink-cli-demo\ndescription: wink-cli --dry-run\n---\nbody\n")}}
+	s.Files = []File{{Path: "SKILL.md", Data: []byte("---\nname: wink-cli-demo\ndescription: `wink-cli` --dry-run\n---\nbody\n")}}
 	if errs := ValidateDomainSkill(s); len(errs) != 2 {
 		t.Fatalf("want the two body-mention errors, got %v", errs)
 	}

@@ -1,6 +1,6 @@
 ---
 name: wink-cli-distribution
-description: Use when the user wants to see or change who sells their property on the Wink Platform, for example "which channels and affiliates sell my hotel", "who asked to connect to us", "decline this connection request", "change the commission for this channel", "invite a travel agency as an affiliate", "stop selling through this channel" or "choose which channels a master rate or add-on is sold on". Covers extranet sales-channel, sales-channel-membership, sales-channel-request and affiliate. Not for prices, availability, rate plans or promotions, including the price and plan of a master rate and switching one promotion on or off per channel with toggle-promo-availability (wink-cli-rates); which channels a master rate or add-on is sold on stays here, bookings (wink-cli-reservations), reports on affiliate sales (wink-cli-analytics), property content (wink-cli-property), or webhooks and account administration (wink-cli-settings). Creating a new property from a lead (registration) is not covered.
+description: Use when the user wants to see or change who sells their property on the Wink Platform, for example "which channels and affiliates sell my hotel", "who asked to connect to us", "decline this connection request", "change the commission for this channel", "invite a travel agency as an affiliate", "stop selling through this channel", "choose which channels a master rate or add-on is sold on" or "switch a promotion on or off for these channels". Covers extranet sales-channel (including toggle-promo-availability and toggle-promo-bundle-availability), sales-channel-membership, sales-channel-request and affiliate. Not for prices, availability, rate plans or the promotions themselves, including the price and plan of a master rate (wink-cli-rates), bookings (wink-cli-reservations), reports on affiliate sales (wink-cli-analytics), property content (wink-cli-property), or webhooks and account administration (wink-cli-settings). Creating a new property from a lead (registration) is not covered.
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
@@ -91,12 +91,21 @@ wink extranet sales-channel-membership replace-add-on-sales-channels <add-on> --
 
 The add-on pair takes the same `salesChannelIds` body (see its dry-run above).
 
+## Job 6: switch a promotion on or off for channels
+
+Per their help, `toggle-promo-availability <rate-modifier>` and `toggle-promo-bundle-availability <rate-modifier-bundle>` enable or disable one promotion (or promotion bundle) across a batch of the property's sales channels in one call, "based on the supplied update requests". The schema gives the body as `{}` and does not describe those requests: read the help, ask the user for an example body, do not guess one. Creating or pricing the promotion is wink-cli-rates.
+
+```bash
+wink extranet sales-channel toggle-promo-availability <rate-modifier> --data @toggle.json --dry-run
+wink extranet sales-channel toggle-promo-bundle-availability <rate-modifier-bundle> --data @toggle.json --dry-run
+```
+
 ## Safety
 
 ```bash
 wink commands --group extranet --json | jq -r '.[] | select(.destructive) | .command' | grep -E 'sales-channel|affiliate'
 ```
 
-Destructive here: `sales-channel remove`, `sales-channel-request remove`, and the two `replace-...-sales-channels` commands. The surprises are the two `replace` commands, which sound like edits but overwrite a whole membership list. Not marked destructive, so nothing asks first: `update`, `create`, `affiliate invite` and `sales-channel-request create`. Before any of them say what changes and on which account (`wink auth status`).
+Destructive here: `sales-channel remove`, `sales-channel-request remove`, and the two `replace-...-sales-channels` commands. The surprises are the two `replace` commands, which sound like edits but overwrite a whole membership list. Not marked destructive, so nothing asks first: `update`, `create`, `affiliate invite` and `sales-channel-request create`. Before any of them say what changes and on which account (`wink account current`; `wink auth status` shows only the environment and login).
 
 More: [references/worked-examples.md](references/worked-examples.md).

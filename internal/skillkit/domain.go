@@ -8,12 +8,12 @@ import (
 )
 
 const (
-	coreSkillName   = "wink-cli"
-	maxDomainLines  = 130
-	dryRunFlag      = "--dry-run"
-	useWhenPrefix   = "Use when"
-	notForPrefix    = "Not for"
-	domainNamePrefx = coreSkillName + "-"
+	coreSkillName    = "wink-cli"
+	maxDomainLines   = 130
+	dryRunFlag       = "--dry-run"
+	useWhenPrefix    = "Use when"
+	notForPrefix     = "Not for"
+	domainNamePrefix = coreSkillName + "-"
 )
 
 var sentenceEnd = regexp.MustCompile(`[.!?]\s+`)
@@ -24,8 +24,8 @@ func ValidateDomainSkill(s Skill) []error {
 	var errs []error
 	add := func(format string, args ...any) { errs = append(errs, fmt.Errorf(format, args...)) }
 
-	if !strings.HasPrefix(s.Name, domainNamePrefx) {
-		add("name must start with %q, got %q", domainNamePrefx, s.Name)
+	if !strings.HasPrefix(s.Name, domainNamePrefix) {
+		add("name must start with %q, got %q", domainNamePrefix, s.Name)
 	}
 	sentences := sentencesOf(s.Description)
 	if len(sentences) == 0 || !strings.HasPrefix(sentences[0], useWhenPrefix) {
@@ -44,8 +44,8 @@ func ValidateDomainSkill(s Skill) []error {
 	if i := bytes.Index(md, frontmatterEnd); i >= 0 && bytes.HasPrefix(md, frontmatterStart) {
 		body = md[i+len(frontmatterEnd):]
 	}
-	if !bytes.Contains(body, []byte(coreSkillName)) {
-		add("SKILL.md body must mention %s", coreSkillName)
+	if !bytes.Contains(withoutHeading(body), []byte("`"+coreSkillName+"`")) {
+		add("SKILL.md body must mention `%s` outside the heading", coreSkillName)
 	}
 	if !bytes.Contains(body, []byte(dryRunFlag)) {
 		add("SKILL.md body must mention %s", dryRunFlag)
@@ -54,6 +54,17 @@ func ValidateDomainSkill(s Skill) []error {
 		add("SKILL.md must be at most %d lines, got %d", maxDomainLines, n)
 	}
 	return errs
+}
+
+// withoutHeading drops the H1 lines, which always repeat the skill name.
+func withoutHeading(body []byte) []byte {
+	var kept [][]byte
+	for _, line := range bytes.Split(body, []byte("\n")) {
+		if !bytes.HasPrefix(line, []byte("# ")) {
+			kept = append(kept, line)
+		}
+	}
+	return bytes.Join(kept, []byte("\n"))
 }
 
 func skillMarkdown(s Skill) ([]byte, bool) {

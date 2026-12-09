@@ -125,10 +125,10 @@ When the task falls in one of these areas, load the matching skill next; it assu
 | Prices and availability: the daily rate grid, master rates, rate plans, promotions and promotion bundles | `wink-cli-rates` |
 | How the property appears: profile, rooms, photos, cancellation policies, add-ons and other inventory | `wink-cli-property` |
 | Guest bookings and reviews: look up, cancel, refund, resend a confirmation, reply to a review, calendar feeds, test bookings | `wink-cli-reservations` |
-| Who sells the property: sales channels, connection requests, commissions, affiliates | `wink-cli-distribution` |
+| Who sells the property: sales channels, connection requests, commissions, affiliates, which channels sell a master rate or promotion | `wink-cli-distribution` |
 | Webhooks and account administration: managers, account profile, branding | `wink-cli-settings` |
 | Numbers: booking overview, reports, saved charts, analytics | `wink-cli-analytics` |
 
-Creating a new property from a lead (registration) is in none of them: use section 4.
+Creating a new property from a lead (registration) is in none of them: use section 4. If the matching skill is not installed, run `wink skills install` or use the loop in section 4.
 
 More: [references/worked-examples.md](references/worked-examples.md) has three complete flows.

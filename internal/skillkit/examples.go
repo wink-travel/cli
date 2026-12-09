@@ -23,14 +23,15 @@ func ExtractExamples(file string, md []byte) []Example {
 	var out []Example
 	lines := strings.Split(string(md), "\n")
 	inFence, shell := false, false
+	var fenceChar byte
 	for i := 0; i < len(lines); i++ {
 		trimmed := strings.TrimSpace(lines[i])
-		if strings.HasPrefix(trimmed, "```") {
+		if c, ok := fenceStart(trimmed); ok && (!inFence || c == fenceChar) {
 			if inFence {
 				inFence, shell = false, false
 			} else {
-				info := strings.Fields(strings.TrimLeft(trimmed, "`"))
-				inFence, shell = true, len(info) > 0 && shellInfo[info[0]]
+				info := strings.Fields(strings.TrimLeft(trimmed, string(c)))
+				inFence, shell, fenceChar = true, len(info) > 0 && shellInfo[info[0]], c
 			}
 			continue
 		}
@@ -40,7 +41,7 @@ func ExtractExamples(file string, md []byte) []Example {
 		start := i
 		logical := trimmed
 		for strings.HasSuffix(logical, "\\") && i+1 < len(lines) {
-			if strings.HasPrefix(strings.TrimSpace(lines[i+1]), "```") {
+			if _, ok := fenceStart(strings.TrimSpace(lines[i+1])); ok {
 				break
 			}
 			i++
@@ -51,6 +52,16 @@ func ExtractExamples(file string, md []byte) []Example {
 		}
 	}
 	return out
+}
+
+// fenceStart reports whether a trimmed line opens or closes a fenced block, and with which character.
+func fenceStart(trimmed string) (byte, bool) {
+	for _, fence := range []string{"```", "~~~"} {
+		if strings.HasPrefix(trimmed, fence) {
+			return fence[0], true
+		}
+	}
+	return 0, false
 }
 
 // winkWords returns the words after `wink` when the line is a wink command.

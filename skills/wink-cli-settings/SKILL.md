@@ -38,7 +38,7 @@ wink webhooks list-event-types
 wink webhooks create --data @webhook.json --dry-run
 ```
 
-3. Test it. Per its help, `send-test-event` creates one PENDING delivery for that webhook so the endpoint can be verified end to end. It is not marked destructive, so nothing asks first, but it does call the user's endpoint: say so first.
+3. Test it. Per its help, `send-test-event` creates one PENDING delivery for that webhook so the endpoint can be verified end to end. Its help also says it writes "a synthetic, already-DISPATCHED outbox letter addressed to the caller". It is not marked destructive, so nothing asks first, but it does call the user's endpoint: say so first.
 
 ```bash
 wink webhooks delivery send-test-event <webhook> --dry-run
@@ -82,13 +82,13 @@ wink settings manager invite --email person@example.com --dry-run
 wink settings manager remove-company-user person@example.com --dry-run
 ```
 
-2. `update-grants <manager-user>` replaces the manager's grants (it does not merge) and exempts the owner. Read the current grants first (`wink settings managing-entity show --jq 'keys'`, then look for the managers in the answer) and send the full list you want. Its help says it supports `--if-match`: pass the version if the answer you read carries one, otherwise leave it out and say so.
+2. `update-grants <manager-user>` replaces the manager's grants (it does not merge) and exempts the owner. No command lists managers or grants by itself. The `wink-cli` skill says `wink account get` includes the managers: run it with `--jq 'keys'` first, then pick the managers out (adjust to the shape returned). If you cannot see the manager's current grants there, stop and ask the user for them: never send a grants list you have not been given. Its help says it supports `--if-match`: pass the version if the answer you read carries one, otherwise leave it out and say so.
 
 ```bash
 wink settings manager update-grants <manager-user> --data @grants.json --if-match <version> --dry-run
 ```
 
-3. Three commands never use the selected account: they take an account id (a UUID) as their argument, and `--account` is refused with "give the account id as the argument". `manager list-invites` shows the invitations the signed-in user received, with ids. `accept-invite` and `reject-invite` act on that invite. `managing-entity remove` deletes the account itself: get the id from `wink account list`, repeat the name back to the user. Get explicit approval for this exact deletion.
+3. Three commands never use the selected account: they take an account id (a UUID) as their argument, and `--account` is refused with "give the account id as the argument". `manager list-invites` shows the invitations the signed-in user received (`id`, `name`, `imageIdentifier`; the schema does not say what `id` is). Expect it to be the account id, and check it against `wink account list` before using it. `accept-invite` and `reject-invite` act on that invite. `managing-entity remove` deletes the account itself: get the id from `wink account list`, repeat the name back to the user. Get explicit approval for this exact deletion.
 
 ```bash
 wink settings manager list-invites
@@ -99,7 +99,7 @@ wink settings managing-entity remove <account-id> --dry-run
 
 ## Job 3: account name, description and booking-page branding
 
-1. `update-profile` needs both `name` and `description` (`--legal-name` is optional), so read the current account first (`wink settings managing-entity show --jq '{name, description}'`) and resend the one you do not change. It takes `--if-match`: use the account's `version` field if the answer has one.
+1. `update-profile` needs both `name` and `description` (`--legal-name` is optional), so read the current account first (`wink settings managing-entity show --jq 'keys'`, then pick name and description; adjust to the shape returned) and resend the one you do not change. It takes `--if-match`: use the account's `version` field if the answer has one.
 2. Branding lives in a customization, not in the profile. `customization list-application-configurations-by-owner` gives `id` and `name`; `show-primary-application-configuration` is the default one. `patch-branding` changes only the branding section; its options (font, card layout, card size) list their allowed values in `--help`. It takes `--if-match` with the customization's `version`. The sibling `patch-theme`, `patch-general` and others work the same way.
 
 ```bash

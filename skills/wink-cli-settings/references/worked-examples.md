@@ -36,10 +36,10 @@ The url ends in `/webhook/<webhook>/test`. It calls the user's endpoint, so say 
 ## 3. Narrow a manager's access
 
 ```bash
-wink settings managing-entity show --jq 'keys'
+wink account get --jq 'keys'
 ```
 
-Find the manager and the current grants in the answer (adjust to the shape returned) and write the full set you want to `grants.json`, as `{ "sectionGrants": ... }`. Update-grants replaces what is there. Preview and confirm the url ends in `/manager/<manager-user>/grants` and `destructive` is `true`:
+No command lists managers on its own; `wink account get` includes them per the `wink-cli` skill. Find the manager and the current grants in the answer (adjust to the shape returned); if they are not there, ask the user for them and send nothing you were not given. Write the full set you want to `grants.json`, as `{ "sectionGrants": ... }`. Update-grants replaces what is there. Preview and confirm the url ends in `/manager/<manager-user>/grants` and `destructive` is `true`:
 
 ```bash
 wink settings manager update-grants <manager-user> --data @grants.json --if-match <version> --dry-run

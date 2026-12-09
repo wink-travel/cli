@@ -4,12 +4,15 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/wink-travel/cli/internal/skillkit"
 )
 
 type listedInstall struct {
-	Client, Scope, Dest, State string
+	Client, Scope, Dest, State, Reason string
 }
 
 type listedSkill struct {
@@ -240,5 +243,72 @@ func TestSkillsPathStillPrintsAnEditedManagedInstall(t *testing.T) {
 	var dirs []string
 	if err := json.Unmarshal([]byte(o.stdout), &dirs); err != nil || o.code != 0 || len(dirs) != 1 || dirs[0] != dest {
 		t.Errorf("%d %v: %q %s", o.code, err, o.stdout, o.stderr)
+	}
+}
+
+// unreadableManifestFixture installs the skill for claude and codex at user scope, then makes the
+// claude manifest unreadable so that inspecting that one destination fails.
+func unreadableManifestFixture(t *testing.T) (home, cwd, brokenDest, healthyDest string) {
+	t.Helper()
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("file permissions are not enforced here")
+	}
+	home, cwd = t.TempDir(), t.TempDir()
+	mustMkdir(t, home, ".claude")
+	mustMkdir(t, home, ".codex")
+	if o := invokeSkills(t, home, cwd, "skills", "install"); o.code != 0 {
+		t.Fatal(o.stderr)
+	}
+	brokenDest = filepath.Join(home, ".claude", "skills", "wink-cli")
+	manifest := filepath.Join(brokenDest, skillkit.ManifestFile)
+	if err := os.Chmod(manifest, 0o000); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(manifest, 0o644) }) //nolint:gosec // test file modes
+	return home, cwd, brokenDest, filepath.Join(home, ".agents", "skills", "wink-cli")
+}
+
+func TestSkillsListReportsAFailedDestinationAndCarriesOn(t *testing.T) {
+	home, cwd, broken, healthy := unreadableManifestFixture(t)
+	o := invokeSkills(t, home, cwd, "skills", "list")
+	var listed []listedSkill
+	if err := json.Unmarshal([]byte(o.stdout), &listed); err != nil {
+		t.Fatalf("%v: %q (stderr %s)", err, o.stdout, o.stderr)
+	}
+	got := map[string]listedInstall{}
+	for _, i := range listed[0].Installs {
+		got[i.Dest] = i
+	}
+	if o.code != 1 || len(listed[0].Installs) != 4 {
+		t.Fatalf("%d %+v %s", o.code, listed, o.stderr)
+	}
+	if got[broken].State != "failed" || got[broken].Reason == "" || got[healthy].State != "current" || got[healthy].Reason != "" {
+		t.Errorf("installs: %+v", got)
+	}
+}
+
+func TestSkillsListTableShowsTheReasonOfAFailedDestination(t *testing.T) {
+	home, cwd, broken, healthy := unreadableManifestFixture(t)
+	for _, format := range []string{"table", "text"} {
+		o := invokeSkills(t, home, cwd, "skills", "list", "-o", format)
+		if o.code != 1 || !strings.Contains(o.stdout, broken) || !strings.Contains(o.stdout, "failed") ||
+			!strings.Contains(o.stdout, "permission denied") || !strings.Contains(o.stdout, healthy) {
+			t.Errorf("%s: %d %q %s", format, o.code, o.stdout, o.stderr)
+		}
+	}
+}
+
+func TestSkillsPathWarnsAboutAFailedDestinationAndPrintsTheRest(t *testing.T) {
+	home, cwd, broken, healthy := unreadableManifestFixture(t)
+	o := invokeSkills(t, home, cwd, "skills", "path", "wink-cli")
+	var dirs []string
+	if err := json.Unmarshal([]byte(o.stdout), &dirs); err != nil {
+		t.Fatalf("%v: %q (stderr %s)", err, o.stdout, o.stderr)
+	}
+	if o.code != 1 || len(dirs) != 1 || dirs[0] != healthy {
+		t.Errorf("%d %v %s", o.code, dirs, o.stderr)
+	}
+	if !strings.Contains(o.stderr, broken) || !strings.Contains(o.stderr, "permission denied") {
+		t.Errorf("stderr lacks the warning: %q", o.stderr)
 	}
 }

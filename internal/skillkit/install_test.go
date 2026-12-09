@@ -173,6 +173,9 @@ func TestForceNeverFollowsASymlink(t *testing.T) {
 	if out.Result != "refused" {
 		t.Fatalf("result = %s", out.Result)
 	}
+	if !strings.Contains(out.Reason, "is a symlink") || !strings.Contains(out.Reason, "--force does not either") {
+		t.Errorf("reason = %q", out.Reason)
+	}
 	if got, _ := os.ReadFile(keep); string(got) != "keep" { //nolint:gosec // a path in a test temp dir
 		t.Errorf("target touched")
 	}
@@ -190,6 +193,8 @@ func TestInstallAFileInTheWayIsRefused(t *testing.T) {
 	for _, force := range []bool{false, true} {
 		if out := mustInstall(t, dest, installSkill(), force); out.Result != "refused" {
 			t.Fatalf("force=%v result = %s", force, out.Result)
+		} else if !strings.Contains(out.Reason, "is a file") || strings.Contains(out.Reason, "symlink") {
+			t.Errorf("force=%v reason = %q", force, out.Reason)
 		}
 	}
 	if got, _ := os.ReadFile(dest); string(got) != "file" { //nolint:gosec // a path in a test temp dir

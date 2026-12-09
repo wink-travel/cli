@@ -40,7 +40,7 @@ func Install(dest string, s Skill, cliVersion string, force bool) (Outcome, erro
 		return Outcome{Dest: dest, Result: ResultUnchanged}, nil
 	case StateModified:
 		if !isRealDir(dest) {
-			return refused(dest, fmt.Sprintf("%s exists and is not a directory; remove it first", dest)), nil
+			return refused(dest, notADirReason(dest)), nil
 		}
 		if !force && InstalledByNewerWink(dest, s) {
 			return refused(dest, fmt.Sprintf("%s was installed by a newer wink; upgrade wink to manage it", dest)), nil
@@ -57,6 +57,14 @@ func Install(dest string, s Skill, cliVersion string, force bool) (Outcome, erro
 
 func refused(dest, reason string) Outcome {
 	return Outcome{Dest: dest, Result: ResultRefused, Reason: reason}
+}
+
+// notADirReason says what is at dest instead of a directory, for the refusal to replace it.
+func notADirReason(dest string) string {
+	if info, err := os.Lstat(dest); err == nil && info.Mode()&os.ModeSymlink != 0 {
+		return fmt.Sprintf("%s is a symlink; wink does not replace symlinks (--force does not either), remove it first", dest)
+	}
+	return fmt.Sprintf("%s is a file, not a directory; remove it first", dest)
 }
 
 func isRealDir(p string) bool {

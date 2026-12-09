@@ -1,0 +1,26 @@
+{
+  "skill": "wink-cli-distribution",
+  "positive": [
+    "who sells my hotel online",
+    "a travel agency asked to connect, decline that request",
+    "raise the commission for one channel",
+    "invite a travel agency to become an affiliate",
+    "stop selling through a channel",
+    "pick the channels that sell this master rate",
+    "enable a promotion for only some channels"
+  ],
+  "nearMiss": [
+    {
+      "prompt": "change the price of the master rate for next week",
+      "expect": "wink-cli-rates"
+    },
+    {
+      "prompt": "export a report of sales by affiliate",
+      "expect": "wink-cli-analytics"
+    }
+  ],
+  "negative": [
+    "recommend a novel to read on holiday",
+    "how do I install docker on ubuntu"
+  ]
+}

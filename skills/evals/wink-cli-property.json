@@ -1,0 +1,26 @@
+{
+  "skill": "wink-cli-property",
+  "positive": [
+    "update the hotel profile text",
+    "add another room type to the inventory",
+    "edit what the room description says",
+    "upload new photos of the lobby",
+    "add a cancellation policy for the property",
+    "offer breakfast as an add-on",
+    "edit the spa and restaurant details"
+  ],
+  "nearMiss": [
+    {
+      "prompt": "set the nightly price for the deluxe room in March",
+      "expect": "wink-cli-rates"
+    },
+    {
+      "prompt": "reply to the review a guest left about the room",
+      "expect": "wink-cli-reservations"
+    }
+  ],
+  "negative": [
+    "paint my fence a bright colour",
+    "translate this paragraph into French"
+  ]
+}

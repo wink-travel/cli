@@ -1,0 +1,27 @@
+{
+  "skill": "wink-cli-settings",
+  "positive": [
+    "notify my server when a reservation arrives",
+    "send a trial event to my endpoint",
+    "why did a delivery to my endpoint fail",
+    "retry the events that failed to arrive",
+    "change the shared secret of my endpoint",
+    "invite a colleague as a manager",
+    "take away a manager from the account",
+    "rename the account and update its description"
+  ],
+  "nearMiss": [
+    {
+      "prompt": "show the guest bookings arriving this week",
+      "expect": "wink-cli-reservations"
+    },
+    {
+      "prompt": "create another category of rooms for the property",
+      "expect": "wink-cli-property"
+    }
+  ],
+  "negative": [
+    "configure nginx to proxy my app",
+    "set up two factor authentication on my github"
+  ]
+}

@@ -64,7 +64,7 @@ func Winner(rs []Result, margin float64) (string, bool) {
 	}
 	second := 0.0
 	if len(rs) > 1 {
-		second = rs[1].Score
+		second = max(0, rs[1].Score)
 	}
 	if rs[0].Score-second < margin {
 		return "", false

@@ -46,6 +46,7 @@ All are embedded in the binary (`skills/embed.go`), and a test pins the bundled 
 - A test checks every `wink ...` example in the skills, so one that names a command or flag that no longer exists fails CI.
 - The exit-code table in the skill is generated from `internal/clierr`: after changing a code, run `go test ./internal/cmd -run ExitCodeBlock -update` and commit the result.
 - Any content change to a skill bumps its `metadata.version` by hand (once a skill has been released), so agents notice that the advice changed.
+- A new or edited description needs fixtures in `skills/evals/<skill>.json`: at least 5 prompts that should pick the skill, 2 near misses that belong to a sibling, and a few that belong to no Wink skill, each in the user's own words and never quoting an example phrase from a description. Run `go test ./internal/skillkit -run Trigger`. The eval scores prompts against the description text only, so it shows the descriptions separate the jobs. It does not prove which skill Claude or Codex will pick.
 - The version is informational: it is recorded in the install manifest and shown by `wink skills list`, while file hashes decide whether an install is current, outdated or modified.
 
 ## Continuous integration

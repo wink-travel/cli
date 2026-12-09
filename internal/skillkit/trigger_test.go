@@ -116,3 +116,50 @@ func TestTriggerWinnerEdgeCases(t *testing.T) {
 		t.Fatal("non-positive top score has no winner")
 	}
 }
+
+func TestTriggerWinnerLeadEqualToMarginIsOK(t *testing.T) {
+	got, ok := Winner([]Result{{Skill: "x", Score: 2}, {Skill: "y", Score: 1}}, 1)
+	if !ok || got != "x" {
+		t.Fatalf("a lead equal to the margin wins, got %q %v", got, ok)
+	}
+	if _, ok := Winner([]Result{{Skill: "x", Score: 1.5}, {Skill: "y", Score: 1}}, 1); ok {
+		t.Fatal("a lead below the margin has no winner")
+	}
+}
+
+func TestTriggerWinnerFloorsNegativeRunnerUp(t *testing.T) {
+	if _, ok := Winner([]Result{{Skill: "x", Score: 1}, {Skill: "y", Score: -5}}, 2); ok {
+		t.Fatal("a negative runner-up must not inflate the lead past the margin")
+	}
+}
+
+func TestTriggerQuotedWordOutweighsLooseWord(t *testing.T) {
+	skills := []Skill{{Name: "a", Description: "Use when apples matter, for example \"banana\"."}}
+	quoted := Score("banana", skills)[0].Score
+	loose := Score("apples", skills)[0].Score
+	if quoted <= loose || loose <= 0 {
+		t.Fatalf("quoted %v should outweigh loose %v", quoted, loose)
+	}
+}
+
+func TestTriggerSentenceAfterNotForIsIgnored(t *testing.T) {
+	skills := []Skill{{Name: "a", Description: "Use when apples matter. Not for pears. Creating cherries is not covered."}}
+	if got := Score("cherries", skills)[0].Score; got != 0 {
+		t.Fatalf("sentence after Not for must be ignored, got %v", got)
+	}
+	if got := Score("pears", skills)[0].Score; got >= 0 {
+		t.Fatalf("Not for sentence must penalise, got %v", got)
+	}
+}
+
+func TestStem(t *testing.T) {
+	for in, want := range map[string]string{
+		"bookings": "booking", "policies": "policy", "branches": "branch", "dishes": "dish",
+		"boxes": "box", "classes": "class", "class": "class", "status": "status", "analysis": "analysis",
+		"bus": "bus", "rates": "rate", "booking": "booking",
+	} {
+		if got := stem(in); got != want {
+			t.Errorf("stem(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

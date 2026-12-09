@@ -1,0 +1,26 @@
+{
+  "skill": "wink-cli-rates",
+  "positive": [
+    "what are the prices for next March",
+    "update the daily grid around new year",
+    "set a higher price for Saturday",
+    "introduce a cheaper rate plan for long stays",
+    "launch a spring promotion with a discount",
+    "what is the price of the deluxe room in spring",
+    "open availability again for the summer weeks"
+  ],
+  "nearMiss": [
+    {
+      "prompt": "decline the connection request from the agency",
+      "expect": "wink-cli-distribution"
+    },
+    {
+      "prompt": "find the reservation for this guest",
+      "expect": "wink-cli-reservations"
+    }
+  ],
+  "negative": [
+    "what is the exchange rate for euros today",
+    "book me a flight to Madrid"
+  ]
+}

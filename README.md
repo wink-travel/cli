@@ -3,7 +3,7 @@
 ![status: work in progress](https://img.shields.io/badge/status-work%20in%20progress-orange)
 
 > [!WARNING]
-> **Work in progress: not ready for use.** There is no release yet, and of the commands on this page only `wink config`, `wink auth`, `wink account`, `wink api`, `wink version` and the [resource commands](#resource-commands) exist. This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
+> **Work in progress: not ready for use.** There is no release yet, and of the commands on this page only `wink config`, `wink auth`, `wink account`, `wink api`, `wink skills`, `wink version` and the [resource commands](#resource-commands) exist. This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
 
 `wink` is the command-line interface for the [Wink Platform](https://wink.travel). With it you can sign in, choose the account you work in, and call any platform operation from a terminal, a CI job, or an AI agent.
 
@@ -46,7 +46,7 @@ wink api /api/managing-entity/{account}/webhook/list
 
 | Kind | Commands | Source |
 |---|---|---|
-| Core | `auth`, `account`, `config`, `api`, `commands`, `completion`, `version` | hand-written |
+| Core | `auth`, `account`, `config`, `api`, `skills`, `commands`, `completion`, `version` | hand-written |
 | Resource groups | `extranet`, `booking-engine`, `settings`, `studio`, `link-manager`, `social`, `payment`, `travel-agent`, `user`, `reference`, `webhooks`, `channel-manager` | generated from the platform's OpenAPI specs |
 | Shortcuts | `booking`, `property`, `rate`, `webhook`, `analytics` | hand-written wrappers over the most common flows |
 
@@ -291,6 +291,22 @@ wink schema extranet activity create       # JSON Schema (2020-12) of its argume
 - `wink commands` and `wink schema` (see [above](#finding-commands-from-a-program)) are the CLI's counterpart to MCP `tools/list`.
 - `wink commands --mcp-tool <tool_name>` maps an MCP tool name to its CLI command, which helps when migrating prompts and skills.
 - A ready-made agent skill will be published in [wink-travel/wink-skills](https://github.com/wink-travel/wink-skills).
+
+## Agent skills
+
+`wink skills` installs the `wink-cli` agent skill for Claude Code and Codex. The skill is embedded in the binary, so it always matches the `wink` that installed it.
+
+```sh
+wink skills install   # write the skill for each client
+wink skills update    # bring installed skills up to the version in this binary
+wink skills list      # show what is installed, per client and scope
+wink skills path      # print where the skill is (or would be) installed
+```
+
+- `--client claude|codex|all` picks the client (default `all`).
+- `--scope user|project` picks where to install (default `user`). The project root is the nearest ancestor directory that has a `.git`.
+- At user scope a client whose home directory does not exist (`~/.claude`, `~/.codex`) is skipped, not created.
+- A manifest records what `wink` wrote. A skill that was edited since is refused with exit 2 unless you pass `--force`. A symlink or a file in the way is never overwritten, even with `--force`.
 
 ## Verifying a download
 

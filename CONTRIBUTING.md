@@ -34,6 +34,10 @@ Never edit `internal/cmd/generated/` by hand either: `make generate` writes it f
 - `make fuzz` fuzzes how `-f` / `-F` values become a body (`FUZZTIME=1m make fuzz` for longer). A failing input is saved under `testdata/fuzz/`: commit it.
 - `make e2e` runs the staging smoke suite and needs a staging machine client (`WINK_CLIENT_ID`, `WINK_CLIENT_SECRET`). Bamboo runs it every night.
 
+## Skills
+
+The agent skill lives in `skills/wink-cli/` and is embedded in the binary (`skills/embed.go`). A test checks every `wink ...` example in the skill, so one that names a command or flag that no longer exists fails CI. The exit-code table in the skill is generated from `internal/clierr`: after changing a code, run `go test ./internal/cmd -run ExitCodeBlock -update` and commit the result. Bump `metadata.version` in `skills/wink-cli/SKILL.md` by hand whenever the advice changes, as `wink skills update` uses it to tell installed copies are old.
+
 ## Continuous integration
 
 Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer runs `make ci` locally, or builds your commit on Bamboo by running `WS-CLI` manually with that commit as a custom revision. We don't use plan branches.

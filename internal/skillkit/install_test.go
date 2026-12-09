@@ -1,6 +1,7 @@
 package skillkit
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -207,7 +208,7 @@ func TestInstallManifestPathIsADirectoryIsRefused(t *testing.T) {
 	}
 }
 
-func TestFailedInstallLeavesTheOldSkill(t *testing.T) {
+func TestInstallInAReadOnlyParentLeavesTheOldSkill(t *testing.T) {
 	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
 		t.Skip("needs a non-root unix user")
 	}
@@ -226,6 +227,45 @@ func TestFailedInstallLeavesTheOldSkill(t *testing.T) {
 	_ = os.Chmod(parent, 0o755)
 	if got, _ := os.ReadFile(filepath.Join(dest, "SKILL.md")); string(got) != "# skill\n" {
 		t.Errorf("old skill damaged: %q", got)
+	}
+	entries, _ := os.ReadDir(parent)
+	if len(entries) != 1 {
+		t.Errorf("leftovers in parent: %v", entries)
+	}
+}
+
+func TestInstallFailedSwapRestoresTheOldSkill(t *testing.T) {
+	parent := filepath.Join(t.TempDir(), "skills")
+	dest := filepath.Join(parent, "wink-cli")
+	mustInstall(t, dest, installSkill(), false)
+
+	calls := 0
+	orig := rename
+	rename = func(from, to string) error {
+		calls++
+		if calls == 2 { // the old copy is already aside; fail moving the new one in
+			return errors.New("injected rename failure")
+		}
+		return orig(from, to)
+	}
+	t.Cleanup(func() { rename = orig })
+
+	next := installSkill()
+	next.Files[0].Data = []byte("# new\n")
+	if _, err := Install(dest, next, "v1", false); err == nil {
+		t.Fatal("expected an error")
+	}
+	if calls < 3 {
+		t.Fatalf("restore did not run, rename calls = %d", calls)
+	}
+	for _, f := range installSkill().Files {
+		got, err := os.ReadFile(filepath.Join(dest, filepath.FromSlash(f.Path)))
+		if err != nil || string(got) != string(f.Data) {
+			t.Errorf("%s not restored: %q %v", f.Path, got, err)
+		}
+	}
+	if st, _ := Inspect(dest, installSkill()); st != StateCurrent {
+		t.Errorf("state = %s", st)
 	}
 	entries, _ := os.ReadDir(parent)
 	if len(entries) != 1 {

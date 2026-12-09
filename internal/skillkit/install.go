@@ -23,6 +23,9 @@ type Outcome struct {
 	Reason string // set when refused
 }
 
+// rename is os.Rename; tests replace it to inject failures.
+var rename = os.Rename
+
 // Install writes skill s to dest unless that would clobber local edits. A
 // modified install is replaced only with force, and a symlink or non-directory
 // at dest is never replaced. The error is only for I/O failure.
@@ -108,7 +111,7 @@ func swap(dest, tmp string) error {
 	old := ""
 	if _, err := os.Lstat(dest); err == nil {
 		old = tmp + ".old"
-		if err := os.Rename(dest, old); err != nil {
+		if err := rename(dest, old); err != nil {
 			_ = os.RemoveAll(tmp)
 			return fmt.Errorf("move %s aside: %w", dest, err)
 		}
@@ -116,10 +119,10 @@ func swap(dest, tmp string) error {
 		_ = os.RemoveAll(tmp)
 		return fmt.Errorf("inspect %s: %w", dest, err)
 	}
-	if err := os.Rename(tmp, dest); err != nil {
+	if err := rename(tmp, dest); err != nil {
 		_ = os.RemoveAll(tmp)
 		if old != "" {
-			if rerr := os.Rename(old, dest); rerr != nil {
+			if rerr := rename(old, dest); rerr != nil {
 				return fmt.Errorf("install %s: %w (restoring the old copy also failed: %v; it is at %s)", dest, err, rerr, old)
 			}
 		}

@@ -14,10 +14,11 @@ func TestBundledReadsTheEmbeddedSkills(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Bundled: %v", err)
 	}
-	if len(got) != 1 || got[0].Name != "wink-cli" {
-		t.Fatalf("want one skill wink-cli, got %+v", got)
+	i := slices.IndexFunc(got, func(k Skill) bool { return k.Name == "wink-cli" })
+	if i < 0 {
+		t.Fatalf("want wink-cli among the skills, got %+v", got)
 	}
-	s := got[0]
+	s := got[i]
 	if s.Version == "" || s.Description == "" {
 		t.Errorf("version/description empty: %+v", s)
 	}

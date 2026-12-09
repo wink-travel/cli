@@ -22,6 +22,7 @@ func checkExample(root *cobra.Command, e skillkit.Example) error {
 	if cmd == root && len(e.Words) > 0 && !strings.HasPrefix(e.Words[0], "-") {
 		return fmt.Errorf("unknown command %q", e.Words[0])
 	}
+	cmd.InitDefaultHelpFlag()
 	if err := cmd.ParseFlags(rest); err != nil {
 		return fmt.Errorf("%s: %w", cmd.CommandPath(), err)
 	}
@@ -54,6 +55,8 @@ func TestCheckExampleAcceptsRealCommands(t *testing.T) {
 		{"webhooks", "list", "-o", "json", "--jq", "."},
 		{"skills", "install", "--client", "all", "--scope", "project"},
 		{"account", "get", "<id>", "--account", "a"},
+		{"commands", "--help"},
+		{"webhooks", "--help"},
 	} {
 		if err := checkExample(exampleRoot(), ex(words...)); err != nil {
 			t.Errorf("wink %s: %v", strings.Join(words, " "), err)

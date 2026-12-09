@@ -103,6 +103,8 @@ func tokenize(s string) []string {
 			cur.WriteRune(rs[i])
 		case c == ' ' || c == '\t':
 			flush()
+		case c == '#' && !inWord:
+			return words
 		case c == '<' && !inWord && placeholderEnd(rs, i) > 0:
 			end := placeholderEnd(rs, i)
 			inWord = true

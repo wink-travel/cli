@@ -25,6 +25,7 @@ func TestExtractExamples(t *testing.T) {
 			[]Example{{"f.md", 2, []string{"commands", "--search", "two words", "--x", "a b"}}}},
 		{"escape", fence + "bash\nwink commands a\\ b\n" + fence, []Example{{"f.md", 2, []string{"commands", "a b"}}}},
 		{"placeholder", fence + "bash\nwink account get <id> --jq .a\n" + fence, []Example{{"f.md", 2, []string{"account", "get", "<id>", "--jq", ".a"}}}},
+		{"comment", fence + "bash\nwink account list # my accounts\nwink a b#c\n" + fence, []Example{{"f.md", 2, []string{"account", "list"}}, {"f.md", 3, []string{"a", "b#c"}}}},
 		{"text block ignored", fence + "text\nwink nope\n" + fence, nil},
 		{"untagged block ignored", fence + "\nwink nope\n" + fence, nil},
 		{"prose ignored", "wink is great\n\nwink account list\n", nil},

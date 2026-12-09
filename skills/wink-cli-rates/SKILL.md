@@ -54,29 +54,41 @@ wink extranet daily-rate bulk-update-rate <master-rate> --data @bulk.json --dry-
 wink extranet daily-rate bulk-update-rate <master-rate> --data @bulk.json
 ```
 
-4. Read the range again (Job 1) to confirm. For different values on different days use `wink extranet daily-rate update-list --data @file.json`: its body is not described by the schema, so read `wink extranet daily-rate update-list --help` and ask the user for an example before guessing. To stop selling a whole master rate, use `wink extranet master-rate toggle <master-rate> --data '{"enabled":false}'`; it does not ask first, so get the user's approval yourself.
+4. Read the range again (Job 1) to confirm. For different values on different days use `wink extranet daily-rate update-list --data @file.json`: its body is not described by the schema, so read `wink extranet daily-rate update-list --help` and ask the user for an example before guessing, and preview it with `--dry-run` first. To stop selling a whole master rate, use `toggle`; it does not ask first, so get the user's approval yourself:
+
+```bash
+wink extranet daily-rate update-list --data @days.json --dry-run
+wink extranet master-rate toggle <master-rate> --data '{"enabled":false}' --dry-run
+```
 
 ## Job 3: create or change a rate plan
 
-1. List and read: `wink extranet rate-plan list --jq '.[] | {id, name}'`, then `wink extranet rate-plan show <rate-plan> > plan.json`.
-2. Create needs a body (`--data @plan.json`) with `name`, `enabled`, `cancellationPolicyIdentifier`, `prepaid`, `loyaltyPointsAccrue` and every meal flag (`breakfast`, `brunch`, `lunch`, `dinner`, `allInclusive`, `allInclusivePlusAlcohol`). Find the cancellation policy id with `wink commands --search "cancellation policy"`. Update is a full `PUT` with the same required fields: send the whole plan, edited, not only the changed field.
-3. **Update takes `--if-match`**: pass the `version` the `show` answer carries. A stale version is refused (409 or 412), so read again and redo your edit instead of retrying. If `show` has no `version`, leave `--if-match` out.
+1. List and read: `wink extranet rate-plan list --jq '.[] | {id, name}'`, then `wink extranet rate-plan show <rate-plan> > plan.json`. Note the `version` if the answer has one.
+2. Create needs a body (`--data @plan.json`) with `name`, `enabled`, `cancellationPolicyIdentifier`, `prepaid`, `loyaltyPointsAccrue` and every meal flag (`breakfast`, `brunch`, `lunch`, `dinner`, `allInclusive`, `allInclusivePlusAlcohol`). Find the cancellation policy id with `wink commands --search "cancellation policy"`. Update is a full `PUT` with the same required fields: send the whole plan, edited, not only the changed field. **Delete the read-only fields from the file first** (`id`, `version`, `createdDate`, and anything not listed by `wink schema extranet rate-plan update`): the CLI refuses a body with a field the command does not take (exit 2, `"id" is not a field of this body`). Keep the version for `--if-match`.
+3. **Update takes `--if-match`**: pass the `version` you noted from the `show` answer. A stale version is refused (409 or 412), so read again and redo your edit instead of retrying. If `show` has no `version`, leave `--if-match` out.
 
 ```bash
 wink extranet rate-plan create --data @plan.json --dry-run
 wink extranet rate-plan update <rate-plan> --data @plan.json --if-match <version> --dry-run
 ```
 
-4. Before changing or removing a plan, see where it sells: `wink extranet inventory-usage show-rate-plan-usage <rate-plan>`. `remove` fails while master rates, packages or add-ons use the plan, and it asks first.
+4. `wink extranet inventory-usage show-rate-plan-usage <rate-plan>` lists the sales channels that sell the plan; master rates and packages are not covered by it, check them separately (`master-rate list`). The `remove` help says it must not be in use by master rates, packages or add-ons, and it asks first:
+
+```bash
+wink extranet rate-plan remove <rate-plan> --dry-run
+```
 
 ## Job 4: add or change a promotion
 
 1. Read what exists: `wink extranet promotion list --jq '.[] | {id, name, enabled, type}'`.
 2. Create: required are `name`, `enabled`, `type` (`DISCOUNT` or `PREMIUM`), `pricingType` (for example `PER_NIGHT`, `PER_STAY`), `descriptions` and `modifier`. Scope it with `ratePlanIdentifiers` or `masterRateIdentifiers`; the many `*RateQualifier` fields narrow who and when. The shape of `modifier` and `descriptions` is not in the schema: copy it from `wink extranet promotion show <id>` of an existing promotion, or ask the user.
-3. Update (`wink extranet promotion update <id> --data @promo.json`) is a full `PUT`: start from `show`. Grouped promotions are `promotion-bundle` (`wink commands --group extranet --search "bundle"`).
+3. Update is a full `PUT`: start from `show`, and delete `id` and any other field `wink schema extranet promotion update` does not list (the CLI refuses it otherwise, exit 2). Grouped promotions are `promotion-bundle` (`wink commands --group extranet --search "bundle"`): create and update take `name`, `enabled` and `itemIdentifiers` (promotion ids).
 
 ```bash
 wink extranet promotion create --data @promo.json --dry-run
+wink extranet promotion update <rate-modifier> --data @promo.json --dry-run
+wink extranet promotion-bundle create-rate-modifier-bundle --data @bundle.json --dry-run
+wink extranet promotion-bundle update-rate-modifier-bundle <rate-modifier-bundle> --data @bundle.json --dry-run
 ```
 
 More: [references/worked-examples.md](references/worked-examples.md).
@@ -89,4 +101,4 @@ List the destructive commands here and treat each as needing explicit approval:
 wink commands --group extranet --json | jq '.[] | select(.destructive)'
 ```
 
-`rate-plan remove`, `promotion remove-rate-modifier` and `promotion-bundle remove-rate-modifier-bundle` are among them. Rate changes are not destructive on paper but go live to every sales channel at once: before running one, say which master rate, which dates and which account will change, and check the account with `wink account current`.
+`rate-plan remove`, `promotion remove-rate-modifier` and `promotion-bundle remove-rate-modifier-bundle` are among them: preview each with `--dry-run` (it shows `destructive: true`). Rate changes are not marked destructive, so nothing asks first: before running one, say which master rate, which dates and which account will change, and check the account with `wink account current`.

@@ -1,6 +1,6 @@
 # Worked examples
 
-All commands need an account in force (`wink account current`; exit 5 means select one with the user). Ids below are placeholders.
+All commands need an account in force: see the `wink-cli` skill. Ids below are placeholders.
 
 ## 1. Close a weekend on one room type
 
@@ -24,7 +24,7 @@ wink extranet rate-plan show <rate-plan> > plan.json
 wink extranet inventory-usage show-rate-plan-usage <rate-plan>
 ```
 
-Edit `plan.json` (keep every required field, drop nothing). Note the `version` in the `show` answer, then:
+Note the `version` in the `show` answer, then edit `plan.json`: keep every required field, but delete the read-only ones (`id`, `version`, `createdDate`), or the CLI refuses the body with exit 2. Then:
 
 ```bash
 wink extranet rate-plan update <rate-plan> --data @plan.json --if-match <version> --dry-run
@@ -40,10 +40,10 @@ wink extranet promotion list --jq '.[] | {id, name, type}'
 wink extranet promotion show <rate-modifier>
 ```
 
-Copy the `modifier` and `descriptions` shape from an existing promotion, set `ratePlanIdentifiers` to the plan, `type` to `DISCOUNT` and `enabled` to `false` first so nothing sells yet:
+Copy the `modifier` and `descriptions` shape from an existing promotion and set `ratePlanIdentifiers` to the plan. `type` (`DISCOUNT` or `PREMIUM`) and whether it starts `enabled` are the user's choice: ask.
 
 ```bash
 wink extranet promotion create --data @promo.json --dry-run
 ```
 
-After approval create it, then enable it with an update (`show` it, set `enabled` to true, `wink extranet promotion update <rate-modifier> --data @promo.json --dry-run`, approval, run).
+After approval create it. To change it later, `show` it, delete `id` and other read-only fields, edit, then `wink extranet promotion update <rate-modifier> --data @promo.json --dry-run`, approval, run.

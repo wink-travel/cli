@@ -27,7 +27,7 @@ All live under `skills/<name>/`, prefixed `wink-cli-`, in the part 1 format (`SK
 | `wink-cli-rates` | change prices, availability, rate plans, promotions | extranet: daily-rate, rate-plan, master-rate, inventory-usage, promotion, promotion-bundle |
 | `wink-cli-property` | property content, rooms and other bookable or on-site inventory | extranet: property, guest-room, media, add-on, cancellation-policy, policy, restaurant, spa, activity, meeting-room, ... |
 | `wink-cli-reservations` | handle bookings and guest reviews, calendar feeds | extranet: booking, review, calendar-sync, scheduler, test-booking |
-| `wink-cli-distribution` | where inventory is sold: sales channels, affiliate and supplier relationships | extranet: sales-channel, sales-channel-membership, sales-channel-request, affiliate, registration |
+| `wink-cli-distribution` | where inventory is sold: sales channels, affiliate and supplier relationships | extranet: sales-channel, sales-channel-membership, sales-channel-request, affiliate (`registration` onboards a new property from a lead: it does not fit and is left out) |
 | `wink-cli-settings` | account administration: webhooks, managers, notifications, branding | settings, webhooks |
 | `wink-cli-analytics` | booking and revenue reports, leaderboards, exports | studio analytics, user analytics, extranet analytics / booking show-overview / report |
 

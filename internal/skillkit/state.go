@@ -1,0 +1,125 @@
+package skillkit
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"maps"
+	"os"
+	"path/filepath"
+)
+
+// ManifestFile is the name of the install manifest inside an installed skill directory.
+const ManifestFile = ".wink-skill.json"
+
+const manifestSchema = 1
+
+// Manifest records what was installed, so later runs can tell an untouched install from an edited one.
+type Manifest struct {
+	Schema       int               `json:"schema"`
+	Name         string            `json:"name"`
+	SkillVersion string            `json:"skillVersion"`
+	CLIVersion   string            `json:"cliVersion"`
+	Files        map[string]string `json:"files"`
+}
+
+// State is the install state of a skill at a destination.
+type State string
+
+const (
+	StateNotInstalled State = "not-installed"
+	StateCurrent      State = "current"
+	StateOutdated     State = "outdated"
+	StateModified     State = "modified"
+)
+
+// Inspect reports the state of the skill s installed at dest. File hashes decide;
+// the error is only for I/O failures other than absence.
+func Inspect(dest string, s Skill) (State, error) {
+	info, err := os.Lstat(dest)
+	if errors.Is(err, fs.ErrNotExist) {
+		return StateNotInstalled, nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("inspect %s: %w", dest, err)
+	}
+	if !info.IsDir() { // also true for a symlink, which Lstat does not follow
+		return StateModified, nil
+	}
+
+	m, ok, err := readManifest(dest)
+	if err != nil {
+		return "", err
+	}
+	if !ok || m.Name != s.Name || m.Schema != manifestSchema {
+		return StateModified, nil
+	}
+
+	onDisk, clean, err := hashTree(dest)
+	if err != nil {
+		return "", err
+	}
+	if !clean || !maps.Equal(onDisk, m.Files) {
+		return StateModified, nil
+	}
+	if maps.Equal(m.Files, s.Hashes()) {
+		return StateCurrent, nil
+	}
+	return StateOutdated, nil
+}
+
+// readManifest returns ok=false when the manifest is missing or cannot be parsed.
+func readManifest(dest string) (Manifest, bool, error) {
+	data, err := os.ReadFile(filepath.Join(dest, ManifestFile))
+	if errors.Is(err, fs.ErrNotExist) {
+		return Manifest{}, false, nil
+	}
+	if err != nil {
+		return Manifest{}, false, fmt.Errorf("read manifest in %s: %w", dest, err)
+	}
+	var m Manifest
+	if json.Unmarshal(data, &m) != nil {
+		return Manifest{}, false, nil
+	}
+	return m, true, nil
+}
+
+// hashTree hashes every file under dir except the manifest. clean is false when
+// the tree holds anything other than regular files and directories.
+func hashTree(dir string) (hashes map[string]string, clean bool, err error) {
+	hashes = map[string]string{}
+	clean = true
+	err = filepath.WalkDir(dir, func(p string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if d.IsDir() {
+			return nil
+		}
+		rel, err := filepath.Rel(dir, p)
+		if err != nil {
+			return err
+		}
+		if rel == ManifestFile {
+			return nil
+		}
+		if !d.Type().IsRegular() {
+			clean = false
+			return nil
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		sum := sha256.Sum256(data)
+		hashes[filepath.ToSlash(rel)] = hex.EncodeToString(sum[:])
+		return nil
+	})
+	if err != nil {
+		return nil, false, fmt.Errorf("hash %s: %w", dir, err)
+	}
+	return hashes, clean, nil
+}

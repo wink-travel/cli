@@ -224,6 +224,25 @@ func TestInstallRefusesAnInstallFromANewerWink(t *testing.T) {
 	}
 }
 
+func TestInstallRefusesANewerManifestWithAnUndecodableShape(t *testing.T) {
+	s := installSkill()
+	dest := filepath.Join(t.TempDir(), "wink-cli")
+	writeInstall(t, dest, s, Manifest{Schema: 1, Name: s.Name, Files: s.Hashes()})
+	if err := os.WriteFile(filepath.Join(dest, ManifestFile), []byte(`{"schema":2,"name":"wink-cli","files":["a"]}`), 0o644); err != nil { //nolint:gosec // test file modes
+		t.Fatal(err)
+	}
+	if st, err := Inspect(dest, s); err != nil || st != StateModified {
+		t.Fatalf("state %q, err %v", st, err)
+	}
+	out := mustInstall(t, dest, s, false)
+	if out.Result != "refused" || !strings.Contains(out.Reason, "upgrade wink") || strings.Contains(out.Reason, "--force") {
+		t.Errorf("%+v", out)
+	}
+	if out := mustInstall(t, dest, s, true); out.Result != "written" {
+		t.Errorf("--force should still replace it: %+v", out)
+	}
+}
+
 func TestInstallInAReadOnlyParentLeavesTheOldSkill(t *testing.T) {
 	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
 		t.Skip("needs a non-root unix user")

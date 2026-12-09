@@ -74,8 +74,15 @@ func Inspect(dest string, s Skill) (State, error) {
 
 // InstalledByNewerWink reports whether dest holds a manifest whose schema is newer than this wink knows.
 func InstalledByNewerWink(dest string) bool {
-	m, ok, err := readManifest(dest)
-	return err == nil && ok && m.Schema > manifestSchema
+	data, err := os.ReadFile(filepath.Join(dest, ManifestFile)) //nolint:gosec // a path wink builds from the install targets, not user-supplied file content
+	if err != nil {
+		return false
+	}
+	// Only the schema is decoded, so a newer manifest whose other fields changed shape is still recognised.
+	var head struct {
+		Schema int `json:"schema"`
+	}
+	return json.Unmarshal(data, &head) == nil && head.Schema > manifestSchema
 }
 
 // readManifest returns ok=false when the manifest is missing or cannot be parsed.

@@ -45,7 +45,7 @@ For every master rate at once use `wink extranet daily-rate search-hotel-rates` 
 {"startDate": "2027-03-01", "endDate": "2027-03-07", "master": true, "rateSource": "<as in the grid>", "closedOnArrival": false, "closedOnDeparture": false, "numberOfUnits": 5, "rate": "<as in the grid>"}
 ```
 
-`master`, `rateSource`, `closedOnArrival`, `closedOnDeparture` and both dates are required. The two closed flags are required, so repeat their current values when you only mean to change the rate; optional fields you leave out are not part of the body.
+`master`, `rateSource`, `closedOnArrival`, `closedOnDeparture` and both dates are required. The `5` for `numberOfUnits` is a stand-in so the preview runs: use the grid's value. `bulk-update-rate` is a `PUT` and its help does not say what an omitted field does, so read `numberOfUnits` and the other optional fields (`minLengthOfStay`, `maxLengthOfStay` and the rate modifiers) back from the grid and repeat the current ones, as well as the two closed flags, when you only mean to change the rate.
 
 3. Preview, show the user the master rate, the dates and what changes, then run:
 

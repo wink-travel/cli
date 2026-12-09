@@ -39,6 +39,12 @@ func TestValidateDomainSkill(t *testing.T) {
 		{"core mention only in heading", func(s Skill) Skill {
 			return withMD(s, "---\nname: wink-cli-demo\n---\n# wink-cli-demo\n\nRun with --dry-run first.\n")
 		}, "must mention `wink-cli`"},
+		{"core mention only after the first paragraph", func(s Skill) Skill {
+			return withMD(s, "---\nname: wink-cli-demo\n---\n# wink-cli-demo\n\nRun with --dry-run first.\n\nThe `wink-cli` skill applies first.\n")
+		}, "first paragraph"},
+		{"comment in a fence is not a heading", func(s Skill) Skill {
+			return withMD(s, "---\nname: wink-cli-demo\n---\n# wink-cli-demo\n\nThe `wink-cli` skill applies first.\n\n```bash\n# comment\n```\n\nRun with --dry-run first.\n")
+		}, ""},
 		{"dry run", func(s Skill) Skill {
 			return withMD(s, "---\nname: wink-cli-demo\n---\nThe `wink-cli` skill applies first.\n")
 		}, "must mention --dry-run"},

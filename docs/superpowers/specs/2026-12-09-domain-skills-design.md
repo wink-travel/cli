@@ -1,6 +1,6 @@
 # Domain skills for the wink CLI (design)
 
-Status: draft, awaiting approval. Part 2 of #29. Size: a project (six skills, one core-skill change, CI additions). Follows the approved part 1 design (`2026-12-09-agent-skills-design.md`); everything it decides (embedding, `wink skills`, overwrite protection, the example check, the exit-code block) is reused unchanged.
+Status: approved and implemented. Part 2 of #29. Size: a project (six skills, one core-skill change, CI additions). Follows the approved part 1 design (`2026-12-09-agent-skills-design.md`); everything it decides (embedding, `wink skills`, overwrite protection, the example check, the exit-code block) is reused unchanged.
 
 ## Why
 
@@ -40,7 +40,7 @@ All live under `skills/<name>/`, prefixed `wink-cli-`, in the part 1 format (`SK
 - **3 to 5 jobs**, each a numbered sequence of real commands (read first, then `--dry-run`, then the change), with the traps that the commands do not make obvious: which `--if-match` version to read first, which commands ask before running, required body fields that have no option, pagination, ids that are not interchangeable.
 - A **safety** paragraph naming the destructive commands of that area (found with `wink commands --group <g> --json | jq '.[] | select(.destructive)'`; the skill states how to list them, not the list).
 - `references/`: one file of worked examples at most; no command catalog.
-- Length: `SKILL.md` ≤ ~100 lines.
+- Length: `SKILL.md` ≤ 130 lines.
 
 ### The core skill
 

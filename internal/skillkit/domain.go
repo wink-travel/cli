@@ -44,8 +44,8 @@ func ValidateDomainSkill(s Skill) []error {
 	if i := bytes.Index(md, frontmatterEnd); i >= 0 && bytes.HasPrefix(md, frontmatterStart) {
 		body = md[i+len(frontmatterEnd):]
 	}
-	if !bytes.Contains(withoutHeading(body), []byte("`"+coreSkillName+"`")) {
-		add("SKILL.md body must mention `%s` outside the heading", coreSkillName)
+	if !bytes.Contains(introParagraph(body), []byte("`"+coreSkillName+"`")) {
+		add("SKILL.md first paragraph after the heading must mention `%s`", coreSkillName)
 	}
 	if !bytes.Contains(body, []byte(dryRunFlag)) {
 		add("SKILL.md body must mention %s", dryRunFlag)
@@ -56,15 +56,27 @@ func ValidateDomainSkill(s Skill) []error {
 	return errs
 }
 
-// withoutHeading drops the H1 lines, which always repeat the skill name.
-func withoutHeading(body []byte) []byte {
-	var kept [][]byte
-	for _, line := range bytes.Split(body, []byte("\n")) {
-		if !bytes.HasPrefix(line, []byte("# ")) {
-			kept = append(kept, line)
+// introParagraph returns the first paragraph after the H1 heading (the precondition line), or of the
+// body when it has none.
+// Headings inside fenced code are not headings.
+func introParagraph(body []byte) []byte {
+	var para []string
+	inFence := false
+	for _, line := range strings.Split(string(body), "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "```") {
+			inFence = !inFence
+		}
+		switch {
+		case !inFence && strings.HasPrefix(line, "# "):
+			para = nil
+		case trimmed == "" && len(para) > 0:
+			return []byte(strings.Join(para, "\n"))
+		case trimmed != "":
+			para = append(para, line)
 		}
 	}
-	return bytes.Join(kept, []byte("\n"))
+	return []byte(strings.Join(para, "\n"))
 }
 
 func skillMarkdown(s Skill) ([]byte, bool) {

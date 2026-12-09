@@ -9,7 +9,7 @@ wink extranet master-rate list --jq '.[] | {id, name}'
 wink extranet daily-rate search-master-rate-rates <master-rate> --start-date 2027-03-05 --end-date 2027-03-07
 ```
 
-Read the rows for the rate, the source and the current flags. Write `close.json` with the same `rate` and `rateSource`, the three dates, and the closed flags set as the user wants, and `"master": true`. Then:
+Read the rows for the rate, the source and the current flags. Write `close.json` with `startDate` and `endDate`, the same `rate` and `rateSource`, the closed flags set as the user wants, and `"master": true`. Copy the remaining current values (`numberOfUnits`, length-of-stay limits, modifiers) from the grid. The help does not say which flags or which `numberOfUnits` value mean "off sale": ask the user. Then:
 
 ```bash
 wink extranet daily-rate bulk-update-rate <master-rate> --data @close.json --dry-run

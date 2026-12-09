@@ -84,11 +84,11 @@ wink extranet booking respond-to-review <review> --data @reply.json --dry-run
 
 ## Job 4: calendar feed and schedule items
 
-1. `calendar-sync show-cal-dav-auth` returns the passkey and the iCalendar feed URL; per its help it fails when CalDAV was never set up. The passkey is a secret: give it to the user, never paste it into logs. `caldav` is the feed itself (confirmed bookings as iCal) and needs the passkey, so calendar apps subscribe to the URL rather than run it.
+1. `calendar-sync show-cal-dav-auth` returns the passkey and the iCalendar feed URL; per its help it fails when CalDAV was never set up. The passkey is a secret: the help does not name the answer's fields, so list only their names first (`--jq 'keys'`), then pick the feed URL field with `--jq`. Give the passkey to the user only if asked and never paste it into logs or notes. `caldav` is the feed itself (confirmed bookings as iCal) and needs the passkey, so calendar apps subscribe to the URL rather than run it.
 2. `generate-cal-dav-auth` is a `GET` and not marked destructive, so nothing asks first, yet per its help the old passkey and every subscription using it stop working. Only run it after the user agrees to resubscribe.
 
 ```bash
-wink extranet calendar-sync show-cal-dav-auth
+wink extranet calendar-sync show-cal-dav-auth --jq 'keys'
 wink extranet calendar-sync generate-cal-dav-auth --dry-run
 ```
 

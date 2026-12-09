@@ -28,7 +28,7 @@ wink webhooks list --jq '.[] | {id, name, eventUrl, enabled}'
 wink webhooks list-event-types
 ```
 
-2. Create. The body needs `name`, `eventUrl`, `enabled`, `eventList` and `entity`; only the first three have options, so use `--data @webhook.json`. Per its help the `secret` is returned only in the create answer: tell the user to store it now, and do not print it into logs. For `entity`, copy the value from `webhooks show` of an existing webhook if the answer has one, or ask the user.
+2. Create. The body needs `name`, `eventUrl`, `enabled`, `eventList` and `entity`; only the first three have options, so use `--data @webhook.json`. Per its help the `secret` is returned only in the create answer: the secret is in the create answer, shown once: hand it to the user to store, and never echo it into notes or logs. Run the real create without `--jq`, since a filter that drops `secret` loses it for good. For `entity`, copy the value from `webhooks show` of an existing webhook if the answer has one, or ask the user.
 
 ```json
 { "name": "Bookings to my server", "eventUrl": "https://example.com/wink-hook", "enabled": true, "eventList": ["<event-type-id>"], "entity": {} }

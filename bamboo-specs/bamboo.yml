@@ -617,16 +617,20 @@ Production:
             export COSIGN_PASSWORD="${bamboo_COSIGN_PASSWORD:?COSIGN_PASSWORD is not set}"
             # >>> docker config
             # A background agent may not use the macOS keychain. Docker gets a config of its own, which names the
-            # registry so that no keychain helper is chosen, and keeps the agent's context, plugins and builders.
+            # registry so that no keychain helper is chosen, and keeps the agent's context and plugins. The agent's
+            # default builder cannot make an image for two platforms, so this run makes one and removes it.
             context=$(docker context show)
-            export BUILDX_CONFIG="$HOME/.docker/buildx"
             DOCKER_CONFIG=$(mktemp -d)
             export DOCKER_CONFIG
-            trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+            builder=wink-cli-release
+            trap 'docker buildx rm "$builder" >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
             printf '{"auths":{"ghcr.io":{}},"currentContext":"%s"}' "$context" > "$DOCKER_CONFIG/config.json"
             for dir in cli-plugins contexts; do
               if [ -d "$HOME/.docker/$dir" ]; then ln -s "$HOME/.docker/$dir" "$DOCKER_CONFIG/$dir"; fi
             done
+            docker buildx rm "$builder" >/dev/null 2>&1 || true
+            docker buildx create --name "$builder" --driver docker-container >/dev/null
+            export BUILDX_BUILDER="$builder"
             # <<< docker config
             bash ./push-image.sh .
         description: Push and sign the container image

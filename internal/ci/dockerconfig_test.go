@@ -9,7 +9,8 @@ import (
 
 // A background agent may not use the macOS keychain, where Docker keeps logins by default. The deployment
 // therefore gives Docker a config of its own that already names the registry, so no keychain helper is chosen,
-// and keeps the agent's context, plugins and builders.
+// keeps the agent's context and plugins, and builds with a builder of its own: the agent's default one cannot
+// make an image for two platforms.
 func TestDeploymentLogsInWithoutTheKeychain(t *testing.T) {
 	_, after, found := strings.Cut(specs(t), "# >>> docker config")
 	block, rest, closed := strings.Cut(after, "# <<< docker config")
@@ -30,14 +31,15 @@ func TestDeploymentLogsInWithoutTheKeychain(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	docker := "#!/usr/bin/env bash\necho desktop-linux\n"
+	calls := filepath.Join(t.TempDir(), "calls")
+	docker := "#!/usr/bin/env bash\necho \"$*\" >> \"$CALLS\"\necho desktop-linux\n"
 	if err := os.WriteFile(filepath.Join(bin, "docker"), []byte(docker), 0o700); err != nil { //nolint:gosec // a script to run
 		t.Fatal(err)
 	}
 	script := "set -euo pipefail\n" + strings.Join(lines, "\n") +
 		"\ncp \"$DOCKER_CONFIG/config.json\" \"$COPY\"\necho \"dir=$DOCKER_CONFIG\"\n" +
-		"test -L \"$DOCKER_CONFIG/cli-plugins\" && test -L \"$DOCKER_CONFIG/contexts\"\necho \"buildx=$BUILDX_CONFIG\"\n"
-	out, err := command(repoPath(t), []string{"HOME=" + home, "COPY=" + copied, "PATH=" + bin + ":" + os.Getenv("PATH")}, "bash", "-c", script)
+		"test -L \"$DOCKER_CONFIG/cli-plugins\" && test -L \"$DOCKER_CONFIG/contexts\"\necho \"builder=$BUILDX_BUILDER\"\n"
+	out, err := command(repoPath(t), []string{"HOME=" + home, "COPY=" + copied, "CALLS=" + calls, "PATH=" + bin + ":" + os.Getenv("PATH")}, "bash", "-c", script)
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
@@ -48,8 +50,15 @@ func TestDeploymentLogsInWithoutTheKeychain(t *testing.T) {
 	if want := `{"auths":{"ghcr.io":{}},"currentContext":"desktop-linux"}`; string(config) != want {
 		t.Errorf("config = %s, want %s", config, want)
 	}
-	if !strings.Contains(out, "buildx="+filepath.Join(home, ".docker", "buildx")) {
-		t.Errorf("the agent's builders are lost:\n%s", out)
+	made, err := os.ReadFile(calls) //nolint:gosec // a temp file
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, "builder=wink-cli-release") || !strings.Contains(string(made), "buildx create --name wink-cli-release --driver docker-container") {
+		t.Errorf("no builder for two platforms:\n%s\n%s", out, made)
+	}
+	if last := strings.Split(strings.TrimSpace(string(made)), "\n"); last[len(last)-1] != "buildx rm wink-cli-release" {
+		t.Errorf("the builder was left on the agent:\n%s", made)
 	}
 	_, dir, _ := strings.Cut(out, "dir=")
 	dir, _, _ = strings.Cut(dir, "\n")

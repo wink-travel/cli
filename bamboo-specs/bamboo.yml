@@ -484,11 +484,17 @@ Default Job:
             # The signature must verify against the public key in the repository before anything is published.
             cosign verify-blob --key cosign.pub --bundle dist/checksums.txt.bundle --insecure-ignore-tlog dist/checksums.txt
 
+            # The binary that ships talks to staging before the deployment can publish it. The staging client is
+            # given to this one command, and the script drops every other secret before it runs the binary.
+            WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?E2E_STAGING_CLIENT_ID is not set}" \
+              WINK_CLIENT_SECRET="${bamboo_E2E_STAGING_CLIENT_SECRET:?E2E_STAGING_CLIENT_SECRET is not set}" \
+              scripts/smoke-release.sh dist
+
             mkdir -p out
             cp dist/*.tar.gz dist/*.zip dist/*.sbom.json dist/checksums.txt dist/checksums.txt.bundle out/
             cp scripts/upload-release.sh scripts/push-image.sh Dockerfile out/
             echo "$tag" > out/TAG
-        description: Check, cross-compile, SBOM and sign
+        description: Check, cross-compile, SBOM, sign and smoke-test
   artifacts:
     - name: wink release files
       location: out

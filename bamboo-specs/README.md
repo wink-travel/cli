@@ -7,7 +7,7 @@
 | `WS-CLI` | every merge to `master` | `make ci`, then `X.Y.Z-rc.<build>` archives kept as artifacts | **Staging CLI**: shows them, publishes nothing |
 | `WS-CLIE` | every night at 02:00 | the smoke suite against staging (`make e2e`); a failure opens or updates the issue labelled `e2e-failure` | none |
 | `WS-CLIA` | every night at 03:00 | Claude Code does three jobs with the CLI and skills against staging (`make e2e-agent`); a failed job (exit 1) opens or updates the issue labelled `agent-e2e-failure`, a run that could not happen (exit 2) only fails the build | none |
-| `WP-CLI` | a `vX.Y.Z` tag | verifies the tag, `make ci`, release archives, SBOMs, a signed `checksums.txt` | **CLI**: attaches them to the GitHub release, then pushes and signs `ghcr.io/wink-travel/cli` |
+| `WP-CLI` | a `vX.Y.Z` tag | verifies the tag, `make ci`, release archives, SBOMs, a signed `checksums.txt`, then the smoke suite against staging with the built binary | **CLI**: attaches them to the GitHub release, then pushes and signs `ghcr.io/wink-travel/cli` |
 
 ## Enabling the specs (once, Bamboo admin)
 
@@ -33,6 +33,10 @@ Add these as **global variables**, or on the **Production** environment of the *
 - `GHCR_TOKEN`: a **classic** personal access token with only `write:packages` (fine-grained tokens cannot write to ghcr.io), made by an account that can write packages in `wink-travel`, and authorized for SSO if the organization uses it. It is separate from `GITHUB_PRIVATE_ACCESS_KEY`, which stays limited to issues.
 
 To rotate the key: `COSIGN_PASSWORD=… cosign generate-key-pair`, replace `cosign.pub` in a pull request, update both variables, and tell users the new key in the release notes. Releases signed with the old key keep verifying against the old public key in their tag.
+
+## The release smoke test (before the first release)
+
+Add the plan variables `E2E_STAGING_CLIENT_ID` and `E2E_STAGING_CLIENT_SECRET` (the same staging client as the nightly e2e) to `WP-CLI` too. The plan runs [`scripts/smoke-release.sh`](../scripts/smoke-release.sh) on the binary inside the archive it just built. If it fails, the build fails and the deployment publishes nothing.
 
 ## The nightly e2e (before the first run)
 
@@ -63,6 +67,7 @@ The suite is `scripts/e2e-smoke.sh`. It runs against the build of `master`, and 
 ## When something fails
 
 - **Deployment says there is no GitHub release:** `release.bash` stopped before creating it. Create it, then run the same Bamboo release again.
+- **The release smoke test failed:** the GitHub release exists but has no files. If staging was down, open the failed `WP-CLI` build result and rebuild it once staging is back (not "Run plan", which builds the head of `master` and not the tag). If the binary is at fault, fix it and release a new patch version.
 - **Upload stopped halfway:** run the same Bamboo release again. Identical assets are skipped.
 - **"already on release with different content":** the plan was rebuilt after a partial upload. Redeploy the original Bamboo release, or release a new patch version.
 - **A bad release:** fix forward with a new patch version.

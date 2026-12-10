@@ -172,11 +172,11 @@ environment-permissions:
 # ======================== NIGHTLY E2E (WS) ========================
 # The key is CLIE: WS-E2E is the web e2e plan of monorepo-typescript.
 # A read-only smoke suite and one reversible write against staging, every night from master. A failure
-# opens, or comments on, the issue labelled e2e-failure. Set these plan variables in the Bamboo UI (they
-# are never in this repository; names with "secret" are masked):
+# opens, or comments on, the issue labelled e2e-failure. It reads these Bamboo global variables (they
+# are never in this repository; only names with "secret" or "password" are hidden):
 #   E2E_STAGING_CLIENT_ID      the id of a STAGING machine client
 #   E2E_STAGING_CLIENT_SECRET  its secret
-# The issue is written with the Bamboo global variable GITHUB_PRIVATE_ACCESS_KEY, which must be masked.
+# The issue is written with the Bamboo global variable GITHUB_PRIVATE_ACCESS_KEY.
 ---
 version: 2
 plan:
@@ -282,8 +282,8 @@ plan-permissions:
 # Claude Code, on the build agent's own subscription login (never an API key), does three real jobs with
 # the CLI and the wink-cli skill against staging. A failed job (exit 1) opens, or comments on, the issue
 # labelled agent-e2e-failure; a run that could not happen (exit 2) only fails the build and its email.
-# Same plan variables as WS-CLIE: E2E_STAGING_CLIENT_ID, E2E_STAGING_CLIENT_SECRET, and the global
-# GITHUB_PRIVATE_ACCESS_KEY (masked). The agent needs `claude` installed and logged in.
+# Same global variables as WS-CLIE: E2E_STAGING_CLIENT_ID, E2E_STAGING_CLIENT_SECRET and
+# GITHUB_PRIVATE_ACCESS_KEY. The agent needs `claude` installed and logged in.
 ---
 version: 2
 plan:
@@ -324,8 +324,8 @@ Default Job:
             # The subscription token from `claude setup-token`. Bamboo hands a variable over as
             # bamboo_<NAME>, and a non-interactive sh does not read .zshenv, so it is passed on here.
             # Without it, claude falls back to the login of the agent user.
-            if [ -n "${bamboo_CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
-              export CLAUDE_CODE_OAUTH_TOKEN="$bamboo_CLAUDE_CODE_OAUTH_TOKEN"
+            if [ -n "${bamboo_CLAUDE_CODE_OAUTH_SECRET:-}" ]; then
+              export CLAUDE_CODE_OAUTH_TOKEN="$bamboo_CLAUDE_CODE_OAUTH_SECRET"
             fi
 
             make e2e-agent
@@ -477,7 +477,7 @@ Default Job:
             # Read from the environment so the key stays out of the build log and off the disk.
             # >>> signing key
             # A Bamboo variable holds one line, so the key may arrive without its line breaks. Put them back.
-            key="${bamboo_COSIGN_PRIVATE_KEY:?COSIGN_PRIVATE_KEY is not set}"
+            key="${bamboo_COSIGN_PRIVATE_SECRET:?COSIGN_PRIVATE_SECRET is not set}"
             pem='(-----BEGIN [A-Z ]+-----)(.*)(-----END [A-Z ]+-----)'
             if [[ "$key" =~ $pem ]]; then
               head="${BASH_REMATCH[1]}" foot="${BASH_REMATCH[3]}"
@@ -602,10 +602,10 @@ Production:
             export PATH="/opt/homebrew/bin:$PATH"
 
             # Only after the release has its files: an image never exists for a release that failed.
-            export GHCR_TOKEN="${bamboo_GHCR_TOKEN:?GHCR_TOKEN is not set}"
+            export GHCR_TOKEN="${bamboo_GHCR_SECRET:?GHCR_SECRET is not set}"
             # >>> signing key
             # A Bamboo variable holds one line, so the key may arrive without its line breaks. Put them back.
-            key="${bamboo_COSIGN_PRIVATE_KEY:?COSIGN_PRIVATE_KEY is not set}"
+            key="${bamboo_COSIGN_PRIVATE_SECRET:?COSIGN_PRIVATE_SECRET is not set}"
             pem='(-----BEGIN [A-Z ]+-----)(.*)(-----END [A-Z ]+-----)'
             if [[ "$key" =~ $pem ]]; then
               head="${BASH_REMATCH[1]}" foot="${BASH_REMATCH[3]}"

@@ -4,7 +4,7 @@ description: Use when the user wants to set up or debug webhooks or administer a
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # wink-cli-settings
@@ -28,10 +28,10 @@ wink webhooks list --jq '.[] | {id, name, eventUrl, enabled}'
 wink webhooks list-event-types
 ```
 
-2. Create. The body needs `name`, `eventUrl`, `enabled`, `eventList` and `entity`; only the first three have options, so use `--data @webhook.json`. Per its help the `secret` is returned only in the create answer: the secret is in the create answer, shown once: hand it to the user to store, and never echo it into notes or logs. Run the real create without `--jq`, since a filter that drops `secret` loses it for good. For `entity`, copy the value from `webhooks show` of an existing webhook if the answer has one, or ask the user.
+2. Create. The body needs `name`, `eventUrl`, `enabled`, `eventList` and `entity`; only the first three have options, so use `--data @webhook.json`. Per its help the `secret` is returned only in the create answer: the secret is in the create answer, shown once: hand it to the user to store, and never echo it into notes or logs. Run the real create without `--jq`, since a filter that drops `secret` loses it for good. `entity` is an object with the account's `identifier` and `name`: take both from `wink account current --jq '{id,name}'` (`id` is the `identifier`). The schema leaves `entity` untyped, and a body without both fields fails with `Malformed request body` (a bare string, `{}` or a `type` field does not work). The answer to the create holds the new webhook under `webhook`, so its id is `.webhook.id`.
 
 ```json
-{ "name": "Bookings to my server", "eventUrl": "https://example.com/wink-hook", "enabled": true, "eventList": ["<event-type-id>"], "entity": {} }
+{ "name": "Bookings to my server", "eventUrl": "https://example.com/wink-hook", "enabled": true, "eventList": ["<event-type-id>"], "entity": { "identifier": "<account-id>", "name": "<account-name>" } }
 ```
 
 ```bash

@@ -25,7 +25,7 @@ wink webhooks list-event-types
 wink webhooks create --data @webhook.json --dry-run
 ```
 
-`webhook.json` holds `name`, `eventUrl`, `enabled`, `eventList` (identifiers from the list above) and `entity`. Check the url ends in `/webhook`, the method is `POST` and the body is what the user asked for. After the real create, keep the `secret` from the answer for the user, then:
+`webhook.json` holds `name`, `eventUrl`, `enabled`, `eventList` (identifiers from the list above) and `entity` (`{"identifier": "<account id>", "name": "<account name>"}`, both from `wink account current`). Check the url ends in `/webhook`, the method is `POST` and the body is what the user asked for. After the real create, keep the `secret` from the answer for the user, then:
 
 ```bash
 wink webhooks delivery send-test-event <webhook> --dry-run

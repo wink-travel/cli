@@ -10,6 +10,7 @@ import (
 // fakeBrew stands in for Homebrew: it logs what it was asked and the environment it was given.
 const fakeBrew = `#!/bin/bash
 env >> "$FAKE_ENV"
+if [[ "$1" == test || "$1" == audit || "$1" == install ]]; then echo "$1=${HOMEBREW_DEVELOPER:-}" >> "$FAKE_ENV.developer"; fi
 case "$1" in
   list) [[ -n "${FAKE_INSTALLED:-}" ]] ;;
   tap) if [[ $# -eq 1 ]]; then echo "${FAKE_TAPPED:-}"; else echo "$*" >> "$FAKE_LOG"; fi ;;
@@ -22,6 +23,7 @@ esac
 
 type formulaCheck struct {
 	out, environment string
+	developer        string
 	calls            []string
 	err              error
 }
@@ -40,9 +42,11 @@ func checkFormula(t *testing.T, reports string, env ...string) formulaCheck {
 		"FAKE_LOG=" + log, "FAKE_ENV=" + seen, "FAKE_PREFIX=" + filepath.Join(root, "prefix"),
 	}, env...)
 	out, err := command(dir, env, repoPath(t, "scripts", "check-formula.sh"), dir)
-	logged, _ := os.ReadFile(log)       //nolint:gosec // a temp file
-	environment, _ := os.ReadFile(seen) //nolint:gosec // a temp file
-	return formulaCheck{out, string(environment), strings.Split(strings.TrimSuffix(string(logged), "\n"), "\n"), err}
+	logged, _ := os.ReadFile(log)                    //nolint:gosec // a temp file
+	environment, _ := os.ReadFile(seen)              //nolint:gosec // a temp file
+	developer, _ := os.ReadFile(seen + ".developer") //nolint:gosec // a temp file
+	calls := strings.Split(strings.TrimSuffix(string(logged), "\n"), "\n")
+	return formulaCheck{out, string(environment), string(developer), calls, err}
 }
 
 const formulaName = "wink-travel/tap/wink-cli"
@@ -114,5 +118,17 @@ func TestCheckFormulaGivesHomebrewNoSecretsAndNoHousekeeping(t *testing.T) {
 		if !strings.Contains(run.environment, want) {
 			t.Errorf("Homebrew was not given %s", want)
 		}
+	}
+}
+
+// "brew test" and "brew audit" are developer commands: run plainly, they leave the machine in developer mode,
+// where "brew update" follows Homebrew's development branch.
+func TestCheckFormulaLeavesDeveloperModeAlone(t *testing.T) {
+	run := checkFormula(t, "1.2.3", "HOMEBREW_DEVELOPER=")
+	if run.err != nil {
+		t.Fatalf("%v\n%s", run.err, run.out)
+	}
+	if want := "install=\ntest=1\naudit=1\n"; run.developer != want {
+		t.Errorf("HOMEBREW_DEVELOPER per command is %q, want %q", run.developer, want)
 	}
 }

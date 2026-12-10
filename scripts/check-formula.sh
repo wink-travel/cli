@@ -57,6 +57,7 @@ got=$(awk '{ print $2 }' <<< "$reported")
 [[ -n "$got" && "$(printf '%s\n%s\n' "$version" "$got" | sort -V | tail -n 1)" == "$got" ]] ||
   die "the installed wink says '$reported', not $version"
 
-brew test "$name"
-brew audit --strict --online "$name"
+# Developer commands: without this, running them switches the machine to developer mode for good.
+HOMEBREW_DEVELOPER=1 brew test "$name"
+HOMEBREW_DEVELOPER=1 brew audit --strict --online "$name"
 echo "$name $got installs, passes its test and its audit."

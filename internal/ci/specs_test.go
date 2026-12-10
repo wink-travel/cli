@@ -186,7 +186,8 @@ func TestReleasePublishesTheFormula(t *testing.T) {
 		"bash ./push-image.sh .",
 		`GH_TOKEN="${bamboo_HOMEBREW_TAP_SECRET:?`,
 		"bash ./publish-formula.sh .",
-		"bash ./check-formula.sh .",
+		// Unsetting a variable does not hide it from "ps": the script starts with an empty environment.
+		`exec env -i HOME="$HOME" USER="${USER:-}" PATH="$PATH" /bin/bash ./check-formula.sh .`,
 	}
 	rest := production
 	for _, step := range order {

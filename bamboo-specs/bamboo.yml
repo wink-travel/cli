@@ -667,7 +667,9 @@ Production:
             set -euo pipefail
             export PATH="/opt/homebrew/bin:$PATH"
 
-            bash ./check-formula.sh .
+            # Code from the tap runs here. Unsetting a variable does not hide it from "ps", so the script gets
+            # a new environment that never held a secret.
+            exec env -i HOME="$HOME" USER="${USER:-}" PATH="$PATH" /bin/bash ./check-formula.sh .
         description: Install the formula and check it
   final-tasks: []
   variables: {}

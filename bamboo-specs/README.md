@@ -49,7 +49,7 @@ The suite is `scripts/e2e-smoke.sh`. It runs against the build of `master`, and 
 `WS-CLIA` uses the same plan variables as `WS-CLIE` (`E2E_STAGING_CLIENT_ID`, `E2E_STAGING_CLIENT_SECRET`; add them to this plan too) and the global `GITHUB_PRIVATE_ACCESS_KEY`. Check that `WS-CLIA` is a free plan key on the server before the first scan.
 
 - The build agent needs `claude` installed and logged in with a subscription (`claude login`, once, as the user that runs the agent). Set **no** API key variable on the plan: the script drops `ANTHROPIC_API_KEY` so a run is never billed.
-- `claude` must be on the PATH of the agent user (the native install puts it in `~/.local/bin`), and `claude auth status` must work as that user, including keychain access when the agent runs under launchd.
+- `claude` must be on the PATH of the agent user (the native install puts it in `~/.local/bin`), and `claude auth status` must work as that user (or the plan variable `CLAUDE_CODE_OAUTH_TOKEN`, from `claude setup-token`, must be set, which Bamboo passes on to the run), including keychain access when the agent runs under launchd.
 - The suite is `scripts/e2e-agent.sh`. Exit 1 means a task failed and opens the issue; exit 2 means it could not run (login expired, staging down) and only fails the build. Renew the login when exit 2 repeats.
 - The report and the transcripts are kept as artifacts of the build, not shared: transcripts show what staging answered.
 

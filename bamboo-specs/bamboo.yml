@@ -321,6 +321,13 @@ Default Job:
             export WINK_E2E_EXITFILE="$PWD/e2e-agent-exit.txt"
             export WINK_E2E_TRANSCRIPTS="$PWD/e2e-agent-transcripts"
 
+            # The subscription token from `claude setup-token`. Bamboo hands a variable over as
+            # bamboo_<NAME>, and a non-interactive sh does not read .zshenv, so it is passed on here.
+            # Without it, claude falls back to the login of the agent user.
+            if [ -n "${bamboo_CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
+              export CLAUDE_CODE_OAUTH_TOKEN="$bamboo_CLAUDE_CODE_OAUTH_TOKEN"
+            fi
+
             make e2e-agent
         description: Run the agent tasks against staging
   final-tasks:

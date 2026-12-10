@@ -207,6 +207,14 @@ func TestE2EAgentRefusesAnAPIKeyLogin(t *testing.T) {
 	requireStopped(t, runAgent(t, `CLAUDE_STUB_AUTH={"loggedIn":true,"authMethod":"api_key"}`))
 }
 
+// CLAUDE_CODE_OAUTH_TOKEN, from `claude setup-token`, is a subscription login with its own auth method.
+func TestE2EAgentAcceptsAnOAuthTokenLogin(t *testing.T) {
+	r := runAgent(t, `CLAUDE_STUB_AUTH={"loggedIn":true,"authMethod":"oauth_token"}`)
+	if strings.Contains(r.report, "STOP  ") || !strings.Contains(r.calls, "claude -p") {
+		t.Errorf("an oauth token login was refused:\n%s\n%s", r.report, r.calls)
+	}
+}
+
 func TestE2EAgentRefusesALoggedOutClaude(t *testing.T) {
 	requireStopped(t, runAgent(t, `CLAUDE_STUB_AUTH={"loggedIn":false}`))
 }

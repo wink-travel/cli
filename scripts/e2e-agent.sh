@@ -90,7 +90,12 @@ claude=$(absolute "$claude")
 auth=$("$claude" auth status 2> /dev/null | tr -d '\n') || true
 field() { printf '%s' "$auth" | sed -n "s/.*\"$1\" *: *\"\{0,1\}\([^\",}]*\).*/\1/p"; }
 [ "$(field loggedIn)" = "true" ] || infra_stop "claude is not logged in"
-[ "$(field authMethod)" = "claude.ai" ] || infra_stop "claude is not on a subscription login (auth method: $(field authMethod))"
+# `claude.ai` is a browser login. `oauth_token` is CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`, which is
+# also a subscription login and is what a headless agent uses. An API key or a cloud provider is neither.
+case "$(field authMethod)" in
+  claude.ai | oauth_token) ;;
+  *) infra_stop "claude is not on a subscription login (auth method: $(field authMethod))" ;;
+esac
 
 say "wink agent e2e against staging, version $("$wink" version --jq .version 2> /dev/null | tr -d '"')"
 

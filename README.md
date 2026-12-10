@@ -3,7 +3,7 @@
 ![status: work in progress](https://img.shields.io/badge/status-work%20in%20progress-orange)
 
 > [!WARNING]
-> **Work in progress: not ready for use.** There is no release yet, and of the commands on this page only `wink config`, `wink auth`, `wink account`, `wink api`, `wink skills`, `wink version` and the [resource commands](#resource-commands) exist. This README describes the planned design, and every detail of it may change before v1.0. Please don't build on it yet. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
+> **Work in progress.** There is no release yet, so you build or `go install` it yourself, and every detail may change before v1.0. What is marked *planned* on this page does not exist yet; the rest does. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
 
 `wink` is the command-line interface for the [Wink Platform](https://wink.travel). With it you can sign in, choose the account you work in, and call any platform operation from a terminal, a CI job, or an AI agent.
 
@@ -18,15 +18,17 @@ The platform already offers an MCP server with about 500 tools spread over 16 to
 - **One login, many processes.** Credentials live in the OS keychain and refresh by themselves, so parallel agents and CI jobs share a single session.
 - **Same contract as the API.** Resource commands are generated from the platform's published OpenAPI specs, so they track what is actually deployed.
 
-## Quick start (planned)
+## Quick start
+
+There is no release yet. With Go 1.26 or later, install the current `master`:
 
 ```bash
-# install (once releases exist)
-brew install wink-travel/tap/wink-cli
 go install github.com/wink-travel/cli/cmd/wink@latest
-# or in a CI job
-docker run --rm ghcr.io/wink-travel/cli:latest version
+```
 
+*Planned*, with the first release: `brew install wink-travel/tap/wink-cli` ([#28](https://github.com/wink-travel/cli/issues/28)), archives on the GitHub release, and the image `ghcr.io/wink-travel/cli` for CI jobs.
+
+```bash
 # sign in with the OAuth 2.0 device flow: opens your browser, you approve, done
 wink auth login
 
@@ -46,9 +48,9 @@ wink api /api/managing-entity/{account}/webhook/list
 
 | Kind | Commands | Source |
 |---|---|---|
-| Core | `auth`, `account`, `config`, `api`, `skills`, `commands`, `completion`, `version` | hand-written |
+| Core | `auth`, `account`, `config`, `api`, `skills`, `commands`, `schema`, `completion`, `version` | hand-written |
 | Resource groups | `extranet`, `booking-engine`, `settings`, `studio`, `link-manager`, `social`, `payment`, `travel-agent`, `user`, `reference`, `webhooks`, `channel-manager` | generated from the platform's OpenAPI specs |
-| Shortcuts | `booking`, `property`, `rate`, `webhook`, `analytics` | hand-written wrappers over the most common flows |
+| Shortcuts (*planned*, [#15](https://github.com/wink-travel/cli/issues/15)) | `booking`, `property`, `rate`, `webhook`, `analytics` | hand-written wrappers over the most common flows |
 
 ## Resource commands
 
@@ -286,11 +288,11 @@ wink schema extranet activity create       # JSON Schema (2020-12) of its argume
 - `output` is there for a list answer only, and then only as far as the generator keeps it: the fields that a table shows by default (without their types), and the usual counts of a page.
 - Hand-written commands (`api`, `auth`, `config` and so on) are listed too, with their options; they have no HTTP method, path or output schema, and are never marked destructive.
 
-## Using `wink` from agents (planned)
+## Using `wink` from agents
 
 - `wink commands` and `wink schema` (see [above](#finding-commands-from-a-program)) are the CLI's counterpart to MCP `tools/list`.
-- `wink commands --mcp-tool <tool_name>` maps an MCP tool name to its CLI command, which helps when migrating prompts and skills.
-- A ready-made agent skill will be published in [wink-travel/wink-skills](https://github.com/wink-travel/wink-skills).
+- Ready-made agent skills ship with the binary: see [Agent skills](#agent-skills).
+- *Planned*: `wink commands --mcp-tool <tool_name>`, to map an MCP tool name to its CLI command ([#18](https://github.com/wink-travel/cli/issues/18)), and a copy of the skills in [wink-travel/wink-skills](https://github.com/wink-travel/wink-skills) ([#19](https://github.com/wink-travel/cli/issues/19)).
 
 ## Agent skills
 
@@ -312,7 +314,7 @@ wink skills path wink-cli   # the directories it is installed in
 
 ## Verifying a download
 
-Each release carries `checksums.txt`, its signature `checksums.txt.bundle`, and one SBOM (`*.sbom.json`, SPDX) per archive. The signature is made with the project's cosign key, whose public half is [`cosign.pub`](cosign.pub) in this repository (check it against the file at the release tag). Releases are built on Bamboo, which has no GitHub OIDC, so the signing is key-based, not keyless, and nothing is written to a public transparency log.
+*Planned*: this applies from the first release. Each release will carry `checksums.txt`, its signature `checksums.txt.bundle`, and one SBOM (`*.sbom.json`, SPDX) per archive. The signature is made with the project's cosign key, whose public half is [`cosign.pub`](cosign.pub) in this repository (check it against the file at the release tag). Releases are built on Bamboo, which has no GitHub OIDC, so the signing is key-based, not keyless, and nothing is written to a public transparency log.
 
 ```bash
 cosign verify-blob --key cosign.pub --bundle checksums.txt.bundle --insecure-ignore-tlog checksums.txt

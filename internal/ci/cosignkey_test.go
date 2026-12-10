@@ -50,7 +50,7 @@ func TestSigningKeyGetsItsLineBreaksBack(t *testing.T) {
 		"windows line breaks": strings.ReplaceAll(want, "\n", "\r\n"),
 	} {
 		for i, block := range blocks {
-			out, err := command(repoPath(t), []string{"bamboo_COSIGN_PRIVATE_KEY=" + value},
+			out, err := command(repoPath(t), []string{"bamboo_COSIGN_PRIVATE_SECRET=" + value},
 				"bash", "-c", "set -euo pipefail\n"+block+"\nprintf '%s' \"$COSIGN_PRIVATE_KEY\"")
 			if err != nil || out != want {
 				t.Errorf("block %d, %s: %v\n%q", i, name, err, out)

@@ -139,7 +139,7 @@ func TestSpecsDeclareOnlyPlansOfTheCLI(t *testing.T) {
 // of the deployment, and are required there.
 func TestReleaseSecretsComeFromTheEnvironment(t *testing.T) {
 	content := specs(t)
-	for name, wantAtLeast := range map[string]int{"bamboo_COSIGN_PRIVATE_KEY": 2, "bamboo_COSIGN_PASSWORD": 2, "bamboo_GHCR_TOKEN": 1} {
+	for name, wantAtLeast := range map[string]int{"bamboo_COSIGN_PRIVATE_SECRET": 2, "bamboo_COSIGN_PASSWORD": 2, "bamboo_GHCR_SECRET": 1} {
 		if got := strings.Count(content, "${"+name+":?"); got < wantAtLeast {
 			t.Errorf("%s must be required from the environment in %d places, found %d", name, wantAtLeast, got)
 		}
@@ -190,6 +190,25 @@ func TestProductionBuildSmokeTestsTheReleaseBinary(t *testing.T) {
 		var ok bool
 		if _, rest, ok = strings.Cut(rest, step); !ok {
 			t.Fatalf("the production build lacks %q, or has it out of order", step)
+		}
+	}
+}
+
+// Bamboo hides a variable only when its name says it is a secret. Any other variable is shown in plain text
+// with the build results, so a secret must never be read under such a name.
+func TestSpecsReadSecretsUnderNamesBambooHides(t *testing.T) {
+	notSecret := map[string]bool{
+		"E2E_STAGING_CLIENT_ID": true,
+		// Shared with the other repositories on the server, so not this repository's to rename.
+		"GITHUB_PRIVATE_ACCESS_KEY": true,
+		"NAME":                      true, // the placeholder in a comment
+		"buildFailed":               true, "buildNumber": true, "resultsUrl": true,
+	}
+	for _, match := range regexp.MustCompile(`\$\{?bamboo[_.]([A-Za-z0-9_]+)`).FindAllStringSubmatch(specs(t), -1) {
+		name := match[1]
+		lower := strings.ToLower(name)
+		if !notSecret[name] && !strings.Contains(lower, "secret") && !strings.Contains(lower, "password") {
+			t.Errorf("%s is read from Bamboo, which would show it in plain text", name)
 		}
 	}
 }

@@ -171,3 +171,25 @@ func TestProductionTagFilterMatchesReleaseTagsOnly(t *testing.T) {
 		}
 	}
 }
+
+// Nothing is handed to the deployment before the built binary has answered staging.
+func TestProductionBuildSmokeTestsTheReleaseBinary(t *testing.T) {
+	_, production, found := strings.Cut(specs(t), "project-key: WP")
+	if !found {
+		t.Fatal("no production plan")
+	}
+	order := []string{
+		"goreleaser release --clean",
+		`WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?`,
+		`WINK_CLIENT_SECRET="${bamboo_E2E_STAGING_CLIENT_SECRET:?`,
+		"scripts/smoke-release.sh dist",
+		"mkdir -p out",
+	}
+	rest := production
+	for _, step := range order {
+		var ok bool
+		if _, rest, ok = strings.Cut(rest, step); !ok {
+			t.Fatalf("the production build lacks %q, or has it out of order", step)
+		}
+	}
+}

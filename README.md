@@ -3,7 +3,7 @@
 ![status: work in progress](https://img.shields.io/badge/status-work%20in%20progress-orange)
 
 > [!WARNING]
-> **Work in progress.** There is no release yet, so you build or `go install` it yourself, and every detail may change before v1.0. What is marked *planned* on this page does not exist yet; the rest does. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
+> **Work in progress.** `0.1.0` is the first release, and every detail may change before v1.0. What is marked *planned* on this page does not exist yet; the rest does. Progress is tracked in the [v1 epic (#27)](https://github.com/wink-travel/cli/issues/27).
 
 `wink` is the command-line interface for the [Wink Platform](https://wink.travel). With it you can sign in, choose the account you work in, and call any platform operation from a terminal, a CI job, or an AI agent.
 
@@ -20,7 +20,16 @@ The platform already offers an MCP server with about 500 tools spread over 16 to
 
 ## Quick start
 
-With Go 1.26 or later (`@latest` is the newest release, and the head of `master` while there is none yet):
+**Download** the archive for your system from the [latest release](https://github.com/wink-travel/cli/releases/latest) (macOS, Linux and Windows, `amd64` and `arm64`), unpack it and put `wink` on your `PATH`. With the GitHub CLI, on an Apple silicon Mac:
+
+```bash
+gh release download -R wink-travel/cli -p 'wink_*_darwin_arm64.tar.gz'
+tar -xzf wink_*_darwin_arm64.tar.gz wink
+```
+
+The macOS binaries are not notarized. If you downloaded with a browser and macOS refuses to run `wink`, remove the quarantine mark: `xattr -d com.apple.quarantine wink`. See [Verifying a download](#verifying-a-download) to check the signature.
+
+**With Go** 1.26 or later:
 
 ```bash
 go install github.com/wink-travel/cli/cmd/wink@latest
@@ -28,7 +37,15 @@ go install github.com/wink-travel/cli/cmd/wink@latest
 
 `go install` puts `wink` in `$(go env GOPATH)/bin` (or `$GOBIN`): add that directory to your `PATH` if `wink` is then not found.
 
-*Planned*: archives on the GitHub release and the image `ghcr.io/wink-travel/cli` for CI jobs, both with the first release, and `brew install wink-travel/tap/wink-cli` ([#28](https://github.com/wink-travel/cli/issues/28)).
+**In a container**, for CI jobs. The image's entry point is `wink`, and it takes a [machine client](#ci-and-unattended-agents) from the environment:
+
+```bash
+docker run --rm -e WINK_CLIENT_ID -e WINK_CLIENT_SECRET ghcr.io/wink-travel/cli:latest account list
+```
+
+*Planned*: `brew install wink-travel/tap/wink-cli` ([#28](https://github.com/wink-travel/cli/issues/28)).
+
+Then:
 
 ```bash
 # sign in with the OAuth 2.0 device flow: opens your browser, you approve, done
@@ -316,7 +333,7 @@ wink skills path wink-cli   # the directories it is installed in
 
 ## Verifying a download
 
-*Planned*: this applies from the first release. Each release will carry `checksums.txt`, its signature `checksums.txt.bundle`, and one SBOM (`*.sbom.json`, SPDX) per archive. The signature is made with the project's cosign key, whose public half is [`cosign.pub`](cosign.pub) in this repository (check it against the file at the release tag). Releases are built on Bamboo, which has no GitHub OIDC, so the signing is key-based, not keyless, and nothing is written to a public transparency log.
+Each release carries `checksums.txt`, its signature `checksums.txt.bundle`, and one SBOM (`*.sbom.json`, SPDX) per archive. The signature is made with the project's cosign key, whose public half is [`cosign.pub`](cosign.pub) in this repository (check it against the file at the release tag). Releases are built on Bamboo, which has no GitHub OIDC, so the signing is key-based, not keyless, and nothing is written to a public transparency log.
 
 ```bash
 cosign verify-blob --key cosign.pub --bundle checksums.txt.bundle --insecure-ignore-tlog checksums.txt

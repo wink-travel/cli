@@ -14,6 +14,7 @@
 
 - CI and CD are Bamboo only. The production build publishes nothing, the **CLI** deployment publishes, and it has no checkout.
 - The repository is public. A secret is a Bamboo global variable with `secret` in its name.
+- The organization's rules cover the tap too: its `master` takes only signed commits, through a squash-merged pull request, with no bypass. No approval is required.
 
 ## Approaches
 
@@ -25,9 +26,9 @@
 
 - **`scripts/render-formula.sh <dir>`** prints `wink-cli.rb` from the tag and the signed `checksums.txt`: one URL and SHA-256 for each of the four systems, description, homepage, Apache-2.0, `wink` in `bin`, completions generated from the installed binary, and a `test do` that matches `wink --version`. It fails on a tag that is not `vX.Y.Z` or on a missing checksum, so a release candidate never reaches the tap.
 - **`WP-CLI` build:** renders the formula, so a rendering failure publishes nothing, and puts it in the artifacts with the push script.
-- **`scripts/publish-formula.sh <dir>`**, the deployment's step after the image: writes `Formula/wink-cli.rb` to `wink-travel/homebrew-tap` through the GitHub API. It does nothing if the file is already the same, and refuses to replace a newer version. A missing token fails the step; running the deployment again is safe.
+- **`scripts/publish-formula.sh <dir>`**, the deployment's step after the image: commits `Formula/wink-cli.rb` to a branch of `wink-travel/homebrew-tap` with `createCommitOnBranch` (which GitHub signs), opens a pull request and squash-merges it. It does nothing if `master` already has the same file, and refuses to replace a newer version. A missing token fails the step; running the deployment again is safe. The alternative, excluding the tap from the organization rules, was not chosen, to keep one rule set for every repository.
 - **Install check**, the deployment's last step, on the macOS agent: `brew install`, `wink --version` against the tag, `brew test`, `brew audit --strict --online`, then uninstall.
-- **Token:** `HOMEBREW_TAP_SECRET`, fine-grained, `contents: write` on `wink-travel/homebrew-tap` only.
+- **Token:** `HOMEBREW_TAP_SECRET`, fine-grained, `contents: write` and `pull requests: write` on `wink-travel/homebrew-tap` only.
 - **Tests:** Go tests in `internal/ci`, like the other release scripts, with a fake `gh`.
 - **Docs:** the README install section and `bamboo-specs/README.md`.
 

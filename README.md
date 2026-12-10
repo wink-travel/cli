@@ -20,6 +20,13 @@ The platform already offers an MCP server with about 500 tools spread over 16 to
 
 ## Quick start
 
+**With Homebrew**, on macOS and Linux, which also installs tab completion for bash, zsh and fish:
+
+```bash
+brew install wink-travel/tap/wink-cli
+brew update && brew upgrade wink-cli   # later, to upgrade
+```
+
 **Download** the archive for your system from the [latest release](https://github.com/wink-travel/cli/releases/latest) (macOS, Linux and Windows, `amd64` and `arm64`), unpack it and put `wink` on your `PATH`. With the GitHub CLI, on an Apple silicon Mac:
 
 ```bash
@@ -42,8 +49,6 @@ go install github.com/wink-travel/cli/cmd/wink@latest
 ```bash
 docker run --rm -e WINK_CLIENT_ID -e WINK_CLIENT_SECRET ghcr.io/wink-travel/cli:latest account list
 ```
-
-*Planned*: `brew install wink-travel/tap/wink-cli` ([#28](https://github.com/wink-travel/cli/issues/28)).
 
 Then:
 

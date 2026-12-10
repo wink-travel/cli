@@ -503,7 +503,12 @@ Default Job:
             mkdir -p out
             cp dist/*.tar.gz dist/*.zip dist/*.sbom.json dist/checksums.txt dist/checksums.txt.bundle out/
             cp scripts/upload-release.sh scripts/push-image.sh Dockerfile out/
+            cp scripts/publish-formula.sh scripts/check-formula.sh out/
             echo "$tag" > out/TAG
+
+            # A formula that cannot be made stops the release here, before anything is published.
+            scripts/render-formula.sh out > out/wink-cli.rb
+            ruby -c out/wink-cli.rb
         description: Check, cross-compile, SBOM, sign and smoke-test
   artifacts:
     - name: wink release files
@@ -562,7 +567,7 @@ version: 2
 deployment:
   name: CLI
   source-plan: WP-CLI
-  description: Attaches the archives to the GitHub release and pushes the container image
+  description: Attaches the archives to the GitHub release, pushes the container image and updates the Homebrew tap
 release-naming:
   next-version-name: release-1
   applies-to-branches: false
@@ -571,7 +576,7 @@ release-naming:
 environments:
   - Production
 Production:
-  description: Attaches the archives to the GitHub release and pushes the container image
+  description: Attaches the archives to the GitHub release, pushes the container image and updates the Homebrew tap
   triggers:
     - build-success:
         description: Successful build
@@ -645,6 +650,27 @@ Production:
             # <<< docker config
             bash ./push-image.sh .
         description: Push and sign the container image
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            export PATH="/opt/homebrew/bin:$PATH"
+
+            # After the release has its files, which the formula points to. The token is for the tap only.
+            GH_TOKEN="${bamboo_HOMEBREW_TAP_SECRET:?HOMEBREW_TAP_SECRET is not set}" bash ./publish-formula.sh .
+        description: Publish the Homebrew formula
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            export PATH="/opt/homebrew/bin:$PATH"
+
+            # Code from the tap runs here. Unsetting a variable does not hide it from "ps", so the script gets
+            # a new environment that never held a secret.
+            exec env -i HOME="$HOME" USER="${USER:-}" PATH="$PATH" /bin/bash ./check-formula.sh .
+        description: Install the formula and check it
   final-tasks: []
   variables: {}
   requirements: []

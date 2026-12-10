@@ -172,6 +172,37 @@ func TestProductionTagFilterMatchesReleaseTagsOnly(t *testing.T) {
 	}
 }
 
+// The formula is made before anything is published, and reaches the tap only after the release has its files.
+func TestReleasePublishesTheFormula(t *testing.T) {
+	_, production, found := strings.Cut(specs(t), "project-key: WP")
+	if !found {
+		t.Fatal("no production plan")
+	}
+	order := []string{
+		`echo "$tag" > out/TAG`,
+		"scripts/render-formula.sh out > out/wink-cli.rb",
+		"ruby -c out/wink-cli.rb",
+		"bash ./upload-release.sh .",
+		"bash ./push-image.sh .",
+		`GH_TOKEN="${bamboo_HOMEBREW_TAP_SECRET:?`,
+		"bash ./publish-formula.sh .",
+		// Unsetting a variable does not hide it from "ps": the script starts with an empty environment.
+		`exec env -i HOME="$HOME" USER="${USER:-}" PATH="$PATH" /bin/bash ./check-formula.sh .`,
+	}
+	rest := production
+	for _, step := range order {
+		var ok bool
+		if _, rest, ok = strings.Cut(rest, step); !ok {
+			t.Fatalf("the production specs lack %q, or have it out of order", step)
+		}
+	}
+	for _, script := range []string{"scripts/publish-formula.sh", "scripts/check-formula.sh"} {
+		if !regexp.MustCompile(`(?m)^ *cp .*` + regexp.QuoteMeta(script) + `.* out/$`).MatchString(production) {
+			t.Errorf("%s must be copied to out/: the deployment has no checkout", script)
+		}
+	}
+}
+
 // Nothing is handed to the deployment before the built binary has answered staging.
 func TestProductionBuildSmokeTestsTheReleaseBinary(t *testing.T) {
 	_, production, found := strings.Cut(specs(t), "project-key: WP")

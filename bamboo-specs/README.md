@@ -29,7 +29,7 @@ Add the variable `CLI_RELEASE_SECRET` to the **Production** environment of the *
 
 Add these as **global variables**, or on the **Production** environment of the **CLI** deployment and the `WP-CLI` plan:
 
-- `COSIGN_PRIVATE_KEY`: the whole text of the cosign private key (`cosign.key`, an encrypted key), and `COSIGN_PASSWORD`: its password. The plan signs `checksums.txt` with them and the deployment signs the image. They are read from the environment and never written to disk. The public key is [`cosign.pub`](../cosign.pub) in the repository root.
+- `COSIGN_PRIVATE_KEY`: the whole text of the cosign private key (`cosign.key`, an encrypted key), and `COSIGN_PASSWORD`: its password. The plan signs `checksums.txt` with them and the deployment signs the image. They are read from the environment and never written to disk. A Bamboo variable is one line, so paste the key as it is: the specs put its line breaks back. The public key is [`cosign.pub`](../cosign.pub) in the repository root.
 - `GHCR_TOKEN`: a **classic** personal access token with only `write:packages` (fine-grained tokens cannot write to ghcr.io), made by an account that can write packages in `wink-travel`, and authorized for SSO if the organization uses it. It is separate from `GITHUB_PRIVATE_ACCESS_KEY`, which stays limited to issues.
 
 To rotate the key: `COSIGN_PASSWORD=… cosign generate-key-pair`, replace `cosign.pub` in a pull request, update both variables, and tell users the new key in the release notes. Releases signed with the old key keep verifying against the old public key in their tag.

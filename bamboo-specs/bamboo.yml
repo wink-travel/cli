@@ -475,7 +475,17 @@ Default Job:
             git remote set-url origin "$url" 2>/dev/null || git remote add origin "$url"
 
             # Read from the environment so the key stays out of the build log and off the disk.
-            export COSIGN_PRIVATE_KEY="${bamboo_COSIGN_PRIVATE_KEY:?COSIGN_PRIVATE_KEY is not set}"
+            # >>> signing key
+            # A Bamboo variable holds one line, so the key may arrive without its line breaks. Put them back.
+            key="${bamboo_COSIGN_PRIVATE_KEY:?COSIGN_PRIVATE_KEY is not set}"
+            pem='(-----BEGIN [A-Z ]+-----)(.*)(-----END [A-Z ]+-----)'
+            if [[ "$key" =~ $pem ]]; then
+              head="${BASH_REMATCH[1]}" foot="${BASH_REMATCH[3]}"
+              body=$(printf '%s' "${BASH_REMATCH[2]}" | sed 's/\\n//g' | tr -d '[:space:]' | fold -w 64)
+              key=$(printf '%s\n%s\n%s' "$head" "$body" "$foot")
+            fi
+            export COSIGN_PRIVATE_KEY="$key"
+            # <<< signing key
             export COSIGN_PASSWORD="${bamboo_COSIGN_PASSWORD:?COSIGN_PASSWORD is not set}"
 
             tag=$(git describe --tags --exact-match --match 'v*')
@@ -593,7 +603,17 @@ Production:
 
             # Only after the release has its files: an image never exists for a release that failed.
             export GHCR_TOKEN="${bamboo_GHCR_TOKEN:?GHCR_TOKEN is not set}"
-            export COSIGN_PRIVATE_KEY="${bamboo_COSIGN_PRIVATE_KEY:?COSIGN_PRIVATE_KEY is not set}"
+            # >>> signing key
+            # A Bamboo variable holds one line, so the key may arrive without its line breaks. Put them back.
+            key="${bamboo_COSIGN_PRIVATE_KEY:?COSIGN_PRIVATE_KEY is not set}"
+            pem='(-----BEGIN [A-Z ]+-----)(.*)(-----END [A-Z ]+-----)'
+            if [[ "$key" =~ $pem ]]; then
+              head="${BASH_REMATCH[1]}" foot="${BASH_REMATCH[3]}"
+              body=$(printf '%s' "${BASH_REMATCH[2]}" | sed 's/\\n//g' | tr -d '[:space:]' | fold -w 64)
+              key=$(printf '%s\n%s\n%s' "$head" "$body" "$foot")
+            fi
+            export COSIGN_PRIVATE_KEY="$key"
+            # <<< signing key
             export COSIGN_PASSWORD="${bamboo_COSIGN_PASSWORD:?COSIGN_PASSWORD is not set}"
             bash ./push-image.sh .
         description: Push and sign the container image

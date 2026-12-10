@@ -20,13 +20,15 @@ The platform already offers an MCP server with about 500 tools spread over 16 to
 
 ## Quick start
 
-There is no release yet. With Go 1.26 or later, install the current `master`:
+With Go 1.26 or later (`@latest` is the newest release, and the head of `master` while there is none yet):
 
 ```bash
 go install github.com/wink-travel/cli/cmd/wink@latest
 ```
 
-*Planned*, with the first release: `brew install wink-travel/tap/wink-cli` ([#28](https://github.com/wink-travel/cli/issues/28)), archives on the GitHub release, and the image `ghcr.io/wink-travel/cli` for CI jobs.
+`go install` puts `wink` in `$(go env GOPATH)/bin` (or `$GOBIN`): add that directory to your `PATH` if `wink` is then not found.
+
+*Planned*: archives on the GitHub release and the image `ghcr.io/wink-travel/cli` for CI jobs, both with the first release, and `brew install wink-travel/tap/wink-cli` ([#28](https://github.com/wink-travel/cli/issues/28)).
 
 ```bash
 # sign in with the OAuth 2.0 device flow: opens your browser, you approve, done

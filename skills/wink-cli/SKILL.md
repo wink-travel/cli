@@ -4,7 +4,7 @@ description: Use when you need to call the Wink Platform (wink.travel) from a sh
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # wink-cli
@@ -17,11 +17,10 @@ metadata:
 wink version
 ```
 
-If the command is missing, tell the user and offer one of these (do not install without asking):
+If the command is missing, tell the user and offer to install it (do not install without asking). It needs Go, and puts `wink` in `$(go env GOPATH)/bin` (or `$GOBIN`), which must be on the PATH:
 
 ```text
 go install github.com/wink-travel/cli/cmd/wink@latest
-docker run --rm ghcr.io/wink-travel/cli:latest version
 ```
 
 ## 2. Sign in

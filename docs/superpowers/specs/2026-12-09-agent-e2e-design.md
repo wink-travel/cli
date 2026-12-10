@@ -32,7 +32,7 @@ The example check and the trigger evals show that the skill text is well formed 
 
 **Preflight (exit 2, "could not run"):**
 - `claude` and `wink` are on PATH; the staging client variables are set.
-- `claude auth status` says `loggedIn` with `authMethod` `claude.ai`. The script unsets `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_USE_BEDROCK` and `CLAUDE_CODE_USE_VERTEX` first, so a stray key can never bill.
+- `claude auth status` says `loggedIn` with `authMethod` `claude.ai`, or `oauth_token` for a `CLAUDE_CODE_OAUTH_TOKEN` made with `claude setup-token`. The script unsets `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_USE_BEDROCK` and `CLAUDE_CODE_USE_VERTEX` first, so a stray key can never bill.
 - Staging auth answers (same warm-up as the smoke suite). A subscription limit or an expired login seen during a task is also exit 2.
 
 **Per task:** a fresh temp dir with a throwaway `WINK_CONFIG_DIR`, the skill installed at project scope, then

@@ -33,6 +33,7 @@ Never edit `internal/cmd/generated/` by hand either: `make generate` writes it f
 - Commands are replayed against recorded answers in `internal/cmd/testdata/fixtures/`, one operation per group. A fixture holds invented values shaped by the spec, never a copy of a live answer: scrub anything that could be a secret before you add one.
 - `make fuzz` fuzzes how `-f` / `-F` values become a body (`FUZZTIME=1m make fuzz` for longer). A failing input is saved under `testdata/fuzz/`: commit it.
 - `make e2e` runs the staging smoke suite and needs a staging machine client (`WINK_CLIENT_ID`, `WINK_CLIENT_SECRET`). Bamboo runs it every night.
+- `make e2e-agent` runs the nightly agent e2e: Claude Code does real jobs with the CLI and the skills against staging. It needs the same staging client and a `claude` logged in with a subscription (`claude login`), never an API key (the script drops any it finds). Exit codes: 0 all passed, 1 a task failed (the skill or CLI regressed), 2 the run could not happen. The report and transcripts are written to `e2e-agent-report.txt` and `e2e-agent-transcripts/`.
 
 ## Skills
 

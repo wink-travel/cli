@@ -68,3 +68,55 @@ func TestE2EIssueSaysSoWhenItCannotBeLabelled(t *testing.T) {
 		t.Errorf("%v\n%s", err, out)
 	}
 }
+
+// The label is created with a description that fits the suite, not always the smoke suite's.
+func TestE2EIssueLabelDescriptionCanBeOverridden(t *testing.T) {
+	_, calls, err := reportIssue(t, "E2E_ISSUE_LABEL=agent-e2e-failure", "E2E_ISSUE_LABEL_DESCRIPTION=The nightly agent e2e failed")
+	if err != nil || !strings.Contains(calls, "label create agent-e2e-failure") || !strings.Contains(calls, "--description The nightly agent e2e failed") {
+		t.Errorf("%v\n%s", err, calls)
+	}
+	_, calls, err = reportIssue(t)
+	if err != nil || !strings.Contains(calls, "--description The nightly staging e2e failed") {
+		t.Errorf("the default description changed: %v\n%s", err, calls)
+	}
+}
+
+// The agent e2e reports through the same script, under its own title and label.
+func TestE2EIssueTitleAndLabelCanBeOverridden(t *testing.T) {
+	report := filepath.Join(t.TempDir(), "report.txt")
+	if err := os.WriteFile(report, []byte("FAIL  webhooks list\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	dry := func(env ...string) string {
+		t.Helper()
+		out, err := command(repoPath(t), append([]string{"E2E_ISSUE_DRY_RUN=1"}, env...), "bash", repoPath(t, "scripts", "e2e-report-issue.sh"), report, "https://bamboo.invalid/b/1")
+		if err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		return out
+	}
+	out := dry("E2E_ISSUE_TITLE=Nightly agent e2e is failing", "E2E_ISSUE_LABEL=agent-e2e-failure", "E2E_ISSUE_INTRO=The nightly agent e2e failed.")
+	for _, want := range []string{"Nightly agent e2e is failing", "agent-e2e-failure", "The nightly agent e2e failed."} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the output lacks %q:\n%s", want, out)
+		}
+	}
+	out = dry()
+	for _, want := range []string{"Nightly staging e2e is failing", "e2e-failure", "The nightly smoke suite against staging failed."} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the default output lacks %q:\n%s", want, out)
+		}
+	}
+}
+
+// The agent script ends with "N task(s) failed": the issue shows that line, as it shows the smoke suite's.
+func TestE2EIssueShowsTheAgentSummaryLine(t *testing.T) {
+	report := filepath.Join(t.TempDir(), "report.txt")
+	if err := os.WriteFile(report, []byte("ok    discover-read\nFAIL  write-send\n\n1 task(s) failed: write-send\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out, err := command(repoPath(t), []string{"E2E_ISSUE_DRY_RUN=1"}, "bash", repoPath(t, "scripts", "e2e-report-issue.sh"), report, "https://bamboo.invalid/b/1")
+	if err != nil || !strings.Contains(out, "1 task(s) failed: write-send") || strings.Contains(out, "ok    discover-read") {
+		t.Errorf("%v\n%s", err, out)
+	}
+}

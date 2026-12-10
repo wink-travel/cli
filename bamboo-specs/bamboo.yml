@@ -623,13 +623,24 @@ Production:
             DOCKER_CONFIG=$(mktemp -d)
             export DOCKER_CONFIG
             builder=wink-cli-release
-            trap 'docker buildx rm "$builder" >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+            cleanup() {
+              docker buildx rm "$builder" >/dev/null 2>&1 ||
+                echo "WARN: the builder $builder was not removed. Remove the container buildx_buildkit_${builder}0 by hand." >&2
+              rm -rf "$DOCKER_CONFIG"
+            }
+            trap cleanup EXIT
             printf '{"auths":{"ghcr.io":{}},"currentContext":"%s"}' "$context" > "$DOCKER_CONFIG/config.json"
             for dir in cli-plugins contexts; do
               if [ -d "$HOME/.docker/$dir" ]; then ln -s "$HOME/.docker/$dir" "$DOCKER_CONFIG/$dir"; fi
             done
-            docker buildx rm "$builder" >/dev/null 2>&1 || true
-            docker buildx create --name "$builder" --driver docker-container >/dev/null
+            # A run that was killed leaves its container, which buildx would take over by name. Its record went
+            # with that run's config, so it is removed directly.
+            left="buildx_buildkit_${builder}0"
+            if docker container inspect "$left" >/dev/null 2>&1; then docker rm -f -v "$left" >/dev/null; fi
+            if docker volume inspect "${left}_state" >/dev/null 2>&1; then docker volume rm "${left}_state" >/dev/null; fi
+            # Pinned by digest, like the base image: it runs privileged and builds what is then signed.
+            docker buildx create --name "$builder" --driver docker-container \
+              --driver-opt image=moby/buildkit:v0.35.1@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c >/dev/null
             export BUILDX_BUILDER="$builder"
             # <<< docker config
             bash ./push-image.sh .

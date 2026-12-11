@@ -52,7 +52,7 @@ All are embedded in the binary (`skills/embed.go`), and a test pins the bundled 
 
 ## Continuous integration
 
-Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer runs `make ci` locally, or builds your commit on Bamboo by running `WS-CLI` manually with that commit as a custom revision. For a commit that is not on `master` this runs the checks only: the jobs that act on staging are skipped. We don't use plan branches.
+Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer runs `make ci` locally, or builds your commit on Bamboo by running `CLI-CLIE` manually with that commit as a custom revision. For a commit that is not on `master` this runs the checks only: the jobs that act on staging are skipped. We don't use plan branches.
 
 Maintainers: such a build runs on a shared build agent. Read the whole diff first, and never build code from a fork.
 

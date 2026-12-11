@@ -4,15 +4,15 @@
 
 | Plan | Trigger | What it does | Deployment |
 |---|---|---|---|
-| `WS-CLI` | every night at 02:00, or by hand | three jobs: **Checks** (`make ci`, `make snapshot`); **Smoke**, the smoke suite against staging (`make e2e`), where a failure opens or updates the issue labelled `e2e-failure`; **Agent**, where Claude Code does three jobs with the CLI and skills against staging (`make e2e-agent`): a failed job (exit 1) opens or updates the issue labelled `agent-e2e-failure`, a run that could not happen (exit 2) only fails the build | none |
-| `WP-CLI` | a `vX.Y.Z` tag | verifies the tag, `make ci`, release archives, SBOMs, a signed `checksums.txt`, then the smoke suite against staging with the built binary | **CLI**: attaches them to the GitHub release, pushes and signs `ghcr.io/wink-travel/cli`, then updates and checks the [Homebrew tap](https://github.com/wink-travel/homebrew-tap) |
+| `CLI-CLIE` | every night at 02:00, or by hand | three jobs: **Checks** (`make ci`, `make snapshot`); **Smoke**, the smoke suite against staging (`make e2e`), where a failure opens or updates the issue labelled `e2e-failure`; **Agent**, where Claude Code does three jobs with the CLI and skills against staging (`make e2e-agent`): a failed job (exit 1) opens or updates the issue labelled `agent-e2e-failure`, a run that could not happen (exit 2) only fails the build | none |
+| `CLI-CLI` | a `vX.Y.Z` tag | verifies the tag, `make ci`, release archives, SBOMs, a signed `checksums.txt`, then the smoke suite against staging with the built binary | **CLI**: attaches them to the GitHub release, pushes and signs `ghcr.io/wink-travel/cli`, then updates and checks the [Homebrew tap](https://github.com/wink-travel/homebrew-tap) |
 
 ## Enabling the specs (once, Bamboo admin)
 
 1. **Agent.** Check that the build agent has `git`, `go` (any recent version: `GOTOOLCHAIN=auto` fetches the one the repository asks for), `git-cliff`, `gh`, `syft` and `cosign` (version 3; `brew install syft cosign`, once), and for the release also Docker with buildx and Homebrew. Without `syft` the nightly **Checks** job fails; without `git-cliff` it skips the release tests.
 2. **Linked repository.** Create one named `cli` for `wink-travel/cli`, branch `master`.
 3. **Validate** `bamboo.yml` in the UI (Specs, pick the repository, paste, Validate). Do this before the first merge: it cannot be checked from the repository.
-4. **Access.** Enable Repository Stored Specs and give the repository access to the **WS** and **WP** projects only, plus the **CLI** deployment project if Bamboo asks. Do not pick "All projects": `master` needs no approval to merge, so a spec could reach any project.
+4. **Access.** Enable Repository Stored Specs and give the repository access to the **CLI** project only, plus the **CLI** deployment project if Bamboo asks. Do not pick "All projects": `master` needs no approval to merge, so a spec could reach any project.
 5. Keep **branch-level Specs off**.
 6. **Scanning** is automatic (Bamboo 13): a merge that changes this directory is picked up without a manual scan. Read the diff of such a merge first, as it changes what runs on the server.
 
@@ -23,10 +23,10 @@ Every variable is a Bamboo **global** variable. **A secret's name must contain `
 | Variable | Used by |
 |---|---|
 | `CLI_RELEASE_SECRET` | the **CLI** deployment, to upload the release files |
-| `COSIGN_PRIVATE_SECRET`, `COSIGN_PASSWORD` | `WP-CLI` and the deployment, to sign |
+| `COSIGN_PRIVATE_SECRET`, `COSIGN_PASSWORD` | `CLI-CLI` and the deployment, to sign |
 | `GHCR_SECRET` | the deployment, to push the image |
 | `HOMEBREW_TAP_SECRET` | the deployment, to publish the Homebrew formula |
-| `E2E_STAGING_CLIENT_ID`, `E2E_STAGING_CLIENT_SECRET` | the **Smoke** and **Agent** jobs of `WS-CLI`, and `WP-CLI` |
+| `E2E_STAGING_CLIENT_ID`, `E2E_STAGING_CLIENT_SECRET` | the **Smoke** and **Agent** jobs of `CLI-CLIE`, and `CLI-CLI` |
 | `CLAUDE_CODE_OAUTH_SECRET` | the **Agent** job, optional |
 | `GITHUB_PRIVATE_ACCESS_KEY_SECRET` | the **Smoke** and **Agent** jobs, to write issues. Shared with other repositories |
 
@@ -77,13 +77,13 @@ The **Agent** job uses the same variables as the **Smoke** job. Both run only fo
 
 - This repository is public: no secret ever goes in these files.
 - Read secrets from the environment (`$bamboo_NAME`). An inline `${bamboo.NAME}` is printed in the build log.
-- We don't use plan branches, and the specs never create one by themselves. To build a commit that is not on `master`, push its branch and run `WS-CLI` manually with the commit as a custom revision. Read the whole diff first, and never build code from a fork: the agent is shared with other projects.
+- We don't use plan branches, and the specs never create one by themselves. To build a commit that is not on `master`, push its branch and run `CLI-CLIE` manually with the commit as a custom revision. Read the whole diff first, and never build code from a fork: the agent is shared with other projects.
 - `go test ./internal/ci/` enforces the first points.
 
 ## When something fails
 
 - **Deployment says there is no GitHub release:** `release.bash` stopped before creating it. Create it, then run the same Bamboo release again.
-- **The release smoke test failed:** the GitHub release exists but has no files. If staging was down, open the failed `WP-CLI` build result and rebuild it once staging is back (not "Run plan", which builds the head of `master` and not the tag). If the binary is at fault, fix it and release a new patch version.
+- **The release smoke test failed:** the GitHub release exists but has no files. If staging was down, open the failed `CLI-CLI` build result and rebuild it once staging is back (not "Run plan", which builds the head of `master` and not the tag). If the binary is at fault, fix it and release a new patch version.
 - **Upload stopped halfway:** run the same Bamboo release again. Identical assets are skipped.
 - **"already on release with different content":** the plan was rebuilt after a partial upload. Redeploy the original Bamboo release, or release a new patch version.
 - **Publishing or checking the Homebrew formula failed:** the release and the image are already out. Fix the cause (an expired token, a pull request the tap refuses) and run the same Bamboo release again: what is already published is left alone.

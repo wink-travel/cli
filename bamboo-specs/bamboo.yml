@@ -1,14 +1,13 @@
-# Bamboo YAML Specs for the wink CLI: the nightly plan WS-CLI, and the release plan WP-CLI with its
-# deployment. This repository is PUBLIC: never put a secret in this file, and read secret variables
+# Bamboo YAML Specs for the wink CLI: the release plan CLI-CLI with its deployment, and the nightly
+# plan CLI-CLIE, both in the Bamboo project CLI. This repository is PUBLIC: never put a secret in this file, and read secret variables
 # from the environment ($bamboo_NAME), never inline.
 #
 # Bamboo only detects bamboo-specs/bamboo.yml. Read bamboo-specs/README.md before enabling
 # Repository Stored Specs.
 
-# ======================== NIGHTLY (WS) ========================
+# ======================== NIGHTLY (CLI-CLIE) ========================
 # Everything that is not a release, from master, every night at 02:00. The three jobs are in one stage, so
-# one that fails does not stop the others. The key of the plan is CLI; WS-E2E is the web e2e plan of
-# monorepo-typescript.
+# one that fails does not stop the others.
 #
 #   Checks  the quality gates, and the release archives, so that broken packaging is found before a release.
 #   Smoke   a read-only suite and one reversible write against staging. A failure opens, or comments on,
@@ -26,8 +25,8 @@
 ---
 version: 2
 plan:
-  project-key: WS
-  key: CLI
+  project-key: CLI
+  key: CLIE
   name: CLI nightly
   enabled: true
   rerunnable: true
@@ -41,7 +40,7 @@ stages:
         - Smoke
         - Agent
 Checks:
-  key: JOB1
+  key: CHECKS
   other:
     clean-working-dir: true
   tasks:
@@ -59,7 +58,7 @@ Checks:
             make snapshot
         description: Check and cross-compile
 Smoke:
-  key: E2E
+  key: JOB1
   other:
     clean-working-dir: true
   tasks:
@@ -249,7 +248,7 @@ other:
 ---
 version: 2
 plan:
-  key: WS-CLI
+  key: CLI-CLIE
 plan-permissions:
   - users:
       - admin
@@ -266,14 +265,14 @@ plan-permissions:
     permissions:
       - view
 
-# ======================== PRODUCTION (WP) ========================
+# ======================== RELEASE (CLI-CLI) ========================
 # Builds a release tag, never a merge: release.bash pushes vX.Y.Z and the `tag:` trigger starts the
 # plan. `tag:` with `filter:` is not in the published YAML reference, but Bamboo 12.1.3 accepts it.
 # Keep the filter anchored so that pre-release tags never match.
 ---
 version: 2
 plan:
-  project-key: WP
+  project-key: CLI
   key: CLI
   name: CLI
   enabled: true
@@ -407,7 +406,7 @@ other:
 ---
 version: 2
 plan:
-  key: WP-CLI
+  key: CLI-CLI
 plan-permissions:
   - users:
       - admin
@@ -427,7 +426,7 @@ plan-permissions:
 version: 2
 deployment:
   name: CLI
-  source-plan: WP-CLI
+  source-plan: CLI-CLI
   description: Attaches the archives to the GitHub release, pushes the container image and updates the Homebrew tap
 release-naming:
   next-version-name: release-1

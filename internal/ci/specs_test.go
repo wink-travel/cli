@@ -59,7 +59,7 @@ func planSection(t *testing.T, key string) string {
 // jobSection is one job of the nightly plan, from its top-level name to the next top-level line.
 func jobSection(t *testing.T, name string) string {
 	t.Helper()
-	_, after, found := strings.Cut(planSection(t, "CLI"), "\n"+name+":\n")
+	_, after, found := strings.Cut(planSection(t, "CLIE"), "\n"+name+":\n")
 	if !found {
 		t.Fatalf("no job %s in the nightly plan", name)
 	}
@@ -83,7 +83,7 @@ var stagingVariables = []string{"bamboo_E2E_STAGING_CLIENT_ID", "bamboo_E2E_STAG
 // One plan runs everything that is not a release, once a night: it holds a staging client, an issue token
 // and the Claude subscription, so nothing else may start it, and it must never be given an API key.
 func TestNightlyPlanRunsEverythingAt0200(t *testing.T) {
-	plan := planSection(t, "CLI")
+	plan := planSection(t, "CLIE")
 	for _, want := range []string{"name: CLI nightly", "expression: 0 0 2 ? * *", "- Checks\n", "- Smoke\n", "- Agent\n"} {
 		if !strings.Contains(plan, want) {
 			t.Errorf("the nightly plan lacks %q", want)
@@ -94,7 +94,7 @@ func TestNightlyPlanRunsEverythingAt0200(t *testing.T) {
 			t.Errorf("the nightly plan must not contain %q", banned)
 		}
 	}
-	for _, gone := range []string{"WS-CLIE", "WS-CLIA", "key: CLIE\n", "key: CLIA\n", "Staging CLI", "source-plan: WS-"} {
+	for _, gone := range []string{"WS-CLI", "WP-CLI", "CLI-CLIA", "key: CLIA\n", "Staging CLI", "source-plan: CLI-CLIE"} {
 		if strings.Contains(specs(t), gone) {
 			t.Errorf("the specs still mention %q", gone)
 		}
@@ -153,8 +153,8 @@ func TestNightlyAgentJob(t *testing.T) {
 	}
 }
 
-// Plan keys are shared by every repository on the server, and a scan takes over a plan of the same key.
-// WS-E2E is the web e2e plan of monorepo-typescript: this repository declares CLI plans only.
+// A scan takes over a plan of the same key, so this repository declares only the plans of the CLI project:
+// CLI-CLI, the release, and CLI-CLIE, the nightly run.
 func TestSpecsDeclareOnlyPlansOfTheCLI(t *testing.T) {
 	for _, key := range foreignPlanKeys(specs(t)) {
 		t.Errorf("plan key %q does not belong to the CLI", key)
@@ -163,11 +163,11 @@ func TestSpecsDeclareOnlyPlansOfTheCLI(t *testing.T) {
 
 // The job keys E2E and AGENT are inside the CLI's plan. The same words as a plan key are not.
 func TestForeignPlanKeysAreRefused(t *testing.T) {
-	jobs := "Smoke:\n  key: E2E\nAgent:\n  key: AGENT\n"
+	jobs := "Checks:\n  key: CHECKS\nAgent:\n  key: AGENT\n"
 	if found := foreignPlanKeys(jobs); found != nil {
 		t.Errorf("job keys are not plan keys: %v", found)
 	}
-	for _, spec := range []string{"  source-plan: WS-E2E\n", "plan:\n  key: WS-E2E\n", "  project-key: WS\n  key: E2E\n", "  key: AGENT\n"} {
+	for _, spec := range []string{"  source-plan: WS-E2E\n", "plan:\n  key: WS-E2E\n", "  project-key: WS\n", "  key: E2E\n", "  key: AGENT\n"} {
 		if foreignPlanKeys(jobs+spec) == nil {
 			t.Errorf("%q must be refused", spec)
 		}
@@ -177,10 +177,10 @@ func TestForeignPlanKeysAreRefused(t *testing.T) {
 // foreignPlanKeys are the plan keys in the specs that are not the CLI's.
 func foreignPlanKeys(content string) []string {
 	// Only under the job's own name are these job keys.
-	content = regexp.MustCompile(`(?m)^(?:Smoke:\n  key: E2E|Agent:\n  key: AGENT)$`).ReplaceAllString(content, "")
+	content = regexp.MustCompile(`(?m)^(?:Checks:\n  key: CHECKS|Agent:\n  key: AGENT)$`).ReplaceAllString(content, "")
 	var foreign []string
-	for _, match := range regexp.MustCompile(`(?m)^  (?:source-plan|key): (\S+)$`).FindAllStringSubmatch(content, -1) {
-		key := strings.TrimPrefix(strings.TrimPrefix(match[1], "WS-"), "WP-")
+	for _, match := range regexp.MustCompile(`(?m)^  (?:project-key|source-plan|key): (\S+)$`).FindAllStringSubmatch(content, -1) {
+		key := strings.TrimPrefix(match[1], "CLI-")
 		if !strings.HasPrefix(key, "CLI") && key != "JOB1" {
 			foreign = append(foreign, match[1])
 		}
@@ -227,10 +227,7 @@ func TestProductionTagFilterMatchesReleaseTagsOnly(t *testing.T) {
 
 // The formula is made before anything is published, and reaches the tap only after the release has its files.
 func TestReleasePublishesTheFormula(t *testing.T) {
-	_, production, found := strings.Cut(specs(t), "project-key: WP")
-	if !found {
-		t.Fatal("no production plan")
-	}
+	production := planSection(t, "CLI")
 	order := []string{
 		`echo "$tag" > out/TAG`,
 		"scripts/render-formula.sh out > out/wink-cli.rb",
@@ -258,10 +255,7 @@ func TestReleasePublishesTheFormula(t *testing.T) {
 
 // Nothing is handed to the deployment before the built binary has answered staging.
 func TestProductionBuildSmokeTestsTheReleaseBinary(t *testing.T) {
-	_, production, found := strings.Cut(specs(t), "project-key: WP")
-	if !found {
-		t.Fatal("no production plan")
-	}
+	production := planSection(t, "CLI")
 	order := []string{
 		"goreleaser release --clean",
 		`WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?`,

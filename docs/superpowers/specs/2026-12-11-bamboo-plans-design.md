@@ -14,6 +14,13 @@ build-once, deploy-anywhere pattern that we agreed it does not need. Fewer thing
 - **C. One plan for everything.** Scripts would work out why they were started. It mixes the histories and
   reworks the release path.
 
+## Update: the Bamboo project CLI
+
+On 2026-12-11 the release and the two e2e plans were moved to a new Bamboo project, `CLI`. The release is now
+`CLI-CLI`. The one nightly plan is `CLI-CLIE` (`CLI` is taken by the release), which keeps the smoke history.
+Where this document or its plan says `WP-CLI` read `CLI-CLI`, and for the nightly `WS-CLI` read `CLI-CLIE`.
+The job keys are `CHECKS`, `JOB1` (Smoke) and `AGENT`. The "By hand" section below is current.
+
 ## The result
 
 | Plan | Trigger | Jobs | Deployment |
@@ -53,6 +60,6 @@ hides it. The smoke and agent jobs read the new name.
 
 Removing something from the specs does not delete it, and its history goes when it is deleted.
 
-- **Before the merge:** delete **Staging CLI**, which reads an artifact that `WS-CLI` stops making.
-- **After the merge, before the next 02:00:** delete `WS-CLIE` and `WS-CLIA`. Until then they still run on
-  their timers.
+- **Before the merge:** give the specs repository access to the `CLI` project.
+- **After the merge, before the next 02:00:** delete `CLI-CLIA`, `WS-CLI` and **Staging CLI**.
+- **Then:** run `CLI-CLIE` once by hand and read all three jobs.

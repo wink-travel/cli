@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Pushes ghcr.io/wink-travel/cli:<version> (and :latest) from the files of a release, then signs the image with
 # the cosign key. Run by the Bamboo "CLI" deployment with GHCR_TOKEN, COSIGN_PRIVATE_KEY and COSIGN_PASSWORD set.
-# It never replaces a version that is already published, and signs one that has no signature, so running it
-# again is safe.
+# It never replaces a version that is already published, and fails when that version has no signature of this
+# key, so running it again is safe.
 #
 #   push-image.sh <directory holding TAG, Dockerfile, cosign.pub and the linux archives>
 set -euo pipefail
@@ -31,19 +31,14 @@ trap cleanup EXIT
 # The token goes in on stdin, never on a command line.
 printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username wink-travel --password-stdin > /dev/null
 
-# Sign the digest, not the tag. Offline, like the archives: verify with --insecure-ignore-tlog.
-sign() { # <digest>
-  cosign sign --key env://COSIGN_PRIVATE_KEY --use-signing-config=false --tlog-upload=false --yes "$image@$1"
-}
-
+# An earlier run may have pushed it. It is only left alone when this key signed it. Nothing is signed after the
+# fact: whoever can write to the registry could have put the image there.
 if docker buildx imagetools inspect "$image:$version" > /dev/null 2>&1; then
-  echo "$image:$version is already published."
   digest=$(docker buildx imagetools inspect "$image:$version" --format '{{.Manifest.Digest}}')
   [[ "$digest" == sha256:* ]] || die "cannot read the digest of $image:$version"
-  if ! cosign verify --key "$dir/cosign.pub" --insecure-ignore-tlog "$image@$digest" > /dev/null 2>&1; then
-    echo "It has no signature yet. Signing $digest."
-    sign "$digest"
-  fi
+  cosign verify --key "$dir/cosign.pub" --insecure-ignore-tlog "$image@$digest" > /dev/null ||
+    die "$image:$version is published with no verified signature. If an earlier run stopped before signing it, delete that version of the package on GitHub, then run this deployment again."
+  echo "$image:$version is already published and signed, skipping."
   exit 0
 fi
 
@@ -68,5 +63,6 @@ docker buildx build "$context" \
 digest=$(sed -n 's/.*"containerimage.digest": *"\([^"]*\)".*/\1/p' "$metadata")
 [[ -n "$digest" ]] || die "the build did not report an image digest"
 
-sign "$digest"
+# Sign the digest, not the tag. Offline, like the archives: verify with --insecure-ignore-tlog.
+cosign sign --key env://COSIGN_PRIVATE_KEY --use-signing-config=false --tlog-upload=false --yes "$image@$digest"
 echo "Pushed and signed $image:$version ($digest)."

@@ -112,19 +112,22 @@ func TestImageAlreadyPublishedIsLeftAlone(t *testing.T) {
 	}
 }
 
-// A run that stopped between the push and the signature is finished by the next one.
-func TestImagePublishedWithoutASignatureIsSigned(t *testing.T) {
+// Whoever can write to the registry could have put the image there, so one this release cannot prove it
+// signed is never given a signature: the run fails and says what to do.
+func TestImagePublishedWithoutASignatureIsRefused(t *testing.T) {
 	img := newImage(t)
 	img.env = append(img.env, "FAKE_PUBLISHED=1", "FAKE_UNSIGNED=1")
 	out, logged, err := img.run(t)
-	if err != nil {
-		t.Fatalf("%v\n%s", err, out)
+	if err == nil {
+		t.Fatalf("expected failure\n%s\n%s", logged, out)
 	}
-	if strings.Contains(logged, "buildx build") {
-		t.Errorf("a published image is never built again:\n%s", logged)
+	if strings.Contains(logged, "buildx build") || strings.Contains(logged, "cosign sign") {
+		t.Errorf("nothing may be built or signed:\n%s", logged)
 	}
-	if !strings.Contains(logged, "cosign sign --key env://COSIGN_PRIVATE_KEY") || !strings.Contains(logged, "ghcr.io/wink-travel/cli@sha256:def456") {
-		t.Errorf("the published digest must be signed:\n%s", logged)
+	for _, want := range []string{"no verified signature", "delete", "ghcr.io/wink-travel/cli:1.2.3"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the error lacks %q: %s", want, out)
+		}
 	}
 }
 

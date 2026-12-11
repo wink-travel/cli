@@ -65,9 +65,9 @@ fails, the fix is to deploy again; there is no second way to release. README, CO
 
 ## Constraints
 
-- Release tags may only be created by organisation admins. `CLI_RELEASE_SECRET` therefore gets a fine-grained token
-  of an admin, on `wink-travel/cli` only, with contents and pull request write. `GITHUB_PRIVATE_ACCESS_KEY_SECRET`
-  stays limited to issues.
+- Release tags may only be created by organisation admins. `CLI_RELEASE_SECRET` stays as it is: the v0.1.0 files it
+  uploaded are by an organisation owner. The changelog pull request needs it to have pull request write as well as
+  contents write. `GITHUB_PRIVATE_ACCESS_KEY_SECRET` stays limited to issues.
 - `master` takes only squash-merged pull requests with signed commits.
 - No GitHub Actions. All Bamboo variables are global. The repository is public.
 - The build now runs `govulncheck` on every merge, which fails on Go 1.27.4. `go.mod` gets `toolchain go1.27.5`.
@@ -75,15 +75,15 @@ fails, the fix is to deploy again; there is no second way to release. README, CO
 ## Accepted risks
 
 - Every master build uses the staging client and the shared Go cache of release builds.
-- The admin-owned token is a Bamboo global variable, so code in any build on that server could read it and create
-  a release tag. Today's rule (the release token's owner is not an admin) prevented that. A tag alone no longer
-  starts a build or publishes anything, but `go install` would pick it up.
+- `CLI_RELEASE_SECRET` is an owner's token in a Bamboo global variable, so code in any build on that server could
+  read it and create a release tag. A tag alone no longer starts a build, but `go install` would pick it up.
 - Unreleased builds of the same version can exist; only one can be promoted.
 - A merge that happens between the build and the promotion is not in that release. It is in the next one.
 
 ## By hand
 
-1. Before the first promotion, replace the value of `CLI_RELEASE_SECRET` with the token described above.
+1. Before the first promotion, check that the `CLI_RELEASE_SECRET` token has pull request write on
+   `wink-travel/cli` (editing a token's permissions keeps its value).
 2. After the merge, check that the first `CLI-CLI` build is green. Deploy it only when you want that release.
 
 ## Left to the builder

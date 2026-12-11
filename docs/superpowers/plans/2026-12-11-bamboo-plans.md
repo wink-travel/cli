@@ -15,7 +15,8 @@
 - `WP-CLI` and the **CLI** deployment do not change.
 - Plan key `WS-CLI`, name `CLI nightly`, cron `0 0 2 ? * *`, no polling trigger, no deployment.
 - Job keys: `JOB1` (Checks), `E2E` (Smoke), `AGENT` (Agent), all in one stage.
-- The test scripts, the Bamboo variables and the failure email do not change.
+- The test scripts and the failure email do not change.
+- The issue token is read as `bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET` (renamed in Bamboo on 2026-12-11); the other variables do not change.
 - This repository is public: secrets are read as `$bamboo_NAME`, never inline, never in a file.
 
 ## Review Focus
@@ -40,11 +41,11 @@
 
 - [ ] **Step 1: Write the failing tests**
 
-In `specs_test.go`: `TestSpecsCreateBranchPlansOnlyByHand` wants 2. `TestSpecsDeclareOnlyPlansOfTheCLI` also allows the job keys `E2E` and `AGENT`. Replace the three `TestNightly*` tests with:
+In `specs_test.go`: `TestSpecsCreateBranchPlansOnlyByHand` wants 2. `TestSpecsDeclareOnlyPlansOfTheCLI` also allows the job keys `E2E` and `AGENT`. `TestSpecsReadSecretsUnderNamesBambooHides` drops its exception for `GITHUB_PRIVATE_ACCESS_KEY`. Replace the three `TestNightly*` tests with:
 
 - `TestNightlyPlanRunsEverythingAt0200`: `planSection(t, "CLI")` contains `name: CLI nightly`, `expression: 0 0 2 ? * *`, and `- Checks`, `- Smoke`, `- Agent`; it contains none of `polling:`, `shared: true`, `ANTHROPIC`, `API_KEY`. The whole file contains none of `CLIE`, `CLIA`, `Staging CLI`, `source-plan: WS-`.
 - `TestNightlyChecksAlsoPackage`: `jobSection(t, "Checks")` contains `make ci` then `make snapshot`, and no `bamboo_` variable.
-- `TestNightlySmokeJob`: `jobSection(t, "Smoke")` requires `bamboo_E2E_STAGING_CLIENT_ID`, `bamboo_E2E_STAGING_CLIENT_SECRET` and `bamboo_GITHUB_PRIVATE_ACCESS_KEY` as `${NAME:?`, runs `make e2e`, reports on `bamboo_buildFailed`, and keeps `pattern: e2e-report.txt`.
+- `TestNightlySmokeJob`: `jobSection(t, "Smoke")` requires `bamboo_E2E_STAGING_CLIENT_ID`, `bamboo_E2E_STAGING_CLIENT_SECRET` and `bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET` as `${NAME:?`, runs `make e2e`, reports on `bamboo_buildFailed`, and keeps `pattern: e2e-report.txt`.
 - `TestNightlyAgentJob`: the assertions of today's two agent tests (variables, `make e2e-agent`, the issue title, label, intro and script call, the exit file saying `1`, no `bamboo_buildFailed`, both artifact patterns), on `jobSection(t, "Agent")`.
 
 `masteronly_test.go`, extracting the blocks as `cosignKeySteps` does:
@@ -117,7 +118,7 @@ Expected: PASS, and no parse error.
 
 - [ ] **Step 2: Update the docs**
 
-- `bamboo-specs/README.md`: two rows in the table; step 1 needs `syft` for the nightly build (`git-cliff` only so that the release tests are not skipped); the variable table and the e2e sections name `WS-CLI` and its jobs; drop the "free plan key" sentence; say that a run by hand of a commit off `master` runs the checks only.
+- `bamboo-specs/README.md`: two rows in the table; step 1 needs `syft` for the nightly build (`git-cliff` only so that the release tests are not skipped); the variable table and the e2e sections name `WS-CLI`, its jobs and `GITHUB_PRIVATE_ACCESS_KEY_SECRET` (still shared with other repositories, now hidden); drop the "free plan key" sentence; say that a run by hand of a commit off `master` runs the checks only.
 - `CONTRIBUTING.md`: a custom revision run of `WS-CLI` runs the checks only; drop the **Staging CLI** sentence.
 - `README.md`, `CONTRIBUTING.md:7`: `git-cliff` is for the release tests.
 

@@ -42,8 +42,12 @@ The jobs are in one stage, so one failing does not stop the others.
 
 ## Not changing
 
-The release plan and its deployment, the test scripts, the Bamboo variables, and who is told about a
-failure.
+The release plan and its deployment, the test scripts, and who is told about a failure.
+
+## The issue token has a new name
+
+The global variable `GITHUB_PRIVATE_ACCESS_KEY` is now `GITHUB_PRIVATE_ACCESS_KEY_SECRET`, so that Bamboo
+hides it. The smoke and agent jobs read the new name.
 
 ## By hand, in Bamboo
 

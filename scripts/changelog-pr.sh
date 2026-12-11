@@ -34,15 +34,28 @@ if awk -v heading="## [$version]" 'index($0, heading) == 1 { found = 1 } END { e
   echo "CHANGELOG.md already has $version."
   exit 0
 fi
-prs=$(gh pr list --repo "$repo" --head "$branch" --state all --json number --jq length)
+# Only a branch of this repository counts: anyone can open a pull request from a fork branch of the same name.
+prs=$(gh pr list --repo "$repo" --head "$branch" --state all --limit 100 --json isCrossRepository \
+  --jq '[.[] | select(.isCrossRepository == false)] | length')
 if [[ "$prs" != 0 ]]; then
   echo "There is already a pull request from $branch."
   exit 0
 fi
 
+# The notes are dated when the build was made. The entry carries the day the release was published.
+published=$(gh release view "$tag" --repo "$repo" --json publishedAt --jq .publishedAt)
+date=${published%%T*}
+[[ "$date" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || die "cannot tell when $tag was published"
+
 # The new section goes above the newest one. The notes are read as they are, never as an awk string.
-awk -v notes="$dir/NOTES.md" '
-  function add() { while ((getline line < notes) > 0) print line; added = 1 }
+awk -v notes="$dir/NOTES.md" -v date="$date" '
+  function add() {
+    while ((getline line < notes) > 0) {
+      if (!lines++ && line ~ /^## \[/) sub(/ - [0-9-]+$/, " - " date, line)
+      print line
+    }
+    added = 1
+  }
   !added && /^## \[/ { add(); print "" }
   { print }
   END { if (!added) { print ""; add() } }

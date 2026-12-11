@@ -99,8 +99,10 @@ Deploying the same Bamboo release again is safe: what is already there is left a
 - **"is newer than", "was released since this build was made", "is already on":** deploy a newer build. If there is none (it was built before the last promotion), run `CLI-CLI` by hand: it builds `master` again with the next version.
 - **"has nothing to release":** the commits since the latest release are all left out of the notes (`[no ci]`, or titles that are not conventional).
 - **Upload stopped halfway:** run the same Bamboo release again. The GitHub release stays a draft until every file is there.
-- **"published with no verified signature":** a run stopped between pushing the image and signing it, or someone else pushed it. Check which, delete that version of the package on GitHub, and run the same Bamboo release again.
-- **Publishing or checking the Homebrew formula failed:** the release and the image are already out. Fix the cause (an expired token, a pull request the tap refuses) and run the same Bamboo release again.
+- **"could not verify the signature":** read the `cosign` error above it. After a network or login error, run the same Bamboo release again. If the image really has no signature, a run stopped between pushing and signing it, or someone else pushed it: check which, delete that version of the package on GitHub, and run the release again.
+- **"cannot tell whether … is published":** the registry did not answer. Run the same Bamboo release again.
+- **Publishing or checking the Homebrew formula failed:** the release and the image are already out. Fix the cause (a missing token permission, a pull request the tap refuses) and run the same Bamboo release again.
+- **A token expired or was regenerated:** redeploying an old release can keep using the old value of a changed variable. Editing a token's permissions keeps its value, so that is not affected. For a new value, put it in a variable with a new name, change the name in `bamboo.yml` through a pull request, and run the same Bamboo release again.
 - **A release was fixed forward before it was published:** its tag and draft stay, and the next release's notes list only what came after it. Copy the draft's notes into the new GitHub release and its changelog pull request, then delete the draft.
 - **Two changelog pull requests are open:** merge the older one first, then resolve the conflict in the newer one. If a release's pull request was never opened and a newer release exists, add its notes to `CHANGELOG.md` by hand.
 - **A bad release:** fix forward with a new patch version.

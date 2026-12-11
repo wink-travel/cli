@@ -3,6 +3,7 @@ package ci
 import (
 	"encoding/base64"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -18,7 +19,10 @@ case "$1 $2" in
     cat "$FAKE_STATE/CHANGELOG.md" ;;
   "pr list")
     [[ -z "${FAKE_LIST_FAIL:-}" ]] || exit 1
-    echo "${FAKE_PRS:-0}" ;;
+    while [[ $# -gt 0 ]]; do [[ "$1" != --jq ]] || jq -r "$2" <<< "${FAKE_PRS:-[]}"; shift; done ;;
+  "release view")
+    [[ -z "${FAKE_VIEW_FAIL:-}" ]] || exit 1
+    echo "${FAKE_PUBLISHED_AT-2026-12-20T03:04:05Z}" ;;
   "api repos/wink-travel/cli/git/ref/heads/release/"*) [[ -n "${FAKE_BRANCH:-}" ]] || exit 1 ;;
   "api -X") echo "api $args" >> "$FAKE_LOG" ;;
   "api graphql") echo "graphql $args" >> "$FAKE_LOG"; echo def456 ;;
@@ -34,6 +38,9 @@ const (
 
 func runChangelogPR(t *testing.T, changelog string, env ...string) (string, string, error) {
 	t.Helper()
+	if _, err := exec.LookPath("jq"); err != nil {
+		t.Skip("jq is not installed")
+	}
 	root := t.TempDir()
 	dir, bin, state, log := filepath.Join(root, "out"), filepath.Join(root, "bin"), filepath.Join(root, "state"), filepath.Join(root, "log")
 	mustWrite(t, filepath.Join(bin, "gh"), changelogGH, 0o700)
@@ -76,7 +83,9 @@ func TestChangelogPROpensOneWithTheNotesOnTop(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "# wink changelog\n\n" + newNotes + "\n" + strings.TrimPrefix(oldChangelog, "# wink changelog\n\n")
+	// The notes were written when the build was made; the entry carries the day it was released.
+	released := strings.Replace(newNotes, "2026-12-11", "2026-12-20", 1)
+	want := "# wink changelog\n\n" + released + "\n" + strings.TrimPrefix(oldChangelog, "# wink changelog\n\n")
 	if string(committed) != want {
 		t.Errorf("committed\n%q\nwant\n%q", committed, want)
 	}
@@ -84,12 +93,22 @@ func TestChangelogPROpensOneWithTheNotesOnTop(t *testing.T) {
 
 func TestChangelogPRLeavesWhatIsThere(t *testing.T) {
 	for name, run := range map[string]func() (string, string, error){
-		"master has the entry":  func() (string, string, error) { return runChangelogPR(t, newNotes) },
-		"a pull request exists": func() (string, string, error) { return runChangelogPR(t, oldChangelog, "FAKE_PRS=1") },
+		"master has the entry": func() (string, string, error) { return runChangelogPR(t, newNotes) },
+		"a pull request exists": func() (string, string, error) {
+			return runChangelogPR(t, oldChangelog, `FAKE_PRS=[{"isCrossRepository":false}]`)
+		},
 	} {
 		if out, logged, err := run(); err != nil || logged != "" {
 			t.Errorf("%s: want nothing written, got err=%v\n%s\n%s", name, err, logged, out)
 		}
+	}
+}
+
+// The repository is public: anyone can open a pull request from a fork branch with the same name.
+func TestChangelogPRIsNotStoppedByAPullRequestFromAFork(t *testing.T) {
+	out, logged, err := runChangelogPR(t, oldChangelog, `FAKE_PRS=[{"isCrossRepository":true}]`)
+	if err != nil || !strings.Contains(logged, "create pr create") {
+		t.Errorf("the pull request must still be opened: err=%v\n%s\n%s", err, logged, out)
 	}
 }
 
@@ -104,7 +123,7 @@ func TestChangelogPRRemakesABranchLeftWithoutOne(t *testing.T) {
 }
 
 func TestChangelogPRStopsWhenGitHubCannotBeRead(t *testing.T) {
-	for _, failure := range []string{"FAKE_READ_FAIL=1", "FAKE_LIST_FAIL=1", "GH_TOKEN="} {
+	for _, failure := range []string{"FAKE_READ_FAIL=1", "FAKE_LIST_FAIL=1", "FAKE_VIEW_FAIL=1", "FAKE_PUBLISHED_AT=", "GH_TOKEN="} {
 		if out, logged, err := runChangelogPR(t, oldChangelog, failure); err == nil || logged != "" {
 			t.Errorf("%s: expected failure and no write, got err=%v\n%s\n%s", failure, err, logged, out)
 		}

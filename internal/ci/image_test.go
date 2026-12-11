@@ -16,7 +16,8 @@ case "$1 $2" in
   "login ghcr.io") cat > /dev/null ;;
   "logout ghcr.io") ;;
   "buildx imagetools")
-    [[ -n "${FAKE_PUBLISHED:-}" ]] || exit 1
+    [[ -z "${FAKE_INSPECT_ERROR:-}" ]] || { echo "ERROR: $FAKE_INSPECT_ERROR" >&2; exit 1; }
+    [[ -n "${FAKE_PUBLISHED:-}" ]] || { echo "ERROR: $4: not found" >&2; exit 1; }
     [[ "$*" != *--format* ]] || echo sha256:def456 ;;
   "buildx build")
     while [[ $# -gt 0 ]]; do
@@ -124,9 +125,24 @@ func TestImagePublishedWithoutASignatureIsRefused(t *testing.T) {
 	if strings.Contains(logged, "buildx build") || strings.Contains(logged, "cosign sign") {
 		t.Errorf("nothing may be built or signed:\n%s", logged)
 	}
-	for _, want := range []string{"no verified signature", "delete", "ghcr.io/wink-travel/cli:1.2.3"} {
+	for _, want := range []string{"could not verify the signature", "run this deployment again", "delete", "ghcr.io/wink-travel/cli:1.2.3"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the error lacks %q: %s", want, out)
+		}
+	}
+}
+
+// Only "not found" means the version is free. Anything else could be hiding a published image.
+func TestImageIsNotPushedWhenTheRegistryCannotBeRead(t *testing.T) {
+	for _, failure := range []string{"unexpected status: 503 Service Unavailable", "context not found", "denied"} {
+		img := newImage(t)
+		img.env = append(img.env, "FAKE_INSPECT_ERROR="+failure)
+		out, logged, err := img.run(t)
+		if err == nil || strings.Contains(logged, "buildx build") || strings.Contains(logged, "cosign") {
+			t.Errorf("%s: expected failure before anything is built, got err=%v\n%s\n%s", failure, err, logged, out)
+		}
+		if !strings.Contains(out, failure) {
+			t.Errorf("the registry's error must be shown: %s", out)
 		}
 	}
 }

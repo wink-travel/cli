@@ -15,7 +15,9 @@ echo "docker $*" >> "$FAKE_LOG"
 case "$1 $2" in
   "login ghcr.io") cat > /dev/null ;;
   "logout ghcr.io") ;;
-  "buildx imagetools") [[ -n "${FAKE_PUBLISHED:-}" ]] || exit 1 ;;
+  "buildx imagetools")
+    [[ -n "${FAKE_PUBLISHED:-}" ]] || exit 1
+    [[ "$*" != *--format* ]] || echo sha256:def456 ;;
   "buildx build")
     while [[ $# -gt 0 ]]; do
       [[ "$1" != --metadata-file ]] || echo '{"containerimage.digest": "sha256:abc123"}' > "$2"
@@ -27,6 +29,7 @@ esac
 
 const fakeCosign = `#!/bin/bash
 echo "cosign $*" >> "$FAKE_LOG"
+[[ "$1" != verify || -z "${FAKE_UNSIGNED:-}" ]] || exit 1
 `
 
 type image struct {
@@ -43,6 +46,7 @@ func newImage(t *testing.T) image {
 	mustWrite(t, filepath.Join(bin, "cosign"), fakeCosign, 0o700)
 	mustWrite(t, filepath.Join(img.dir, "TAG"), "v1.2.3\n", 0o600)
 	mustWrite(t, filepath.Join(img.dir, "Dockerfile"), "FROM scratch\n", 0o600)
+	mustWrite(t, filepath.Join(img.dir, "cosign.pub"), "public", 0o600)
 	for _, arch := range []string{"amd64", "arm64"} {
 		stage := filepath.Join(root, "stage-"+arch)
 		mustWrite(t, filepath.Join(stage, "wink"), "binary "+arch, 0o700)
@@ -97,7 +101,7 @@ func TestImageAlreadyPublishedIsLeftAlone(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	if strings.Contains(logged, "buildx build") || strings.Contains(logged, "cosign") {
+	if strings.Contains(logged, "buildx build") || strings.Contains(logged, "cosign sign") {
 		t.Errorf("nothing may be built, pushed or signed again:\n%s", logged)
 	}
 	if !strings.Contains(logged, "docker logout ghcr.io") {
@@ -105,6 +109,22 @@ func TestImageAlreadyPublishedIsLeftAlone(t *testing.T) {
 	}
 	if !strings.Contains(out, "already published") {
 		t.Errorf("should say why it stopped: %s", out)
+	}
+}
+
+// A run that stopped between the push and the signature is finished by the next one.
+func TestImagePublishedWithoutASignatureIsSigned(t *testing.T) {
+	img := newImage(t)
+	img.env = append(img.env, "FAKE_PUBLISHED=1", "FAKE_UNSIGNED=1")
+	out, logged, err := img.run(t)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if strings.Contains(logged, "buildx build") {
+		t.Errorf("a published image is never built again:\n%s", logged)
+	}
+	if !strings.Contains(logged, "cosign sign --key env://COSIGN_PRIVATE_KEY") || !strings.Contains(logged, "ghcr.io/wink-travel/cli@sha256:def456") {
+		t.Errorf("the published digest must be signed:\n%s", logged)
 	}
 }
 

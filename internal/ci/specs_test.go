@@ -156,12 +156,36 @@ func TestNightlyAgentJob(t *testing.T) {
 // Plan keys are shared by every repository on the server, and a scan takes over a plan of the same key.
 // WS-E2E is the web e2e plan of monorepo-typescript: this repository declares CLI plans only.
 func TestSpecsDeclareOnlyPlansOfTheCLI(t *testing.T) {
-	for _, match := range regexp.MustCompile(`(?m)^  (?:source-plan|key): (\S+)$`).FindAllStringSubmatch(specs(t), -1) {
-		key := strings.TrimPrefix(strings.TrimPrefix(match[1], "WS-"), "WP-")
-		if !strings.HasPrefix(key, "CLI") && key != "JOB1" && key != "E2E" && key != "AGENT" {
-			t.Errorf("plan key %q does not belong to the CLI", match[1])
+	for _, key := range foreignPlanKeys(specs(t)) {
+		t.Errorf("plan key %q does not belong to the CLI", key)
+	}
+}
+
+// The job keys E2E and AGENT are inside the CLI's plan. The same words as a plan key are not.
+func TestForeignPlanKeysAreRefused(t *testing.T) {
+	jobs := "Smoke:\n  key: E2E\nAgent:\n  key: AGENT\n"
+	if found := foreignPlanKeys(jobs); found != nil {
+		t.Errorf("job keys are not plan keys: %v", found)
+	}
+	for _, spec := range []string{"  source-plan: WS-E2E\n", "plan:\n  key: WS-E2E\n", "  project-key: WS\n  key: E2E\n", "  key: AGENT\n"} {
+		if foreignPlanKeys(jobs+spec) == nil {
+			t.Errorf("%q must be refused", spec)
 		}
 	}
+}
+
+// foreignPlanKeys are the plan keys in the specs that are not the CLI's.
+func foreignPlanKeys(content string) []string {
+	// Only under the job's own name are these job keys.
+	content = regexp.MustCompile(`(?m)^(?:Smoke:\n  key: E2E|Agent:\n  key: AGENT)$`).ReplaceAllString(content, "")
+	var foreign []string
+	for _, match := range regexp.MustCompile(`(?m)^  (?:source-plan|key): (\S+)$`).FindAllStringSubmatch(content, -1) {
+		key := strings.TrimPrefix(strings.TrimPrefix(match[1], "WS-"), "WP-")
+		if !strings.HasPrefix(key, "CLI") && key != "JOB1" {
+			foreign = append(foreign, match[1])
+		}
+	}
+	return foreign
 }
 
 // The release signs with a key and pushes an image: both secrets come from the environment of the plan and

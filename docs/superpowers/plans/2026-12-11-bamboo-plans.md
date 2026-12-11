@@ -43,7 +43,7 @@
 
 In `specs_test.go`: `TestSpecsCreateBranchPlansOnlyByHand` wants 2. `TestSpecsDeclareOnlyPlansOfTheCLI` also allows the job keys `E2E` and `AGENT`. `TestSpecsReadSecretsUnderNamesBambooHides` drops its exception for `GITHUB_PRIVATE_ACCESS_KEY`. Replace the three `TestNightly*` tests with:
 
-- `TestNightlyPlanRunsEverythingAt0200`: `planSection(t, "CLI")` contains `name: CLI nightly`, `expression: 0 0 2 ? * *`, and `- Checks`, `- Smoke`, `- Agent`; it contains none of `polling:`, `shared: true`, `ANTHROPIC`, `API_KEY`. The whole file contains none of `CLIE`, `CLIA`, `Staging CLI`, `source-plan: WS-`.
+- `TestNightlyPlanRunsEverythingAt0200`: `planSection(t, "CLI")` contains `name: CLI nightly`, `expression: 0 0 2 ? * *`, and `- Checks`, `- Smoke`, `- Agent`; it contains none of `polling:`, `shared: true`, `ANTHROPIC`, `API_KEY`. The whole file contains none of `WS-CLIE`, `WS-CLIA`, the keys `CLIE` and `CLIA`, `Staging CLI`, `source-plan: WS-`.
 - `TestNightlyChecksAlsoPackage`: `jobSection(t, "Checks")` contains `make ci` then `make snapshot`, and no `bamboo_` variable.
 - `TestNightlySmokeJob`: `jobSection(t, "Smoke")` requires `bamboo_E2E_STAGING_CLIENT_ID`, `bamboo_E2E_STAGING_CLIENT_SECRET` and `bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET` as `${NAME:?`, runs `make e2e`, reports on `bamboo_buildFailed`, and keeps `pattern: e2e-report.txt`.
 - `TestNightlyAgentJob`: the assertions of today's two agent tests (variables, `make e2e-agent`, the issue title, label, intro and script call, the exit file saying `1`, no `bamboo_buildFailed`, both artifact patterns), on `jobSection(t, "Agent")`.

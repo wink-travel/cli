@@ -69,11 +69,4 @@ Don't run `go mod tidy -modfile=tools/go.mod` from the repository root: it pulls
 
 ## Releasing
 
-Only organization owners can release. From a clean, up-to-date `master`:
-
-```bash
-./release.bash --dry-run
-./release.bash
-```
-
-The script writes the changelog through a pull request, tags `vX.Y.Z` and creates the GitHub release. The tag starts the Bamboo production plan, which builds the archives, an SBOM for each and a signature of `checksums.txt`, attaches them, and pushes the signed image `ghcr.io/wink-travel/cli`. If a release goes wrong, fix forward with a new patch version. Don't push release tags by hand.
+A release is a person deploying a build to Production in Bamboo. Every `master` commit is built as the next version (`CLI-CLI`); deploying one of those builds tags the commit `vX.Y.Z`, writes the release notes from the commit titles, publishes the signed archives, the image `ghcr.io/wink-travel/cli` and the Homebrew formula, and opens a pull request for `CHANGELOG.md`. See [`bamboo-specs/README.md`](bamboo-specs/README.md#releasing). If a release goes wrong, fix forward with a new patch version. Don't push release tags by hand.

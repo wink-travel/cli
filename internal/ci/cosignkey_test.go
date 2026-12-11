@@ -31,7 +31,7 @@ func cosignKeySteps(t *testing.T) []string {
 func TestSigningKeyGetsItsLineBreaksBack(t *testing.T) {
 	blocks := cosignKeySteps(t)
 	if len(blocks) != 2 {
-		t.Fatalf("want the key rebuilt in the build and in the deployment, found %d blocks", len(blocks))
+		t.Fatalf("want the key rebuilt to sign the files and to sign the image, found %d blocks", len(blocks))
 	}
 	body := strings.Repeat("QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo+", 4)
 	var folded []string

@@ -266,9 +266,8 @@ plan-permissions:
       - view
 
 # ======================== RELEASE (CLI-CLI) ========================
-# Builds a release tag, never a merge: release.bash pushes vX.Y.Z and the `tag:` trigger starts the
-# plan. `tag:` with `filter:` is not in the published YAML reference, but Bamboo 12.1.3 accepts it.
-# Keep the filter anchored so that pre-release tags never match.
+# Builds every master commit as the next version and publishes nothing. Releasing is a person deploying one of
+# these builds to Production (deployment "CLI"), which creates the tag, the GitHub release and its notes.
 ---
 version: 2
 plan:
@@ -277,7 +276,7 @@ plan:
   name: CLI
   enabled: true
   rerunnable: true
-  description: Builds the release archives from a vX.Y.Z tag
+  description: Builds every master commit as the next release, to be promoted by hand
 stages:
   - Default Stage:
       manual: false
@@ -299,28 +298,18 @@ Default Job:
             set -euo pipefail
             export PATH="/opt/homebrew/bin:$PATH"
 
-            # Nothing from the repository runs until the tag is vetted.
+            # Nothing from the repository runs until the commit is vetted: what is built here can be released.
             url=https://github.com/wink-travel/cli.git
             if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
               git fetch --quiet --unshallow "$url" master
             fi
-            tag=$(git describe --tags --exact-match --match 'v*')
-            if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "ERROR: '$tag' is not a release tag" >&2
+            # The release tags too: the version is worked out from them.
+            git fetch --quiet --tags "$url" master
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "ERROR: this commit is not on master" >&2
               exit 1
             fi
-            git fetch --quiet "$url" master
-            if ! git merge-base --is-ancestor "$tag^{commit}" FETCH_HEAD; then
-              echo "ERROR: tag '$tag' is not on master" >&2
-              exit 1
-            fi
-            # release.bash writes the changelog entry and the tag together; a hand-pushed tag has no entry.
-            changelog=$(git show "$tag:CHANGELOG.md")
-            if [[ "$changelog" != *"## [${tag#v}]"* ]]; then
-              echo "ERROR: CHANGELOG.md at '$tag' has no entry for it" >&2
-              exit 1
-            fi
-        description: Verify the release tag
+        description: Verify the commit is on master
     - script:
         interpreter: SHELL
         scripts:
@@ -334,25 +323,11 @@ Default Job:
             url=https://github.com/wink-travel/cli.git
             git remote set-url origin "$url" 2>/dev/null || git remote add origin "$url"
 
-            # Read from the environment so the key stays out of the build log and off the disk.
-            # >>> signing key
-            # A Bamboo variable holds one line, so the key may arrive without its line breaks. Put them back.
-            key="${bamboo_COSIGN_PRIVATE_SECRET:?COSIGN_PRIVATE_SECRET is not set}"
-            pem='(-----BEGIN [A-Z ]+-----)(.*)(-----END [A-Z ]+-----)'
-            if [[ "$key" =~ $pem ]]; then
-              head="${BASH_REMATCH[1]}" foot="${BASH_REMATCH[3]}"
-              body=$(printf '%s' "${BASH_REMATCH[2]}" | sed 's/\\n//g' | tr -d '[:space:]' | fold -w 64)
-              key=$(printf '%s\n%s\n%s' "$head" "$body" "$foot")
-            fi
-            export COSIGN_PRIVATE_KEY="$key"
-            # <<< signing key
-            export COSIGN_PASSWORD="${bamboo_COSIGN_PASSWORD:?COSIGN_PASSWORD is not set}"
-
-            tag=$(git describe --tags --exact-match --match 'v*')
-            GORELEASER_CURRENT_TAG="$tag" go tool -modfile=tools/go.mod goreleaser release --clean --skip=publish
-
-            # The signature must verify against the public key in the repository before anything is published.
-            cosign verify-blob --key cosign.pub --bundle dist/checksums.txt.bundle --insecure-ignore-tlog dist/checksums.txt
+            # The version and release notes of this commit. The tag is local: only a promotion creates it.
+            scripts/release-version.sh out
+            tag=$(<out/TAG)
+            git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null || git -c tag.gpgsign=false tag "$tag"
+            GORELEASER_CURRENT_TAG="$tag" go tool -modfile=tools/go.mod goreleaser release --clean --skip=publish,sign
 
             # The binary that ships talks to staging before the deployment can publish it. The staging client is
             # given to this one command, and the script drops every other secret before it runs the binary.
@@ -360,16 +335,21 @@ Default Job:
               WINK_CLIENT_SECRET="${bamboo_E2E_STAGING_CLIENT_SECRET:?E2E_STAGING_CLIENT_SECRET is not set}" \
               scripts/smoke-release.sh dist
 
-            mkdir -p out
-            cp dist/*.tar.gz dist/*.zip dist/*.sbom.json dist/checksums.txt dist/checksums.txt.bundle out/
-            cp scripts/upload-release.sh scripts/push-image.sh Dockerfile out/
-            cp scripts/publish-formula.sh scripts/check-formula.sh out/
-            echo "$tag" > out/TAG
+            cp dist/*.tar.gz dist/*.zip dist/*.sbom.json dist/checksums.txt out/
+            # The deployment has no checkout: everything it runs travels with the build.
+            cp scripts/record-release.sh scripts/sign-release.sh scripts/upload-release.sh out/
+            cp scripts/push-image.sh Dockerfile cosign.pub out/
+            cp scripts/publish-formula.sh scripts/check-formula.sh scripts/changelog-pr.sh out/
 
             # A formula that cannot be made stops the release here, before anything is published.
             scripts/render-formula.sh out > out/wink-cli.rb
             ruby -c out/wink-cli.rb
-        description: Check, cross-compile, SBOM, sign and smoke-test
+        description: Check, cross-compile, SBOM and smoke-test
+    - inject-variables:
+        file: out/version.properties
+        scope: RESULT
+        namespace: inject
+        description: Name the version for the release
   artifacts:
     - name: wink release files
       location: out
@@ -381,8 +361,8 @@ repositories:
   - cli:
       scope: global
 triggers:
-  - tag:
-      filter: '^v\d+\.\d+\.\d+$'
+  - polling:
+      period: '180'
 branches:
   create: manually
   delete: never
@@ -427,19 +407,16 @@ version: 2
 deployment:
   name: CLI
   source-plan: CLI-CLI
-  description: Attaches the archives to the GitHub release, pushes the container image and updates the Homebrew tap
+  description: Releases a build - tag, GitHub release with notes, files, container image, Homebrew tap and changelog
 release-naming:
-  next-version-name: release-1
+  next-version-name: ${bamboo.inject.version}-${bamboo.buildNumber}
   applies-to-branches: false
-  auto-increment: true
+  auto-increment: false
   auto-increment-variables: []
 environments:
   - Production
 Production:
-  description: Attaches the archives to the GitHub release, pushes the container image and updates the Homebrew tap
-  triggers:
-    - build-success:
-        description: Successful build
+  description: Releases this build. Started by hand only
   tasks:
     - clean
     - artifact-download:
@@ -454,8 +431,40 @@ Production:
             set -euo pipefail
             export PATH="/opt/homebrew/bin:$PATH"
 
-            # Read from the environment so the token stays out of the build log. No checkout: the script and
-            # the files are exactly what the tagged build produced.
+            # The tag and a draft release with the notes. It refuses an older or superseded build.
+            GH_TOKEN="${bamboo_CLI_RELEASE_SECRET:?CLI_RELEASE_SECRET is not set}" bash ./record-release.sh .
+        description: Record the release
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            export PATH="/opt/homebrew/bin:$PATH"
+
+            # Read from the environment so the key stays out of the build log and off the disk.
+            # >>> signing key
+            # A Bamboo variable holds one line, so the key may arrive without its line breaks. Put them back.
+            key="${bamboo_COSIGN_PRIVATE_SECRET:?COSIGN_PRIVATE_SECRET is not set}"
+            pem='(-----BEGIN [A-Z ]+-----)(.*)(-----END [A-Z ]+-----)'
+            if [[ "$key" =~ $pem ]]; then
+              head="${BASH_REMATCH[1]}" foot="${BASH_REMATCH[3]}"
+              body=$(printf '%s' "${BASH_REMATCH[2]}" | sed 's/\\n//g' | tr -d '[:space:]' | fold -w 64)
+              key=$(printf '%s\n%s\n%s' "$head" "$body" "$foot")
+            fi
+            export COSIGN_PRIVATE_KEY="$key"
+            # <<< signing key
+            export COSIGN_PASSWORD="${bamboo_COSIGN_PASSWORD:?COSIGN_PASSWORD is not set}"
+            GH_TOKEN="${bamboo_CLI_RELEASE_SECRET:?CLI_RELEASE_SECRET is not set}" bash ./sign-release.sh .
+        description: Sign the checksums
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            export PATH="/opt/homebrew/bin:$PATH"
+
+            # Read from the environment so the token stays out of the build log. No checkout: the scripts and
+            # the files are exactly what the build produced.
             export GH_TOKEN="${bamboo_CLI_RELEASE_SECRET:?CLI_RELEASE_SECRET is not set}"
             bash ./upload-release.sh .
         description: Upload to the GitHub release
@@ -531,6 +540,16 @@ Production:
             # a new environment that never held a secret.
             exec env -i HOME="$HOME" USER="${USER:-}" PATH="$PATH" /bin/bash ./check-formula.sh .
         description: Install the formula and check it
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            export PATH="/opt/homebrew/bin:$PATH"
+
+            # Last: everything is released. Merging the pull request is the owner's.
+            GH_TOKEN="${bamboo_CLI_RELEASE_SECRET:?CLI_RELEASE_SECRET is not set}" bash ./changelog-pr.sh .
+        description: Open the changelog pull request
   final-tasks: []
   variables: {}
   requirements: []

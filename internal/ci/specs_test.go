@@ -188,17 +188,14 @@ func foreignPlanKeys(content string) []string {
 	return foreign
 }
 
-// The release signs with a key and pushes an image: both secrets come from the environment of the plan and
-// of the deployment, and are required there.
+// The release signs its files and its image, and pushes it: the secrets come from the environment of the
+// deployment and are required there.
 func TestReleaseSecretsComeFromTheEnvironment(t *testing.T) {
 	content := specs(t)
 	for name, wantAtLeast := range map[string]int{"bamboo_COSIGN_PRIVATE_SECRET": 2, "bamboo_COSIGN_PASSWORD": 2, "bamboo_GHCR_SECRET": 1} {
 		if got := strings.Count(content, "${"+name+":?"); got < wantAtLeast {
 			t.Errorf("%s must be required from the environment in %d places, found %d", name, wantAtLeast, got)
 		}
-	}
-	if !strings.Contains(content, "cosign verify-blob --key cosign.pub") {
-		t.Error("the production build must verify the signature before anything is published")
 	}
 }
 
@@ -209,19 +206,83 @@ func TestProductionBuildSetsTheOriginRemote(t *testing.T) {
 	}
 }
 
-func TestProductionTagFilterMatchesReleaseTagsOnly(t *testing.T) {
-	match := regexp.MustCompile(`filter: '([^']+)'`).FindStringSubmatch(specs(t))
-	if match == nil {
-		t.Fatal("no tag filter found")
+// releaseParts are the production build and its deployment.
+func releaseParts(t *testing.T) (build, deployment string) {
+	t.Helper()
+	build, deployment, found := strings.Cut(planSection(t, "CLI"), "\ndeployment:\n")
+	if !found {
+		t.Fatal("the release plan has no deployment")
 	}
-	filter := regexp.MustCompile(match[1])
-	if !filter.MatchString("v1.2.3") {
-		t.Errorf("%s must match v1.2.3", match[1])
-	}
-	for _, tag := range []string{"1.2.3", "v1.2.3-rc.1", "v1.2", "xv1.2.3"} {
-		if filter.MatchString(tag) {
-			t.Errorf("%s must not match %s", match[1], tag)
+	return build, deployment
+}
+
+func requireOrder(t *testing.T, section string, steps ...string) {
+	t.Helper()
+	for _, step := range steps {
+		var ok bool
+		if _, section, ok = strings.Cut(section, step); !ok {
+			t.Fatalf("the specs lack %q, or have it out of order", step)
 		}
+	}
+}
+
+// Every master commit is built and nothing is published until someone promotes a build.
+func TestReleaseBuildsMasterAndWaitsForPromotion(t *testing.T) {
+	build, deployment := releaseParts(t)
+	if !strings.Contains(build, "- polling:\n      period: '180'") || strings.Contains(build, "- tag:") {
+		t.Error("the production build must poll master, not wait for a tag")
+	}
+	if strings.Contains(build, "COSIGN") {
+		t.Error("a build must not sign: only a promoted release carries a signature")
+	}
+	if strings.Contains(deployment, "build-success") {
+		t.Error("nothing may be promoted by itself")
+	}
+	if strings.Contains(specs(t), "git push") {
+		t.Error("the specs push nothing: the tag is made by the deployment")
+	}
+	if !strings.Contains(deployment, "next-version-name: ${bamboo.inject.version}-${bamboo.buildNumber}") {
+		t.Error("a Bamboo release must be named after the version it would publish")
+	}
+}
+
+func TestProductionBuildVetsTheCommitAndNamesTheVersion(t *testing.T) {
+	build, _ := releaseParts(t)
+	requireOrder(t, build,
+		`git fetch --quiet --tags "$url" master`,
+		"if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then",
+		"exit 1",
+		". scripts/ci-env.sh production",
+		"make ci",
+		"scripts/release-version.sh out",
+		`git -c tag.gpgsign=false tag "$tag"`,
+		"goreleaser release --clean --skip=publish,sign",
+		"scripts/smoke-release.sh dist",
+		"- inject-variables:",
+		"file: out/version.properties",
+		"scope: RESULT",
+	)
+	for _, name := range []string{
+		"scripts/record-release.sh", "scripts/sign-release.sh", "scripts/upload-release.sh", "scripts/changelog-pr.sh",
+		"scripts/push-image.sh", "scripts/publish-formula.sh", "scripts/check-formula.sh", "Dockerfile", "cosign.pub",
+	} {
+		if !regexp.MustCompile(`(?m)^ *cp (\S+ )*` + regexp.QuoteMeta(name) + ` (\S+ )*out/$`).MatchString(build) {
+			t.Errorf("%s must be copied to out/: the deployment has no checkout", name)
+		}
+	}
+}
+
+func TestPromotionRecordsSignsPublishesAndThenWritesTheChangelog(t *testing.T) {
+	_, deployment := releaseParts(t)
+	requireOrder(t, deployment,
+		"bash ./record-release.sh .", "bash ./sign-release.sh .", "bash ./upload-release.sh .", "bash ./push-image.sh .",
+		"bash ./publish-formula.sh .", "/bin/bash ./check-formula.sh .", "bash ./changelog-pr.sh .",
+	)
+	if got := strings.Count(deployment, `GH_TOKEN="${bamboo_CLI_RELEASE_SECRET:?`); got != 4 {
+		t.Errorf("record, sign, upload and changelog each require the release token, found %d", got)
+	}
+	if strings.Contains(deployment, "- checkout") || strings.Contains(deployment, "GITHUB_PRIVATE_ACCESS_KEY_SECRET") {
+		t.Error("the deployment has no checkout and no issue token")
 	}
 }
 
@@ -229,7 +290,7 @@ func TestProductionTagFilterMatchesReleaseTagsOnly(t *testing.T) {
 func TestReleasePublishesTheFormula(t *testing.T) {
 	production := planSection(t, "CLI")
 	order := []string{
-		`echo "$tag" > out/TAG`,
+		"scripts/release-version.sh out",
 		"scripts/render-formula.sh out > out/wink-cli.rb",
 		"ruby -c out/wink-cli.rb",
 		"bash ./upload-release.sh .",
@@ -261,7 +322,7 @@ func TestProductionBuildSmokeTestsTheReleaseBinary(t *testing.T) {
 		`WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?`,
 		`WINK_CLIENT_SECRET="${bamboo_E2E_STAGING_CLIENT_SECRET:?`,
 		"scripts/smoke-release.sh dist",
-		"mkdir -p out",
+		"cp dist/*.tar.gz",
 	}
 	rest := production
 	for _, step := range order {
@@ -278,6 +339,7 @@ func TestSpecsReadSecretsUnderNamesBambooHides(t *testing.T) {
 	notSecret := map[string]bool{
 		"E2E_STAGING_CLIENT_ID": true,
 		"NAME":                  true, // the placeholder in a comment
+		"inject":                true, // the version the build reports
 		"buildFailed":           true, "buildNumber": true, "resultsUrl": true,
 	}
 	for _, match := range regexp.MustCompile(`\$\{?bamboo[_.]([A-Za-z0-9_]+)`).FindAllStringSubmatch(specs(t), -1) {

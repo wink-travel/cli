@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# Attaches the built files to the GitHub release that release.bash creates. Run by the Bamboo "CLI"
-# deployment with GH_TOKEN set. It never creates a release and never replaces an asset, so running
-# it again after a partial upload is safe.
+# Attaches the built files to the release that record-release.sh made, then publishes it as the latest one,
+# so that nobody sees a release without its files. Run by the Bamboo "CLI" deployment with GH_TOKEN set. It
+# never creates a release and never replaces an asset, so running it again after a partial upload is safe.
 #
 #   upload-release.sh <directory holding TAG, the archives, their .sbom.json files, checksums.txt and its .bundle>
 set -euo pipefail
 
 repo=wink-travel/cli
 dir=${1:?usage: upload-release.sh <directory>}
-attempts=${WAIT_ATTEMPTS:-90}
-pause=${WAIT_SECONDS:-10}
 
 die() {
   echo "ERROR: $*" >&2
@@ -18,16 +16,7 @@ die() {
 
 tag=$(<"$dir/TAG")
 
-# The tag push starts the build, and release.bash creates the release just after it.
-found=false
-for ((i = 0; i < attempts; i++)); do
-  if gh release view "$tag" --repo "$repo" > /dev/null 2>&1; then
-    found=true
-    break
-  fi
-  sleep "$pause"
-done
-[[ "$found" == true ]] || die "no GitHub release for $tag. Create it, then run this deployment again."
+gh release view "$tag" --repo "$repo" > /dev/null || die "cannot read the GitHub release $tag."
 
 assets=$(gh release view "$tag" --repo "$repo" --json assets --jq '.assets[] | "\(.name) \(.state) \(.digest // "")"')
 
@@ -63,3 +52,9 @@ for file in ${missing[@]+"${missing[@]}"}; do
   echo "Uploading ${file##*/} to $tag..."
   gh release upload "$tag" "$file" --repo "$repo"
 done
+
+draft=$(gh release view "$tag" --repo "$repo" --json isDraft --jq .isDraft)
+if [[ "$draft" == true ]]; then
+  echo "Publishing $tag..."
+  gh release edit "$tag" --repo "$repo" --draft=false --latest
+fi

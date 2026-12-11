@@ -33,25 +33,11 @@ func TestSpecsGrantNothingToAnonymousUsers(t *testing.T) {
 // Branch builds run on a shared agent, so nothing may start them automatically.
 func TestSpecsCreateBranchPlansOnlyByHand(t *testing.T) {
 	content := specs(t)
-	if got := strings.Count(content, "create: manually"); got != 4 {
+	if got := strings.Count(content, "create: manually"); got != 2 {
 		t.Errorf("every build plan needs \"create: manually\", found %d", got)
 	}
 	if strings.Contains(content, "for-pull-request") || strings.Contains(content, "for-new-branch") {
 		t.Error("automatic branch plans are not allowed")
-	}
-}
-
-// The nightly run holds a staging client and an issue token. They come from plan variables set in the
-// UI, are read from the environment, and the plan has a cron trigger only.
-func TestNightlyE2EPlanReadsItsSecretsFromTheEnvironment(t *testing.T) {
-	content := specs(t)
-	for _, name := range []string{"bamboo_E2E_STAGING_CLIENT_ID", "bamboo_E2E_STAGING_CLIENT_SECRET", "bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET"} {
-		if !strings.Contains(content, "${"+name+":?") {
-			t.Errorf("%s must be read from the environment and required", name)
-		}
-	}
-	if !strings.Contains(content, "key: CLIE\n") || !strings.Contains(content, "cron:") {
-		t.Error("the nightly plan needs a cron trigger")
 	}
 }
 
@@ -70,34 +56,80 @@ func planSection(t *testing.T, key string) string {
 	return rest
 }
 
-// The agent e2e holds the same staging client and issue token, and drives claude on the agent's own
-// subscription login: it must never be given an API key.
-func TestNightlyAgentPlanReadsItsSecretsFromTheEnvironment(t *testing.T) {
-	plan := planSection(t, "CLIA")
-	for _, name := range []string{"bamboo_E2E_STAGING_CLIENT_ID", "bamboo_E2E_STAGING_CLIENT_SECRET", "bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET"} {
-		if !strings.Contains(plan, "${"+name+":?") {
-			t.Errorf("%s must be read from the environment and required by WS-CLIA", name)
+// jobSection is one job of the nightly plan, from its top-level name to the next top-level line.
+func jobSection(t *testing.T, name string) string {
+	t.Helper()
+	_, after, found := strings.Cut(planSection(t, "CLIE"), "\n"+name+":\n")
+	if !found {
+		t.Fatalf("no job %s in the nightly plan", name)
+	}
+	if end := regexp.MustCompile(`(?m)^[^ \n]`).FindStringIndex(after); end != nil {
+		after = after[:end[0]]
+	}
+	return after
+}
+
+func requireVariables(t *testing.T, job string, names ...string) {
+	t.Helper()
+	for _, name := range names {
+		if !strings.Contains(job, "${"+name+":?") {
+			t.Errorf("%s must be read from the environment and required", name)
 		}
 	}
-	if !strings.Contains(plan, "expression: 0 0 3 ? * *") {
-		t.Error("WS-CLIA runs at 03:00, after the smoke suite")
+}
+
+var stagingVariables = []string{"bamboo_E2E_STAGING_CLIENT_ID", "bamboo_E2E_STAGING_CLIENT_SECRET", "bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET"}
+
+// One plan runs everything that is not a release, once a night: it holds a staging client, an issue token
+// and the Claude subscription, so nothing else may start it, and it must never be given an API key.
+func TestNightlyPlanRunsEverythingAt0200(t *testing.T) {
+	plan := planSection(t, "CLIE")
+	for _, want := range []string{"name: CLI nightly", "expression: 0 0 2 ? * *", "- Checks\n", "- Smoke\n", "- Agent\n"} {
+		if !strings.Contains(plan, want) {
+			t.Errorf("the nightly plan lacks %q", want)
+		}
 	}
-	if !strings.Contains(plan, "make e2e-agent") {
-		t.Error("WS-CLIA must run make e2e-agent")
+	for _, banned := range []string{"polling:", "shared: true", "ANTHROPIC", "API_KEY"} {
+		if strings.Contains(plan, banned) {
+			t.Errorf("the nightly plan must not contain %q", banned)
+		}
 	}
-	if strings.Contains(plan, "ANTHROPIC") || strings.Contains(plan, "API_KEY") {
-		t.Error("WS-CLIA runs on a subscription login: no API variable")
+	for _, gone := range []string{"WS-CLI", "WP-CLI", "CLI-CLIA", "key: CLIA\n", "Staging CLI", "source-plan: CLI-CLIE"} {
+		if strings.Contains(specs(t), gone) {
+			t.Errorf("the specs still mention %q", gone)
+		}
 	}
-	if !strings.Contains(plan, "key: WS-CLIA\n") {
-		t.Error("WS-CLIA needs its permissions block")
+}
+
+func TestNightlyChecksAlsoPackage(t *testing.T) {
+	job := jobSection(t, "Checks")
+	if _, after, found := strings.Cut(job, "make ci\n"); !found || !strings.Contains(after, "make snapshot\n") {
+		t.Error("the checks job must run make ci, then make snapshot")
+	}
+	if strings.Contains(job, "bamboo_") {
+		t.Error("the checks job needs no Bamboo variable")
+	}
+}
+
+func TestNightlySmokeJob(t *testing.T) {
+	job := jobSection(t, "Smoke")
+	requireVariables(t, job, stagingVariables...)
+	for _, want := range []string{"make e2e\n", "bamboo_buildFailed", "scripts/e2e-report-issue.sh e2e-report.txt", "pattern: e2e-report.txt"} {
+		if !strings.Contains(job, want) {
+			t.Errorf("the smoke job lacks %q", want)
+		}
 	}
 }
 
 // Exit 2 is "could not run" (no login, staging down), which fails the build and its notification, but is
 // not a regression of the skills: only exit 1 opens the issue.
-func TestNightlyAgentPlanOpensItsOwnIssue(t *testing.T) {
-	plan := planSection(t, "CLIA")
-	_, afterFinal, _ := strings.Cut(plan, "final-tasks:")
+func TestNightlyAgentJob(t *testing.T) {
+	job := jobSection(t, "Agent")
+	requireVariables(t, job, stagingVariables...)
+	if !strings.Contains(job, "make e2e-agent") {
+		t.Error("the agent job must run make e2e-agent")
+	}
+	_, afterFinal, _ := strings.Cut(job, "final-tasks:")
 	final, _, _ := strings.Cut(afterFinal, "artifacts:")
 	for _, want := range []string{
 		"E2E_ISSUE_TITLE='Nightly agent e2e is failing'",
@@ -116,23 +148,44 @@ func TestNightlyAgentPlanOpensItsOwnIssue(t *testing.T) {
 	if strings.Contains(final, "bamboo_buildFailed") {
 		t.Error("buildFailed cannot tell a failed task (1) from a run that could not happen (2)")
 	}
-	if !strings.Contains(plan, "pattern: e2e-agent-transcripts/*") || !strings.Contains(plan, "pattern: e2e-agent-report.txt") {
+	if !strings.Contains(job, "pattern: e2e-agent-transcripts/*") || !strings.Contains(job, "pattern: e2e-agent-report.txt") {
 		t.Error("the report and the transcripts must be artifacts")
-	}
-	if strings.Contains(plan, "shared: true") {
-		t.Error("the agent artifacts may hold what staging answered: not shared")
 	}
 }
 
-// Plan keys are shared by every repository on the server, and a scan takes over a plan of the same key.
-// WS-E2E is the web e2e plan of monorepo-typescript: this repository declares CLI plans only.
+// A scan takes over a plan of the same key, so this repository declares only the plans of the CLI project:
+// CLI-CLI, the release, and CLI-CLIE, the nightly run.
 func TestSpecsDeclareOnlyPlansOfTheCLI(t *testing.T) {
-	for _, match := range regexp.MustCompile(`(?m)^  (?:source-plan|key): (\S+)$`).FindAllStringSubmatch(specs(t), -1) {
-		key := strings.TrimPrefix(strings.TrimPrefix(match[1], "WS-"), "WP-")
-		if !strings.HasPrefix(key, "CLI") && key != "JOB1" {
-			t.Errorf("plan key %q does not belong to the CLI", match[1])
+	for _, key := range foreignPlanKeys(specs(t)) {
+		t.Errorf("plan key %q does not belong to the CLI", key)
+	}
+}
+
+// The job keys E2E and AGENT are inside the CLI's plan. The same words as a plan key are not.
+func TestForeignPlanKeysAreRefused(t *testing.T) {
+	jobs := "Checks:\n  key: CHECKS\nAgent:\n  key: AGENT\n"
+	if found := foreignPlanKeys(jobs); found != nil {
+		t.Errorf("job keys are not plan keys: %v", found)
+	}
+	for _, spec := range []string{"  source-plan: WS-E2E\n", "plan:\n  key: WS-E2E\n", "  project-key: WS\n", "  key: E2E\n", "  key: AGENT\n"} {
+		if foreignPlanKeys(jobs+spec) == nil {
+			t.Errorf("%q must be refused", spec)
 		}
 	}
+}
+
+// foreignPlanKeys are the plan keys in the specs that are not the CLI's.
+func foreignPlanKeys(content string) []string {
+	// Only under the job's own name are these job keys.
+	content = regexp.MustCompile(`(?m)^(?:Checks:\n  key: CHECKS|Agent:\n  key: AGENT)$`).ReplaceAllString(content, "")
+	var foreign []string
+	for _, match := range regexp.MustCompile(`(?m)^  (?:project-key|source-plan|key): (\S+)$`).FindAllStringSubmatch(content, -1) {
+		key := strings.TrimPrefix(match[1], "CLI-")
+		if !strings.HasPrefix(key, "CLI") && key != "JOB1" {
+			foreign = append(foreign, match[1])
+		}
+	}
+	return foreign
 }
 
 // The release signs with a key and pushes an image: both secrets come from the environment of the plan and
@@ -174,10 +227,7 @@ func TestProductionTagFilterMatchesReleaseTagsOnly(t *testing.T) {
 
 // The formula is made before anything is published, and reaches the tap only after the release has its files.
 func TestReleasePublishesTheFormula(t *testing.T) {
-	_, production, found := strings.Cut(specs(t), "project-key: WP")
-	if !found {
-		t.Fatal("no production plan")
-	}
+	production := planSection(t, "CLI")
 	order := []string{
 		`echo "$tag" > out/TAG`,
 		"scripts/render-formula.sh out > out/wink-cli.rb",
@@ -205,10 +255,7 @@ func TestReleasePublishesTheFormula(t *testing.T) {
 
 // Nothing is handed to the deployment before the built binary has answered staging.
 func TestProductionBuildSmokeTestsTheReleaseBinary(t *testing.T) {
-	_, production, found := strings.Cut(specs(t), "project-key: WP")
-	if !found {
-		t.Fatal("no production plan")
-	}
+	production := planSection(t, "CLI")
 	order := []string{
 		"goreleaser release --clean",
 		`WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?`,
@@ -230,8 +277,8 @@ func TestProductionBuildSmokeTestsTheReleaseBinary(t *testing.T) {
 func TestSpecsReadSecretsUnderNamesBambooHides(t *testing.T) {
 	notSecret := map[string]bool{
 		"E2E_STAGING_CLIENT_ID": true,
-		"NAME":                      true, // the placeholder in a comment
-		"buildFailed":               true, "buildNumber": true, "resultsUrl": true,
+		"NAME":                  true, // the placeholder in a comment
+		"buildFailed":           true, "buildNumber": true, "resultsUrl": true,
 	}
 	for _, match := range regexp.MustCompile(`\$\{?bamboo[_.]([A-Za-z0-9_]+)`).FindAllStringSubmatch(specs(t), -1) {
 		name := match[1]

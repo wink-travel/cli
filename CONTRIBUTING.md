@@ -4,7 +4,7 @@ The CLI is a work in progress. Plans and open tasks are tracked in the [v1 epic]
 
 ## Setup
 
-You need Go 1.26+ and, for the version and release tests, [git-cliff](https://git-cliff.org) (without it those tests are skipped). Then run:
+You need Go 1.26+ and, for the release tests, [git-cliff](https://git-cliff.org) (without it those tests are skipped). Then run:
 
 ```bash
 make ci
@@ -52,9 +52,9 @@ All are embedded in the binary (`skills/embed.go`), and a test pins the bundled 
 
 ## Continuous integration
 
-Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer runs `make ci` locally, or builds your commit on Bamboo by running `WS-CLI` manually with that commit as a custom revision. We don't use plan branches.
+Builds run on Wink's Bamboo server, so a pull request shows no status check on GitHub. A maintainer runs `make ci` locally, or builds your commit on Bamboo by running `CLI-CLIE` manually with that commit as a custom revision. For a commit that is not on `master` this runs the checks only: the jobs that act on staging are skipped. We don't use plan branches.
 
-Maintainers: such a build runs on a shared build agent. Read the whole diff first, and never build code from a fork. A custom revision build that passes also triggers the **Staging CLI** deployment, which publishes nothing.
+Maintainers: such a build runs on a shared build agent. Read the whole diff first, and never build code from a fork.
 
 ## Tools
 

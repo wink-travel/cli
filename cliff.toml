@@ -1,5 +1,5 @@
-# git-cliff configuration. release.bash and scripts/rc-version.sh use it to work out the next
-# version from the conventional commits since the latest release tag, and to write CHANGELOG.md.
+# git-cliff configuration. release.bash uses it to work out the next version from the
+# conventional commits since the latest release tag, and to write CHANGELOG.md.
 # Docs: https://git-cliff.org/docs/configuration
 
 [changelog]

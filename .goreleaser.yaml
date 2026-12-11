@@ -30,7 +30,7 @@ checksum:
   name_template: checksums.txt
 
 snapshot:
-  version_template: '{{ if index .Env "RC_VERSION" }}{{ .Env.RC_VERSION }}{{ else }}{{ incpatch .Version }}-snapshot{{ end }}'
+  version_template: '{{ incpatch .Version }}-snapshot'
 
 # A software bill of materials per archive, made by syft.
 sboms:

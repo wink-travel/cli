@@ -1,30 +1,46 @@
-# Bamboo YAML Specs for the wink CLI: staging plan WS-CLI and production plan WP-CLI, each with a
-# deployment. This repository is PUBLIC: never put a secret in this file, and read secret variables
+# Bamboo YAML Specs for the wink CLI: the release plan CLI-CLI with its deployment, and the nightly
+# plan CLI-CLIE, both in the Bamboo project CLI. This repository is PUBLIC: never put a secret in this file, and read secret variables
 # from the environment ($bamboo_NAME), never inline.
 #
 # Bamboo only detects bamboo-specs/bamboo.yml. Read bamboo-specs/README.md before enabling
 # Repository Stored Specs.
 
-# ======================== STAGING (WS) ========================
-# Every merge to master runs the quality gates and builds release-candidate archives,
-# X.Y.Z-rc.<build number>. No git tag, no commit, nothing published.
+# ======================== NIGHTLY (CLI-CLIE) ========================
+# Everything that is not a release, from master, every night at 02:00. The three jobs are in one stage, so
+# one that fails does not stop the others.
+#
+#   Checks  the quality gates, and the release archives, so that broken packaging is found before a release.
+#   Smoke   a read-only suite and one reversible write against staging. A failure opens, or comments on,
+#           the issue labelled e2e-failure.
+#   Agent   Claude Code, on the build agent's own subscription login (never an API key), does three real jobs
+#           with the CLI and the wink-cli skill against staging. A failed job (exit 1) opens, or comments on,
+#           the issue labelled agent-e2e-failure; a run that could not happen (exit 2) only fails the build
+#           and its email. The agent needs `claude` installed and logged in.
+#
+# Smoke and Agent run only for commits on master. They read these Bamboo global variables (never in this
+# repository; only names with "secret" or "password" are hidden):
+#   E2E_STAGING_CLIENT_ID             the id of a STAGING machine client
+#   E2E_STAGING_CLIENT_SECRET         its secret
+#   GITHUB_PRIVATE_ACCESS_KEY_SECRET  writes the issues
 ---
 version: 2
 plan:
-  project-key: WS
-  key: CLI
-  name: CLI
+  project-key: CLI
+  key: CLIE
+  name: CLI nightly
   enabled: true
   rerunnable: true
-  description: Checks master and builds release-candidate archives
+  description: Checks master and tests it against staging every night
 stages:
   - Default Stage:
       manual: false
       final: false
       jobs:
-        - Default Job
-Default Job:
-  key: JOB1
+        - Checks
+        - Smoke
+        - Agent
+Checks:
+  key: CHECKS
   other:
     clean-working-dir: true
   tasks:
@@ -39,160 +55,9 @@ Default Job:
             . scripts/ci-env.sh staging
 
             make ci
-
-            # The version needs the commit history and the release tags. Fixed URL: not the checkout's origin.
-            url=https://github.com/wink-travel/cli.git
-            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
-              git fetch --quiet --unshallow "$url" master
-            fi
-            git fetch --quiet --tags "$url"
-
-            rc=$(scripts/rc-version.sh "${bamboo.buildNumber}")
-            echo "Release candidate: $rc"
-            RC_VERSION="$rc" make snapshot
-
-            mkdir -p out
-            cp dist/*.tar.gz dist/*.zip dist/checksums.txt out/
-            echo "$rc" > out/VERSION
-        description: Check, version as a release candidate and cross-compile
-  artifacts:
-    - name: wink release files
-      location: out
-      pattern: '*'
-      shared: true
-      required: true
-  artifact-subscriptions: []
-repositories:
-  - cli:
-      scope: global
-triggers:
-  - polling:
-      period: '180'
-branches:
-  create: manually
-  delete: never
-  link-to-jira: true
-notifications:
-  - events:
-      - plan-failed
-    recipients:
-      - emails:
-          - bjorn+bamboo@wink.travel
-labels: []
-dependencies:
-  require-all-stages-passing: false
-  enabled-for-branches: true
-  block-strategy: none
-  plans: []
-other:
-  concurrent-build-plugin:
-    number-of-concurrent-builds: system-default
-    execution-strategy: block-triggering
----
-version: 2
-plan:
-  key: WS-CLI
-plan-permissions:
-  - users:
-      - admin
-    permissions:
-      - view
-      - edit
-      - build
-      - clone
-      - admin
-      - view-configuration
-      - create-plan-branch
-  - roles:
-      - logged-in
-    permissions:
-      - view
----
-version: 2
-deployment:
-  name: Staging CLI
-  source-plan: WS-CLI
-  description: Records the release candidate. Publishes nothing
-release-naming:
-  next-version-name: rc-1
-  applies-to-branches: false
-  auto-increment: true
-  auto-increment-variables: []
-environments:
-  - Staging
-Staging:
-  description: Records the release candidate. Publishes nothing
-  triggers:
-    - build-success:
-        description: Successful build
-  tasks:
-    - clean
-    - artifact-download:
-        artifacts:
-          - destination: .
-            name: wink release files
-        description: Get the built files
-    - script:
-        interpreter: SHELL
-        scripts:
-          - |-
-            set -euo pipefail
-            echo "Release candidate $(cat VERSION):"
-            cat checksums.txt
-        description: Show the release candidate
-  final-tasks: []
-  variables: {}
-  requirements: []
-  notifications: []
----
-version: 2
-deployment:
-  name: Staging CLI
-deployment-permissions:
-  - users:
-      - admin
-    permissions:
-      - view
-      - edit
-      - clone
-      - admin
-      - view-configuration
-      - approve-release
-      - create-release
-environment-permissions:
-  - Staging:
-      - users:
-          - admin
-        permissions:
-          - view
-          - edit
-          - deploy
-          - view-configuration
-
-# ======================== NIGHTLY E2E (WS) ========================
-# The key is CLIE: WS-E2E is the web e2e plan of monorepo-typescript.
-# A read-only smoke suite and one reversible write against staging, every night from master. A failure
-# opens, or comments on, the issue labelled e2e-failure. It reads these Bamboo global variables (they
-# are never in this repository; only names with "secret" or "password" are hidden):
-#   E2E_STAGING_CLIENT_ID      the id of a STAGING machine client
-#   E2E_STAGING_CLIENT_SECRET  its secret
-# The issue is written with the Bamboo global variable GITHUB_PRIVATE_ACCESS_KEY_SECRET.
----
-version: 2
-plan:
-  project-key: WS
-  key: CLIE
-  name: CLI nightly e2e
-  enabled: true
-  rerunnable: true
-  description: Smoke tests master against staging every night
-stages:
-  - Default Stage:
-      manual: false
-      final: false
-      jobs:
-        - Default Job
-Default Job:
+            make snapshot
+        description: Check and cross-compile
+Smoke:
   key: JOB1
   other:
     clean-working-dir: true
@@ -205,6 +70,21 @@ Default Job:
         scripts:
           - |-
             set -euo pipefail
+
+            # >>> master only
+            # Unmerged code (a run by hand of a pull request) must not act on staging or use the Claude
+            # subscription. Nothing from the checkout runs before this. Fixed URL: not the checkout's origin.
+            url=https://github.com/wink-travel/cli.git
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --quiet --unshallow "$url" master
+            fi
+            git fetch --quiet "$url" master
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "SKIPPED: this commit is not on master"
+              exit 0
+            fi
+            # <<< master only
+
             . scripts/ci-env.sh staging
 
             # The variables are read from the environment, so they stay out of the build log.
@@ -220,6 +100,21 @@ Default Job:
         scripts:
           - |-
             set -euo pipefail
+
+            # >>> master only
+            # Unmerged code (a run by hand of a pull request) must not act on staging or use the Claude
+            # subscription. Nothing from the checkout runs before this. Fixed URL: not the checkout's origin.
+            url=https://github.com/wink-travel/cli.git
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --quiet --unshallow "$url" master
+            fi
+            git fetch --quiet "$url" master
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "SKIPPED: this commit is not on master"
+              exit 0
+            fi
+            # <<< master only
+
             . scripts/ci-env.sh staging
 
             if [ "${bamboo_buildFailed:-false}" = "true" ]; then
@@ -231,6 +126,97 @@ Default Job:
     - name: e2e report
       location: .
       pattern: e2e-report.txt
+      shared: false
+      required: false
+Agent:
+  key: AGENT
+  other:
+    clean-working-dir: true
+  tasks:
+    - checkout:
+        force-clean-build: true
+        description: Checkout Default Repository
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+
+            # >>> master only
+            # Unmerged code (a run by hand of a pull request) must not act on staging or use the Claude
+            # subscription. Nothing from the checkout runs before this. Fixed URL: not the checkout's origin.
+            url=https://github.com/wink-travel/cli.git
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --quiet --unshallow "$url" master
+            fi
+            git fetch --quiet "$url" master
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "SKIPPED: this commit is not on master"
+              exit 0
+            fi
+            # <<< master only
+
+            . scripts/ci-env.sh staging
+
+            # The variables are read from the environment, so they stay out of the build log.
+            export WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?E2E_STAGING_CLIENT_ID is not set}"
+            export WINK_CLIENT_SECRET="${bamboo_E2E_STAGING_CLIENT_SECRET:?E2E_STAGING_CLIENT_SECRET is not set}"
+            export WINK_E2E_REPORT="$PWD/e2e-agent-report.txt"
+            export WINK_E2E_EXITFILE="$PWD/e2e-agent-exit.txt"
+            export WINK_E2E_TRANSCRIPTS="$PWD/e2e-agent-transcripts"
+
+            # The subscription token from `claude setup-token`. Bamboo hands a variable over as
+            # bamboo_<NAME>, and a non-interactive sh does not read .zshenv, so it is passed on here.
+            # Without it, claude falls back to the login of the agent user.
+            if [ -n "${bamboo_CLAUDE_CODE_OAUTH_SECRET:-}" ]; then
+              export CLAUDE_CODE_OAUTH_TOKEN="$bamboo_CLAUDE_CODE_OAUTH_SECRET"
+            fi
+
+            make e2e-agent
+        description: Run the agent tasks against staging
+  final-tasks:
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+
+            # >>> master only
+            # Unmerged code (a run by hand of a pull request) must not act on staging or use the Claude
+            # subscription. Nothing from the checkout runs before this. Fixed URL: not the checkout's origin.
+            url=https://github.com/wink-travel/cli.git
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --quiet --unshallow "$url" master
+            fi
+            git fetch --quiet "$url" master
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "SKIPPED: this commit is not on master"
+              exit 0
+            fi
+            # <<< master only
+
+            . scripts/ci-env.sh staging
+
+            # Exit 1 is a failed task, a regression of the skills or the CLI. Exit 2 is a run that could
+            # not happen (no login, staging down), and is not worth an issue.
+            if [ "$(cat e2e-agent-exit.txt 2>/dev/null || true)" = "1" ]; then
+              export GH_TOKEN="${bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET:?GITHUB_PRIVATE_ACCESS_KEY_SECRET is not set}"
+              export E2E_ISSUE_TITLE='Nightly agent e2e is failing'
+              export E2E_ISSUE_LABEL='agent-e2e-failure'
+              export E2E_ISSUE_LABEL_DESCRIPTION='The nightly agent e2e failed'
+              export E2E_ISSUE_INTRO='The nightly agent e2e against staging failed.'
+              scripts/e2e-report-issue.sh e2e-agent-report.txt "${bamboo_resultsUrl:-unknown}"
+            fi
+        description: Open or update the issue when a task failed
+  artifacts:
+    - name: agent e2e report
+      location: .
+      pattern: e2e-agent-report.txt
+      shared: false
+      required: false
+    - name: agent e2e transcripts
+      location: .
+      pattern: e2e-agent-transcripts/*
       shared: false
       required: false
 repositories:
@@ -262,7 +248,7 @@ other:
 ---
 version: 2
 plan:
-  key: WS-CLIE
+  key: CLI-CLIE
 plan-permissions:
   - users:
       - admin
@@ -273,146 +259,20 @@ plan-permissions:
       - clone
       - admin
       - view-configuration
+      - create-plan-branch
   - roles:
       - logged-in
     permissions:
       - view
 
-# ======================== NIGHTLY AGENT E2E (WS) ========================
-# Claude Code, on the build agent's own subscription login (never an API key), does three real jobs with
-# the CLI and the wink-cli skill against staging. A failed job (exit 1) opens, or comments on, the issue
-# labelled agent-e2e-failure; a run that could not happen (exit 2) only fails the build and its email.
-# Same global variables as WS-CLIE: E2E_STAGING_CLIENT_ID, E2E_STAGING_CLIENT_SECRET and
-# GITHUB_PRIVATE_ACCESS_KEY_SECRET. The agent needs `claude` installed and logged in.
----
-version: 2
-plan:
-  project-key: WS
-  key: CLIA
-  name: CLI nightly agent e2e
-  enabled: true
-  rerunnable: true
-  description: Runs agent tasks with the wink CLI and skills against staging every night
-stages:
-  - Default Stage:
-      manual: false
-      final: false
-      jobs:
-        - Default Job
-Default Job:
-  key: JOB1
-  other:
-    clean-working-dir: true
-  tasks:
-    - checkout:
-        force-clean-build: true
-        description: Checkout Default Repository
-    - script:
-        interpreter: SHELL
-        scripts:
-          - |-
-            set -euo pipefail
-            . scripts/ci-env.sh staging
-
-            # The variables are read from the environment, so they stay out of the build log.
-            export WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?E2E_STAGING_CLIENT_ID is not set}"
-            export WINK_CLIENT_SECRET="${bamboo_E2E_STAGING_CLIENT_SECRET:?E2E_STAGING_CLIENT_SECRET is not set}"
-            export WINK_E2E_REPORT="$PWD/e2e-agent-report.txt"
-            export WINK_E2E_EXITFILE="$PWD/e2e-agent-exit.txt"
-            export WINK_E2E_TRANSCRIPTS="$PWD/e2e-agent-transcripts"
-
-            # The subscription token from `claude setup-token`. Bamboo hands a variable over as
-            # bamboo_<NAME>, and a non-interactive sh does not read .zshenv, so it is passed on here.
-            # Without it, claude falls back to the login of the agent user.
-            if [ -n "${bamboo_CLAUDE_CODE_OAUTH_SECRET:-}" ]; then
-              export CLAUDE_CODE_OAUTH_TOKEN="$bamboo_CLAUDE_CODE_OAUTH_SECRET"
-            fi
-
-            make e2e-agent
-        description: Run the agent tasks against staging
-  final-tasks:
-    - script:
-        interpreter: SHELL
-        scripts:
-          - |-
-            set -euo pipefail
-            . scripts/ci-env.sh staging
-
-            # Exit 1 is a failed task, a regression of the skills or the CLI. Exit 2 is a run that could
-            # not happen (no login, staging down), and is not worth an issue.
-            if [ "$(cat e2e-agent-exit.txt 2>/dev/null || true)" = "1" ]; then
-              export GH_TOKEN="${bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET:?GITHUB_PRIVATE_ACCESS_KEY_SECRET is not set}"
-              export E2E_ISSUE_TITLE='Nightly agent e2e is failing'
-              export E2E_ISSUE_LABEL='agent-e2e-failure'
-              export E2E_ISSUE_LABEL_DESCRIPTION='The nightly agent e2e failed'
-              export E2E_ISSUE_INTRO='The nightly agent e2e against staging failed.'
-              scripts/e2e-report-issue.sh e2e-agent-report.txt "${bamboo_resultsUrl:-unknown}"
-            fi
-        description: Open or update the issue when a task failed
-  artifacts:
-    - name: agent e2e report
-      location: .
-      pattern: e2e-agent-report.txt
-      shared: false
-      required: false
-    - name: agent e2e transcripts
-      location: .
-      pattern: e2e-agent-transcripts/*
-      shared: false
-      required: false
-repositories:
-  - cli:
-      scope: global
-triggers:
-  - cron:
-      expression: 0 0 3 ? * *
-branches:
-  create: manually
-  delete: never
-  link-to-jira: false
-notifications:
-  - events:
-      - plan-failed
-    recipients:
-      - emails:
-          - bjorn+bamboo@wink.travel
-labels: []
-dependencies:
-  require-all-stages-passing: false
-  enabled-for-branches: false
-  block-strategy: none
-  plans: []
-other:
-  concurrent-build-plugin:
-    number-of-concurrent-builds: system-default
-    execution-strategy: block-triggering
----
-version: 2
-plan:
-  key: WS-CLIA
-plan-permissions:
-  - users:
-      - admin
-    permissions:
-      - view
-      - edit
-      - build
-      - clone
-      - admin
-      - view-configuration
-  - roles:
-      - logged-in
-    permissions:
-      - view
-
-# ======================== PRODUCTION (WP) ========================
+# ======================== RELEASE (CLI-CLI) ========================
 # Builds a release tag, never a merge: release.bash pushes vX.Y.Z and the `tag:` trigger starts the
 # plan. `tag:` with `filter:` is not in the published YAML reference, but Bamboo 12.1.3 accepts it.
 # Keep the filter anchored so that pre-release tags never match.
 ---
 version: 2
 plan:
-  project-key: WP
+  project-key: CLI
   key: CLI
   name: CLI
   enabled: true
@@ -546,7 +406,7 @@ other:
 ---
 version: 2
 plan:
-  key: WP-CLI
+  key: CLI-CLI
 plan-permissions:
   - users:
       - admin
@@ -566,7 +426,7 @@ plan-permissions:
 version: 2
 deployment:
   name: CLI
-  source-plan: WP-CLI
+  source-plan: CLI-CLI
   description: Attaches the archives to the GitHub release, pushes the container image and updates the Homebrew tap
 release-naming:
   next-version-name: release-1

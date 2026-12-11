@@ -49,7 +49,8 @@ Started by hand only: the `build-success` trigger goes. Still no checkout. In or
    bundle, download and verify that one instead, because a second signature would differ.
 3. Upload the files, then publish the release as latest, so nobody sees a release without files.
 4. Push and sign the image, publish the formula and check it, as today. One change: an image that is already
-   pushed but has no signature gets signed.
+   pushed but has no signature of the key fails the deployment (delete that package version, deploy again). It is
+   never signed after the fact, because whoever can write to the registry could have put it there.
 5. **Changelog PR**, last: branch `release/X.Y.Z` with `NOTES.md` added to `CHANGELOG.md`, committed through the
    GitHub API (as the formula is), titled `build: :bookmark: release version X.Y.Z [no ci]`. You merge it. An
    existing branch or PR is left as it is.

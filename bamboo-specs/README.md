@@ -5,7 +5,18 @@
 | Plan | Trigger | What it does | Deployment |
 |---|---|---|---|
 | `CLI-CLIE` | every night at 02:00, or by hand | three jobs: **Checks** (`make ci`, `make snapshot`); **Smoke**, the smoke suite against staging (`make e2e`), where a failure opens or updates the issue labelled `e2e-failure`; **Agent**, where Claude Code does three jobs with the CLI and skills against staging (`make e2e-agent`): a failed job (exit 1) opens or updates the issue labelled `agent-e2e-failure`, a run that could not happen (exit 2) only fails the build | none |
-| `CLI-CLI` | a `vX.Y.Z` tag | verifies the tag, `make ci`, release archives, SBOMs, a signed `checksums.txt`, then the smoke suite against staging with the built binary | **CLI**: attaches them to the GitHub release, pushes and signs `ghcr.io/wink-travel/cli`, then updates and checks the [Homebrew tap](https://github.com/wink-travel/homebrew-tap) |
+| `CLI-CLI` | every `master` commit (polling) | verifies the commit is on `master`, works out the next version and its notes, `make ci`, release archives and SBOMs, then the smoke suite against staging with the built binary. Publishes nothing | **CLI**, started by hand: releases that build (below) |
+
+## Releasing
+
+Open the `CLI-CLI` build you want (its Bamboo release is named `<version>-<build number>`) and deploy it to **Production**. The deployment then, in order:
+
+1. tags the commit `vX.Y.Z` and creates a draft GitHub release with the notes,
+2. signs `checksums.txt`, uploads the files and publishes the release,
+3. pushes and signs `ghcr.io/wink-travel/cli`, then updates and checks the [Homebrew tap](https://github.com/wink-travel/homebrew-tap),
+4. opens the `release/X.Y.Z` pull request that adds the notes to `CHANGELOG.md`. Merge it, keeping `[no ci]` in the squash commit title.
+
+The version comes from the conventional commits since the latest release (`cliff.toml`). A build is refused when a newer release exists, when something was released after it was built, or when there is nothing to list.
 
 ## Enabling the specs (once, Bamboo admin)
 
@@ -22,8 +33,8 @@ Every variable is a Bamboo **global** variable. **A secret's name must contain `
 
 | Variable | Used by |
 |---|---|
-| `CLI_RELEASE_SECRET` | the **CLI** deployment, to upload the release files |
-| `COSIGN_PRIVATE_SECRET`, `COSIGN_PASSWORD` | `CLI-CLI` and the deployment, to sign |
+| `CLI_RELEASE_SECRET` | the **CLI** deployment, to tag, publish the release and open the changelog pull request |
+| `COSIGN_PRIVATE_SECRET`, `COSIGN_PASSWORD` | the deployment, to sign |
 | `GHCR_SECRET` | the deployment, to push the image |
 | `HOMEBREW_TAP_SECRET` | the deployment, to publish the Homebrew formula |
 | `E2E_STAGING_CLIENT_ID`, `E2E_STAGING_CLIENT_SECRET` | the **Smoke** and **Agent** jobs of `CLI-CLIE`, and `CLI-CLI` |
@@ -34,12 +45,12 @@ Every variable is a Bamboo **global** variable. **A secret's name must contain `
 
 `CLI_RELEASE_SECRET`:
 
-- A fine-grained token with `contents: write` on `wink-travel/cli` only.
-- Owned by an account that is **not an organization admin**, so the token cannot create `v*` tags and start a production build by itself.
+- A fine-grained token with `contents: write` and `pull requests: write` on `wink-travel/cli` only. Without the second, a release is published but the deployment fails at the changelog pull request.
+- Owned by an **organization owner**: only owners may create release tags (the "Protect release tags" ruleset). Anyone who can read the variable can therefore create one, so read what a merge or a manual build runs.
 
 ## The signing key and the image token (before the first release)
 
-- `COSIGN_PRIVATE_SECRET`: the whole text of the cosign private key (`cosign.key`, an encrypted key), and `COSIGN_PASSWORD`: its password. The plan signs `checksums.txt` with them and the deployment signs the image. They are read from the environment and never written to disk. A Bamboo variable is one line, so paste the key as it is: the specs put its line breaks back. The public key is [`cosign.pub`](../cosign.pub) in the repository root.
+- `COSIGN_PRIVATE_SECRET`: the whole text of the cosign private key (`cosign.key`, an encrypted key), and `COSIGN_PASSWORD`: its password. The deployment signs `checksums.txt` and the image with them, so only released files carry a signature. They are read from the environment and never written to disk. A Bamboo variable is one line, so paste the key as it is: the specs put its line breaks back. The public key is [`cosign.pub`](../cosign.pub) in the repository root.
 - `GHCR_SECRET`: a **classic** personal access token with only `write:packages` (fine-grained tokens cannot write to ghcr.io), made by an account that can write packages in `wink-travel`, and authorized for SSO if the organization uses it. It is separate from `GITHUB_PRIVATE_ACCESS_KEY_SECRET`, which stays limited to issues.
 
 To rotate the key: `COSIGN_PASSWORD=… cosign generate-key-pair`, replace `cosign.pub` in a pull request, update both variables, and tell users the new key in the release notes. Releases signed with the old key keep verifying against the old public key in their tag.
@@ -48,11 +59,11 @@ To rotate the key: `COSIGN_PASSWORD=… cosign generate-key-pair`, replace `cosi
 
 `HOMEBREW_TAP_SECRET`: a fine-grained token with `contents: write` and `pull requests: write` on `wink-travel/homebrew-tap` **only**.
 
-The production build makes `Formula/wink-cli.rb` from the release's checksums. The deployment commits it to a branch of the tap, opens a pull request and squash-merges it (the organization's rules allow nothing more direct), then installs it on the agent, runs `brew test` and `brew audit`, and removes it again. It never replaces a newer formula with an older one. Don't edit the formula by hand: the next release overwrites it.
+The production build makes `Formula/wink-cli.rb` from its checksums. The deployment commits it to a branch of the tap, opens a pull request and squash-merges it (the organization's rules allow nothing more direct), then installs it on the agent, runs `brew test` and `brew audit`, and removes it again. It never replaces a newer formula with an older one. Don't edit the formula by hand: the next release overwrites it.
 
 ## The release smoke test (before the first release)
 
-It uses `E2E_STAGING_CLIENT_ID` and `E2E_STAGING_CLIENT_SECRET`, the same staging client as the nightly e2e. The plan runs [`scripts/smoke-release.sh`](../scripts/smoke-release.sh) on the binary inside the archive it just built. If it fails, the build fails and the deployment publishes nothing.
+It uses `E2E_STAGING_CLIENT_ID` and `E2E_STAGING_CLIENT_SECRET`, the same staging client as the nightly e2e. The plan runs [`scripts/smoke-release.sh`](../scripts/smoke-release.sh) on the binary inside the archive it just built. If it fails, the build fails and cannot be deployed.
 
 ## The nightly e2e (before the first run)
 
@@ -82,9 +93,12 @@ The **Agent** job uses the same variables as the **Smoke** job. Both run only fo
 
 ## When something fails
 
-- **Deployment says there is no GitHub release:** `release.bash` stopped before creating it. Create it, then run the same Bamboo release again.
-- **The release smoke test failed:** the GitHub release exists but has no files. If staging was down, open the failed `CLI-CLI` build result and rebuild it once staging is back (not "Run plan", which builds the head of `master` and not the tag). If the binary is at fault, fix it and release a new patch version.
-- **Upload stopped halfway:** run the same Bamboo release again. Identical assets are skipped.
-- **"already on release with different content":** the plan was rebuilt after a partial upload. Redeploy the original Bamboo release, or release a new patch version.
-- **Publishing or checking the Homebrew formula failed:** the release and the image are already out. Fix the cause (an expired token, a pull request the tap refuses) and run the same Bamboo release again: what is already published is left alone.
+Deploying the same Bamboo release again is safe: what is already there is left alone. The scripts are frozen in the build, so what a redeploy cannot fix is fixed forward: merge the fix and promote the next version.
+
+- **The build failed:** nothing is published. If staging was down for the smoke test, rebuild it once staging is back.
+- **"is newer than", "was released since this build was made":** deploy a newer build.
+- **"has nothing to release":** the commits since the latest release are all left out of the notes (`[no ci]`, or titles that are not conventional).
+- **Upload stopped halfway:** run the same Bamboo release again. The GitHub release stays a draft until every file is there.
+- **"published with no verified signature":** a run stopped between pushing the image and signing it, or someone else pushed it. Check which, delete that version of the package on GitHub, and run the same Bamboo release again.
+- **Publishing or checking the Homebrew formula failed:** the release and the image are already out. Fix the cause (an expired token, a pull request the tap refuses) and run the same Bamboo release again.
 - **A bad release:** fix forward with a new patch version.

@@ -32,7 +32,9 @@ func newVersionRepo(t *testing.T) versionRepo {
 	return r
 }
 
-func (r versionRepo) commit(subject string) { r.git("commit", "--quiet", "--allow-empty", "-m", subject) }
+func (r versionRepo) commit(subject string) {
+	r.git("commit", "--quiet", "--allow-empty", "-m", subject)
+}
 
 func (r versionRepo) run() (string, error) {
 	return command(r.dir, isolatedGit, repoPath(r.t, "scripts", "release-version.sh"), r.out)
@@ -60,7 +62,7 @@ func (r versionRepo) require(tag, previous string) {
 
 func (r versionRepo) read(name string) string {
 	r.t.Helper()
-	content, err := os.ReadFile(filepath.Join(r.out, name))
+	content, err := os.ReadFile(filepath.Join(r.out, name)) //nolint:gosec // paths under t.TempDir()
 	if err != nil {
 		r.t.Fatal(err)
 	}

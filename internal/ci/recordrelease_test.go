@@ -112,11 +112,11 @@ func TestRecordCreatesTheTagAndADraftWithTheNotes(t *testing.T) {
 
 func TestRecordRefusesWithoutWriting(t *testing.T) {
 	for name, prepare := range map[string]func(record){
-		"a newer release exists":     func(r record) { r.tags(t, "v0.1.0", "v0.3.0") },
-		"the tag is somewhere else":  func(r record) { r.tags(t, "v0.1.0", "v0.2.0") },
-		"released since this build":  func(r record) { r.tags(t, "v0.1.0", "v0.1.1") },
-		"there is nothing to list":   func(r record) { mustWrite(t, filepath.Join(r.dir, "NOTES.md"), "", 0o600) },
-		"this is not a release tag":  func(r record) { mustWrite(t, filepath.Join(r.dir, "TAG"), "v0.2.0-rc.1\n", 0o600) },
+		"a newer release exists":    func(r record) { r.tags(t, "v0.1.0", "v0.3.0") },
+		"the tag is somewhere else": func(r record) { r.tags(t, "v0.1.0", "v0.2.0") },
+		"released since this build": func(r record) { r.tags(t, "v0.1.0", "v0.1.1") },
+		"there is nothing to list":  func(r record) { mustWrite(t, filepath.Join(r.dir, "NOTES.md"), "", 0o600) },
+		"this is not a release tag": func(r record) { mustWrite(t, filepath.Join(r.dir, "TAG"), "v0.2.0-rc.1\n", 0o600) },
 	} {
 		r := newRecord(t)
 		prepare(r)

@@ -1,5 +1,5 @@
-# Builds archives, checksums, SBOMs and the signature of the checksums only. Nothing is published from here: the Bamboo "CLI"
-# deployment uploads the files in dist/ to the GitHub release.
+# Builds archives, checksums and SBOMs only. Nothing is published from here: the Bamboo "CLI" deployment signs and
+# uploads the files of a build that is promoted.
 version: 2
 project_name: wink
 
@@ -36,22 +36,7 @@ snapshot:
 sboms:
   - artifacts: archive
 
-# checksums.txt is signed with the project's cosign key (the public half is cosign.pub in the repository).
-# Keyless signing needs GitHub OIDC, which Bamboo cannot provide. The key and its password come from the
-# environment (COSIGN_PRIVATE_KEY, COSIGN_PASSWORD) and never touch the disk. Snapshot builds skip this.
-signs:
-  - id: checksums
-    cmd: cosign
-    artifacts: checksum
-    signature: "${artifact}.bundle"
-    args:
-      - sign-blob
-      - --key=env://COSIGN_PRIVATE_KEY
-      - --bundle=${signature}
-      - --use-signing-config=false
-      - --tlog-upload=false
-      - --yes
-      - ${artifact}
+# Nothing is signed here: the deployment signs checksums.txt of a build that is released (scripts/sign-release.sh).
 
 changelog:
   disable: true

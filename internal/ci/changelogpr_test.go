@@ -44,7 +44,7 @@ func runChangelogPR(t *testing.T, changelog string, env ...string) (string, stri
 		"PATH=" + bin + string(os.PathListSeparator) + os.Getenv("PATH"),
 		"FAKE_STATE=" + state, "FAKE_LOG=" + log, "GH_TOKEN=t",
 	}, env...), repoPath(t, "scripts", "changelog-pr.sh"), dir)
-	logged, readErr := os.ReadFile(log)
+	logged, readErr := os.ReadFile(log) //nolint:gosec // paths under t.TempDir()
 	if readErr != nil && !os.IsNotExist(readErr) {
 		t.Fatal(readErr)
 	}
@@ -84,7 +84,7 @@ func TestChangelogPROpensOneWithTheNotesOnTop(t *testing.T) {
 
 func TestChangelogPRLeavesWhatIsThere(t *testing.T) {
 	for name, run := range map[string]func() (string, string, error){
-		"master has the entry": func() (string, string, error) { return runChangelogPR(t, newNotes) },
+		"master has the entry":  func() (string, string, error) { return runChangelogPR(t, newNotes) },
 		"a pull request exists": func() (string, string, error) { return runChangelogPR(t, oldChangelog, "FAKE_PRS=1") },
 	} {
 		if out, logged, err := run(); err != nil || logged != "" {

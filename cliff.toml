@@ -1,5 +1,5 @@
-# git-cliff configuration. release.bash uses it to work out the next version from the
-# conventional commits since the latest release tag, and to write CHANGELOG.md.
+# git-cliff configuration. scripts/release-version.sh uses it to work out the next version from the
+# conventional commits since the latest release tag, and to write the release notes.
 # Docs: https://git-cliff.org/docs/configuration
 
 [changelog]
@@ -35,7 +35,7 @@ filter_commits = false
 tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
 sort_commits = "oldest"
 commit_parsers = [
-  # Release bookkeeping written by release.bash.
+  # Release bookkeeping, such as the changelog pull request of a release.
   { message = "\\[no ci\\]", skip = true },
   { message = "^feat", group = "Features" },
   { message = "^fix", group = "Bug fixes" },

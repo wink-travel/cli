@@ -43,7 +43,7 @@ func runSign(t *testing.T, env ...string) (string, string, string, error) {
 		"PATH=" + bin + string(os.PathListSeparator) + os.Getenv("PATH"),
 		"FAKE_LOG=" + log, "GH_TOKEN=t", "COSIGN_PRIVATE_KEY=key", "COSIGN_PASSWORD=pw",
 	}, env...), repoPath(t, "scripts", "sign-release.sh"), dir)
-	logged, readErr := os.ReadFile(log)
+	logged, readErr := os.ReadFile(log) //nolint:gosec // paths under t.TempDir()
 	if readErr != nil && !os.IsNotExist(readErr) {
 		t.Fatal(readErr)
 	}

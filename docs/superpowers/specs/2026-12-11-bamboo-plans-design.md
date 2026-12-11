@@ -45,7 +45,10 @@ The jobs are in one stage, so one failing does not stop the others.
 The release plan and its deployment, the test scripts, the Bamboo variables, and who is told about a
 failure.
 
-## After the merge (by hand, in Bamboo)
+## By hand, in Bamboo
 
-Removing a plan from the specs does not delete it. Before the next 02:00, delete `WS-CLIE`, `WS-CLIA` and
-**Staging CLI**. Until then the old plans still run on their timers. Their history goes with them.
+Removing something from the specs does not delete it, and its history goes when it is deleted.
+
+- **Before the merge:** delete **Staging CLI**, which reads an artifact that `WS-CLI` stops making.
+- **After the merge, before the next 02:00:** delete `WS-CLIE` and `WS-CLIA`. Until then they still run on
+  their timers.

@@ -9,14 +9,23 @@ import (
 	"testing"
 )
 
-// fakeGH stands in for the GitHub CLI: it serves $FAKE_ASSETS and logs uploaded file names.
+// fakeGH stands in for the GitHub CLI: it serves $FAKE_ASSETS, and logs uploaded file names and, when the
+// release is published, "published:<flags>".
 const fakeGH = `#!/bin/bash
 case "$1 $2" in
   "release view")
     [[ -z "${FAKE_NO_RELEASE:-}" ]] || exit 1
-    [[ "$*" != *--json* ]] || cat "$FAKE_ASSETS"
+    case "$*" in
+      *isDraft*) echo "${FAKE_DRAFT:-false}" ;;
+      *--json*) cat "$FAKE_ASSETS" ;;
+    esac
     ;;
-  "release upload") basename "$4" >> "$FAKE_LOG" ;;
+  "release upload")
+    [[ "${FAKE_FAIL_UPLOAD:-}" != "$(basename "$4")" ]] || exit 1
+    basename "$4" >> "$FAKE_LOG" ;;
+  "release edit")
+    shift 3
+    echo "published:$(tr -d ' ' <<< "$*")" >> "$FAKE_LOG" ;;
   *) exit 64 ;;
 esac
 `
@@ -43,7 +52,6 @@ func newUpload(t *testing.T) upload {
 	u.env = []string{
 		"PATH=" + bin + string(os.PathListSeparator) + os.Getenv("PATH"),
 		"FAKE_ASSETS=" + u.assets, "FAKE_LOG=" + u.log,
-		"WAIT_ATTEMPTS=2", "WAIT_SECONDS=0",
 	}
 	return u
 }
@@ -133,7 +141,25 @@ func TestUploadExplainsHowToClearAHalfUploadedAsset(t *testing.T) {
 	}
 }
 
-func TestUploadFailsWhenTheReleaseNeverAppears(t *testing.T) {
+func TestUploadPublishesADraftOnceItHasEverything(t *testing.T) {
+	u := newUpload(t)
+	u.env = append(u.env, "FAKE_DRAFT=true")
+	out, logged, err := u.run(t)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if got := strings.Join(logged[len(logged)-2:], " "); got != "checksums.txt published:--repowink-travel/cli--draft=false--latest" {
+		t.Errorf("the release must be published after the last file, got %v", logged)
+	}
+
+	u = newUpload(t)
+	u.env = append(u.env, "FAKE_DRAFT=true", "FAKE_FAIL_UPLOAD=checksums.txt")
+	if out, logged, err := u.run(t); err == nil || strings.Contains(strings.Join(logged, " "), "published") {
+		t.Errorf("a failed upload must leave the draft: err=%v %v\n%s", err, logged, out)
+	}
+}
+
+func TestUploadFailsWhenThereIsNoRelease(t *testing.T) {
 	u := newUpload(t)
 	u.env = append(u.env, "FAKE_NO_RELEASE=1")
 	out, uploaded, err := u.run(t)

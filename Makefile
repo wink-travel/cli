@@ -48,7 +48,7 @@ e2e-agent: build
 ## Everything a change must pass. Bamboo runs this same target.
 ci: build vet lint cover vuln
 
-## Cross-compiled archives and checksums in dist/, without a tag. RC_VERSION overrides the version.
+## Cross-compiled archives and checksums in dist/, without a tag.
 snapshot:
 	$(TOOL) goreleaser release --snapshot --clean --skip=sign
 

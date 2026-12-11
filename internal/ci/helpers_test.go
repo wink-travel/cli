@@ -23,3 +23,21 @@ func command(dir string, env []string, name string, args ...string) (string, err
 	out, err := cmd.CombinedOutput()
 	return string(out), err
 }
+
+type gitRepo struct {
+	t   *testing.T
+	dir string
+}
+
+var isolatedGit = []string{
+	"GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1",
+	"GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@example.com",
+	"GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@example.com",
+}
+
+func (r gitRepo) git(args ...string) {
+	r.t.Helper()
+	if out, err := command(r.dir, isolatedGit, "git", args...); err != nil {
+		r.t.Fatalf("git %v: %v\n%s", args, err, out)
+	}
+}

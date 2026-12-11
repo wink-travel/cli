@@ -5,28 +5,37 @@ import (
 	"testing"
 )
 
-// masterOnlyBlock is the guard of one nightly job, which must come before anything from the checkout runs.
-func masterOnlyBlock(t *testing.T, name string) string {
+// masterOnlyBlocks are the guards of one nightly job, one per script of it. Every script, final tasks
+// included, must have its guard before anything from the checkout runs: a skipped job still runs its final
+// task, with the issue token in reach.
+func masterOnlyBlocks(t *testing.T, name string) []string {
 	t.Helper()
-	before, after, found := strings.Cut(jobSection(t, name), "# >>> master only")
-	block, _, closed := strings.Cut(after, "# <<< master only")
-	if !found || !closed {
-		t.Fatalf("the %s job has no master only block", name)
+	scripts := strings.Split(jobSection(t, name), "- script:")[1:]
+	if len(scripts) != 2 {
+		t.Fatalf("want the task and the final task of the %s job, found %d scripts", name, len(scripts))
 	}
-	if strings.Contains(before, "scripts/") || strings.Contains(before, "make ") {
-		t.Fatalf("the %s job runs the checkout before its guard", name)
+	blocks := make([]string, 0, len(scripts))
+	for i, script := range scripts {
+		before, after, found := strings.Cut(script, "# >>> master only")
+		block, _, closed := strings.Cut(after, "# <<< master only")
+		if !found || !closed {
+			t.Fatalf("script %d of the %s job has no master only block", i+1, name)
+		}
+		if strings.Contains(before, "scripts/") || strings.Contains(before, "make ") {
+			t.Fatalf("script %d of the %s job runs the checkout before its guard", i+1, name)
+		}
+		lines := strings.Split(block, "\n")[1:]
+		for j := range lines {
+			lines[j] = strings.TrimSpace(lines[j])
+		}
+		blocks = append(blocks, strings.Join(lines, "\n"))
 	}
-	lines := strings.Split(block, "\n")[1:]
-	for i := range lines {
-		lines[i] = strings.TrimSpace(lines[i])
-	}
-	return strings.Join(lines, "\n")
+	return blocks
 }
 
 func git(t *testing.T, dir string, args ...string) string {
 	t.Helper()
-	base := []string{"-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=master"}
-	out, err := command(dir, nil, "git", append(base, args...)...)
+	out, err := command(dir, isolatedGit, "git", append([]string{"-c", "init.defaultBranch=master"}, args...)...)
 	if err != nil {
 		t.Fatalf("git %v: %v\n%s", args, err, out)
 	}
@@ -35,9 +44,12 @@ func git(t *testing.T, dir string, args ...string) string {
 
 // A run by hand of a pull request must not act on staging or use the Claude subscription.
 func TestStagingJobsRunOnlyForCommitsOnMaster(t *testing.T) {
-	block := masterOnlyBlock(t, "Smoke")
-	if agent := masterOnlyBlock(t, "Agent"); agent != block {
-		t.Fatal("the smoke and agent guards differ")
+	blocks := append(masterOnlyBlocks(t, "Smoke"), masterOnlyBlocks(t, "Agent")...)
+	block := blocks[0]
+	for _, other := range blocks[1:] {
+		if other != block {
+			t.Fatal("the guards differ")
+		}
 	}
 
 	origin := t.TempDir()

@@ -101,6 +101,21 @@ Smoke:
         scripts:
           - |-
             set -euo pipefail
+
+            # >>> master only
+            # Unmerged code (a run by hand of a pull request) must not act on staging or use the Claude
+            # subscription. Nothing from the checkout runs before this. Fixed URL: not the checkout's origin.
+            url=https://github.com/wink-travel/cli.git
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --quiet --unshallow "$url" master
+            fi
+            git fetch --quiet "$url" master
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "SKIPPED: this commit is not on master"
+              exit 0
+            fi
+            # <<< master only
+
             . scripts/ci-env.sh staging
 
             if [ "${bamboo_buildFailed:-false}" = "true" ]; then
@@ -166,6 +181,21 @@ Agent:
         scripts:
           - |-
             set -euo pipefail
+
+            # >>> master only
+            # Unmerged code (a run by hand of a pull request) must not act on staging or use the Claude
+            # subscription. Nothing from the checkout runs before this. Fixed URL: not the checkout's origin.
+            url=https://github.com/wink-travel/cli.git
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --quiet --unshallow "$url" master
+            fi
+            git fetch --quiet "$url" master
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "SKIPPED: this commit is not on master"
+              exit 0
+            fi
+            # <<< master only
+
             . scripts/ci-env.sh staging
 
             # Exit 1 is a failed task, a regression of the skills or the CLI. Exit 2 is a run that could

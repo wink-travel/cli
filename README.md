@@ -353,7 +353,7 @@ cosign verify --key cosign.pub --insecure-ignore-tlog ghcr.io/wink-travel/cli:<v
 
 ## Development
 
-Requires Go 1.26+. The lint, vulnerability and packaging tools are pinned in `tools/go.mod`, so there is nothing else to install for them. Install [git-cliff](https://git-cliff.org) to run the version and release tests.
+Requires Go 1.26+. The lint, vulnerability and packaging tools are pinned in `tools/go.mod`, so there is nothing else to install for them. Install [git-cliff](https://git-cliff.org) to run the release tests.
 
 ```bash
 make build      # build ./bin/wink

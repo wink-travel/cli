@@ -30,7 +30,7 @@ Every variable is a Bamboo **global** variable. **A secret's name must contain `
 | `HOMEBREW_TAP_SECRET` | the deployment, to publish the Homebrew formula |
 | `E2E_STAGING_CLIENT_ID`, `E2E_STAGING_CLIENT_SECRET` | `WS-CLIE`, `WS-CLIA` and `WP-CLI` |
 | `CLAUDE_CODE_OAUTH_SECRET` | `WS-CLIA`, optional |
-| `GITHUB_PRIVATE_ACCESS_KEY` | the nightly plans, to write issues. Shared with other repositories, and not hidden |
+| `GITHUB_PRIVATE_ACCESS_KEY_SECRET` | the nightly plans, to write issues. Shared with other repositories |
 
 ## The release token (before the first release)
 
@@ -42,7 +42,7 @@ Every variable is a Bamboo **global** variable. **A secret's name must contain `
 ## The signing key and the image token (before the first release)
 
 - `COSIGN_PRIVATE_SECRET`: the whole text of the cosign private key (`cosign.key`, an encrypted key), and `COSIGN_PASSWORD`: its password. The plan signs `checksums.txt` with them and the deployment signs the image. They are read from the environment and never written to disk. A Bamboo variable is one line, so paste the key as it is: the specs put its line breaks back. The public key is [`cosign.pub`](../cosign.pub) in the repository root.
-- `GHCR_SECRET`: a **classic** personal access token with only `write:packages` (fine-grained tokens cannot write to ghcr.io), made by an account that can write packages in `wink-travel`, and authorized for SSO if the organization uses it. It is separate from `GITHUB_PRIVATE_ACCESS_KEY`, which stays limited to issues.
+- `GHCR_SECRET`: a **classic** personal access token with only `write:packages` (fine-grained tokens cannot write to ghcr.io), made by an account that can write packages in `wink-travel`, and authorized for SSO if the organization uses it. It is separate from `GITHUB_PRIVATE_ACCESS_KEY_SECRET`, which stays limited to issues.
 
 To rotate the key: `COSIGN_PASSWORD=… cosign generate-key-pair`, replace `cosign.pub` in a pull request, update both variables, and tell users the new key in the release notes. Releases signed with the old key keep verifying against the old public key in their tag.
 
@@ -62,7 +62,7 @@ Never put these in a file: the repository is public.
 
 - `E2E_STAGING_CLIENT_ID` and `E2E_STAGING_CLIENT_SECRET`: a machine client made on **staging** (My Account → Applications) by the same review account that `monorepo-typescript` uses (`E2E_STAGING_EMAIL`; its password cannot be reused, as wink has no password login). The suite acts on staging's "B TEST", the e2e property of that repository (`E2E_MANAGING_ENTITY_ID`); set `WINK_E2E_ACCOUNT` to change it.
 
-The issue is written with the existing Bamboo **global** variable `GITHUB_PRIVATE_ACCESS_KEY`; nothing to add for it. It must be able to write issues on `wink-travel/cli`.
+The issue is written with the existing Bamboo **global** variable `GITHUB_PRIVATE_ACCESS_KEY_SECRET`; nothing to add for it. It must be able to write issues on `wink-travel/cli`.
 
 The suite is `scripts/e2e-smoke.sh`. It runs against the build of `master`, and it creates and then deletes one disabled webhook. A webhook that survives (the report says so) can be deleted with `wink webhooks delete <id>`.
 

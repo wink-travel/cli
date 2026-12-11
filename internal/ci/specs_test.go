@@ -45,7 +45,7 @@ func TestSpecsCreateBranchPlansOnlyByHand(t *testing.T) {
 // UI, are read from the environment, and the plan has a cron trigger only.
 func TestNightlyE2EPlanReadsItsSecretsFromTheEnvironment(t *testing.T) {
 	content := specs(t)
-	for _, name := range []string{"bamboo_E2E_STAGING_CLIENT_ID", "bamboo_E2E_STAGING_CLIENT_SECRET", "bamboo_GITHUB_PRIVATE_ACCESS_KEY"} {
+	for _, name := range []string{"bamboo_E2E_STAGING_CLIENT_ID", "bamboo_E2E_STAGING_CLIENT_SECRET", "bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET"} {
 		if !strings.Contains(content, "${"+name+":?") {
 			t.Errorf("%s must be read from the environment and required", name)
 		}
@@ -74,7 +74,7 @@ func planSection(t *testing.T, key string) string {
 // subscription login: it must never be given an API key.
 func TestNightlyAgentPlanReadsItsSecretsFromTheEnvironment(t *testing.T) {
 	plan := planSection(t, "CLIA")
-	for _, name := range []string{"bamboo_E2E_STAGING_CLIENT_ID", "bamboo_E2E_STAGING_CLIENT_SECRET", "bamboo_GITHUB_PRIVATE_ACCESS_KEY"} {
+	for _, name := range []string{"bamboo_E2E_STAGING_CLIENT_ID", "bamboo_E2E_STAGING_CLIENT_SECRET", "bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET"} {
 		if !strings.Contains(plan, "${"+name+":?") {
 			t.Errorf("%s must be read from the environment and required by WS-CLIA", name)
 		}
@@ -230,8 +230,6 @@ func TestProductionBuildSmokeTestsTheReleaseBinary(t *testing.T) {
 func TestSpecsReadSecretsUnderNamesBambooHides(t *testing.T) {
 	notSecret := map[string]bool{
 		"E2E_STAGING_CLIENT_ID": true,
-		// Shared with the other repositories on the server, so not this repository's to rename.
-		"GITHUB_PRIVATE_ACCESS_KEY": true,
 		"NAME":                      true, // the placeholder in a comment
 		"buildFailed":               true, "buildNumber": true, "resultsUrl": true,
 	}

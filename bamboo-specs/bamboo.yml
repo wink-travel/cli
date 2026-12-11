@@ -176,7 +176,7 @@ environment-permissions:
 # are never in this repository; only names with "secret" or "password" are hidden):
 #   E2E_STAGING_CLIENT_ID      the id of a STAGING machine client
 #   E2E_STAGING_CLIENT_SECRET  its secret
-# The issue is written with the Bamboo global variable GITHUB_PRIVATE_ACCESS_KEY.
+# The issue is written with the Bamboo global variable GITHUB_PRIVATE_ACCESS_KEY_SECRET.
 ---
 version: 2
 plan:
@@ -223,7 +223,7 @@ Default Job:
             . scripts/ci-env.sh staging
 
             if [ "${bamboo_buildFailed:-false}" = "true" ]; then
-              export GH_TOKEN="${bamboo_GITHUB_PRIVATE_ACCESS_KEY:?GITHUB_PRIVATE_ACCESS_KEY is not set}"
+              export GH_TOKEN="${bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET:?GITHUB_PRIVATE_ACCESS_KEY_SECRET is not set}"
               scripts/e2e-report-issue.sh e2e-report.txt "${bamboo_resultsUrl:-unknown}"
             fi
         description: Open or update the issue when the run failed
@@ -283,7 +283,7 @@ plan-permissions:
 # the CLI and the wink-cli skill against staging. A failed job (exit 1) opens, or comments on, the issue
 # labelled agent-e2e-failure; a run that could not happen (exit 2) only fails the build and its email.
 # Same global variables as WS-CLIE: E2E_STAGING_CLIENT_ID, E2E_STAGING_CLIENT_SECRET and
-# GITHUB_PRIVATE_ACCESS_KEY. The agent needs `claude` installed and logged in.
+# GITHUB_PRIVATE_ACCESS_KEY_SECRET. The agent needs `claude` installed and logged in.
 ---
 version: 2
 plan:
@@ -341,7 +341,7 @@ Default Job:
             # Exit 1 is a failed task, a regression of the skills or the CLI. Exit 2 is a run that could
             # not happen (no login, staging down), and is not worth an issue.
             if [ "$(cat e2e-agent-exit.txt 2>/dev/null || true)" = "1" ]; then
-              export GH_TOKEN="${bamboo_GITHUB_PRIVATE_ACCESS_KEY:?GITHUB_PRIVATE_ACCESS_KEY is not set}"
+              export GH_TOKEN="${bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET:?GITHUB_PRIVATE_ACCESS_KEY_SECRET is not set}"
               export E2E_ISSUE_TITLE='Nightly agent e2e is failing'
               export E2E_ISSUE_LABEL='agent-e2e-failure'
               export E2E_ISSUE_LABEL_DESCRIPTION='The nightly agent e2e failed'

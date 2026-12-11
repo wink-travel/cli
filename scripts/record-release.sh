@@ -29,15 +29,18 @@ latest=$(tail -n 1 <<< "$releases")
 newest=$(printf '%s\n%s\n' "$latest" "$tag" | sort -V | tail -n 1)
 [[ "$newest" == "$tag" ]] || die "release $latest is newer than $tag. Deploy a newer build."
 
+# Polling builds a commit once, so one built before the last promotion is only made again by hand.
+rebuild="Deploy a newer build; if there is none, run CLI-CLI by hand to build master again."
+
 tagged=false
 if grep -qxF "$tag" <<< "$releases"; then
   # commits/<tag> follows an annotated tag to its commit.
   at=$(gh api "repos/$repo/commits/$tag" --jq .sha)
-  [[ "$at" == "$commit" ]] || die "tag $tag is already on $at, not on $commit. Deploy a newer build."
+  [[ "$at" == "$commit" ]] || die "tag $tag is already on $at, not on $commit. $rebuild"
   tagged=true
 else
   [[ "$latest" == "$previous" ]] ||
-    die "${latest:-no release} was released since this build was made after ${previous:-no release}. Deploy a newer build."
+    die "${latest:-no release} was released since this build was made after ${previous:-no release}. $rebuild"
 fi
 
 # Looked up before anything is written. Only "not found" means there is no release.

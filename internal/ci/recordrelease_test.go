@@ -141,6 +141,17 @@ func TestRecordResumesWhereAnEarlierRunStopped(t *testing.T) {
 	}
 }
 
+// A build made before the last promotion is refused, and polling will not build its commit again.
+func TestRecordSaysHowToGetANewBuild(t *testing.T) {
+	for _, tags := range [][]string{{"v0.1.0", "v0.2.0"}, {"v0.1.0", "v0.1.1"}} {
+		r := newRecord(t)
+		r.tags(t, tags...)
+		if out, _, err := r.run(t); err == nil || !strings.Contains(out, "run CLI-CLI by hand") {
+			t.Errorf("%v: the refusal must say how to get a new build: err=%v\n%s", tags, err, out)
+		}
+	}
+}
+
 // Only "not found" means missing: any other failure of GitHub stops the run before it writes.
 func TestRecordStopsWhenGitHubCannotBeRead(t *testing.T) {
 	for _, failure := range []string{"FAKE_TAGS_FAIL=1", "FAKE_RELEASE=error"} {

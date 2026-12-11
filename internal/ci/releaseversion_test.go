@@ -82,6 +82,16 @@ func TestVersionBumpsFromTheCommits(t *testing.T) {
 	}
 }
 
+// A squash merge puts the pull request's description in the body, which may well talk about the marker.
+func TestVersionCountsACommitThatOnlyMentionsNoCIInItsBody(t *testing.T) {
+	r := newVersionRepo(t)
+	r.git("commit", "--quiet", "--allow-empty", "-m", "feat: a", "-m", "The changelog commit says [no ci].")
+	r.require("v0.2.0", "v0.1.0")
+	if notes := r.read("NOTES.md"); !strings.Contains(notes, "- A (") {
+		t.Errorf("the change must be listed:\n%s", notes)
+	}
+}
+
 // The merge of a changelog pull request is built like any other, but there is nothing to release.
 func TestVersionWithOnlyBookkeepingStillBuilds(t *testing.T) {
 	r := newVersionRepo(t)

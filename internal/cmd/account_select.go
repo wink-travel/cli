@@ -39,6 +39,8 @@ type request struct {
 	value  string
 	chosen selection
 	client *api.Client
+	// variableErr says why commands that read WINK_ACCOUNT will fail, if they will.
+	variableErr error
 }
 
 // prepare refuses, before anything is sent, what would store something other than what was asked.
@@ -65,7 +67,7 @@ func (a accountCommands) prepare(cmd *cobra.Command, args []string) (request, er
 	if err != nil {
 		return r, err
 	}
-	r.client = client
+	r.client, r.variableErr = client, settings.AccountErr
 	if settings.Env != settings.ProfileEnv {
 		return r, clierr.Usagef("--env or WINK_ENV is %s but profile %q is for %s: leave it out, or choose another profile",
 			settings.Env, r.chosen.name, settings.ProfileEnv)
@@ -104,17 +106,19 @@ func (a accountCommands) selectAccount(cmd *cobra.Command, args []string) error 
 	if err := a.store(ctx, chosen, found.ID); err != nil {
 		return err
 	}
-	warnOfVariable(cmd, a.session.streams.Getenv("WINK_ACCOUNT"))
+	warnOfVariable(cmd, a.session.streams.Getenv("WINK_ACCOUNT"), r.variableErr)
 	_, err = cmd.OutOrStdout().Write(shown)
 	return err
 }
 
 // warnOfVariable says what WINK_ACCOUNT will do to the commands that follow a "select".
-func warnOfVariable(cmd *cobra.Command, value string) {
+func warnOfVariable(cmd *cobra.Command, value string, unusable error) {
 	switch {
 	case value == "":
 	case strings.TrimSpace(value) == "":
 		say(cmd, "Warning: WINK_ACCOUNT is blank, so commands that read it will fail: unset it.")
+	case unusable != nil:
+		say(cmd, "Warning: %v, so commands that read it will fail: unset it.", unusable)
 	default:
 		say(cmd, "Warning: WINK_ACCOUNT is set, which takes precedence over the selected account.")
 	}

@@ -76,7 +76,7 @@ Expected: FAIL, `got.AccountErr undefined` in config and exit code 2 from `accou
 
 - `resolve.go`: take `account` out of the `overrides` loop. Apply `in.accountVariable()` on its own; if it fails and its source is `WINK_ACCOUNT`, clear `p.Account` and set `AccountErr`; otherwise return the error.
 - `account.go`: `accountID` returns `settings.AccountErr` first; `current` returns it before the "No account selected" answer; `get` with an argument sets `Account` to it and `AccountErr` to nil. Remove the two `Annotations`.
-- Delete the marks in `settings.go` and `operations.go`, and `"WINK_ACCOUNT"` from the case in `ownSettings`.
+- Delete the marks in `settings.go` and `operations.go`. `ownSettings` keeps ignoring `WINK_ACCOUNT`.
 
 - [ ] **Step 5: Run everything**
 

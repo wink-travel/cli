@@ -33,9 +33,10 @@ A bad `WINK_ACCOUNT` must never fall back to the profile's account.
 - `session.accountID` returns `AccountErr` before anything else. `account current` returns it before
   its "No account selected" answer.
 - An account given as an argument (`account get`) replaces both the value and the error.
-- Delete `accountAnnotation`, its values, `accountGiven` and `Inputs.AccountGiven`, and the
-  `WINK_ACCOUNT` case in `statusRun.ownSettings`, which no longer does anything.
-- The "select" warning about a blank variable stays.
+- Delete `accountAnnotation`, its values, `accountGiven` and `Inputs.AccountGiven`.
+  `statusRun.ownSettings` still ignores `WINK_ACCOUNT`: a usable value would otherwise replace the
+  account of every profile.
+- "select" warns that commands will fail for any unusable value, not only a blank one.
 
 ## One visible difference
 

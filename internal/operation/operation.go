@@ -43,6 +43,9 @@ type Field struct {
 	Values []string
 }
 
+// Shape is the structure of a body field that has no option: Schema is a JSON Schema of its value.
+type Shape struct{ Name, Schema string }
+
 // Body is what an operation takes as a JSON body.
 type Body int
 
@@ -97,6 +100,8 @@ type Operation struct {
 	// Others are the other top-level names of the body: those that are not plain, and plain ones whose
 	// option name was taken. They are reachable through --data only.
 	Others []string
+	// Shapes are the structures of those of Others that the spec describes, for "wink schema".
+	Shapes []Shape
 	// Required are the names the schema requires.
 	Required []string
 	// Checked marks a body that is checked against its schema before it is sent: an object schema that

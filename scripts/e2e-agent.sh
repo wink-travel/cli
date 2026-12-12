@@ -275,15 +275,17 @@ task_write_send() {
 
 # task_discover_read: a read that needs the discovery of the right command. The answer must match the CLI.
 task_discover_read() {
-  local expected given
+  local main geo given
   run_agent discover-read "How many countries does the reference data list? End your answer with ANSWER: followed by the number." || return 0
-  expected=$("$wink" reference country list --jq length 2> /dev/null | tr -d '"')
+  # The platform has two lists, with different counts, and the question fits both.
+  main=$("$wink" reference country list --jq length 2> /dev/null | tr -d '"')
+  geo=$("$wink" reference geo-data list-geo-ip-countries --jq length 2> /dev/null | tr -d '"')
   given=$(printf '%s' "$agent_answer" | grep -Eo 'ANSWER: *[0-9]+' | tail -1 | grep -Eo '[0-9]+$')
-  if [ -z "$expected" ]; then
+  if [ -z "$main$geo" ]; then
     task_fail discover-read "the expected count could not be read from the CLI"
   elif ! used_wink "$agent_transcript"; then
     task_fail discover-read "answered without using the CLI"
-  elif [ "$given" = "$expected" ]; then
+  elif [ -n "$given" ] && { [ "$given" = "$main" ] || [ "$given" = "$geo" ]; }; then
     task_ok discover-read
   else
     task_fail discover-read "the answer does not match the CLI"

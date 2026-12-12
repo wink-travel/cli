@@ -4,7 +4,7 @@ description: Use when the user wants numbers about their bookings or sales on th
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # wink-cli-analytics
@@ -67,7 +67,7 @@ wink user analytics search-leaderboard --type GLOBAL --currency-code USD --page 
 
 To compare two sources or periods, run both commands, say which period or source each answer covers, and compare only figures in the same currency (the studio ones are USD).
 
-CSV export: `extranet report generate-property-report` takes `--report-name`, `--report-data-type` (PROPERTY, USER, BOOKING or ACCOUNT) and a body with `fieldNames` and `state`; the schema gives the shape of those two as `{}`, so ask the user which fields and state they want; do not invent values. Preview it first:
+CSV export: `extranet report generate-property-report` takes `--report-name`, `--report-data-type` (PROPERTY, USER, BOOKING or ACCOUNT) and a body with `fieldNames` and `state`; `wink schema` shows their shape, but not which fields exist, so ask the user which fields and state they want; do not invent values. Preview it first:
 
 ```bash
 wink extranet report generate-property-report --data @report.json --dry-run

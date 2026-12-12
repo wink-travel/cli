@@ -6,6 +6,29 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var user2 = []operation.Operation{
 	{
+		Group:      "user",
+		Resource:   "notification",
+		Verb:       "show",
+		ID:         "show-notification",
+		Method:     "GET",
+		Path:       "/api/message/{messageIdentifier}",
+		Short:      "Retrieve a single notification by its identifier",
+		Long:       "Retrieve a single notification by its identifier.",
+		Host:       operation.API,
+		Positional: operation.Param{Name: "messageIdentifier", Label: "message"},
+	},
+	{
+		Group:    "user",
+		Resource: "notification",
+		Verb:     "show-unread-message-count",
+		ID:       "show-unread-message-count",
+		Method:   "GET",
+		Path:     "/api/message/count",
+		Short:    "Return how many of the authenticated user's own notifications are unread",
+		Long:     "Return how many of the authenticated user's own notifications are unread.",
+		Host:     operation.API,
+	},
+	{
 		Group:    "user",
 		Resource: "profile",
 		Verb:     "show",
@@ -41,7 +64,12 @@ var user2 = []operation.Operation{
 		Fields: []operation.Field{
 			{Name: "share", Label: "share", Kind: operation.Boolean},
 		},
-		Others:   []string{"personal", "preferences", "user"},
+		Others: []string{"personal", "preferences", "user"},
+		Shapes: []operation.Shape{
+			{Name: "personal", Schema: `{"properties":{"address1":{"type":"string"},"address2":{"type":"string"},"birthDate":{"format":"date","type":"string"},"childQuantity":{"type":"integer"},"citizenship":{"type":"string"},"city":{"type":"string"},"contactPerson":{"items":{"properties":{"email":{"format":"email","type":"string"},"firstName":{"type":"string"},"fullName":{"type":"string"},"lastName":{"type":"string"},"phoneNumber":{"type":"string"},"secondaryEmail":{"format":"email","type":"string"},"summary":{"type":"string"}},"type":"object"},"type":"array"},"country":{"type":"string"},"gender":{"enum":["MALE","FEMALE","OTHER"],"type":"string"},"language":{"type":"string"},"maritalStatus":{"enum":["ANNULLED","COHABITATING","DIVORCED","ENGAGED","MARRIED","SEPARATED","SINGLE","WIDOWED","UNKNOWN"],"type":"string"},"petInfo":{"items":{"properties":{"name":{"type":"string"},"type":{"type":"string"}},"required":["name","type"],"type":"object"},"type":"array"},"physChallName":{"items":{"type":"string"},"type":"array"},"postalCode":{"type":"string"},"preferredCurrency":{"type":"string"},"state":{"type":"string"}},"type":"object"}`},
+			{Name: "preferences", Schema: `{"properties":{"allergies":{"items":{"type":"string"},"type":"array"},"bedTypePref":{"type":"string"},"beveragePref":{"items":{"type":"string"},"type":"array"},"businessSrvcPref":{"items":{"type":"string"},"type":"array"},"cuisinePref":{"type":"string"},"foodPref":{"items":{"type":"string"},"type":"array"},"foodSrvcPref":{"type":"string"},"guestType":{"type":"string"},"hotelChainPref":{"type":"string"},"interestPref":{"items":{"type":"string"},"type":"array"},"mealPref":{"type":"string"},"petsPref":{"items":{"type":"string"},"type":"array"},"physChalFeaturePref":{"items":{"type":"string"},"type":"array"},"propertyAmenityPref":{"items":{"type":"string"},"type":"array"},"propertyLocationPref":{"type":"string"},"propertyTypePref":{"type":"string"},"recreationSrvcPref":{"items":{"type":"string"},"type":"array"},"roomAmenityPref":{"items":{"type":"string"},"type":"array"},"roomLocationPref":{"type":"string"},"securityFeaturePref":{"items":{"type":"string"},"type":"array"},"smokingAllowed":{"type":"boolean"}},"type":"object"}`},
+			{Name: "user", Schema: `{"properties":{"email":{"format":"email","type":"string"},"firstName":{"type":"string"},"fullName":{"type":"string"},"lastName":{"type":"string"},"phone":{"type":"string"},"profilePictureUrl":{"format":"uri","type":"string"}},"type":"object"}`},
+		},
 		Required: []string{"personal", "preferences", "share", "user"},
 		Checked:  true,
 	},
@@ -61,7 +89,10 @@ var user2 = []operation.Operation{
 			{Name: "lastName", Label: "last-name", Kind: operation.Text},
 			{Name: "username", Label: "username", Kind: operation.Text},
 		},
-		Others:   []string{"profilePicture"},
+		Others: []string{"profilePicture"},
+		Shapes: []operation.Shape{
+			{Name: "profilePicture", Schema: `{"properties":{"angle":{"type":"string"},"attribution":{"items":{"properties":{"name":{"type":"string"},"url":{"format":"uri","type":"string"}},"required":["name"],"type":"object"},"type":"array"},"category":{"type":"string"},"descriptions":{"items":{"properties":{"creator":{"enum":["SYSTEM","USER"],"type":"string"},"description":{"type":"string"},"hashMismatch":{"type":"boolean"},"language":{"type":"string"},"md5ContentHash":{"type":"string"},"name":{"type":"string"}},"required":["description","language","name"],"type":"object"},"type":"array"},"height":{"type":"integer"},"identifier":{"type":"string"},"isLandscape":{"type":"boolean"},"lifestyleType":{"enum":["LIFESTYLE_HEALTH_FITNESS","LIFESTYLE_RELAX","LIFESTYLE_ADULT_ONLY","LIFESTYLE_ADVENTURE","LIFESTYLE_BUSINESS","LIFESTYLE_LGBT","LIFESTYLE_SINGLE_PARENT","LIFESTYLE_SOLO_FEMALE","LIFESTYLE_BEAUTY","LIFESTYLE_FOODIE","LIFESTYLE_FAMILY","LIFESTYLE_ROMANCE","LIFESTYLE_COUPLE","LIFESTYLE_SOLO","LIFESTYLE_BACKPACKER","LIFESTYLE_SHOPPING","LIFESTYLE_SPORTS","LIFESTYLE_MOUNTAIN","LIFESTYLE_BEACH","LIFESTYLE_CITY","LIFESTYLE_COUNTRY","LIFESTYLE_CULTURE","LIFESTYLE_ECO"],"type":"string"},"multimediaIdentifier":{"format":"uuid","type":"string"},"published":{"type":"boolean"},"sort":{"type":"integer"},"source":{"enum":["YOUTUBE","CDN"],"type":"string"},"type":{"enum":["IMAGE","VIDEO","AUDIO","RAW"],"type":"string"},"width":{"type":"integer"}},"required":["height","identifier","multimediaIdentifier","sort","source","type","width"],"type":"object"}`},
+		},
 		Required: []string{"firstName", "lastName", "username"},
 		Checked:  true,
 	},
@@ -96,7 +127,10 @@ var user2 = []operation.Operation{
 			{Name: "roomRating", Label: "room-rating", Kind: operation.Integer},
 			{Name: "text", Label: "text", Kind: operation.Text},
 		},
-		Others:   []string{"answers"},
+		Others: []string{"answers"},
+		Shapes: []operation.Shape{
+			{Name: "answers", Schema: `{"items":{"properties":{"category":{"enum":["COMFORT","CONDITION","SERVICE","ENVIRONMENT","FACILITIES","LOCATION","LIFESTYLE","VALUE","FOOD","ROOM"],"type":"string"},"questionIdentifier":{"format":"uuid","type":"string"},"sort":{"type":"integer"},"value":{"type":"integer"}},"required":["category","questionIdentifier","sort","value"],"type":"object"},"type":"array"}`},
+		},
 		Required: []string{"answers"},
 		Checked:  true,
 	},

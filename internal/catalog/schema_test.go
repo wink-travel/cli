@@ -30,7 +30,8 @@ func sampleInput() Input {
 		},
 		Body: &Body{
 			Fields:   []operation.Field{{Name: "name", Kind: operation.Text}, {Name: "price", Kind: operation.Number}},
-			Others:   []string{"address"},
+			Others:   []string{"address", "owner"},
+			Shapes:   []operation.Shape{{Name: "owner", Schema: `{"properties":{"id":{"type":"string"}},"required":["id"],"type":"object"}`}},
 			Required: []string{"name"},
 			Closed:   true,
 			Must:     true,
@@ -54,6 +55,7 @@ func TestInputSchemaDescribesArgumentsFlagsAndBody(t *testing.T) {
 		`"since":{"description":"from","format":"date","type":"string"}`,
 		`"price":{"type":"number"}`,
 		`"address":{}`,
+		`"owner":{"properties":{"id":{"type":"string"}},"required":["id"],"type":"object"}`,
 		`"required":["arguments","flags","body"]`,
 	} {
 		if !strings.Contains(got, want) {

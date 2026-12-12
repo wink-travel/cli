@@ -6,6 +6,33 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var linkManager2 = []operation.Operation{
 	{
+		Group:       "link-manager",
+		Resource:    "tag",
+		Verb:        "remove-syndication-category",
+		ID:          "remove-syndication-category",
+		Method:      "DELETE",
+		Path:        "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/category/{syndicationCategoryIdentifier}",
+		Short:       "Removes the syndication category identified by its identifier from the managing entity",
+		Long:        "Removes the syndication category identified by its identifier from the managing entity.",
+		Host:        operation.API,
+		Account:     "managingEntityIdentifier",
+		Positional:  operation.Param{Name: "syndicationCategoryIdentifier", Label: "syndication-category"},
+		Destructive: true,
+	},
+	{
+		Group:      "link-manager",
+		Resource:   "tag",
+		Verb:       "show-syndication-category",
+		ID:         "show-syndication-category",
+		Method:     "GET",
+		Path:       "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/category/{syndicationCategoryIdentifier}",
+		Short:      "Returns a single syndication category by its identifier within the managing entity",
+		Long:       "Returns a single syndication category by its identifier within the managing entity.",
+		Host:       operation.API,
+		Account:    "managingEntityIdentifier",
+		Positional: operation.Param{Name: "syndicationCategoryIdentifier", Label: "syndication-category"},
+	},
+	{
 		Group:      "link-manager",
 		Resource:   "tag",
 		Verb:       "update-syndication-category",

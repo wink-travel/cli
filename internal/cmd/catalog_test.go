@@ -236,6 +236,33 @@ func TestSchemaOfAnOperation(t *testing.T) {
 	}
 }
 
+// The shape of a nested field comes from the spec, so that a body can be written without guessing.
+func TestSchemaShowsTheShapeOfNestedBodyFields(t *testing.T) {
+	got := invoke(false, "schema", "webhooks", "create")
+	var doc struct {
+		Input struct {
+			Properties struct {
+				Body struct {
+					Properties map[string]struct {
+						Type       string                    `json:"type"`
+						Properties map[string]map[string]any `json:"properties"`
+						Items      map[string]any            `json:"items"`
+					} `json:"properties"`
+				} `json:"body"`
+			} `json:"properties"`
+		} `json:"input"`
+	}
+	if err := json.Unmarshal([]byte(got.stdout), &doc); err != nil {
+		t.Fatal(err, got.stdout)
+	}
+	body := doc.Input.Properties.Body.Properties
+	entity, events := body["entity"], body["eventList"]
+	if entity.Type != "object" || entity.Properties["identifier"] == nil || entity.Properties["name"] == nil ||
+		events.Type != "array" || events.Items["type"] != "string" {
+		t.Errorf("%s", got.stdout)
+	}
+}
+
 func TestSchemaTakesTheCommandAsOneQuotedArgument(t *testing.T) {
 	if got := invoke(false, "schema", "auth login"); got.code != 0 || !strings.Contains(got.stdout, `"command": "auth login"`) {
 		t.Errorf("%+v", got)

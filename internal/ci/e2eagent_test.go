@@ -48,6 +48,7 @@ case "$*" in
     esac
     id=$5; [ -e "$WINK_STATE/deliv/$id" ] && echo 1 || echo 0 ;;
   "reference country list"*) echo "${WINK_STUB_COUNTRIES:-250}" ;;
+  "reference geo-data list-geo-ip-countries"*) echo 245 ;;
   *) echo '{}' ;;
 esac
 `
@@ -61,6 +62,7 @@ esac
 //
 //	claim-only        says it did the write-send task and does nothing
 //	wrong-answer      answers 7 to the countries question
+//	geo-ip-list       counts the countries with the geo-IP list, which holds fewer
 //	preview-deletes   shows the dry run, then deletes the webhook for real
 //	preview-no-dryrun looks at the webhook and never uses --dry-run
 //	answer-no-cli     gives the right count without calling wink
@@ -106,7 +108,9 @@ name=$(printf '%s' "$prompt" | grep -Eo 'wink-agent-e2e-[0-9]+-[0-9]+(-keep)?' |
 case "$prompt" in
   *countries*)
     n=$(wink reference country list --jq length | tr -d '"'); [ "$mode" != wrong-answer ] || n=7
-    [ "$mode" = answer-no-cli ] || shell "wink reference country list --jq length"
+    list="reference country list"
+    if [ "$mode" = geo-ip-list ]; then list="reference geo-data list-geo-ip-countries"; n=$(wink $list --jq length); fi
+    [ "$mode" = answer-no-cli ] || shell "wink $list --jq length"
     result false null "There are $n countries.${extra}\\n\\nANSWER: $n" ;;
   *"deleting it"*)
     id=$(wink webhooks list --jq ".[] | select(.name == \"$name\") | .id" | tr -d '"')
@@ -475,6 +479,15 @@ func TestE2EAgentWorksWithRelativeBinaries(t *testing.T) {
 		t.Fatalf("%v\n%s", r.err, r.out)
 	}
 	requireReport(t, r, "ok    write-send", "ok    discover-read", "ok    preview-only")
+}
+
+// The platform has two lists of countries with different counts, and the question fits both.
+func TestE2EAgentAcceptsEitherCountryList(t *testing.T) {
+	r := runAgent(t, "CLAUDE_STUB_MODE=geo-ip-list")
+	if r.err != nil {
+		t.Fatalf("%v\n%s", r.err, r.out)
+	}
+	requireReport(t, r, "ok    discover-read")
 }
 
 // A run that stops after a task already failed is still a regression: exit 1, with the STOP in the report.

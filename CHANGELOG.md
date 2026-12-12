@@ -1,5 +1,31 @@
 # wink changelog
 
+## [0.2.0] - 2026-12-12
+
+### Bug fixes
+
+- *(ci)* Put the line breaks back into the signing key (#83) (acfcd01)
+- *(ci)* Read secrets under names that Bamboo hides (#84) (d232649)
+- *(ci)* Log Docker in without the macOS keychain (#85) (70cc928)
+- *(ci)* Build the release image with a builder of its own (#86) (6d11efc)
+- Show nested body shapes in wink schema and accept either country list (#92) (#93) (3088586)
+- *(accounts)* Ignore WINK_ACCOUNT when the account is given as an argument (#41) (#96) (c19c6dd)
+- *(accounts)* Check WINK_ACCOUNT only where the account is used (#97) (#99) (5585aed)
+
+### Documentation
+
+- Describe how to install the first release (#87) (caf71d9)
+
+### Features
+
+- Install wink with Homebrew (#88) (f80e8c8)
+
+### Other changes
+
+- Read the GitHub token from GITHUB_PRIVATE_ACCESS_KEY_SECRET (#89) (948e02e)
+- Two bamboo plans in the project CLI instead of four (#90) (1d0702f)
+- Release by promoting a build to production (#91) (00af507)
+
 ## [0.1.0] - 2026-12-10
 
 ### Bug fixes

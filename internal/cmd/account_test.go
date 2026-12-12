@@ -272,7 +272,11 @@ func TestAnAccountArgumentIgnoresTheVariable(t *testing.T) {
 		if decode[map[string]any](t, got)["id"] != agencyID {
 			t.Errorf("%q: get: %q", value, got.stdout)
 		}
-		wink(t, env, "account", "select", "fake-one")
+		selected := wink(t, env, "account", "select", "fake-one")
+		// Commands that read the variable will still refuse it, so select says so.
+		if value == "   " && !strings.Contains(selected.stderr, "WINK_ACCOUNT is blank") {
+			t.Errorf("%q: no warning: %q", value, selected.stderr)
+		}
 		if account := stored(t, env).Profiles["default"].Account; account != hotelID {
 			t.Errorf("%q: select stored %q", value, account)
 		}

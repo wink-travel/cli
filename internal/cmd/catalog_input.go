@@ -23,7 +23,7 @@ func inputOf(name string, c *cobra.Command, o *operation.Operation) catalog.Inpu
 			skip = append(skip, f.Label)
 		}
 		if o.Body != operation.NoBody {
-			in.Body = &catalog.Body{Fields: o.Fields, Others: o.Others, Required: o.Required,
+			in.Body = &catalog.Body{Fields: o.Fields, Others: o.Others, Shapes: o.Shapes, Required: o.Required,
 				Closed: o.Checked, Must: o.Body == operation.RequiredBody}
 		}
 	}

@@ -4,7 +4,7 @@ description: Use when the user wants to see or change who sells their property o
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 
 # wink-cli-distribution
@@ -49,7 +49,7 @@ wink extranet sales-channel-request create --supplier-identifier <supplier> --re
 `update` is a `PATCH` whose body requires all four of `blacklisted`, `commission`, `enabled` and `percentDiscount`, so a partial change must resend the other three.
 
 1. Read the channel: `show <sales-channel>`. Note its `version` if the answer has one (`list-accounts` does not show it); that is the `--if-match` value. If `show` returns no version, leave `--if-match` out and tell the user the change is not guarded against a concurrent edit.
-2. Write the four fields to `channel.json` with the one value changed. Leave out read-only fields (`id`, `version`, `ownerIdentifier`, `createdDate`, `lastUpdate`, `channelDisabled`): the body rejects fields it does not list. If `show` carries `rateModifierIdentifiers` or `rateModifierBundleIdentifiers`, copy them into the file too; the schema gives their shape as `{}` and what leaving them out does is unknown, so ask the user if unsure.
+2. Write the four fields to `channel.json` with the one value changed. Leave out read-only fields (`id`, `version`, `ownerIdentifier`, `createdDate`, `lastUpdate`, `channelDisabled`): the body rejects fields it does not list. If `show` carries `rateModifierIdentifiers` or `rateModifierBundleIdentifiers`, copy them into the file too; `wink schema` shows each as a list of ids and what leaving them out does is unknown, so ask the user if unsure.
 3. Say the old and new values and the channel owner, then preview. A stale version is rejected per the help.
 
 ```json

@@ -21,7 +21,11 @@ var webhooks1 = []operation.Operation{
 			{Name: "eventUrl", Label: "event-url", Kind: operation.Text},
 			{Name: "name", Label: "name", Kind: operation.Text},
 		},
-		Others:   []string{"entity", "eventList"},
+		Others: []string{"entity", "eventList"},
+		Shapes: []operation.Shape{
+			{Name: "entity", Schema: `{"properties":{"identifier":{"format":"uuid","type":"string"},"name":{"type":"string"}},"required":["identifier","name"],"type":"object"}`},
+			{Name: "eventList", Schema: `{"items":{"type":"string"},"type":"array"}`},
+		},
 		Required: []string{"enabled", "entity", "eventList", "eventUrl", "name"},
 		Checked:  true,
 	},
@@ -104,7 +108,11 @@ var webhooks1 = []operation.Operation{
 			{Name: "eventUrl", Label: "event-url", Kind: operation.Text},
 			{Name: "name", Label: "name", Kind: operation.Text},
 		},
-		Others:   []string{"entity", "eventList"},
+		Others: []string{"entity", "eventList"},
+		Shapes: []operation.Shape{
+			{Name: "entity", Schema: `{"properties":{"identifier":{"format":"uuid","type":"string"},"name":{"type":"string"}},"required":["identifier","name"],"type":"object"}`},
+			{Name: "eventList", Schema: `{"items":{"type":"string"},"type":"array"}`},
+		},
 		Required: []string{"enabled", "entity", "eventList", "eventUrl", "name"},
 		Checked:  true,
 	},
@@ -170,7 +178,12 @@ var webhooks1 = []operation.Operation{
 			{Name: "skip", Label: "skip", Kind: operation.Integer},
 			{Name: "take", Label: "take", Kind: operation.Integer},
 		},
-		Others:  []string{"filter", "group", "sort"},
+		Others: []string{"filter", "group", "sort"},
+		Shapes: []operation.Shape{
+			{Name: "filter", Schema: `{"properties":{"filters":{"items":{"properties":{"field":{"type":"string"},"ignoreCase":{"type":"boolean"},"operator":{"enum":["neq","eq","contains","doesnotcontain","isnull","isnotnull","isempty","isnotempty","startswith","endswith","gte","lte","gt","lt","in","nin"],"type":"string"},"value":{}},"required":["field","operator"],"type":"object"},"type":"array"},"logic":{"enum":["and","or"],"type":"string"}},"type":"object"}`},
+			{Name: "group", Schema: `{"items":{"properties":{"aggregates":{"items":{"properties":{"aggregate":{"enum":["count","sum","average","min","max"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"},"dir":{"enum":["asc","desc"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"}`},
+			{Name: "sort", Schema: `{"items":{"properties":{"dir":{"enum":["asc","desc"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"}`},
+		},
 		Checked: true,
 	},
 	{
@@ -217,7 +230,12 @@ var webhooks1 = []operation.Operation{
 			{Name: "skip", Label: "skip", Kind: operation.Integer},
 			{Name: "take", Label: "take", Kind: operation.Integer},
 		},
-		Others:  []string{"filter", "group", "sort"},
+		Others: []string{"filter", "group", "sort"},
+		Shapes: []operation.Shape{
+			{Name: "filter", Schema: `{"properties":{"filters":{"items":{"properties":{"field":{"type":"string"},"ignoreCase":{"type":"boolean"},"operator":{"enum":["neq","eq","contains","doesnotcontain","isnull","isnotnull","isempty","isnotempty","startswith","endswith","gte","lte","gt","lt","in","nin"],"type":"string"},"value":{}},"required":["field","operator"],"type":"object"},"type":"array"},"logic":{"enum":["and","or"],"type":"string"}},"type":"object"}`},
+			{Name: "group", Schema: `{"items":{"properties":{"aggregates":{"items":{"properties":{"aggregate":{"enum":["count","sum","average","min","max"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"},"dir":{"enum":["asc","desc"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"}`},
+			{Name: "sort", Schema: `{"items":{"properties":{"dir":{"enum":["asc","desc"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"}`},
+		},
 		Checked: true,
 	},
 	{

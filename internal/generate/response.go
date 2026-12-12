@@ -26,6 +26,7 @@ type node struct {
 	Ref        string `json:"$ref"`
 	Type       json.RawMessage
 	Format     string
+	ReadOnly   bool
 	Enum       []json.RawMessage
 	Items      json.RawMessage
 	Properties json.RawMessage

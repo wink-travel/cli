@@ -4,7 +4,7 @@ description: Use when the user wants to look at or act on guest bookings and rev
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # wink-cli-reservations
@@ -29,7 +29,7 @@ wink extranet booking list-hotel-bookings --search "guest@example.com"
 wink extranet booking show-hotel-booking <booking>
 ```
 
-`search-hotel-bookings` is a `POST` that only reads: its body has `skip`, `take`, `filter`, `sort` and `group`, and the schema does not describe `filter`, so use `--take` and `--skip` or ask the user for the filter. `--paginate` fetches every page.
+`search-hotel-bookings` is a `POST` that only reads: its body has `skip`, `take`, `filter`, `sort` and `group`, and `wink schema` gives the shape of `filter` but not the field names it accepts, so use `--take` and `--skip` or ask the user for the filter. `--paginate` fetches every page.
 
 ```bash
 wink extranet booking search-hotel-bookings --take 20 --skip 0 --dry-run
@@ -45,10 +45,10 @@ wink extranet booking is-cancellable <booking>
 wink extranet booking cancel-hotel-booking <booking> --cancellation-type NO_SHOW --reason "Guest did not arrive" --dry-run
 ```
 
-3. `request-refund` also asks first. Per its help it submits a request that is queued for admin approval rather than refunded immediately. The body needs `type`, `cancelOnRefund` (NONE, CANCEL_ON_SUCCESSFUL_REFUND or CANCEL_REGARDLESS), `description` and `refund`; the schema gives no shape for `refund`, so get it from the user and never guess an amount. `CANCEL_REGARDLESS` also cancels the booking: say so to the user.
+3. `request-refund` also asks first. Per its help it submits a request that is queued for admin approval rather than refunded immediately. The body needs `type`, `cancelOnRefund` (NONE, CANCEL_ON_SUCCESSFUL_REFUND or CANCEL_REGARDLESS), `description` and `refund`; `refund` is an `amount` and a `currency`: get both from the user and never guess an amount. `CANCEL_REGARDLESS` also cancels the booking: say so to the user.
 
 ```json
-{ "type": "GUEST_COMPLAINT", "cancelOnRefund": "NONE", "description": "Noise complaint", "refund": {} }
+{ "type": "GUEST_COMPLAINT", "cancelOnRefund": "NONE", "description": "Noise complaint", "refund": { "amount": <amount>, "currency": "<currency>" } }
 ```
 
 ```bash
@@ -65,7 +65,7 @@ wink extranet booking resend-confirmation-email <booking> --data '{}' --dry-run
 
 `respond-to-review` is in the `booking` group although it works on a review. The reply is public and does not ask first.
 
-1. Find the review: `review search` (body `skip`, `take`, `filter`, `sort`; `filter` is not described by the schema, so use `--take` and `--skip`), or `review show-count` for the total.
+1. Find the review: `review search` (body `skip`, `take`, `filter`, `sort`; the schema does not name the fields `filter` accepts, so use `--take` and `--skip`), or `review show-count` for the total.
 2. `review show <review>` returns the guest's text and, per its help, the hotel's response if any: read it so you do not overwrite an existing reply.
 3. Draft the reply, show it to the user word for word, then preview. The body needs `responseFromHotel`, `approvedText` and `approvedImage` (both booleans); the schema does not explain the two flags, so ask the user.
 
@@ -103,7 +103,7 @@ wink extranet scheduler remove-schedule-item <item> --inventory <inventory> --dr
 
 ## Job 5: make a test booking
 
-Per its help, `test-booking create` runs a sandbox booking so the property can check that a sales channel returns the expected rates and availability. The body requires `notification`, `query` and `room`, whose shapes the schema does not give: ask the user for them, never invent values. `quantity` is optional.
+Per its help, `test-booking create` runs a sandbox booking so the property can check that a sales channel returns the expected rates and availability. The body requires `notification`, `query` and `room`: `wink schema extranet test-booking create` shows their shapes. Ask the user for the values, never invent them. `quantity` is optional.
 
 ```bash
 wink extranet test-booking create --data @testbooking.json --dry-run

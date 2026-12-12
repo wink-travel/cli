@@ -105,7 +105,12 @@ var payment1 = []operation.Operation{
 			{Name: "skip", Label: "skip", Kind: operation.Integer},
 			{Name: "take", Label: "take", Kind: operation.Integer},
 		},
-		Others:  []string{"filter", "group", "sort"},
+		Others: []string{"filter", "group", "sort"},
+		Shapes: []operation.Shape{
+			{Name: "filter", Schema: `{"properties":{"filters":{"items":{"properties":{"field":{"type":"string"},"ignoreCase":{"type":"boolean"},"operator":{"enum":["neq","eq","contains","doesnotcontain","isnull","isnotnull","isempty","isnotempty","startswith","endswith","gte","lte","gt","lt","in","nin"],"type":"string"},"value":{}},"required":["field","operator"],"type":"object"},"type":"array"},"logic":{"enum":["and","or"],"type":"string"}},"type":"object"}`},
+			{Name: "group", Schema: `{"items":{"properties":{"aggregates":{"items":{"properties":{"aggregate":{"enum":["count","sum","average","min","max"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"},"dir":{"enum":["asc","desc"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"}`},
+			{Name: "sort", Schema: `{"items":{"properties":{"dir":{"enum":["asc","desc"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"}`},
+		},
 		Checked: true,
 	},
 	{

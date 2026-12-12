@@ -4,7 +4,7 @@ description: Use when the user wants to read or edit how their property appears 
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # wink-cli-property
@@ -35,7 +35,7 @@ wink extranet property show-hotel-by-manager --jq '{version}'
 wink extranet property update-profile --data @profile.json --if-match <version> --dry-run
 ```
 
-Other property-level writes have their own commands. Read `wink schema` for each; their bodies take only the fields the schema lists. `welcome-text update` sends a localized `list` whose shape the schema does not give: copy it from the current welcome text or ask the user. `welcome-text improve` and `welcome-text suggest-property` return AI text and, per their help, do not save it.
+Other property-level writes have their own commands. Read `wink schema` for each; their bodies take only the fields the schema lists. `welcome-text update` sends a localized `list` of `language`, `name` and `description`: start from the current welcome text so that no language is lost. `welcome-text improve` and `welcome-text suggest-property` return AI text and, per their help, do not save it.
 
 ```bash
 wink extranet property update-reservations-desk --data @desk.json --if-match <version> --dry-run
@@ -48,7 +48,7 @@ wink extranet policy update-property-policy --data @policy.json --if-match <vers
 ## Job 2: add or change a room type
 
 1. List and read: `wink extranet guest-room list --jq '.[] | {id, name}'`, then `wink extranet guest-room show <room-type>` and note its `version`.
-2. To change one thing, pick the section command (`wink commands --group extranet --search "guest-room patch"`): `patch-essentials` (name, quantity, occupancy, rates), `patch-descriptions`, `patch-amenities`, `patch-active` and more. The body of a section command lists every required field of that section, so repeat the current values you do not change. Take the `rate` values (`baseRate`, `minRate`) in the shape `show` returns; the schema does not describe them.
+2. To change one thing, pick the section command (`wink commands --group extranet --search "guest-room patch"`): `patch-essentials` (name, quantity, occupancy, rates), `patch-descriptions`, `patch-amenities`, `patch-active` and more. The body of a section command lists every required field of that section, so repeat the current values you do not change. The `rate` values (`baseRate`, `minRate`) are an `amount` and a `currency`; keep the currency `show` returns.
 
 ```bash
 wink extranet guest-room patch-essentials <room-type> --data @essentials.json --if-match <version> --dry-run

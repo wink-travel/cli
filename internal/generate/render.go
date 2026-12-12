@@ -183,6 +183,13 @@ func bodyEntry(o operation.Operation) string {
 	if len(o.Others) > 0 {
 		fmt.Fprintf(&out, "Others: []string{%s},\n", quotedList(o.Others))
 	}
+	if len(o.Shapes) > 0 {
+		out.WriteString("Shapes: []operation.Shape{\n")
+		for _, s := range o.Shapes {
+			fmt.Fprintf(&out, "{Name: %s, Schema: %s},\n", strconv.Quote(s.Name), rawQuote(s.Schema))
+		}
+		out.WriteString("},\n")
+	}
 	if len(o.Required) > 0 {
 		fmt.Fprintf(&out, "Required: []string{%s},\n", quotedList(o.Required))
 	}
@@ -190,6 +197,14 @@ func bodyEntry(o operation.Operation) string {
 		out.WriteString("Checked: true,\n")
 	}
 	return out.String()
+}
+
+// rawQuote is text as a Go literal, raw when it can be: a schema is full of quotes.
+func rawQuote(text string) string {
+	if strconv.CanBackquote(text) {
+		return "`" + text + "`"
+	}
+	return strconv.Quote(text)
 }
 
 // fieldAsSource is one field of a body as Go source.

@@ -125,7 +125,12 @@ var channelManager1 = []operation.Operation{
 			{Name: "quantity", Label: "quantity", Kind: operation.Integer},
 			{Name: "startDate", Label: "start-date", Kind: operation.Date},
 		},
-		Others:   []string{"extraChildRateModifier", "extraPaxRateModifier", "singleOccupancyRateModifier"},
+		Others: []string{"extraChildRateModifier", "extraPaxRateModifier", "singleOccupancyRateModifier"},
+		Shapes: []operation.Shape{
+			{Name: "extraChildRateModifier", Schema: `{"properties":{"fixedAmount":{"properties":{"amount":{"type":"number"},"currency":{"type":"string"}},"required":["amount","currency"],"type":"object"},"percent":{"type":"number"},"type":{"enum":["FIXED","PERCENTAGE"],"type":"string"}},"required":["type"],"type":"object"}`},
+			{Name: "extraPaxRateModifier", Schema: `{"properties":{"fixedAmount":{"properties":{"amount":{"type":"number"},"currency":{"type":"string"}},"required":["amount","currency"],"type":"object"},"percent":{"type":"number"},"type":{"enum":["FIXED","PERCENTAGE"],"type":"string"}},"required":["type"],"type":"object"}`},
+			{Name: "singleOccupancyRateModifier", Schema: `{"properties":{"fixedAmount":{"properties":{"amount":{"type":"number"},"currency":{"type":"string"}},"required":["amount","currency"],"type":"object"},"percent":{"type":"number"},"type":{"enum":["FIXED","PERCENTAGE"],"type":"string"}},"required":["type"],"type":"object"}`},
+		},
 		Required: []string{"endDate", "startDate"},
 		Checked:  true,
 	},

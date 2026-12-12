@@ -47,7 +47,10 @@ var travelAgent1 = []operation.Operation{
 			{Name: "sourceUrl", Label: "source-url", Kind: operation.Text},
 			{Name: "traceId", Label: "trace-id", Kind: operation.Text},
 		},
-		Others:   []string{"rooms"},
+		Others: []string{"rooms"},
+		Shapes: []operation.Shape{
+			{Name: "rooms", Schema: `{"items":{"properties":{"ancillaries":{"items":{"properties":{"endDate":{"format":"date-time","type":"string"},"identifier":{"format":"uuid","type":"string"},"quantity":{"type":"integer"},"startDate":{"format":"date-time","type":"string"},"transactionalTravelInventoryIdentifier":{"format":"uuid","type":"string"},"type":{"enum":["GUEST_ROOM","ADD_ON","MEETING_ROOM","RESTAURANT","SPA","ATTRACTION","PLACE","ACTIVITY"],"type":"string"},"venueIdentifier":{"type":"string"}},"required":["endDate","quantity","startDate","transactionalTravelInventoryIdentifier"],"type":"object"},"type":"array"},"bedroomConfigurationIdentifier":{"format":"uuid","type":"string"},"endDate":{"format":"date","type":"string"},"externalCustomerIdentifier":{"type":"string"},"externalFees":{"items":{"properties":{"description":{"type":"string"},"fee":{"properties":{"amount":{"type":"number"},"currency":{"type":"string"}},"required":["amount","currency"],"type":"object"},"identifier":{"type":"string"},"type":{"enum":["ACQUIRING","FX","TAX"],"type":"string"}},"required":["description","fee","identifier","type"],"type":"object"},"type":"array"},"externalSupplierBookingCode":{"type":"string"},"externalTransactionIdentifier":{"type":"string"},"hotelIdentifier":{"format":"uuid","type":"string"},"nights":{"type":"integer"},"promotionalCodes":{"items":{"type":"string"},"type":"array"},"roomConfiguration":{"properties":{"adults":{"type":"integer"},"children":{"items":{"properties":{"age":{"type":"integer"},"quantity":{"type":"integer"}},"required":["age","quantity"],"type":"object"},"type":"array"},"quantity":{"type":"integer"}},"required":["adults"],"type":"object"},"roomRateIdentifier":{"format":"uuid","type":"string"},"specialRequests":{"type":"string"},"startDate":{"format":"date","type":"string"},"user":{"properties":{"email":{"format":"email","type":"string"},"firstName":{"type":"string"},"lastName":{"type":"string"},"telephone":{"type":"string"},"valid":{"type":"boolean"}},"required":["email","firstName","lastName"],"type":"object"},"validUser":{"type":"boolean"},"vendorSpecific":{"additionalProperties":{"type":"string"},"type":"object"}},"required":["hotelIdentifier","roomConfiguration","roomRateIdentifier","startDate","user"],"type":"object"},"type":"array"}`},
+		},
 		Required: []string{"displayCurrency", "displayLanguage", "rooms", "sourceUrl"},
 		Checked:  true,
 	},
@@ -127,7 +130,12 @@ var travelAgent1 = []operation.Operation{
 			{Name: "skip", Label: "skip", Kind: operation.Integer},
 			{Name: "take", Label: "take", Kind: operation.Integer},
 		},
-		Others:  []string{"filter", "group", "sort"},
+		Others: []string{"filter", "group", "sort"},
+		Shapes: []operation.Shape{
+			{Name: "filter", Schema: `{"properties":{"filters":{"items":{"properties":{"field":{"type":"string"},"ignoreCase":{"type":"boolean"},"operator":{"enum":["neq","eq","contains","doesnotcontain","isnull","isnotnull","isempty","isnotempty","startswith","endswith","gte","lte","gt","lt","in","nin"],"type":"string"},"value":{}},"required":["field","operator"],"type":"object"},"type":"array"},"logic":{"enum":["and","or"],"type":"string"}},"type":"object"}`},
+			{Name: "group", Schema: `{"items":{"properties":{"aggregates":{"items":{"properties":{"aggregate":{"enum":["count","sum","average","min","max"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"},"dir":{"enum":["asc","desc"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"}`},
+			{Name: "sort", Schema: `{"items":{"properties":{"dir":{"enum":["asc","desc"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"}`},
+		},
 		Checked: true,
 	},
 	{
@@ -160,7 +168,11 @@ var travelAgent1 = []operation.Operation{
 			{Name: "reportDataType", Label: "report-data-type", Kind: operation.Text, Values: []string{"PROPERTY", "USER", "BOOKING", "ACCOUNT"}},
 			{Name: "reportName", Label: "report-name", Kind: operation.Text},
 		},
-		Others:   []string{"fieldNames", "state"},
+		Others: []string{"fieldNames", "state"},
+		Shapes: []operation.Shape{
+			{Name: "fieldNames", Schema: `{"items":{"properties":{"title":{"type":"string"},"valuePath":{"type":"string"}},"required":["title","valuePath"],"type":"object"},"type":"array"}`},
+			{Name: "state", Schema: `{"properties":{"filter":{"properties":{"filters":{"items":{"properties":{"field":{"type":"string"},"ignoreCase":{"type":"boolean"},"operator":{"enum":["neq","eq","contains","doesnotcontain","isnull","isnotnull","isempty","isnotempty","startswith","endswith","gte","lte","gt","lt","in","nin"],"type":"string"},"value":{}},"required":["field","operator"],"type":"object"},"type":"array"},"logic":{"enum":["and","or"],"type":"string"}},"type":"object"},"group":{"items":{"properties":{"aggregates":{"items":{"properties":{"aggregate":{"enum":["count","sum","average","min","max"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"},"dir":{"enum":["asc","desc"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"},"skip":{"type":"integer"},"sort":{"items":{"properties":{"dir":{"enum":["asc","desc"],"type":"string"},"field":{"type":"string"}},"type":"object"},"type":"array"},"take":{"type":"integer"}},"type":"object"}`},
+		},
 		Required: []string{"fieldNames", "reportDataType", "reportName", "state"},
 		Checked:  true,
 	},

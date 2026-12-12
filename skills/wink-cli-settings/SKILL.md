@@ -4,7 +4,7 @@ description: Use when the user wants to set up or debug webhooks or administer a
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # wink-cli-settings
@@ -17,7 +17,7 @@ wink commands --group settings --search "manager"
 wink schema webhooks create
 ```
 
-Many `wink schema` answers describe an object as `{}` (the field exists, its shape is not given). Where a job needs such a field, copy its shape from a `show` answer for an existing record, or ask the user. Never invent it.
+`wink schema` gives the shape of most nested fields. Where it shows `{}` (the field exists, its shape is not given), copy the shape from a `show` answer for an existing record, or ask the user. Never invent it.
 
 ## Job 1: webhooks, from creation to redelivery
 
@@ -28,7 +28,7 @@ wink webhooks list --jq '.[] | {id, name, eventUrl, enabled}'
 wink webhooks list-event-types
 ```
 
-2. Create. The body needs `name`, `eventUrl`, `enabled`, `eventList` and `entity`; only the first three have options, so use `--data @webhook.json`. Per its help the `secret` is returned only in the create answer: the secret is in the create answer, shown once: hand it to the user to store, and never echo it into notes or logs. Run the real create without `--jq`, since a filter that drops `secret` loses it for good. `entity` is an object with the account's `identifier` and `name`: take both from `wink account current --jq '{id,name}'` (`id` is the `identifier`). The schema leaves `entity` untyped, and a body without both fields fails with `Malformed request body` (a bare string, `{}` or a `type` field does not work). The answer to the create holds the new webhook under `webhook`, so its id is `.webhook.id`.
+2. Create. The body needs `name`, `eventUrl`, `enabled`, `eventList` and `entity`; only the first three have options, so use `--data @webhook.json`. Per its help the `secret` is returned only in the create answer: the secret is in the create answer, shown once: hand it to the user to store, and never echo it into notes or logs. Run the real create without `--jq`, since a filter that drops `secret` loses it for good. `entity` is an object with the account's `identifier` and `name`: take both from `wink account current --jq '{id,name}'` (`id` is the `identifier`). A body without both fields fails with `Malformed request body` (a bare string, `{}` or a `type` field does not work). The answer to the create holds the new webhook under `webhook`, so its id is `.webhook.id`.
 
 ```json
 { "name": "Bookings to my server", "eventUrl": "https://example.com/wink-hook", "enabled": true, "eventList": ["<event-type-id>"], "entity": { "identifier": "<account-id>", "name": "<account-name>" } }
@@ -75,7 +75,7 @@ wink webhooks delete <webhook> --dry-run
 
 Ask the user for the email, never guess it. Say which account the person gains or loses access to.
 
-1. `invite` takes `--email`; `sectionGrants` is optional and its shape is not in the schema (see the note above). `remove-company-user` revokes access by email.
+1. `invite` takes `--email`; `sectionGrants` is optional: a list of `section` and `level` pairs, with the allowed values in `wink schema settings manager invite`. `remove-company-user` revokes access by email.
 
 ```bash
 wink settings manager invite --email person@example.com --dry-run

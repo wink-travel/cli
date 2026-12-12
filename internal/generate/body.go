@@ -13,6 +13,7 @@ import (
 type body struct {
 	fields   []operation.Field
 	others   []string
+	shapes   []operation.Shape
 	required []string
 	checked  bool
 }
@@ -55,6 +56,13 @@ func bodyFieldsOf(schemas map[string]json.RawMessage, raw rawOperation, taken []
 		f, plain := fieldOf(p.name, field)
 		if !plain || slices.Contains(used, f.Label) {
 			found.others = append(found.others, p.name)
+			s, known, err := shapeFieldOf(schemas, p.name, p.schema)
+			if err != nil {
+				return body{}, fmt.Errorf("the field %q: %w", p.name, err)
+			}
+			if known {
+				found.shapes = append(found.shapes, s)
+			}
 			continue
 		}
 		used = append(used, f.Label)

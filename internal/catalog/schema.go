@@ -1,6 +1,10 @@
 package catalog
 
-import "github.com/wink-travel/cli/internal/operation"
+import (
+	"encoding/json"
+
+	"github.com/wink-travel/cli/internal/operation"
+)
 
 // Dialect is the JSON Schema dialect of every schema here.
 const Dialect = "https://json-schema.org/draft/2020-12/schema"
@@ -30,6 +34,8 @@ type Body struct {
 	// Fields are the plain top-level fields, and Others the other names of the top level.
 	Fields           []operation.Field
 	Others, Required []string
+	// Shapes are the structures of those of Others that are known.
+	Shapes []operation.Shape
 	// Closed says that Fields and Others are all the names the body may have.
 	Closed bool
 	// Must says that the body cannot be left out.
@@ -118,7 +124,20 @@ func bodySchema(b Body) Schema {
 	for _, name := range b.Others {
 		properties[name] = Schema{}
 	}
+	for _, s := range b.Shapes {
+		properties[s.Name] = shapeSchema(s.Schema)
+	}
 	return group(properties, b.Required, b.Closed)
+}
+
+// shapeSchema reads the schema of a shape. The generator writes it, so it is JSON; one that is not
+// says nothing, as a field without a shape does.
+func shapeSchema(written string) Schema {
+	var s Schema
+	if err := json.Unmarshal([]byte(written), &s); err != nil {
+		return Schema{}
+	}
+	return s
 }
 
 // valueSchema describes one value of a kind.

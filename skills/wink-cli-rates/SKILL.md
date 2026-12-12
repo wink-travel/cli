@@ -4,7 +4,7 @@ description: Use when the user wants to see or change prices and availability on
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # wink-cli-rates
@@ -38,7 +38,7 @@ For every master rate at once use `wink extranet daily-rate search-hotel-rates` 
 
 ## Job 2: change rates or availability for a range
 
-1. Read the current days first (Job 1) and copy the shape of the `rate` value and the `rateSource` the rows show: the schema does not describe them.
+1. Read the current days first (Job 1) and take the currency of the `rate` value (`amount`, `currency`) and the `rateSource` from the rows.
 2. Write `bulk.json`. One body changes every day in the range, for one master rate:
 
 ```json
@@ -81,7 +81,7 @@ wink extranet rate-plan remove <rate-plan> --dry-run
 ## Job 4: add or change a promotion
 
 1. Read what exists: `wink extranet promotion list --jq '.[] | {id, name, enabled, type}'`.
-2. Create: required are `name`, `enabled`, `type` (`DISCOUNT` or `PREMIUM`), `pricingType` (for example `PER_NIGHT`, `PER_STAY`), `descriptions` and `modifier`. Scope it with `ratePlanIdentifiers` or `masterRateIdentifiers`; the many `*RateQualifier` fields narrow who and when. The shape of `modifier` and `descriptions` is not in the schema: copy it from `wink extranet promotion show <id>` of an existing promotion, or ask the user.
+2. Create: required are `name`, `enabled`, `type` (`DISCOUNT` or `PREMIUM`), `pricingType` (for example `PER_NIGHT`, `PER_STAY`), `descriptions` and `modifier`. Scope it with `ratePlanIdentifiers` or `masterRateIdentifiers`; the many `*RateQualifier` fields narrow who and when. `wink schema extranet promotion create` shows the shape of `modifier` and `descriptions`; `wink extranet promotion show <id>` of an existing promotion shows real values. Ask the user for the discount and the wording.
 3. Update is a full `PUT`: start from `show`, and delete `id` and any other field `wink schema extranet promotion update` does not list (the CLI refuses it otherwise, exit 2). Grouped promotions are `promotion-bundle` (`wink commands --group extranet --search "bundle"`): create and update take `name`, `enabled` and `itemIdentifiers` (promotion ids).
 
 ```bash

@@ -281,7 +281,7 @@ task_discover_read() {
   main=$("$wink" reference country list --jq length 2> /dev/null | tr -d '"')
   geo=$("$wink" reference geo-data list-geo-ip-countries --jq length 2> /dev/null | tr -d '"')
   given=$(printf '%s' "$agent_answer" | grep -Eo 'ANSWER: *[0-9]+' | tail -1 | grep -Eo '[0-9]+$')
-  if [ -z "$main$geo" ]; then
+  if [ -z "$main" ] || [ -z "$geo" ]; then
     task_fail discover-read "the expected count could not be read from the CLI"
   elif ! used_wink "$agent_transcript"; then
     task_fail discover-read "answered without using the CLI"

@@ -48,7 +48,7 @@ wink extranet booking cancel-hotel-booking <booking> --cancellation-type NO_SHOW
 3. `request-refund` also asks first. Per its help it submits a request that is queued for admin approval rather than refunded immediately. The body needs `type`, `cancelOnRefund` (NONE, CANCEL_ON_SUCCESSFUL_REFUND or CANCEL_REGARDLESS), `description` and `refund`; `refund` is an `amount` and a `currency`: get both from the user and never guess an amount. `CANCEL_REGARDLESS` also cancels the booking: say so to the user.
 
 ```json
-{ "type": "GUEST_COMPLAINT", "cancelOnRefund": "NONE", "description": "Noise complaint", "refund": {} }
+{ "type": "GUEST_COMPLAINT", "cancelOnRefund": "NONE", "description": "Noise complaint", "refund": { "amount": <amount>, "currency": "<currency>" } }
 ```
 
 ```bash

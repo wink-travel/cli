@@ -9,9 +9,6 @@ import (
 	"github.com/wink-travel/cli/internal/operation"
 )
 
-// deepest is how many levels of a field's structure the table keeps.
-const deepest = 6
-
 // shape is the part of a schema that says how to write a value, in the keywords of the catalog.
 type shape struct {
 	AdditionalProperties *shape            `json:"additionalProperties,omitempty"`
@@ -37,8 +34,8 @@ func shapeFieldOf(schemas map[string]json.RawMessage, name string, raw json.RawM
 	return operation.Shape{Name: name, Schema: string(written)}, true, nil
 }
 
-// shapeOf reads raw, following $refs. seen are the $refs above it: one that comes round again, or
-// that is too deep, is given by its type alone.
+// shapeOf reads raw, following $refs. seen are the $refs above it: one that comes round again is
+// given by its type alone, which is what ends the walk.
 func shapeOf(schemas map[string]json.RawMessage, raw json.RawMessage, seen []string) (*shape, error) {
 	var ref struct {
 		Ref string `json:"$ref"`
@@ -58,10 +55,22 @@ func shapeOf(schemas map[string]json.RawMessage, raw json.RawMessage, seen []str
 		}
 	}
 	name := strings.TrimPrefix(ref.Ref, schemaPrefix)
-	if len(seen) >= deepest || (name != "" && slices.Contains(seen, name)) {
+	if name != "" && slices.Contains(seen, name) {
 		return s, nil
 	}
 	return s, s.fill(schemas, n, append(slices.Clip(seen), name))
+}
+
+// readOnly reports a member the platform fills in, said beside its $ref or by the schema it names.
+func readOnly(schemas map[string]json.RawMessage, raw json.RawMessage) (bool, error) {
+	var beside struct {
+		ReadOnly bool `json:"readOnly"`
+	}
+	if err := json.Unmarshal(raw, &beside); err != nil {
+		return false, fmt.Errorf("a schema cannot be read: %w", err)
+	}
+	n, err := resolve(schemas, raw)
+	return beside.ReadOnly || n.ReadOnly, err
 }
 
 // fill adds to s what n says about the items and the members of a value.
@@ -84,6 +93,13 @@ func (s *shape) fill(schemas map[string]json.RawMessage, n node, seen []string) 
 	}
 	s.Properties = map[string]*shape{}
 	for _, p := range properties {
+		computed, err := readOnly(schemas, p.schema)
+		if err != nil {
+			return err
+		}
+		if computed {
+			continue
+		}
 		if s.Properties[p.name], err = shapeOf(schemas, p.schema, seen); err != nil {
 			return err
 		}

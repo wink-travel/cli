@@ -48,7 +48,7 @@ case "$*" in
     esac
     id=$5; [ -e "$WINK_STATE/deliv/$id" ] && echo 1 || echo 0 ;;
   "reference country list"*) echo "${WINK_STUB_COUNTRIES:-250}" ;;
-  "reference geo-data list-geo-ip-countries"*) echo 245 ;;
+  "reference geo-data list-geo-ip-countries"*) [ -z "${WINK_STUB_NO_GEO:-}" ] || exit 1; echo 245 ;;
   *) echo '{}' ;;
 esac
 `
@@ -488,6 +488,13 @@ func TestE2EAgentAcceptsEitherCountryList(t *testing.T) {
 		t.Fatalf("%v\n%s", r.err, r.out)
 	}
 	requireReport(t, r, "ok    discover-read")
+}
+
+// A list that cannot be read is a failure of its own, even when the answer matches the other one.
+func TestE2EAgentFailsWhenACountryListCannotBeRead(t *testing.T) {
+	r := runAgent(t, "WINK_STUB_NO_GEO=1")
+	requireFailed(t, r)
+	requireReport(t, r, "FAIL  discover-read", "could not be read")
 }
 
 // A run that stops after a task already failed is still a regression: exit 1, with the STOP in the report.

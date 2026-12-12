@@ -33,7 +33,7 @@ var settings3 = []operation.Operation{
 		},
 		Others: []string{"address", "travelAgent"},
 		Shapes: []operation.Shape{
-			{Name: "address", Schema: `{"properties":{"address1":{"type":"string"},"address2":{"type":"string"},"city":{"type":"string"},"country":{"type":"string"},"countryCode":{"type":"string"},"county":{"type":"string"},"fullAddress":{"type":"string"},"postalCode":{"type":"string"},"state":{"type":"string"}},"type":"object"}`},
+			{Name: "address", Schema: `{"properties":{"address1":{"type":"string"},"address2":{"type":"string"},"city":{"type":"string"},"countryCode":{"type":"string"},"county":{"type":"string"},"postalCode":{"type":"string"},"state":{"type":"string"}},"type":"object"}`},
 			{Name: "travelAgent", Schema: `{"properties":{"selfAcquires":{"type":"boolean"},"selfDisburses":{"type":"boolean"}},"required":["selfAcquires","selfDisburses"],"type":"object"}`},
 		},
 		Required: []string{"accountEmail", "accountPhoneNumber", "cityGeoNameId", "currencyCode", "description", "name", "ownerType", "placeId", "type", "urlName"},

@@ -41,9 +41,11 @@ func newAccountCommand(info version.Info, s *session) *cobra.Command {
 	list.Flags().StringVar(&accountType, "type", "", "only accounts of this type, such as HOTEL or TRAVEL_AGENT")
 	group.AddCommand(
 		list,
-		&cobra.Command{Use: "select [<account>]", Short: "Select the account the profile acts on", Args: cobra.MaximumNArgs(1), RunE: a.selectAccount},
+		&cobra.Command{Use: "select [<account>]", Short: "Select the account the profile acts on", Args: cobra.MaximumNArgs(1), RunE: a.selectAccount,
+			Annotations: map[string]string{accountAnnotation: accountNeverRead}},
 		&cobra.Command{Use: "current", Short: "Show the selected account", Args: cobra.NoArgs, RunE: a.current},
-		&cobra.Command{Use: "get [<account>]", Short: "Show everything about an account", Args: cobra.MaximumNArgs(1), RunE: a.get},
+		&cobra.Command{Use: "get [<account>]", Short: "Show everything about an account", Args: cobra.MaximumNArgs(1), RunE: a.get,
+			Annotations: map[string]string{accountAnnotation: accountFromArgument}},
 	)
 	return group
 }

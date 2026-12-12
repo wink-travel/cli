@@ -20,6 +20,16 @@ const (
 	settingsFile = "file"
 )
 
+// Commands that are given their account mark that they do without WINK_ACCOUNT, so that an unusable
+// value does not stop them. Unmarked commands resolve it with the other settings.
+const (
+	accountAnnotation = "wink.account"
+	// accountNeverRead commands are given their account, or ask for it.
+	accountNeverRead = "never"
+	// accountFromArgument commands read the variable only when no argument names the account.
+	accountFromArgument = "argument"
+)
+
 // session is what one invocation of wink learned before running its command.
 type session struct {
 	streams output.IO
@@ -40,7 +50,19 @@ func inputs(cmd *cobra.Command, getenv func(string) string) config.Inputs {
 	account, _ := flags.GetString("account")
 	o := outputOptions(cmd)
 	chosen := o.Format != "" || o.JQ != "" || o.Template != "" || len(o.Columns) > 0
-	return config.Inputs{Profile: profile, Env: env, Account: account, Getenv: getenv, OutputChosen: chosen}
+	return config.Inputs{Profile: profile, Env: env, Account: account, Getenv: getenv, OutputChosen: chosen,
+		AccountGiven: accountGiven(cmd)}
+}
+
+// accountGiven reports whether this run does without WINK_ACCOUNT, as its command is marked.
+func accountGiven(cmd *cobra.Command) bool {
+	switch cmd.Annotations[accountAnnotation] {
+	case accountNeverRead:
+		return true
+	case accountFromArgument:
+		return len(cmd.Flags().Args()) > 0
+	}
+	return false
 }
 
 // refuseEmptySelection stops a flag given an empty value, usually by an unset script variable, from

@@ -16,6 +16,7 @@ var webhooks1 = []operation.Operation{
 		Host:    operation.API,
 		Account: "managingEntityIdentifier",
 		Body:    operation.RequiredBody,
+		Tools:   []string{"webhook_create"},
 		Fields: []operation.Field{
 			{Name: "enabled", Label: "enabled", Kind: operation.Boolean},
 			{Name: "eventUrl", Label: "event-url", Kind: operation.Text},
@@ -40,6 +41,7 @@ var webhooks1 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "id", Label: "id"},
+		Tools:       []string{"webhook_delete"},
 		Destructive: true,
 	},
 	{
@@ -52,6 +54,7 @@ var webhooks1 = []operation.Operation{
 		Long:    "Returns every webhook registered by the given managing entity.",
 		Host:    operation.API,
 		Account: "managingEntityIdentifier",
+		Tools:   []string{"webhook_search"},
 		Columns: []string{"id", "name", "createdDate", "enabled", "eventUrl", "lastUpdate", "ownerIdentifier", "ownerName"},
 	},
 	{
@@ -64,6 +67,7 @@ var webhooks1 = []operation.Operation{
 		Long:    "Returns the full set of subscribable event types as identifier/name pairs, so callers know which triggers a webhook can listen for.",
 		Host:    operation.API,
 		Account: "managingEntityIdentifier",
+		Tools:   []string{"webhook_search_events"},
 	},
 	{
 		Group:       "webhooks",
@@ -76,6 +80,7 @@ var webhooks1 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "id", Label: "id"},
+		Tools:       []string{"webhook_rotate_secret"},
 		Destructive: true,
 	},
 	{
@@ -89,6 +94,7 @@ var webhooks1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "id", Label: "id"},
+		Tools:      []string{"webhook_get"},
 	},
 	{
 		Group:       "webhooks",
@@ -102,6 +108,7 @@ var webhooks1 = []operation.Operation{
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "id", Label: "id"},
 		Body:        operation.RequiredBody,
+		Tools:       []string{"webhook_update"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "enabled", Label: "enabled", Kind: operation.Boolean},
@@ -128,6 +135,7 @@ var webhooks1 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "deliveryId", Label: "delivery"},
+		Tools:       []string{"webhook_delivery_cancel"},
 		Destructive: true,
 	},
 	{
@@ -142,6 +150,7 @@ var webhooks1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "deliveryId", Label: "delivery"},
+		Tools:      []string{"webhook_delivery_redeliver"},
 	},
 	{
 		Group:       "webhooks",
@@ -155,6 +164,7 @@ var webhooks1 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "id", Label: "id"},
+		Tools:       []string{"webhook_redeliver_dead"},
 		Destructive: true,
 	},
 	{
@@ -172,6 +182,7 @@ var webhooks1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "webhookId", Label: "webhook-id", Kind: operation.Text},
 		},
+		Tools:   []string{"webhook_delivery_search"},
 		Paged:   true,
 		Columns: []string{"id", "status", "attemptCount", "createdDate", "eventId", "lastHttpStatus", "lastUpdate", "nextAttemptAt"},
 		Fields: []operation.Field{
@@ -198,6 +209,7 @@ var webhooks1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "id", Label: "id"},
+		Tools:      []string{"webhook_send_test_event"},
 	},
 	{
 		Group:      "webhooks",
@@ -211,6 +223,7 @@ var webhooks1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "deliveryId", Label: "delivery"},
+		Tools:      []string{"webhook_delivery_get"},
 	},
 	{
 		Group:    "webhooks",
@@ -224,6 +237,7 @@ var webhooks1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"webhook_event_search"},
 		Paged:    true,
 		Columns:  []string{"id", "status", "family", "occurredAt", "ownerIdentifier", "producer", "recipientRole", "schemaVersion"},
 		Fields: []operation.Field{
@@ -250,5 +264,6 @@ var webhooks1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "eventId", Label: "event"},
+		Tools:      []string{"webhook_event_get"},
 	},
 }

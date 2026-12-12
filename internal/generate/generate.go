@@ -10,12 +10,22 @@ import (
 	"path/filepath"
 	"slices"
 
+	"github.com/wink-travel/cli/internal/operation"
 	"github.com/wink-travel/cli/internal/specs"
 )
 
 // Files returns the files of the table that the specs in specDir and the committed overrides give.
 // The specs are those "make specs" wrote: an edited or missing one is refused.
 func Files(specDir string) (map[string][]byte, error) {
+	operations, err := Operations(specDir)
+	if err != nil {
+		return nil, err
+	}
+	return Render(operations)
+}
+
+// Operations are the operations that the specs in specDir and the committed overrides give.
+func Operations(specDir string) ([]operation.Operation, error) {
 	_, loaded, err := specs.Load(specDir)
 	if err != nil {
 		return nil, err
@@ -37,11 +47,7 @@ func Files(specDir string) (map[string][]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	operations, err := BuildWith(bodies, overrides, marks)
-	if err != nil {
-		return nil, err
-	}
-	return Render(operations)
+	return BuildWith(bodies, overrides, marks)
 }
 
 // Write makes dir hold files and nothing else. A file there that was not generated stops it before

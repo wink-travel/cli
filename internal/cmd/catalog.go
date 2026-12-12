@@ -75,6 +75,7 @@ func (v catalogView) entryOf(words string, c *cobra.Command) catalog.Entry {
 		e.AccountScoped = o.Account != "" || o.PositionalIsAccount
 		e.Destructive = o.Destructive
 		e.Method, e.Path = o.Method, o.Path
+		e.MCPTools = slices.Clone(o.Tools)
 	}
 	return e
 }

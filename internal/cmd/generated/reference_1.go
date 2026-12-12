@@ -15,6 +15,7 @@ var reference1 = []operation.Operation{
 		Short:    "Returns all supported countries as lightweight records, sorted by country name",
 		Long:     "Returns all supported countries as lightweight records, sorted by country name. Open reference data requiring no authentication.",
 		Host:     operation.API,
+		Tools:    []string{"country_search"},
 		Columns:  []string{"name", "area", "capital", "continent", "currencyCode", "currencyName", "fips", "geoNameId"},
 	},
 	{
@@ -40,6 +41,7 @@ var reference1 = []operation.Operation{
 		Long:       "Returns exchange-rate quotes from the given target currency to every supported source currency.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "currency", Label: "currency"},
+		Tools:      []string{"currency_search_exchange_rates"},
 	},
 	{
 		Group:      "reference",
@@ -55,6 +57,7 @@ var reference1 = []operation.Operation{
 		Flags: []operation.Param{
 			{Name: "sourceCurrency", Label: "source-currency"},
 		},
+		Tools: []string{"currency_get_exchange_rate"},
 	},
 	{
 		Group:      "reference",
@@ -67,6 +70,7 @@ var reference1 = []operation.Operation{
 		Long:       "Return all cities whose name matches the given search term, as lightweight geo records with coordinates, geoname identifiers, and timezone information.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "searchTerm", Label: "search-term"},
+		Tools:      []string{"geo_ip_search_city"},
 	},
 	{
 		Group:    "reference",
@@ -78,6 +82,7 @@ var reference1 = []operation.Operation{
 		Short:    "Return the seven continents as ISO 3166-1 code / name pairs for use in location-selection dropdowns and filters",
 		Long:     "Return the seven continents as ISO 3166-1 code / name pairs for use in location-selection dropdowns and filters.",
 		Host:     operation.API,
+		Tools:    []string{"geo_ip_search_continents"},
 	},
 	{
 		Group:    "reference",
@@ -89,6 +94,7 @@ var reference1 = []operation.Operation{
 		Short:    "Return all 249 supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows",
 		Long:     "Return all 249 supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows.",
 		Host:     operation.API,
+		Tools:    []string{"geo_ip_search_countries"},
 	},
 	{
 		Group:    "reference",
@@ -100,6 +106,7 @@ var reference1 = []operation.Operation{
 		Short:    "Return the full list of 600+ supported IANA time-zone identifiers for use in location-aware scheduling and UI dropdowns",
 		Long:     "Return the full list of 600+ supported IANA time-zone identifiers for use in location-aware scheduling and UI dropdowns.",
 		Host:     operation.API,
+		Tools:    []string{"geo_ip_search_timezones"},
 	},
 	{
 		Group:    "reference",
@@ -114,6 +121,7 @@ var reference1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "term", Label: "term", Kind: operation.Text, Required: true},
 		},
+		Tools:   []string{"geo_name_search_cities"},
 		Columns: []string{"name", "admin1Code", "admin2Code", "admin3Code", "admin4Code", "asciiName", "countryCode", "digitalElevationModel"},
 	},
 	{
@@ -127,6 +135,7 @@ var reference1 = []operation.Operation{
 		Long:       "Returns a single geo-name by its GeoNames identifier, throwing 404 if none exists.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "geoNameId", Label: "geo-name"},
+		Tools:      []string{"geo_name_get"},
 	},
 	{
 		Group:    "reference",
@@ -161,6 +170,7 @@ var reference1 = []operation.Operation{
 		Long:       "Deprecated by the platform.\n\nReturns the complete list of languages the platform supports. Each language includes ISO 639-1/639-3 codes, ISO 3166-1 country codes, and localized display names in the target language. Derived from the platform configuration.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** The supported-language list is now published as a static reference at https://wink.travel/developers/taxonomy. Hardcode the tags from there rather than fetching them.",
 		Host:       operation.API,
 		Deprecated: true,
+		Tools:      []string{"language_search"},
 	},
 	{
 		Group:    "reference",
@@ -172,6 +182,7 @@ var reference1 = []operation.Operation{
 		Short:    "Returns the full set of supported traveler lifestyles as identifier/label key-value pairs (e.g., LIFESTYLE_ADVENTURE/Adventure, LIFESTYLE_LUXURY/Luxury)",
 		Long:     "Returns the full set of supported traveler lifestyles as identifier/label key-value pairs (e.g., LIFESTYLE_ADVENTURE/Adventure, LIFESTYLE_LUXURY/Luxury). Use these in search filters and preference pickers to help travelers find properties aligned with their travel style. Open reference data requiring no authentication.",
 		Host:     operation.API,
+		Tools:    []string{"lifestyle_search"},
 	},
 	{
 		Group:      "reference",
@@ -185,6 +196,7 @@ var reference1 = []operation.Operation{
 		Host:       operation.API,
 		Positional: operation.Param{Name: "category", Label: "category"},
 		Deprecated: true,
+		Tools:      []string{"listOtaCodesForCategory"},
 	},
 	{
 		Group:      "reference",
@@ -197,6 +209,7 @@ var reference1 = []operation.Operation{
 		Long:       "Deprecated by the platform.\n\nList the supported OTA code categories as code/name pairs. Categories represent groupings of OTA codes (e.g., LOC for location codes, RTS for room type status).\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** The OTA vocabulary is now published as a static reference at https://wink.travel/developers/taxonomy. Hardcode the codes from there rather than fetching them.",
 		Host:       operation.API,
 		Deprecated: true,
+		Tools:      []string{"listOtaCategories"},
 	},
 	{
 		Group:    "reference",
@@ -208,6 +221,7 @@ var reference1 = []operation.Operation{
 		Short:    "Retrieves every perk available in the platform's reference data, sorted by display order (ascending)",
 		Long:     "Retrieves every perk available in the platform's reference data, sorted by display order (ascending). Each perk includes a unique identifier, guarantee status, platform tier, and localized descriptions in multiple languages. This endpoint is public and does not require authentication.",
 		Host:     operation.API,
+		Tools:    []string{"perks_search"},
 		Columns:  []string{"id", "createdDate", "guaranteed", "lastUpdate", "level", "sort", "version"},
 	},
 	{
@@ -221,6 +235,7 @@ var reference1 = []operation.Operation{
 		Long:       "Find active properties whose name matches the search term, returned as id/name pairs for selectors.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "name", Label: "name"},
+		Tools:      []string{"hotel_lookup_search"},
 	},
 	{
 		Group:    "reference",
@@ -232,6 +247,7 @@ var reference1 = []operation.Operation{
 		Short:    "Returns all channel managers / rate providers available on Wink as identifier/name pairs",
 		Long:     "Returns all channel managers / rate providers available on Wink as identifier/name pairs.",
 		Host:     operation.API,
+		Tools:    []string{"rate_provider_search"},
 	},
 	{
 		Group:    "reference",
@@ -243,6 +259,7 @@ var reference1 = []operation.Operation{
 		Short:    "Lists the supported social network types as identifier/label pairs (e.g., FACEBOOK/Facebook, INSTAGRAM/Instagram)",
 		Long:     "Lists the supported social network types as identifier/label pairs (e.g., FACEBOOK/Facebook, INSTAGRAM/Instagram). Use these values in pickers and form dropdowns where users specify their social media profile information.",
 		Host:     operation.API,
+		Tools:    []string{"social_networks_search"},
 	},
 	{
 		Group:    "reference",

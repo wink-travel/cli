@@ -6,6 +6,20 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var user2 = []operation.Operation{
 	{
+		Group:       "user",
+		Resource:    "notification",
+		Verb:        "remove",
+		ID:          "remove-notification",
+		Method:      "DELETE",
+		Path:        "/api/message/{messageIdentifier}",
+		Short:       "Permanently remove a single notification by its identifier",
+		Long:        "Permanently remove a single notification by its identifier.",
+		Host:        operation.API,
+		Positional:  operation.Param{Name: "messageIdentifier", Label: "message"},
+		Tools:       []string{"notification_delete"},
+		Destructive: true,
+	},
+	{
 		Group:      "user",
 		Resource:   "notification",
 		Verb:       "show",
@@ -16,6 +30,7 @@ var user2 = []operation.Operation{
 		Long:       "Retrieve a single notification by its identifier.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "messageIdentifier", Label: "message"},
+		Tools:      []string{"notification_get"},
 	},
 	{
 		Group:    "user",
@@ -27,6 +42,7 @@ var user2 = []operation.Operation{
 		Short:    "Return how many of the authenticated user's own notifications are unread",
 		Long:     "Return how many of the authenticated user's own notifications are unread.",
 		Host:     operation.API,
+		Tools:    []string{"notification_get_unread_count"},
 	},
 	{
 		Group:    "user",
@@ -38,6 +54,7 @@ var user2 = []operation.Operation{
 		Short:    "Retrieves the authenticated user's complete profile including personal details, preferences, and contact information",
 		Long:     "Retrieves the authenticated user's complete profile including personal details, preferences, and contact information. Returns HTTP 404 if no profile exists.",
 		Host:     operation.API,
+		Tools:    []string{"user_profile_get"},
 	},
 	{
 		Group:    "user",
@@ -49,6 +66,7 @@ var user2 = []operation.Operation{
 		Short:    "Returns the authenticated user's profile data",
 		Long:     "Returns the authenticated user's profile data.",
 		Host:     operation.API,
+		Tools:    []string{"user_settings_get_profile"},
 	},
 	{
 		Group:    "user",
@@ -61,6 +79,7 @@ var user2 = []operation.Operation{
 		Long:     "Updates the authenticated user's profile with the provided information. Persists personal details, preferences, and sharing settings. Returns the updated profile.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"user_profile_update"},
 		Fields: []operation.Field{
 			{Name: "share", Label: "share", Kind: operation.Boolean},
 		},
@@ -84,6 +103,7 @@ var user2 = []operation.Operation{
 		Long:     "Updates the authenticated user's profile with the supplied values and returns the saved profile.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"user_settings_update_profile"},
 		Fields: []operation.Field{
 			{Name: "firstName", Label: "first-name", Kind: operation.Text},
 			{Name: "lastName", Label: "last-name", Kind: operation.Text},
@@ -107,6 +127,7 @@ var user2 = []operation.Operation{
 		Long:       "Returns the review questionnaire for the given booking, including the available questions and their answer options, scoped to the authenticated user.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
+		Tools:      []string{"booking_review_get_template"},
 	},
 	{
 		Group:      "user",
@@ -120,6 +141,7 @@ var user2 = []operation.Operation{
 		Host:       operation.API,
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"booking_review_create"},
 		Fields: []operation.Field{
 			{Name: "imageIdentifier", Label: "image-identifier", Kind: operation.Text},
 			{Name: "messageFromGuest", Label: "message-from-guest", Kind: operation.Text},

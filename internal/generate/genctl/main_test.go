@@ -18,7 +18,8 @@ func TestRun(t *testing.T) {
 		{[]string{"-nonsense"}, usage, "nonsense"},
 		{[]string{"-specs", "x", "extra"}, usage, "extra"},
 		{[]string{"-specs", t.TempDir(), "-out", out}, failed, "booking-engine"},
-		{[]string{"-specs", "../../../specs", "-out", out}, 0, ""},
+		{[]string{"-specs", "../../../specs", "-out", out, "-docs", t.TempDir()}, failed, "directory"},
+		{[]string{"-specs", "../../../specs", "-out", out, "-docs", filepath.Join(t.TempDir(), "table.md")}, 0, ""},
 	} {
 		var stdout, stderr bytes.Buffer
 		code := run(c.args, &stdout, &stderr)

@@ -17,6 +17,7 @@ var social1 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Body:        operation.RequiredBody,
+		Tools:       []string{"managed_social_connection_remove"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "platform", Label: "platform", Kind: operation.Text, Values: []string{"WINK_LINKS", "FACEBOOK", "INSTAGRAM"}},
@@ -36,6 +37,7 @@ var social1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managed_social_post_create"},
 		Fields: []operation.Field{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 			{Name: "platform", Label: "platform", Kind: operation.Text, Values: []string{"WINK_LINKS", "FACEBOOK", "INSTAGRAM"}},
@@ -70,6 +72,7 @@ var social1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managed_social_post_search_calendar"},
 		Columns:  []string{"id", "status", "createdDate", "customizationIdentifier", "lastUpdate", "ownerIdentifier", "platform", "postType"},
 		Fields: []operation.Field{
 			{Name: "endDate", Label: "end-date", Kind: operation.DateTime},
@@ -90,6 +93,7 @@ var social1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managed_social_post_search"},
 		Paged:    true,
 		Columns:  []string{"id", "status", "createdDate", "customizationIdentifier", "lastUpdate", "ownerIdentifier", "platform", "postType"},
 		Fields: []operation.Field{
@@ -118,6 +122,7 @@ var social1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "postIdentifier", Label: "post"},
+		Tools:      []string{"managed_social_post_get"},
 	},
 	{
 		Group:      "social",
@@ -132,6 +137,7 @@ var social1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "postIdentifier", Label: "post"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"managed_social_post_update"},
 		Fields: []operation.Field{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 			{Name: "platform", Label: "platform", Kind: operation.Text, Values: []string{"WINK_LINKS", "FACEBOOK", "INSTAGRAM"}},
@@ -166,6 +172,7 @@ var social1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managed_social_post_update_status"},
 		Fields: []operation.Field{
 			{Name: "mode", Label: "mode", Kind: operation.Text, Values: []string{"ALL", "PAGE"}},
 			{Name: "status", Label: "status", Kind: operation.Text, Values: []string{"DRAFT", "PENDING_APPROVAL", "APPROVED", "REJECTED", "PAUSED", "PUBLISHED", "FAILED"}},
@@ -190,6 +197,7 @@ var social1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managed_social_settings_create"},
 		Fields: []operation.Field{
 			{Name: "autoApprove", Label: "auto-approve", Kind: operation.Boolean},
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
@@ -219,6 +227,7 @@ var social1 = []operation.Operation{
 		Long:     "Returns the managed-social settings configured for the given managing entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"managed_social_settings_get"},
 	},
 	{
 		Group:    "social",
@@ -232,6 +241,7 @@ var social1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managed_social_settings_update"},
 		Fields: []operation.Field{
 			{Name: "autoApprove", Label: "auto-approve", Kind: operation.Boolean},
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},

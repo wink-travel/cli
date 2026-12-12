@@ -17,6 +17,7 @@ var extranet1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"activity_create"},
 		Fields: []operation.Field{
 			{Name: "active", Label: "active", Kind: operation.Boolean},
 			{Name: "applicableEnd", Label: "applicable-end", Kind: operation.Date},
@@ -75,6 +76,7 @@ var extranet1 = []operation.Operation{
 		Long:     "Returns the full list of activities configured for the property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"activity_search"},
 		Columns:  []string{"id", "name", "active", "applicableEnd", "applicableStart", "bookable", "closes", "commissionable"},
 	},
 	{
@@ -88,6 +90,7 @@ var extranet1 = []operation.Operation{
 		Long:     "Returns activities as lightweight identifier/name pairs, a faster way to populate dropdowns than fetching full objects.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"activity_search_pairs"},
 	},
 	{
 		Group:      "extranet",
@@ -321,6 +324,7 @@ var extranet1 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "activityIdentifier", Label: "activity"},
+		Tools:       []string{"activity_delete"},
 		Destructive: true,
 	},
 	{
@@ -335,6 +339,7 @@ var extranet1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
+		Tools:      []string{"activity_get"},
 	},
 	{
 		Group:      "extranet",
@@ -349,6 +354,7 @@ var extranet1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "activityIdentifier", Label: "activity"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"activity_update"},
 		IfMatch:    true,
 		Fields: []operation.Field{
 			{Name: "active", Label: "active", Kind: operation.Boolean},

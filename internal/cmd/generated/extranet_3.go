@@ -20,7 +20,8 @@ var extranet3 = []operation.Operation{
 		Flags: []operation.Param{
 			{Name: "addOnIdentifier", Label: "add-on"},
 		},
-		Body: operation.RequiredBody,
+		Body:  operation.RequiredBody,
+		Tools: []string{"add_on_update_multimedia"},
 		Fields: []operation.Field{
 			{Name: "angle", Label: "angle", Kind: operation.Text},
 			{Name: "category", Label: "category", Kind: operation.Text},
@@ -71,6 +72,7 @@ var extranet3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"affiliate_invite"},
 		Fields: []operation.Field{
 			{Name: "affiliateEmail", Label: "affiliate-email", Kind: operation.Text},
 			{Name: "affiliateName", Label: "affiliate-name", Kind: operation.Text},
@@ -91,6 +93,7 @@ var extranet3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"affiliate_search"},
 		Paged:    true,
 		Fields: []operation.Field{
 			{Name: "skip", Label: "skip", Kind: operation.Integer},
@@ -116,6 +119,7 @@ var extranet3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "affiliateManagingEntityIdentifier", Label: "affiliate-managing-entity"},
+		Tools:      []string{"affiliate_get"},
 	},
 	{
 		Group:    "extranet",
@@ -129,6 +133,7 @@ var extranet3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"booking_analytics_get_property"},
 		Fields: []operation.Field{
 			{Name: "type", Label: "type", Kind: operation.Text, Values: []string{"HOUR", "DAY", "MONTH", "YEAR"}},
 			{Name: "units", Label: "units", Kind: operation.Integer},
@@ -148,6 +153,7 @@ var extranet3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"announcement_create"},
 		Fields: []operation.Field{
 			{Name: "endDate", Label: "end-date", Kind: operation.Date},
 			{Name: "showAlways", Label: "show-always", Kind: operation.Boolean},
@@ -172,6 +178,7 @@ var extranet3 = []operation.Operation{
 		Long:     "Returns all announcements configured for the given property. Requires CONTENT:READ on the managing entity. Returns an empty array if no announcements are configured.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"announcement_search"},
 		Columns:  []string{"id", "createdDate", "endDate", "hotelIdentifier", "lastUpdate", "showAlways", "showTitle", "startDate"},
 	},
 	{
@@ -186,6 +193,7 @@ var extranet3 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "announcementIdentifier", Label: "announcement"},
+		Tools:       []string{"announcement_delete"},
 		Destructive: true,
 	},
 	{
@@ -200,6 +208,7 @@ var extranet3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "announcementIdentifier", Label: "announcement"},
+		Tools:      []string{"announcement_get"},
 	},
 	{
 		Group:      "extranet",
@@ -214,6 +223,7 @@ var extranet3 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "announcementIdentifier", Label: "announcement"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"announcement_update"},
 		Fields: []operation.Field{
 			{Name: "endDate", Label: "end-date", Kind: operation.Date},
 			{Name: "showAlways", Label: "show-always", Kind: operation.Boolean},
@@ -239,6 +249,7 @@ var extranet3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"attraction_create"},
 		Fields: []operation.Field{
 			{Name: "active", Label: "active", Kind: operation.Boolean},
 			{Name: "applicableEnd", Label: "applicable-end", Kind: operation.Date},
@@ -297,6 +308,7 @@ var extranet3 = []operation.Operation{
 		Long:     "Returns all attractions configured for the given managing entity. Requires INVENTORY:READ on the property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"attraction_search"},
 		Columns:  []string{"id", "name", "active", "applicableEnd", "applicableStart", "attractionCategoryCode", "bookable", "closes"},
 	},
 	{
@@ -310,6 +322,7 @@ var extranet3 = []operation.Operation{
 		Long:     "Returns the property's attractions as lightweight identifier/name key-value pairs, suited to dropdowns and pickers. Requires INVENTORY:READ.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"attraction_search_pairs"},
 	},
 	{
 		Group:      "extranet",

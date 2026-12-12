@@ -19,6 +19,7 @@ var travelAgent1 = []operation.Operation{
 		Positional:  operation.Param{Name: "bookingIdentifier", Label: "booking"},
 		Body:        operation.RequiredBody,
 		Deprecated:  true,
+		Tools:       []string{"agent_booking_cancel"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "cancellationType", Label: "cancellation-type", Kind: operation.Text, Values: []string{"DUPLICATE", "CANCELLATION", "NO_SHOW", "CC_INVALID", "CC_INSUFFICIENT", "DISCRETIONARY"}},
@@ -40,6 +41,7 @@ var travelAgent1 = []operation.Operation{
 		Account:     "managingEntityIdentifier",
 		Body:        operation.RequiredBody,
 		Deprecated:  true,
+		Tools:       []string{"agent_booking_create"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "displayCurrency", Label: "display-currency", Kind: operation.Text},
@@ -68,6 +70,7 @@ var travelAgent1 = []operation.Operation{
 		Positional:  operation.Param{Name: "groupIdentifier", Label: "group"},
 		Body:        operation.RequiredBody,
 		Deprecated:  true,
+		Tools:       []string{"managing_entity_booking_immediate_group_refund"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "description", Label: "description", Kind: operation.Text},
@@ -89,6 +92,7 @@ var travelAgent1 = []operation.Operation{
 		Positional:  operation.Param{Name: "bookingIdentifier", Label: "booking"},
 		Body:        operation.RequiredBody,
 		Deprecated:  true,
+		Tools:       []string{"managing_entity_booking_immediate_refund"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "description", Label: "description", Kind: operation.Text},
@@ -110,6 +114,7 @@ var travelAgent1 = []operation.Operation{
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
 		Body:       operation.RequiredBody,
 		Deprecated: true,
+		Tools:      []string{"agent_booking_resend"},
 	},
 	{
 		Group:      "travel-agent",
@@ -124,6 +129,7 @@ var travelAgent1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Body:       operation.RequiredBody,
 		Deprecated: true,
+		Tools:      []string{"agent_booking_search"},
 		Paged:      true,
 		Columns:    []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 		Fields: []operation.Field{
@@ -151,6 +157,7 @@ var travelAgent1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
 		Deprecated: true,
+		Tools:      []string{"agent_booking_get"},
 	},
 	{
 		Group:    "travel-agent",

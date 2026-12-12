@@ -27,11 +27,20 @@ func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
+func writeMigration(specDir, path string) error {
+	operations, err := generate.Operations(specDir)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, generate.Migration(operations), 0o644) //nolint:gosec // A document.
+}
+
 func run(args []string, out, errOut io.Writer) int {
 	flags := flag.NewFlagSet("genctl", flag.ContinueOnError)
 	flags.SetOutput(errOut)
 	specDir := flags.String("specs", "specs", "directory of the committed specs")
 	outDir := flags.String("out", "internal/cmd/generated", "directory of the generated table")
+	docFile := flags.String("docs", "docs/mcp-migration.md", "the table of MCP tools and their commands")
 	if err := flags.Parse(args); err != nil {
 		return usage
 	}
@@ -42,6 +51,9 @@ func run(args []string, out, errOut io.Writer) int {
 	files, err := generate.Files(*specDir)
 	if err == nil {
 		err = generate.Write(*outDir, files)
+	}
+	if err == nil {
+		err = writeMigration(*specDir, *docFile)
 	}
 	if err != nil {
 		say(errOut, "generate: %v", err)

@@ -109,6 +109,7 @@ var studio2 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
+		Tools:       []string{"transactional_url_delete"},
 		Destructive: true,
 	},
 	{
@@ -139,6 +140,7 @@ var studio2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
+		Tools:      []string{"transactional_url_get"},
 	},
 	{
 		Group:      "studio",
@@ -153,6 +155,7 @@ var studio2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalUrlIdentifier", Label: "transactional-url"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"transactional_url_update"},
 		Fields: []operation.Field{
 			{Name: "animate", Label: "animate", Kind: operation.Boolean},
 			{Name: "animateDelay", Label: "animate-delay", Kind: operation.Integer},
@@ -186,6 +189,7 @@ var studio2 = []operation.Operation{
 		Long:     "Returns the property category facets (category, location, segment, architecture, brand, chain) of the properties you can sell, with how many properties each covers.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"studio_property_search_categories"},
 		Columns:  []string{"identifier", "count", "key", "type", "value"},
 	},
 	{
@@ -199,6 +203,7 @@ var studio2 = []operation.Operation{
 		Long:     "Returns the distinct cities of the properties you can sell: value is the GeoNames id, label the city name, sorted by label.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"studio_property_search_cities"},
 	},
 	{
 		Group:    "studio",
@@ -211,6 +216,7 @@ var studio2 = []operation.Operation{
 		Long:     "Returns the distinct continents of the properties you can sell, as value/label pairs sorted by label.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"studio_property_search_continents"},
 	},
 	{
 		Group:    "studio",
@@ -223,6 +229,7 @@ var studio2 = []operation.Operation{
 		Long:     "Returns the distinct countries of the properties you can sell: value is the GeoNames id, label the ISO country code, sorted by label.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"studio_property_search_countries"},
 	},
 	{
 		Group:    "studio",
@@ -236,6 +243,7 @@ var studio2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"studio_property_search_filtered"},
 		Paged:    true,
 		Fields: []operation.Field{
 			{Name: "page", Label: "page", Kind: operation.Integer},
@@ -262,6 +270,7 @@ var studio2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "transactionalListIdentifier", Label: "transactional-list"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"studio_property_search_saved_list"},
 		Paged:      true,
 		Fields: []operation.Field{
 			{Name: "page", Label: "page", Kind: operation.Integer},
@@ -286,6 +295,7 @@ var studio2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"studio_property_search_latest"},
 		Fields: []operation.Field{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
@@ -309,6 +319,7 @@ var studio2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"affiliate_sales_channel_search"},
 		Paged:    true,
 		Columns:  []string{"id", "blacklisted", "channelDisabled", "commission", "createdDate", "enabled", "lastUpdate", "ownerIdentifier"},
 		Fields: []operation.Field{
@@ -335,6 +346,7 @@ var studio2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "supplierManagingEntityIdentifier", Label: "supplier-managing-entity"},
+		Tools:      []string{"affiliate_sales_channel_get"},
 	},
 	{
 		Group:      "studio",
@@ -349,6 +361,7 @@ var studio2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "listIdentifier", Label: "list"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"transactional_list_add_item"},
 		Others:     []string{"item"},
 		Shapes: []operation.Shape{
 			{Name: "item", Schema: `{"properties":{"hotelIdentifier":{"format":"uuid","type":"string"},"itemIdentifier":{"format":"uuid","type":"string"},"itemType":{"enum":["HOTEL","GUEST_ROOM","MEETING_ROOM","RESTAURANT","SPA","ADD_ON","ATTRACTION","ACTIVITY","PLACE"],"type":"string"}},"required":["hotelIdentifier","itemIdentifier","itemType"],"type":"object"}`},

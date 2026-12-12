@@ -2,6 +2,8 @@
 // written by "make generate", and package cmd turns it into commands.
 package operation
 
+import "strings"
+
 // Host is the server an operation's spec names.
 type Host string
 
@@ -60,6 +62,15 @@ const (
 // an argument.
 type Param struct{ Name, Label string }
 
+// Words are the words that run the command after "wink", such as "extranet activity create".
+func (o Operation) Words() string {
+	words := []string{o.Group}
+	if o.Resource != "" {
+		words = append(words, o.Resource)
+	}
+	return strings.Join(append(words, o.Verb), " ")
+}
+
 // Operation is one command: "wink <Group> <Resource> <Verb>".
 type Operation struct {
 	// Resource is the operation's tag without the words that Group says already, and empty when
@@ -86,6 +97,8 @@ type Operation struct {
 	// Query are the query parameters, in the order of the spec.
 	Query      []Query
 	Deprecated bool
+	// Tools are the names of the MCP tools that the operation stands for, sorted.
+	Tools []string
 	// Destructive marks an operation that asks before it is sent: every DELETE, and those that
 	// destructive.yaml names.
 	Destructive bool

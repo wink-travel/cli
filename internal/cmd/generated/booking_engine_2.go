@@ -17,6 +17,7 @@ var bookingEngine2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"widget_inventory_search_ranked_grid"},
 		Fields: []operation.Field{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 			{Name: "identifier", Label: "identifier", Kind: operation.Text},
@@ -108,6 +109,7 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "rt", Label: "rt", Kind: operation.Text},
 			{Name: "rp", Label: "rp", Kind: operation.Text},
 		},
+		Tools: []string{"consumable_shortened_url_get"},
 		Fields: []operation.Field{
 			{Name: "currency", Label: "currency", Kind: operation.Text},
 			{Name: "language", Label: "language", Kind: operation.Text},
@@ -135,6 +137,7 @@ var bookingEngine2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"widget_inventory_get_grid_item"},
 		Fields: []operation.Field{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 			{Name: "locale", Label: "locale", Kind: operation.Text},
@@ -185,6 +188,7 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "videos", Label: "videos", Kind: operation.Integer},
 		},
 		Deprecated: true,
+		Tools:      []string{"property_card_show", "property_inventory_get"},
 		Fields: []operation.Field{
 			{Name: "hotelIdentifier", Label: "hotel-identifier", Kind: operation.Text},
 			{Name: "showActivities", Label: "show-activities", Kind: operation.Boolean},
@@ -230,6 +234,7 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "videos", Label: "videos", Kind: operation.Integer},
 		},
 		Deprecated: true,
+		Tools:      []string{"property_inventory_search_list"},
 		Others:     []string{"list"},
 		Shapes: []operation.Shape{
 			{Name: "list", Schema: `{"items":{"properties":{"hotelIdentifier":{"format":"uuid","type":"string"},"showActivities":{"type":"boolean"},"showAddOnOffers":{"type":"boolean"},"showAggregateGreenIndexScores":{"type":"boolean"},"showAnnouncements":{"type":"boolean"},"showAttractions":{"type":"boolean"},"showHotel":{"type":"boolean"},"showImages":{"type":"boolean"},"showMeetingRooms":{"type":"boolean"},"showMetadata":{"type":"boolean"},"showPlaces":{"type":"boolean"},"showRecognition":{"type":"boolean"},"showRestaurants":{"type":"boolean"},"showReviews":{"type":"boolean"},"showRoomTypes":{"type":"boolean"},"showSpas":{"type":"boolean"},"showVideos":{"type":"boolean"},"urlName":{"type":"string"},"userSession":{"properties":{"currency":{"type":"string"},"itinerary":{"properties":{"children":{"type":"integer"},"endDate":{"format":"date","type":"string"},"guests":{"type":"integer"},"items":{"items":{"properties":{"adults":{"type":"integer"},"children":{"items":{"properties":{"age":{"type":"integer"},"quantity":{"type":"integer"}},"required":["age","quantity"],"type":"object"},"type":"array"},"quantity":{"type":"integer"}},"required":["adults"],"type":"object"},"type":"array"},"nights":{"type":"integer"},"room":{"properties":{"adults":{"type":"integer"},"children":{"items":{"properties":{"age":{"type":"integer"},"quantity":{"type":"integer"}},"required":["age","quantity"],"type":"object"},"type":"array"},"quantity":{"type":"integer"}},"required":["adults"],"type":"object"},"rooms":{"type":"integer"},"startDate":{"format":"date","type":"string"}},"required":["startDate"],"type":"object"},"language":{"type":"string"},"lifestyle":{"enum":["LIFESTYLE_HEALTH_FITNESS","LIFESTYLE_RELAX","LIFESTYLE_ADULT_ONLY","LIFESTYLE_ADVENTURE","LIFESTYLE_BUSINESS","LIFESTYLE_LGBT","LIFESTYLE_SINGLE_PARENT","LIFESTYLE_SOLO_FEMALE","LIFESTYLE_BEAUTY","LIFESTYLE_FOODIE","LIFESTYLE_FAMILY","LIFESTYLE_ROMANCE","LIFESTYLE_COUPLE","LIFESTYLE_SOLO","LIFESTYLE_BACKPACKER","LIFESTYLE_SHOPPING","LIFESTYLE_SPORTS","LIFESTYLE_MOUNTAIN","LIFESTYLE_BEACH","LIFESTYLE_CITY","LIFESTYLE_COUNTRY","LIFESTYLE_CULTURE","LIFESTYLE_ECO"],"type":"string"},"promotionalCodes":{"items":{"type":"string"},"type":"array"},"residency":{"type":"string"},"selectedRoomConfigurationIndex":{"type":"integer"}},"required":["itinerary"],"type":"object"}},"required":["userSession"],"type":"object"},"type":"array"}`},
@@ -279,6 +284,7 @@ var bookingEngine2 = []operation.Operation{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
 		Deprecated: true,
+		Tools:      []string{"property_inventory_get_rate_period"},
 		Fields: []operation.Field{
 			{Name: "adults", Label: "adults", Kind: operation.Integer},
 			{Name: "currency", Label: "currency", Kind: operation.Text},
@@ -316,6 +322,7 @@ var bookingEngine2 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "term", Label: "term", Kind: operation.Text, Required: true},
 		},
+		Tools:   []string{"destination_lookup_search_suggestions"},
 		Columns: []string{"id", "name", "cityName", "countryCode", "countryName", "createdDate", "languageCode", "lastUpdate"},
 	},
 	{

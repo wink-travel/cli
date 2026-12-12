@@ -6,6 +6,30 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var bookingEngine4 = []operation.Operation{
 	{
+		Group:    "booking-engine",
+		Resource: "network-grid",
+		Verb:     "search-global",
+		ID:       "search-global",
+		Method:   "POST",
+		Path:     "/api/public/network/grid/global",
+		Short:    "Returns a page of the best property of each country among those offered to the Wink Network, ordered by the requested sort; a default result set before any search term is entered",
+		Long:     "Returns a page of the best property of each country among those offered to the Wink Network, ordered by the requested sort; a default result set before any search term is entered. Each property carries `priceBand`, the Wink Network's indicative band: the cheapest and dearest night (2 adults, one to three nights) the engine priced over seven consecutive check-in dates starting 21 days out, from the Network's stored band, only for dates that were bookable then. It is absent when the Network has no band. Prices are indicative only.",
+		Host:     operation.API,
+		Body:     operation.OptionalBody,
+		Paged:    true,
+		Fields: []operation.Field{
+			{Name: "language", Label: "language", Kind: operation.Text},
+			{Name: "page", Label: "page", Kind: operation.Integer},
+			{Name: "size", Label: "size", Kind: operation.Integer},
+			{Name: "sort", Label: "sort", Kind: operation.Text, Values: []string{"RECOMMENDED", "PRICE_LOW_TO_HIGH", "PRICE_HIGH_TO_LOW", "ECO", "STAR_RATING_LOW_TO_HIGH", "STAR_RATING_HIGH_TO_LOW"}},
+		},
+		Others: []string{"searchFilters"},
+		Shapes: []operation.Shape{
+			{Name: "searchFilters", Schema: `{"properties":{"directOnly":{"type":"boolean"},"lifestyle":{"enum":["LIFESTYLE_HEALTH_FITNESS","LIFESTYLE_RELAX","LIFESTYLE_ADULT_ONLY","LIFESTYLE_ADVENTURE","LIFESTYLE_BUSINESS","LIFESTYLE_LGBT","LIFESTYLE_SINGLE_PARENT","LIFESTYLE_SOLO_FEMALE","LIFESTYLE_BEAUTY","LIFESTYLE_FOODIE","LIFESTYLE_FAMILY","LIFESTYLE_ROMANCE","LIFESTYLE_COUPLE","LIFESTYLE_SOLO","LIFESTYLE_BACKPACKER","LIFESTYLE_SHOPPING","LIFESTYLE_SPORTS","LIFESTYLE_MOUNTAIN","LIFESTYLE_BEACH","LIFESTYLE_CITY","LIFESTYLE_COUNTRY","LIFESTYLE_CULTURE","LIFESTYLE_ECO"],"type":"string"},"nameSoundsLike":{"type":"string"},"radiusInMeters":{"type":"integer"},"starRating":{"type":"integer"}},"type":"object"}`},
+		},
+		Checked: true,
+	},
+	{
 		Group:      "booking-engine",
 		Resource:   "shopping-cart",
 		Verb:       "add-item",
@@ -17,6 +41,7 @@ var bookingEngine4 = []operation.Operation{
 		Host:       operation.API,
 		Positional: operation.Param{Name: "shoppingCartIdentifier", Label: "shopping-cart"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"shopping_cart_add_item"},
 		Fields: []operation.Field{
 			{Name: "bedroomConfigurationIdentifier", Label: "bedroom-configuration-identifier", Kind: operation.Text},
 			{Name: "currency", Label: "currency", Kind: operation.Text},
@@ -52,6 +77,7 @@ var bookingEngine4 = []operation.Operation{
 		Long:     "Open a new shopping cart populated with the supplied list of room items. Prices are calculated based on the user's detected location. A request that answers with an error stores no change. An item that merely cannot be booked is not an error: it is stored. An item that cannot currently be booked is listed in unavailableItems with a reason (ROOM_SOLD_OUT, RATE_UNAVAILABLE, NOT_ENOUGH_ROOMS or EXTRA_UNAVAILABLE); it is not in itemList and is in no total, and checkout refuses the cart while it is there. userSpecifiedCurrencyBookingTotal, on each item of itemList and on the cart, counts every room and add-on in the display currency.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"shopping_cart_create_multiple"},
 	},
 	{
 		Group:       "booking-engine",
@@ -64,6 +90,7 @@ var bookingEngine4 = []operation.Operation{
 		Long:        "Permanently delete the specified shopping cart. Note: carts automatically expire after 1 hour of inactivity, so explicit deletion is optional.",
 		Host:        operation.API,
 		Positional:  operation.Param{Name: "shoppingCartIdentifier", Label: "shopping-cart"},
+		Tools:       []string{"shopping_cart_delete"},
 		Destructive: true,
 	},
 	{
@@ -76,6 +103,7 @@ var bookingEngine4 = []operation.Operation{
 		Short:       "Permanently remove every shopping cart belonging to the authenticated user",
 		Long:        "Permanently remove every shopping cart belonging to the authenticated user.",
 		Host:        operation.API,
+		Tools:       []string{"shopping_cart_delete_all"},
 		Destructive: true,
 	},
 	{
@@ -92,6 +120,7 @@ var bookingEngine4 = []operation.Operation{
 		Flags: []operation.Param{
 			{Name: "shoppingCartIdentifier", Label: "shopping-cart"},
 		},
+		Tools:       []string{"shopping_cart_delete_item"},
 		Destructive: true,
 	},
 	{
@@ -109,6 +138,7 @@ var bookingEngine4 = []operation.Operation{
 			{Name: "shoppingCartIdentifier", Label: "shopping-cart"},
 			{Name: "shoppingCartItemIdentifier", Label: "shopping-cart-item"},
 		},
+		Tools:       []string{"shopping_cart_delete_item_ancillary"},
 		Destructive: true,
 	},
 	{
@@ -122,6 +152,7 @@ var bookingEngine4 = []operation.Operation{
 		Long:        "Remove all items from the specified cart while preserving the cart itself for future use.",
 		Host:        operation.API,
 		Positional:  operation.Param{Name: "shoppingCartIdentifier", Label: "shopping-cart"},
+		Tools:       []string{"shopping_cart_empty"},
 		Destructive: true,
 	},
 	{
@@ -134,6 +165,7 @@ var bookingEngine4 = []operation.Operation{
 		Short:    "Retrieve all active shopping carts belonging to the authenticated user, with prices recalculated for their detected geographic location and currency",
 		Long:     "Retrieve all active shopping carts belonging to the authenticated user, with prices recalculated for their detected geographic location and currency. An item that cannot currently be booked is listed in unavailableItems with a reason (ROOM_SOLD_OUT, RATE_UNAVAILABLE, NOT_ENOUGH_ROOMS or EXTRA_UNAVAILABLE); it is not in itemList and is in no total, and checkout refuses the cart while it is there. userSpecifiedCurrencyBookingTotal, on each item of itemList and on the cart, counts every room and add-on in the display currency.",
 		Host:     operation.API,
+		Tools:    []string{"shopping_cart_search"},
 		Columns:  []string{"id"},
 	},
 	{
@@ -147,6 +179,7 @@ var bookingEngine4 = []operation.Operation{
 		Long:       "Fetch a specific shopping cart by its identifier with item prices recalculated for the user's detected location and preferred currency. An item that cannot currently be booked is listed in unavailableItems with a reason (ROOM_SOLD_OUT, RATE_UNAVAILABLE, NOT_ENOUGH_ROOMS or EXTRA_UNAVAILABLE); it is not in itemList and is in no total, and checkout refuses the cart while it is there. userSpecifiedCurrencyBookingTotal, on each item of itemList and on the cart, counts every room and add-on in the display currency.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "shoppingCartIdentifier", Label: "shopping-cart"},
+		Tools:      []string{"shopping_cart_get"},
 	},
 	{
 		Group:      "booking-engine",
@@ -162,7 +195,8 @@ var bookingEngine4 = []operation.Operation{
 		Flags: []operation.Param{
 			{Name: "shoppingCartIdentifier", Label: "shopping-cart"},
 		},
-		Body: operation.RequiredBody,
+		Body:  operation.RequiredBody,
+		Tools: []string{"shopping_cart_update_item"},
 		Fields: []operation.Field{
 			{Name: "bedroomConfigurationIdentifier", Label: "bedroom-configuration-identifier", Kind: operation.Text},
 			{Name: "currency", Label: "currency", Kind: operation.Text},

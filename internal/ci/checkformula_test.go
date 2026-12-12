@@ -61,6 +61,7 @@ func TestCheckFormulaInstallsTestsAndRemoves(t *testing.T) {
 		"install " + formulaName, "wink --version", "test " + formulaName,
 		"audit --strict --online " + formulaName,
 		"uninstall " + formulaName, "untap wink-travel/tap",
+		"developer off",
 	}
 	if got := strings.Join(run.calls, "\n"); got != strings.Join(want, "\n") {
 		t.Errorf("calls:\n%s\nwant:\n%s", got, strings.Join(want, "\n"))
@@ -73,7 +74,10 @@ func TestCheckFormulaUpgradesAnExistingInstallAndKeepsIt(t *testing.T) {
 	if run.err != nil {
 		t.Fatalf("%v\n%s", run.err, run.out)
 	}
-	want := []string{"update", "upgrade " + formulaName, "wink --version", "test " + formulaName, "audit --strict --online " + formulaName}
+	want := []string{
+		"update", "upgrade " + formulaName, "wink --version", "test " + formulaName,
+		"audit --strict --online " + formulaName, "developer off",
+	}
 	if got := strings.Join(run.calls, "\n"); got != strings.Join(want, "\n") {
 		t.Errorf("calls:\n%s\nwant:\n%s", got, strings.Join(want, "\n"))
 	}
@@ -121,14 +125,32 @@ func TestCheckFormulaGivesHomebrewNoSecretsAndNoHousekeeping(t *testing.T) {
 	}
 }
 
-// "brew test" and "brew audit" are developer commands: run plainly, they leave the machine in developer mode,
-// where "brew update" follows Homebrew's development branch.
-func TestCheckFormulaLeavesDeveloperModeAlone(t *testing.T) {
-	run := checkFormula(t, "1.2.3", "HOMEBREW_DEVELOPER=")
+// "brew test" and "brew audit" are developer commands: they switch developer mode on, where "brew update"
+// follows Homebrew's development branch, also when HOMEBREW_DEVELOPER is set. The script switches it off again.
+func TestCheckFormulaSwitchesDeveloperModeOffAfterwards(t *testing.T) {
+	for _, broken := range []string{"", "test", "audit"} {
+		run := checkFormula(t, "1.2.3", "FAKE_BREAK="+broken)
+		if got := strings.Join(run.calls, "\n"); !strings.HasSuffix(got, "\ndeveloper off") {
+			t.Errorf("with a failing %q developer mode was left on:\n%s", broken, got)
+		}
+	}
+}
+
+// Nothing switched it on if no developer command ran.
+func TestCheckFormulaLeavesDeveloperModeAloneBeforeTheChecks(t *testing.T) {
+	run := checkFormula(t, "1.2.3", "FAKE_BREAK=install")
+	if got := strings.Join(run.calls, "\n"); strings.Contains(got, "developer") {
+		t.Errorf("developer mode was touched:\n%s", got)
+	}
+}
+
+// Failing to switch it off is told, and does not fail a release that passed its checks.
+func TestCheckFormulaWarnsWhenDeveloperModeStaysOn(t *testing.T) {
+	run := checkFormula(t, "1.2.3", "FAKE_BREAK=developer")
 	if run.err != nil {
 		t.Fatalf("%v\n%s", run.err, run.out)
 	}
-	if want := "install=\ntest=1\naudit=1\n"; run.developer != want {
-		t.Errorf("HOMEBREW_DEVELOPER per command is %q, want %q", run.developer, want)
+	if !strings.Contains(run.out, "WARN: developer mode was not switched off") {
+		t.Errorf("no warning:\n%s", run.out)
 	}
 }

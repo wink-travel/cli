@@ -107,8 +107,6 @@ func TestResolveRejects(t *testing.T) {
 		{Inputs{Account: "a\x01b"}, nil, []string{"--account"}},
 		{Inputs{Account: "   "}, nil, []string{"--account", "blank"}},
 		{Inputs{Account: "a\xffb"}, nil, []string{"--account"}},
-		{Inputs{}, map[string]string{"WINK_ACCOUNT": "a\x01b"}, []string{"WINK_ACCOUNT"}},
-		{Inputs{}, map[string]string{"WINK_ACCOUNT": "   "}, []string{"WINK_ACCOUNT", "blank"}},
 		{Inputs{}, map[string]string{"WINK_API_HOST": "http://example.test"}, []string{"WINK_API_HOST"}},
 		{Inputs{}, map[string]string{"WINK_INTEGRATIONS_HOST": "nope"}, []string{"WINK_INTEGRATIONS_HOST"}},
 		{Inputs{}, map[string]string{"WINK_IAM_HOST": "nope"}, []string{"WINK_IAM_HOST"}},
@@ -118,6 +116,21 @@ func TestResolveRejects(t *testing.T) {
 		tt.in.Getenv = env(tt.vars)
 		_, err := Resolve(File{Profiles: map[string]Profile{"work": {}}}, tt.in)
 		wantUsage(t, err, tt.parts...)
+	}
+}
+
+func TestResolveDefersAnUnusableAccountVariable(t *testing.T) {
+	file := File{Profiles: map[string]Profile{"default": {ID: id1, Account: "of-profile"}}}
+	for value, part := range map[string]string{"   ": "blank", "a\x01b": "invalid account"} {
+		got, err := Resolve(file, Inputs{Getenv: env(map[string]string{"WINK_ACCOUNT": value})})
+		if err != nil || got.Account != "" {
+			t.Errorf("%q: %q, %v", value, got.Account, err)
+		}
+		wantUsage(t, got.AccountErr, "WINK_ACCOUNT", part)
+	}
+	got, err := Resolve(file, Inputs{Account: "flag", Getenv: env(map[string]string{"WINK_ACCOUNT": "   "})})
+	if err != nil || got.Account != "flag" || got.AccountErr != nil {
+		t.Errorf("flag: %+v, %v", got, err)
 	}
 }
 

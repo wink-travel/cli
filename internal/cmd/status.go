@@ -139,7 +139,7 @@ func (r *statusRun) one(ctx context.Context) error {
 func (r *statusRun) ownSettings(name string) (config.Settings, error) {
 	getenv := func(variable string) string {
 		switch variable {
-		case "WINK_ENV", "WINK_PROFILE", "WINK_ACCOUNT":
+		case "WINK_ENV", "WINK_PROFILE":
 			return ""
 		}
 		return r.session.streams.Getenv(variable)

@@ -14,16 +14,19 @@ type Inputs struct {
 	// OutputChosen says that a flag already chooses the shape of the output, so WINK_OUTPUT is not
 	// read.
 	OutputChosen bool
-	// AccountGiven says that the command does not take its account from WINK_ACCOUNT, so it is not
-	// read.
-	AccountGiven bool
 }
 
-func (in Inputs) accountVariable() value {
-	if in.AccountGiven && in.Account == "" {
-		return value{}
+// withAccount applies the account of the run. An unusable WINK_ACCOUNT does not fail here, because
+// not every command uses the account: p is returned without one, with the error for those that do.
+func (in Inputs) withAccount(p Profile) (changed Profile, deferred, err error) {
+	v := in.given("--account", in.Account, "WINK_ACCOUNT")
+	changed, err = override(p, "account", v)
+	if err == nil || v.source != "WINK_ACCOUNT" {
+		return changed, nil, err
 	}
-	return in.given("--account", in.Account, "WINK_ACCOUNT")
+	// The account of the profile must not stand in for the one that was asked for.
+	p.Account = ""
+	return p, err, nil
 }
 
 func (in Inputs) outputVariable() value {
@@ -36,6 +39,9 @@ func (in Inputs) outputVariable() value {
 // Settings are the resolved settings of one invocation.
 type Settings struct {
 	Profile, Env, Account string
+	// AccountErr says why WINK_ACCOUNT cannot be used, and then Account is "". A command that uses
+	// the account returns it.
+	AccountErr error
 	// ProfileEnv is the environment of the profile itself, which Env may not be. The profile's
 	// account, hosts and login are used only when the two are the same.
 	ProfileEnv string
@@ -111,11 +117,14 @@ func Resolve(f File, in Inputs) (Settings, error) {
 	if env != profileEnv {
 		p = Profile{Output: p.Output}
 	}
+	p, accountErr, err := in.withAccount(p)
+	if err != nil {
+		return Settings{}, err
+	}
 	overrides := []struct {
 		key string
 		v   value
 	}{
-		{"account", in.accountVariable()},
 		{"output", in.outputVariable()},
 		{"api_host", in.given("", "", "WINK_API_HOST")},
 		{"integrations_host", in.given("", "", "WINK_INTEGRATIONS_HOST")},
@@ -132,6 +141,7 @@ func Resolve(f File, in Inputs) (Settings, error) {
 		Env:        env,
 		ProfileEnv: profileEnv,
 		Account:    p.Account,
+		AccountErr: accountErr,
 		Output:     p.Output,
 		Hosts: Hosts{
 			API:          cmp.Or(p.APIHost, preset.API),

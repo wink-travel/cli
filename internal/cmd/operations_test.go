@@ -179,6 +179,14 @@ func TestOperationAccountArgument(t *testing.T) {
 	}
 }
 
+func TestOperationAccountArgumentIgnoresTheVariable(t *testing.T) {
+	e := newEcho(t)
+	env := plus(e.loggedIn(t, ""), "WINK_ACCOUNT", "   ")
+	if got := ran(t, env, "widgets", "account", "destroy", hotelID, "--yes"); got.Path != "/api/managing-entity/"+hotelID {
+		t.Errorf("%+v", got)
+	}
+}
+
 func TestOperationFlags(t *testing.T) {
 	e := newEcho(t)
 	env := e.loggedIn(t, "    account: "+hotelID+"\n")

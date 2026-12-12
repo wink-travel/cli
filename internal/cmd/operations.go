@@ -53,6 +53,9 @@ func newOperationCommand(info version.Info, s *session, o operation.Operation) *
 		command.Use += " <" + o.Positional.Label + ">"
 		command.Args = takes(1, 1)
 	}
+	if o.PositionalIsAccount {
+		command.Annotations = map[string]string{accountAnnotation: accountNeverRead}
+	}
 	for _, p := range o.Flags {
 		command.Flags().String(p.Label, "", p.Label+" of the path")
 	}

@@ -263,6 +263,45 @@ func TestAccountGetRefuses(t *testing.T) {
 	}
 }
 
+// An argument names the account, so the variable is not read, however unusable it is.
+func TestAnAccountArgumentIgnoresTheVariable(t *testing.T) {
+	for _, value := range []string{"   ", "a\x01b"} {
+		a := newAccounts(t)
+		env := plus(a.loggedIn(t, ""), "WINK_ACCOUNT", value)
+		got := wink(t, env, "account", "get", "fake-agency")
+		if decode[map[string]any](t, got)["id"] != agencyID {
+			t.Errorf("%q: get: %q", value, got.stdout)
+		}
+		selected := wink(t, env, "account", "select", "fake-one")
+		// Commands that read the variable will still refuse it, so select says so.
+		if value == "   " && !strings.Contains(selected.stderr, "WINK_ACCOUNT is blank") {
+			t.Errorf("%q: no warning: %q", value, selected.stderr)
+		}
+		if account := stored(t, env).Profiles["default"].Account; account != hotelID {
+			t.Errorf("%q: select stored %q", value, account)
+		}
+		// Picking from the list never reads the variable either.
+		picked := answering(context.Background(), env, strings.NewReader("2\n"), "account", "select")
+		if picked.code != 0 || stored(t, env).Profiles["default"].Account != agencyID {
+			t.Errorf("%q: pick: %+v", value, picked)
+		}
+	}
+}
+
+// Commands that take their account from the variable keep refusing a blank one.
+func TestABlankAccountVariableIsRefused(t *testing.T) {
+	a := newAccounts(t)
+	env := plus(a.loggedIn(t, "    account: "+hotelID+"\n"), "WINK_ACCOUNT", "   ")
+	for _, args := range [][]string{{"account", "get"}, {"account", "current"}, {"api", "/api/{account}"}} {
+		failsWith(t, invokeWith(false, env, args...), 2, "WINK_ACCOUNT", "blank")
+	}
+	// The flag is still checked beside an argument.
+	failsWith(t, invokeWith(false, env, "account", "get", "fake-one", "--account", "  "), 2, "--account", "blank")
+	if len(a.requests) != 0 {
+		t.Errorf("asked %v", a.requests)
+	}
+}
+
 func TestAnAmbiguousAccountFlag(t *testing.T) {
 	a := newAccounts(t)
 	env := a.loggedIn(t, "")

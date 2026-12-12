@@ -14,6 +14,16 @@ type Inputs struct {
 	// OutputChosen says that a flag already chooses the shape of the output, so WINK_OUTPUT is not
 	// read.
 	OutputChosen bool
+	// AccountGiven says that the command does not take its account from WINK_ACCOUNT, so it is not
+	// read.
+	AccountGiven bool
+}
+
+func (in Inputs) accountVariable() value {
+	if in.AccountGiven && in.Account == "" {
+		return value{}
+	}
+	return in.given("--account", in.Account, "WINK_ACCOUNT")
 }
 
 func (in Inputs) outputVariable() value {
@@ -105,7 +115,7 @@ func Resolve(f File, in Inputs) (Settings, error) {
 		key string
 		v   value
 	}{
-		{"account", in.given("--account", in.Account, "WINK_ACCOUNT")},
+		{"account", in.accountVariable()},
 		{"output", in.outputVariable()},
 		{"api_host", in.given("", "", "WINK_API_HOST")},
 		{"integrations_host", in.given("", "", "WINK_INTEGRATIONS_HOST")},

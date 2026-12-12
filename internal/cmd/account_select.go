@@ -104,11 +104,20 @@ func (a accountCommands) selectAccount(cmd *cobra.Command, args []string) error 
 	if err := a.store(ctx, chosen, found.ID); err != nil {
 		return err
 	}
-	if strings.TrimSpace(a.session.streams.Getenv("WINK_ACCOUNT")) != "" {
-		say(cmd, "Warning: WINK_ACCOUNT is set, which takes precedence over the selected account.")
-	}
+	warnOfVariable(cmd, a.session.streams.Getenv("WINK_ACCOUNT"))
 	_, err = cmd.OutOrStdout().Write(shown)
 	return err
+}
+
+// warnOfVariable says what WINK_ACCOUNT will do to the commands that follow a "select".
+func warnOfVariable(cmd *cobra.Command, value string) {
+	switch {
+	case value == "":
+	case strings.TrimSpace(value) == "":
+		say(cmd, "Warning: WINK_ACCOUNT is blank, so commands that read it will fail: unset it.")
+	default:
+		say(cmd, "Warning: WINK_ACCOUNT is set, which takes precedence over the selected account.")
+	}
 }
 
 // confirm asks the platform, which has the last word on whether this account may be used. The

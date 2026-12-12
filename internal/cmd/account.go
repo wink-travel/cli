@@ -41,11 +41,9 @@ func newAccountCommand(info version.Info, s *session) *cobra.Command {
 	list.Flags().StringVar(&accountType, "type", "", "only accounts of this type, such as HOTEL or TRAVEL_AGENT")
 	group.AddCommand(
 		list,
-		&cobra.Command{Use: "select [<account>]", Short: "Select the account the profile acts on", Args: cobra.MaximumNArgs(1), RunE: a.selectAccount,
-			Annotations: map[string]string{accountAnnotation: accountNeverRead}},
+		&cobra.Command{Use: "select [<account>]", Short: "Select the account the profile acts on", Args: cobra.MaximumNArgs(1), RunE: a.selectAccount},
 		&cobra.Command{Use: "current", Short: "Show the selected account", Args: cobra.NoArgs, RunE: a.current},
-		&cobra.Command{Use: "get [<account>]", Short: "Show everything about an account", Args: cobra.MaximumNArgs(1), RunE: a.get,
-			Annotations: map[string]string{accountAnnotation: accountFromArgument}},
+		&cobra.Command{Use: "get [<account>]", Short: "Show everything about an account", Args: cobra.MaximumNArgs(1), RunE: a.get},
 	)
 	return group
 }
@@ -65,6 +63,9 @@ func (s *session) chooser(cmd *cobra.Command) account.Chooser {
 // profile, looked up when it is a name. Account-scoped commands call this and do not read the
 // setting themselves.
 func (s *session) accountID(cmd *cobra.Command, client account.Doer, settings config.Settings) (string, error) {
+	if settings.AccountErr != nil {
+		return "", settings.AccountErr
+	}
 	if settings.Account == "" {
 		return "", clierr.Usagef("%s", s.noAccount(cmd, settings))
 	}
@@ -135,6 +136,9 @@ func (a accountCommands) current(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return err
 	}
+	if settings.AccountErr != nil {
+		return settings.AccountErr
+	}
 	// Asked what is selected, "nothing" is an answer not found rather than a mistake in the call.
 	if settings.Account == "" {
 		return &clierr.Error{Code: clierr.NotFound, Title: "No account selected", Detail: a.session.noAccount(cmd, settings)}
@@ -193,7 +197,7 @@ func (a accountCommands) get(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if given != "" {
-		settings.Account = given
+		settings.Account, settings.AccountErr = given, nil
 	}
 	id, err := a.session.accountID(cmd, client, settings)
 	if err != nil {

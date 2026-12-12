@@ -36,7 +36,9 @@ func newAccountCommand(info version.Info, s *session) *cobra.Command {
 	var accountType string
 	list := &cobra.Command{
 		Use: "list", Short: "List your accounts", Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error { return a.list(cmd, accountType) },
+		// It finds the account to put in the variable, so the variable must not stop it (#97).
+		Annotations: map[string]string{accountAnnotation: accountNeverRead},
+		RunE:        func(cmd *cobra.Command, _ []string) error { return a.list(cmd, accountType) },
 	}
 	list.Flags().StringVar(&accountType, "type", "", "only accounts of this type, such as HOTEL or TRAVEL_AGENT")
 	group.AddCommand(

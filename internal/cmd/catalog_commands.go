@@ -36,8 +36,8 @@ func newCommandsCommand(s *session, table []operation.Operation) *cobra.Command 
 			"on their names and descriptions, so a command can be found without knowing the tree.",
 		Example: "  wink commands --json\n  wink commands --group extranet\n  wink commands --search \"cancel a booking\"",
 		Args:    takes(0, 0),
-		// It must work for someone whose config file is broken.
-		Annotations: map[string]string{settingsAnnotation: settingsOptional},
+		// It must work for someone whose config file is broken, and it has no account (#97).
+		Annotations: map[string]string{settingsAnnotation: settingsOptional, accountAnnotation: accountNeverRead},
 	}
 	flags := command.Flags()
 	group := flags.String("group", "", "only the commands of this group, such as extranet")

@@ -73,8 +73,9 @@ func newStatusCommand(info version.Info, s *session) *cobra.Command {
 		Use:   "status",
 		Short: "Show who is signed in, and check that the login works",
 		Args:  cobra.NoArgs,
-		// With --all it resolves every profile, whatever the selected one holds.
-		Annotations: map[string]string{settingsAnnotation: settingsFile},
+		// With --all it resolves every profile, whatever the selected one holds. It says who is signed
+		// in, which no account has a say in (#97).
+		Annotations: map[string]string{settingsAnnotation: settingsFile, accountAnnotation: accountNeverRead},
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			run := &statusRun{cmd: cmd, session: s, info: info, all: all}
 			if err := run.prepare(); err != nil {

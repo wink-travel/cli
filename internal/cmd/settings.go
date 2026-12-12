@@ -6,6 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/wink-travel/cli/internal/apiargs"
 	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/config"
 	"github.com/wink-travel/cli/internal/output"
@@ -28,6 +29,8 @@ const (
 	accountNeverRead = "never"
 	// accountFromArgument commands read the variable only when no argument names the account.
 	accountFromArgument = "argument"
+	// accountFromPath commands read the variable only when the path they are given takes an account.
+	accountFromPath = "path"
 )
 
 // session is what one invocation of wink learned before running its command.
@@ -61,6 +64,10 @@ func accountGiven(cmd *cobra.Command) bool {
 		return true
 	case accountFromArgument:
 		return len(cmd.Flags().Args()) > 0
+	case accountFromPath:
+		// A path that names no account has nowhere to put the variable, so it must not be read.
+		args := cmd.Flags().Args()
+		return len(args) == 0 || !apiargs.NeedsAccount(args[0], nil)
 	}
 	return false
 }

@@ -31,7 +31,9 @@ func newAPICommand(info version.Info, s *session) *cobra.Command {
 			"{account} and {managingEntityIdentifier} stand for the account in force.\n" +
 			"Nothing asks for confirmation before a request that changes data.",
 		Args: cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error { return s.callAPI(cmd, info, args[0], f) },
+		// A path that names no account has nowhere to put the variable, so it is not read (#97).
+		Annotations: map[string]string{accountAnnotation: accountFromPath},
+		RunE:        func(cmd *cobra.Command, args []string) error { return s.callAPI(cmd, info, args[0], f) },
 	}
 	flags := command.Flags()
 	flags.StringVarP(&f.method, "method", "X", "", "request method; GET, or POST when there is something to send")

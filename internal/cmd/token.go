@@ -16,6 +16,8 @@ func newTokenCommand(info version.Info, s *session) *cobra.Command {
 		Use:   "token",
 		Short: "Print the access token, for another tool to use",
 		Args:  cobra.NoArgs,
+		// The token belongs to the login, not to an account (#97).
+		Annotations: map[string]string{accountAnnotation: accountNeverRead},
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return s.printToken(cmd, info, force)
 		},

@@ -28,10 +28,21 @@ done
 export HOMEBREW_NO_AUTOREMOVE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_AUTO_UPDATE=1
 
 installed_here=false
-cleanup() {
+developer_commands_ran=false
+# "brew test" and "brew audit" switch developer mode on, also with HOMEBREW_DEVELOPER set. Left on, "brew update"
+# follows Homebrew's development branch on this machine.
+developer_off() {
+  [[ "$developer_commands_ran" == true ]] || return 0
+  brew developer off || echo "WARN: developer mode was not switched off" >&2
+}
+remove_install() {
   [[ "$installed_here" == true ]] || return 0
   brew uninstall "$name" || echo "WARN: $name was not uninstalled" >&2
   brew untap "$tap" || echo "WARN: $tap was not untapped" >&2
+}
+cleanup() {
+  remove_install
+  developer_off
 }
 trap cleanup EXIT
 
@@ -57,7 +68,7 @@ got=$(awk '{ print $2 }' <<< "$reported")
 [[ -n "$got" && "$(printf '%s\n%s\n' "$version" "$got" | sort -V | tail -n 1)" == "$got" ]] ||
   die "the installed wink says '$reported', not $version"
 
-# Developer commands: without this, running them switches the machine to developer mode for good.
+developer_commands_ran=true
 HOMEBREW_DEVELOPER=1 brew test "$name"
 HOMEBREW_DEVELOPER=1 brew audit --strict --online "$name"
 echo "$name $got installs, passes its test and its audit."

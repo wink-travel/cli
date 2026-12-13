@@ -100,7 +100,7 @@ func overridesByOperation(overrides []Override) (map[string]*Override, error) {
 
 func describe(group string, host operation.Host, schemas map[string]json.RawMessage, raw rawOperation, override *Override) (operation.Operation, error) {
 	o := operation.Operation{Group: group, ID: raw.ID, Method: raw.method, Path: raw.path, Host: host,
-		Deprecated: raw.Deprecated, Tools: slices.Sorted(slices.Values(raw.MCPTools))}
+		Deprecated: raw.Deprecated, Tools: slices.Compact(slices.Sorted(slices.Values(raw.MCPTools)))}
 	o.Short, o.Long = help(raw.Description, raw.Deprecated)
 	if err := name(&o, raw.Tags[0], override); err != nil {
 		return o, err

@@ -69,6 +69,13 @@ func newCommandsCommand(s *session, table []operation.Operation) *cobra.Command 
 				return err
 			}
 			options.DefaultColumns = []string{"command", "example"}
+			// A command that takes its account as an argument shows it in the example.
+			if slices.ContainsFunc(found, func(e catalog.Entry) bool {
+				return e.AccountScoped && !view.operations[e.Command].PositionalIsAccount
+			}) {
+				say(cmd, "The command runs under the account in force: --account <account-id> names another one. "+
+					"Give any other ID that the command asks for as that argument, option or body field.")
+			}
 			return s.renderWith(cmd, options, output.Result{Data: found})
 		}
 		entries := view.entries()

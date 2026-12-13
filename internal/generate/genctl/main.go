@@ -27,20 +27,20 @@ func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
-func writeMigration(specDir, path string) error {
+// unmappedTools is replaced in tests.
+var unmappedTools = generate.Unmapped
+
+// migration is the document of MCP tools and their commands.
+func migration(specDir string) ([]byte, error) {
 	operations, err := generate.Operations(specDir)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	unmapped, err := generate.Unmapped()
+	unmapped, err := unmappedTools()
 	if err != nil {
-		return err
+		return nil, err
 	}
-	doc, err := generate.Migration(operations, unmapped)
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(path, doc, 0o644) //nolint:gosec // A document.
+	return generate.Migration(operations, unmapped)
 }
 
 func run(args []string, out, errOut io.Writer) int {
@@ -57,11 +57,16 @@ func run(args []string, out, errOut io.Writer) int {
 		return usage
 	}
 	files, err := generate.Files(*specDir)
+	var doc []byte
+	if err == nil {
+		// Built before anything is written, so that a refusal leaves both outputs as they were.
+		doc, err = migration(*specDir)
+	}
 	if err == nil {
 		err = generate.Write(*outDir, files)
 	}
 	if err == nil {
-		err = writeMigration(*specDir, *docFile)
+		err = os.WriteFile(*docFile, doc, 0o644) //nolint:gosec // A document.
 	}
 	if err != nil {
 		say(errOut, "generate: %v", err)

@@ -86,6 +86,24 @@ func TestCommandsForAnMCPTool(t *testing.T) {
 	}
 }
 
+// The tool was given the account or property to act on, and the example is not.
+func TestCommandsForAnMCPToolSaysHowToNameTheAccount(t *testing.T) {
+	scoped := invoke(false, "commands", "--mcp-tool", "managing_entity_get", "--json")
+	if scoped.code != 0 || !strings.Contains(scoped.stderr, "--account <account-id>") {
+		t.Errorf("%+v", scoped)
+	}
+	var entries []catalog.Entry
+	if err := json.Unmarshal([]byte(scoped.stdout), &entries); err != nil {
+		t.Errorf("the note is in the answer: %v", err)
+	}
+	// The second command takes its account as an argument, and refuses --account.
+	for _, tool := range []string{"shopping_cart_get", "managing_entity_delete_my_account"} {
+		if other := invoke(false, "commands", "--mcp-tool", tool, "--json"); other.code != 0 || other.stderr != "" {
+			t.Errorf("%s: %+v", tool, other)
+		}
+	}
+}
+
 func TestCommandsRefusesAnMCPToolItCannotPlace(t *testing.T) {
 	for _, args := range [][]string{
 		{"--mcp-tool", "no_such_tool"},

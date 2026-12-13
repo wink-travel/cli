@@ -24,6 +24,17 @@ func TestBuildTakesTheMCPToolsOfAnOperation(t *testing.T) {
 	}
 }
 
+func TestBuildTakesAToolNamedTwiceOnce(t *testing.T) {
+	got, err := Build(map[string][]byte{"widgets": doc(`"/w": {"get": {"operationId": "show-widgets", "tags": ["Widget"],
+		"x-wink-mcp-tool": ["widget_list", "widget_list"]}}`)}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"widget_list"}; !slices.Equal(got[0].Tools, want) {
+		t.Errorf("tools %v, want %v", got[0].Tools, want)
+	}
+}
+
 func TestBuildRefusesAToolOfTwoOperations(t *testing.T) {
 	_, err := Build(map[string][]byte{"widgets": doc(`
 		"/w": {"get": {"operationId": "show-widgets", "tags": ["Widget"], "x-wink-mcp-tool": ["widget_list"]}},

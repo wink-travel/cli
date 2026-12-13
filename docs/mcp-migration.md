@@ -5,6 +5,10 @@
 Each tool of the Wink MCP servers below is replaced by the command next to it.
 `wink commands --mcp-tool <name>` prints the same, with an example.
 
+A command that acts on an account uses the one in force, unless it asks for the account as an
+argument. To name another one, add `--account <account-id>`. Give any other ID that the command asks
+for, such as a property's, as that argument, option or body field.
+
 The tools that have no command are listed [below](#tools-without-a-command).
 
 | MCP tool | Command |

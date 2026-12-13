@@ -364,7 +364,7 @@ make vuln       # govulncheck
 make ci         # everything a change must pass
 make snapshot   # cross-compiled archives in dist/
 make specs      # refresh the vendored OpenAPI specs in specs/
-make generate   # rewrite the resource commands in internal/cmd/generated/ from specs/
+make generate   # rewrite internal/cmd/generated/ and docs/mcp-migration.md from specs/
 ```
 
 The OpenAPI specs in `specs/` are copies of the [downloads on wink.travel](https://wink.travel/api/overview/#downloads), kept byte for byte, one file for each REST group. The partner API is gRPC and is left out. `specs/SOURCE.json` records their version and a checksum of each. `make specs` fetches them again, writes nothing unless all of them pass its checks and something changed, and lists the operations that were added, removed, renamed or moved.

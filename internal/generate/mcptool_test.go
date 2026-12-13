@@ -81,16 +81,32 @@ func TestEveryMCPToolOfTheSpecsHasItsCommand(t *testing.T) {
 }
 
 func TestMigrationTable(t *testing.T) {
-	got := string(Migration([]operation.Operation{
+	table, err := Migration([]operation.Operation{
 		{Group: "widgets", Verb: "list", Tools: []string{"widget_search", "widget_list"}},
 		{Group: "widgets", Resource: "part", Verb: "show", Tools: []string{"part_get"}},
 		{Group: "widgets", Verb: "create"},
-	}))
+	}, []string{"ping", "gadget_book"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := string(table)
 	want := "| `part_get` | `wink widgets part show` |\n" +
 		"| `widget_list` | `wink widgets list` |\n" +
-		"| `widget_search` | `wink widgets list` |\n"
-	if !strings.HasSuffix(got, want) || strings.Contains(got, "create") {
+		"| `widget_search` | `wink widgets list` |\n\n## Tools without a command\n"
+	if !strings.Contains(got, want) || !strings.HasSuffix(got, "- `gadget_book`\n- `ping`\n") || strings.Contains(got, "create") {
 		t.Errorf("%s", got)
+	}
+}
+
+func TestMigrationRefusesAWrongListOfToolsWithoutACommand(t *testing.T) {
+	operations := []operation.Operation{{Group: "widgets", Verb: "list", Tools: []string{"widget_list"}}}
+	for name, unmapped := range map[string][]string{
+		"widget_list": {"widget_list"},
+		"ping":        {"ping", "ping"},
+	} {
+		if _, err := Migration(operations, unmapped); err == nil || !strings.Contains(err.Error(), name) {
+			t.Errorf("%v: %v", unmapped, err)
+		}
 	}
 }
 
@@ -100,8 +116,16 @@ func TestCommittedMigrationTable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	unmapped, err := Unmapped()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := Migration(operations, unmapped)
+	if err != nil {
+		t.Fatal(err)
+	}
 	got, err := os.ReadFile("../../docs/mcp-migration.md")
-	if err != nil || !bytes.Equal(got, Migration(operations)) {
+	if err != nil || !bytes.Equal(got, want) {
 		t.Errorf("run \"make generate\": %v", err)
 	}
 }

@@ -5,8 +5,7 @@
 Each tool of the Wink MCP servers below is replaced by the command next to it.
 `wink commands --mcp-tool <name>` prints the same, with an example.
 
-A tool that is not in this table has no command that wink knows of. Look for one with
-`wink commands --search <words>`.
+The tools that have no command are listed [below](#tools-without-a-command).
 
 | MCP tool | Command |
 |---|---|
@@ -419,3 +418,44 @@ A tool that is not in this table has no command that wink knows of. Look for one
 | `withdrawal_estimate_fees` | `wink payment withdrawal estimate-fees` |
 | `withdrawal_get` | `wink payment withdrawal show` |
 | `withdrawal_search` | `wink payment withdrawal list-history` |
+
+## Tools without a command
+
+The API specifications that wink is built from have no operation for these tools, so none of them has a
+command of its own. To find a command for part of what one does, use
+`wink commands --search <words>`.
+
+- `activity_stream_create`
+- `activity_stream_get`
+- `affiliate_lead_registration_create`
+- `agentic_booking_book`
+- `agentic_booking_pay`
+- `agentic_booking_quote`
+- `booking_confirmation_show`
+- `booking_get_public`
+- `booking_receipt_get`
+- `campaign_get`
+- `exchange_rate_count`
+- `exchange_rate_search`
+- `facebook_insights_get_lifetime`
+- `facebook_insights_search`
+- `instagram_insights_get_lifetime`
+- `instagram_insights_search`
+- `inventory_unavailable_notification_create`
+- `lead_suggestion_suggest_amenities`
+- `lead_suggestion_suggest_profile`
+- `lead_suggestion_suggest_welcome_text`
+- `managing_entity_booking_record_payout`
+- `managing_entity_search_sales_channel`
+- `ping`
+- `property_embeddings_external_contribute`
+- `property_embeddings_external_delete_mapping`
+- `property_embeddings_external_query`
+- `property_embeddings_external_register_mapping`
+- `property_embeddings_external_search_mappings`
+- `property_lead_count`
+- `property_lead_delete`
+- `property_lead_get`
+- `property_lead_registration_create`
+- `property_lead_search`
+- `sync_booking_with_channel_manager_trigger`

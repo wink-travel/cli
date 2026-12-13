@@ -32,7 +32,15 @@ func writeMigration(specDir, path string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, generate.Migration(operations), 0o644) //nolint:gosec // A document.
+	unmapped, err := generate.Unmapped()
+	if err != nil {
+		return err
+	}
+	doc, err := generate.Migration(operations, unmapped)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, doc, 0o644) //nolint:gosec // A document.
 }
 
 func run(args []string, out, errOut io.Writer) int {

@@ -34,6 +34,7 @@ var extranet2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"add_on_add_multimedia"},
 		Fields: []operation.Field{
 			{Name: "angle", Label: "angle", Kind: operation.Text},
 			{Name: "category", Label: "category", Kind: operation.Text},
@@ -68,6 +69,7 @@ var extranet2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"add_on_create"},
 		Fields: []operation.Field{
 			{Name: "active", Label: "active", Kind: operation.Boolean},
 			{Name: "applicableEnd", Label: "applicable-end", Kind: operation.Date},
@@ -123,6 +125,7 @@ var extranet2 = []operation.Operation{
 		Long:     "Retrieves a list of all add-ons configured for the specified property. Requires INVENTORY:READ permission on the property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"add_on_search"},
 		Columns:  []string{"id", "name", "active", "applicableEnd", "applicableStart", "category", "closes", "commissionable"},
 	},
 	{
@@ -303,6 +306,7 @@ var extranet2 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "addOnIdentifier", Label: "add-on"},
+		Tools:       []string{"add_on_delete"},
 		Destructive: true,
 	},
 	{
@@ -320,6 +324,7 @@ var extranet2 = []operation.Operation{
 		Flags: []operation.Param{
 			{Name: "addOnIdentifier", Label: "add-on"},
 		},
+		Tools:       []string{"add_on_delete_multimedia"},
 		Destructive: true,
 	},
 	{
@@ -334,6 +339,7 @@ var extranet2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
+		Tools:      []string{"add_on_get"},
 	},
 	{
 		Group:      "extranet",
@@ -348,6 +354,7 @@ var extranet2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "addOnIdentifier", Label: "add-on"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"add_on_update"},
 		IfMatch:    true,
 		Fields: []operation.Field{
 			{Name: "active", Label: "active", Kind: operation.Boolean},

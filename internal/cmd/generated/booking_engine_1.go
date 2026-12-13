@@ -16,6 +16,7 @@ var bookingEngine1 = []operation.Operation{
 		Long:        "Creates initialized bookings and a single Stripe PaymentIntent in one step, preparing the shopping cart for payment. Returns the PaymentIntent client secret and ephemeral key needed by the frontend Stripe payment sheet, along with booking confirmation codes and group identifier.",
 		Host:        operation.API,
 		Body:        operation.RequiredBody,
+		Tools:       []string{"checkout_create"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
@@ -49,6 +50,7 @@ var bookingEngine1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "affiliateCustomizationId", Label: "affiliate-customization-id", Kind: operation.Text},
 		},
+		Tools: []string{"customization_client_get_by_id"},
 	},
 	{
 		Group:      "booking-engine",
@@ -64,6 +66,7 @@ var bookingEngine1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "affiliateCustomizationId", Label: "affiliate-customization-id", Kind: operation.Text},
 		},
+		Tools: []string{"customization_client_get_by_url_name"},
 	},
 	{
 		Group:    "booking-engine",
@@ -374,6 +377,7 @@ var bookingEngine1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"widget_inventory_search_grid"},
 		Fields: []operation.Field{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 			{Name: "identifier", Label: "identifier", Kind: operation.Text},

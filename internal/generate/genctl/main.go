@@ -27,11 +27,28 @@ func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
+// unmappedTools is replaced in tests.
+var unmappedTools = generate.Unmapped
+
+// migration is the document of MCP tools and their commands.
+func migration(specDir string) ([]byte, error) {
+	operations, err := generate.Operations(specDir)
+	if err != nil {
+		return nil, err
+	}
+	unmapped, err := unmappedTools()
+	if err != nil {
+		return nil, err
+	}
+	return generate.Migration(operations, unmapped)
+}
+
 func run(args []string, out, errOut io.Writer) int {
 	flags := flag.NewFlagSet("genctl", flag.ContinueOnError)
 	flags.SetOutput(errOut)
 	specDir := flags.String("specs", "specs", "directory of the committed specs")
 	outDir := flags.String("out", "internal/cmd/generated", "directory of the generated table")
+	docFile := flags.String("docs", "docs/mcp-migration.md", "the table of MCP tools and their commands")
 	if err := flags.Parse(args); err != nil {
 		return usage
 	}
@@ -40,8 +57,16 @@ func run(args []string, out, errOut io.Writer) int {
 		return usage
 	}
 	files, err := generate.Files(*specDir)
+	var doc []byte
+	if err == nil {
+		// Built before anything is written, so that a refusal leaves both outputs as they were.
+		doc, err = migration(*specDir)
+	}
 	if err == nil {
 		err = generate.Write(*outDir, files)
+	}
+	if err == nil {
+		err = os.WriteFile(*docFile, doc, 0o644) //nolint:gosec // A document.
 	}
 	if err != nil {
 		say(errOut, "generate: %v", err)

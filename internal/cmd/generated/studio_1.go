@@ -16,6 +16,7 @@ var studio1 = []operation.Operation{
 		Long:     "Returns time-series line charts of share activity for the given managing entity; requires ANALYTICS:READ permission.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"shares_analytics_search_charts"},
 		Columns:  []string{"identifier", "currencyCode"},
 	},
 	{
@@ -46,6 +47,7 @@ var studio1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"booking_analytics_get_affiliate"},
 		Fields: []operation.Field{
 			{Name: "type", Label: "type", Kind: operation.Text, Values: []string{"HOUR", "DAY", "MONTH", "YEAR"}},
 			{Name: "units", Label: "units", Kind: operation.Integer},
@@ -64,6 +66,7 @@ var studio1 = []operation.Operation{
 		Long:     "Returns the aggregate, lifetime share metrics for the given managing entity; requires ANALYTICS:READ permission.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"shares_analytics_get_lifetime"},
 	},
 	{
 		Group:    "studio",
@@ -76,6 +79,7 @@ var studio1 = []operation.Operation{
 		Long:     "Returns aggregated sales metrics summarizing the affiliate company's current booking status, including confirmed, pending, and cancelled bookings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"booking_analytics_get_affiliate_overview"},
 	},
 	{
 		Group:    "studio",
@@ -158,6 +162,7 @@ var studio1 = []operation.Operation{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
 		},
+		Tools:   []string{"available_sales_channel_list_recent_suppliers"},
 		Columns: []string{"name", "activities", "addOns", "aggregateGreendexRating", "aggregateReviewRating", "architecturalStyle", "attractions", "available"},
 	},
 	{
@@ -171,6 +176,7 @@ var studio1 = []operation.Operation{
 		Long:     "Retrieve a list of distinct cities where active suppliers are located. Useful for geographic filtering in the supplier browser.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"available_sales_channel_list_supplier_cities"},
 	},
 	{
 		Group:    "studio",
@@ -183,6 +189,7 @@ var studio1 = []operation.Operation{
 		Long:     "Retrieve a list of distinct countries where active suppliers are located. Useful for geographic filtering and market exploration.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"available_sales_channel_list_supplier_countries"},
 	},
 	{
 		Group:    "studio",
@@ -196,6 +203,7 @@ var studio1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"available_sales_channel_search_suppliers"},
 		Paged:    true,
 		Columns:  []string{"name", "activities", "addOns", "aggregateGreendexRating", "aggregateReviewRating", "architecturalStyle", "attractions", "available"},
 		Fields: []operation.Field{
@@ -222,6 +230,7 @@ var studio1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "supplierManagingEntityIdentifier", Label: "supplier-managing-entity"},
+		Tools:      []string{"available_sales_channel_get_supplier"},
 	},
 	{
 		Group:    "studio",
@@ -234,6 +243,7 @@ var studio1 = []operation.Operation{
 		Long:     "Lists the managing entity's campaign inventory that can be rendered by Wink Web Components.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"embeddable_inventory_search"},
 		Columns:  []string{"id", "name", "layout", "placeholderImageUrl"},
 	},
 	{
@@ -248,6 +258,7 @@ var studio1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"property_relationship_request_create"},
 		Fields: []operation.Field{
 			{Name: "introductoryMessage", Label: "introductory-message", Kind: operation.Text},
 			{Name: "requestType", Label: "request-type", Kind: operation.Text, Values: []string{"DIRECT_CONNECTION"}},
@@ -267,6 +278,7 @@ var studio1 = []operation.Operation{
 		Long:     "Returns all sales-channel relationship requests owned by the given company, across every supplier.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"property_relationship_request_search"},
 		Columns:  []string{"id", "status", "createdDate", "introductoryMessage", "lastUpdate", "ownerIdentifier", "ownerName", "requestType"},
 	},
 	{
@@ -281,6 +293,7 @@ var studio1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "salesChannelRequestIdentifier", Label: "sales-channel-request"},
+		Tools:      []string{"property_relationship_request_reapply"},
 	},
 	{
 		Group:       "studio",
@@ -294,6 +307,7 @@ var studio1 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "salesChannelRequestIdentifier", Label: "sales-channel-request"},
+		Tools:       []string{"property_relationship_request_delete"},
 		Destructive: true,
 	},
 	{
@@ -308,6 +322,7 @@ var studio1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "supplierManagingEntityIdentifier", Label: "supplier-managing-entity"},
+		Tools:      []string{"property_relationship_request_get"},
 	},
 	{
 		Group:    "studio",
@@ -321,6 +336,7 @@ var studio1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"transactional_url_create"},
 		Fields: []operation.Field{
 			{Name: "animate", Label: "animate", Kind: operation.Boolean},
 			{Name: "animateDelay", Label: "animate-delay", Kind: operation.Integer},
@@ -357,6 +373,7 @@ var studio1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "supplierIdentifier", Label: "supplier-identifier", Kind: operation.Text, Required: true},
 		},
+		Tools:   []string{"transactional_url_room_types"},
 		Columns: []string{"identifier", "name"},
 	},
 	{
@@ -370,6 +387,7 @@ var studio1 = []operation.Operation{
 		Long:     "Retrieves all transactional URLs owned by the specified managing entity. Each transactional URL is a unique hotel link an affiliate can share or embed as a card, with OpenGraph metadata and customization settings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"transactional_url_search"},
 		Columns:  []string{"id", "name", "status", "animate", "animateDelay", "createdDate", "customizationIdentifier", "defaultRatePlanIdentifier"},
 	},
 }

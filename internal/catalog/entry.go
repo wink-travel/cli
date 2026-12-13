@@ -25,6 +25,15 @@ type Entry struct {
 	// fixed.
 	Method string `json:"method,omitempty"`
 	Path   string `json:"path,omitempty"`
+	// MCPTools are the tools of the MCP servers that the command replaces.
+	MCPTools []string `json:"mcpTool,omitempty"`
+	// Example is the command line with what it must be given. Only a lookup by tool fills it.
+	Example string `json:"example,omitempty"`
+}
+
+// OfTool returns the entries that replace an MCP tool. It returns a new slice.
+func OfTool(entries []Entry, tool string) []Entry {
+	return slices.DeleteFunc(slices.Clone(entries), func(e Entry) bool { return !slices.Contains(e.MCPTools, tool) })
 }
 
 // InGroup returns the entries of one group, in their order. It returns a new slice.

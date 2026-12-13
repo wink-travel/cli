@@ -14,11 +14,19 @@ import (
 
 // commandWords is the words that run the command of an operation, such as "extranet activity create".
 func commandWords(o operation.Operation) string {
-	words := []string{o.Group}
-	if o.Resource != "" {
-		words = append(words, o.Resource)
+	return o.Words()
+}
+
+// ofTool is the command that replaces an MCP tool, with an example of it.
+func (v catalogView) ofTool(tool string) ([]catalog.Entry, error) {
+	found := catalog.OfTool(v.entries(), tool)
+	if len(found) == 0 {
+		return nil, clierr.Usagef("no command stands for the MCP tool %q: find one with \"wink commands --search <words>\"", tool)
 	}
-	return strings.Join(append(words, o.Verb), " ")
+	for i := range found {
+		found[i].Example = strings.TrimSpace(example(v.operations[found[i].Command]))
+	}
+	return found, nil
 }
 
 // newCatalogCommands returns "wink commands" and "wink schema", which describe the commands for a program.
@@ -33,8 +41,9 @@ func newCommandsCommand(s *session, table []operation.Operation) *cobra.Command 
 		Short: "List every command, for a program to read",
 		Long: "List every command with what it does, whether it acts on an account, whether it asks before it\n" +
 			"runs, and the HTTP method and path it calls. Piped, the list is JSON. --search ranks the commands\n" +
-			"on their names and descriptions, so a command can be found without knowing the tree.",
-		Example: "  wink commands --json\n  wink commands --group extranet\n  wink commands --search \"cancel a booking\"",
+			"on their names and descriptions, so a command can be found without knowing the tree. --mcp-tool\n" +
+			"gives the command that replaces a tool of the Wink MCP servers, with an example.",
+		Example: "  wink commands --json\n  wink commands --group extranet\n  wink commands --search \"cancel a booking\"\n  wink commands --mcp-tool shopping_cart_get",
 		Args:    takes(0, 0),
 		// It must work for someone whose config file is broken.
 		Annotations: map[string]string{settingsAnnotation: settingsOptional},
@@ -42,6 +51,7 @@ func newCommandsCommand(s *session, table []operation.Operation) *cobra.Command 
 	flags := command.Flags()
 	group := flags.String("group", "", "only the commands of this group, such as extranet")
 	search := flags.String("search", "", "only the commands that match these words, best first")
+	tool := flags.String("mcp-tool", "", "only the command that replaces this MCP tool, with an example")
 	asJSON := flags.Bool("json", false, "write JSON, whatever the destination")
 	command.RunE = func(cmd *cobra.Command, _ []string) error {
 		options, err := catalogOptions(s, cmd, *asJSON, false)
@@ -49,7 +59,26 @@ func newCommandsCommand(s *session, table []operation.Operation) *cobra.Command 
 			return err
 		}
 		options.DefaultColumns = []string{"command", "description", "accountScoped", "destructive"}
-		entries := newCatalog(cmd.Root(), table).entries()
+		view := newCatalog(cmd.Root(), table)
+		if cmd.Flags().Changed("mcp-tool") {
+			if cmd.Flags().Changed("group") || cmd.Flags().Changed("search") {
+				return clierr.Usagef("--mcp-tool cannot be combined with --group or --search")
+			}
+			found, err := view.ofTool(*tool)
+			if err != nil {
+				return err
+			}
+			options.DefaultColumns = []string{"command", "example"}
+			// A command that takes its account as an argument shows it in the example.
+			if slices.ContainsFunc(found, func(e catalog.Entry) bool {
+				return e.AccountScoped && !view.operations[e.Command].PositionalIsAccount
+			}) {
+				say(cmd, "The command runs under the account in force: --account <account-id> names another one. "+
+					"Give any other ID that the command asks for as that argument, option or body field.")
+			}
+			return s.renderWith(cmd, options, output.Result{Data: found})
+		}
+		entries := view.entries()
 		if cmd.Flags().Changed("group") {
 			if !slices.Contains(catalog.Groups(entries), *group) {
 				return clierr.Usagef("unknown group %q: use one of %s", *group, strings.Join(catalog.Groups(entries), ", "))

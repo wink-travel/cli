@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"reflect"
 	"slices"
 	"testing"
 )
@@ -73,7 +74,7 @@ func TestSearchOfOnlyFillerWordsFindsNothing(t *testing.T) {
 func TestSearchLeavesTheEntriesAlone(t *testing.T) {
 	before := slices.Clone(sample)
 	Search(sample, "cancel")
-	if !slices.Equal(before, sample) {
+	if !reflect.DeepEqual(before, sample) {
 		t.Error("changed")
 	}
 }

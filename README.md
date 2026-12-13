@@ -316,7 +316,8 @@ wink schema extranet activity create       # JSON Schema (2020-12) of its argume
 
 - `wink commands` and `wink schema` (see [above](#finding-commands-from-a-program)) are the CLI's counterpart to MCP `tools/list`.
 - Ready-made agent skills ship with the binary: see [Agent skills](#agent-skills).
-- *Planned*: `wink commands --mcp-tool <tool_name>`, to map an MCP tool name to its CLI command ([#18](https://github.com/wink-travel/cli/issues/18)), and a copy of the skills in [wink-travel/wink-skills](https://github.com/wink-travel/wink-skills) ([#19](https://github.com/wink-travel/cli/issues/19)).
+- `wink commands --mcp-tool <tool_name>` prints the command that replaces an MCP tool, with an example, and `wink commands --json` names those tools in `mcpTool`. The whole table, and the tools that have no command, are in [docs/mcp-migration.md](docs/mcp-migration.md).
+- *Planned*: a copy of the skills in [wink-travel/wink-skills](https://github.com/wink-travel/wink-skills) ([#19](https://github.com/wink-travel/cli/issues/19)).
 
 ## Agent skills
 
@@ -363,7 +364,7 @@ make vuln       # govulncheck
 make ci         # everything a change must pass
 make snapshot   # cross-compiled archives in dist/
 make specs      # refresh the vendored OpenAPI specs in specs/
-make generate   # rewrite the resource commands in internal/cmd/generated/ from specs/
+make generate   # rewrite internal/cmd/generated/ and docs/mcp-migration.md from specs/
 ```
 
 The OpenAPI specs in `specs/` are copies of the [downloads on wink.travel](https://wink.travel/api/overview/#downloads), kept byte for byte, one file for each REST group. The partner API is gRPC and is left out. `specs/SOURCE.json` records their version and a checksum of each. `make specs` fetches them again, writes nothing unless all of them pass its checks and something changed, and lists the operations that were added, removed, renamed or moved.

@@ -153,6 +153,7 @@ var extranet4 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "attractionIdentifier", Label: "attraction"},
+		Tools:       []string{"attraction_delete"},
 		Destructive: true,
 	},
 	{
@@ -167,6 +168,7 @@ var extranet4 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
+		Tools:      []string{"attraction_get"},
 	},
 	{
 		Group:      "extranet",
@@ -181,6 +183,7 @@ var extranet4 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "attractionIdentifier", Label: "attraction"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"attraction_update"},
 		IfMatch:    true,
 		Fields: []operation.Field{
 			{Name: "active", Label: "active", Kind: operation.Boolean},
@@ -246,6 +249,7 @@ var extranet4 = []operation.Operation{
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "bookingIdentifier", Label: "booking"},
 		Body:        operation.RequiredBody,
+		Tools:       []string{"property_booking_cancel"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "cancellationType", Label: "cancellation-type", Kind: operation.Text, Values: []string{"DUPLICATE", "CANCELLATION", "NO_SHOW", "CC_INVALID", "CC_INSUFFICIENT", "DISCRETIONARY"}},
@@ -279,6 +283,7 @@ var extranet4 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
+		Tools:      []string{"property_booking_is_cancellable"},
 	},
 	{
 		Group:    "extranet",
@@ -291,6 +296,7 @@ var extranet4 = []operation.Operation{
 		Long:     "Returns the distinct affiliates (and their channel type) that have driven bookings to the property as key/value pairs, useful for building filter dropdowns.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"property_booking_list_active_affiliates"},
 	},
 	{
 		Group:    "extranet",
@@ -303,6 +309,7 @@ var extranet4 = []operation.Operation{
 		Long:     "Returns the distinct master rates that have been booked at the property as key/value pairs, useful for building filter dropdowns over your dataset.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"property_booking_list_active_master_rates"},
 	},
 	{
 		Group:    "extranet",
@@ -321,6 +328,7 @@ var extranet4 = []operation.Operation{
 			{Name: "maxResults", Label: "max-results", Kind: operation.Integer},
 			{Name: "search", Label: "search", Kind: operation.Text},
 		},
+		Tools:   []string{"property_booking_list"},
 		Paged:   true,
 		Columns: []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
@@ -337,6 +345,7 @@ var extranet4 = []operation.Operation{
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "bookingIdentifier", Label: "booking"},
 		Body:        operation.RequiredBody,
+		Tools:       []string{"property_booking_request_refund"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "cancelOnRefund", Label: "cancel-on-refund", Kind: operation.Text, Values: []string{"NONE", "CANCEL_ON_SUCCESSFUL_REFUND", "CANCEL_REGARDLESS"}},
@@ -363,26 +372,6 @@ var extranet4 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
 		Body:       operation.RequiredBody,
-	},
-	{
-		Group:      "extranet",
-		Resource:   "booking",
-		Verb:       "respond-to-review",
-		ID:         "respond-to-review",
-		Method:     "PATCH",
-		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/review/{reviewIdentifier}/response",
-		Short:      "Lets a hotelier post a public reply to a guest review for the given managing entity, attributing the response to the authenticated user",
-		Long:       "Lets a hotelier post a public reply to a guest review for the given managing entity, attributing the response to the authenticated user.",
-		Host:       operation.API,
-		Account:    "managingEntityIdentifier",
-		Positional: operation.Param{Name: "reviewIdentifier", Label: "review"},
-		Body:       operation.RequiredBody,
-		Fields: []operation.Field{
-			{Name: "approvedImage", Label: "approved-image", Kind: operation.Boolean},
-			{Name: "approvedText", Label: "approved-text", Kind: operation.Boolean},
-			{Name: "responseFromHotel", Label: "response-from-hotel", Kind: operation.Text},
-		},
-		Required: []string{"approvedImage", "approvedText", "responseFromHotel"},
-		Checked:  true,
+		Tools:      []string{"property_booking_resend_confirmation"},
 	},
 }

@@ -19,6 +19,7 @@ var channelManager1 = []operation.Operation{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
 		},
+		Tools:   []string{"channel_manager_integration_search_properties"},
 		Paged:   true,
 		Columns: []string{"identifier", "name", "city", "countryCode", "currencyCode", "timeZone"},
 	},
@@ -37,6 +38,7 @@ var channelManager1 = []operation.Operation{
 			{Name: "startDate", Label: "start-date", Kind: operation.DateTime, Required: true},
 			{Name: "endDate", Label: "end-date", Kind: operation.DateTime},
 		},
+		Tools: []string{"channel_manager_integration_search_bookings"},
 	},
 	{
 		Group:   "channel-manager",
@@ -48,6 +50,7 @@ var channelManager1 = []operation.Operation{
 		Long:    "Health-check endpoint that validates your credentials and returns the API version plus your account's name and status.",
 		Host:    operation.Integrations,
 		Account: "managingEntityIdentifier",
+		Tools:   []string{"channel_manager_integration_ping"},
 	},
 	{
 		Group:      "channel-manager",
@@ -60,6 +63,7 @@ var channelManager1 = []operation.Operation{
 		Host:       operation.Integrations,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "propertyIdentifier", Label: "property"},
+		Tools:      []string{"channel_manager_integration_get_property"},
 	},
 	{
 		Group:      "channel-manager",
@@ -75,6 +79,7 @@ var channelManager1 = []operation.Operation{
 		Flags: []operation.Param{
 			{Name: "propertyIdentifier", Label: "property"},
 		},
+		Tools: []string{"channel_manager_integration_get_booking"},
 	},
 	{
 		Group:      "channel-manager",
@@ -94,6 +99,7 @@ var channelManager1 = []operation.Operation{
 			{Name: "startDate", Label: "start-date", Kind: operation.Date, Required: true},
 			{Name: "endDate", Label: "end-date", Kind: operation.Date, Required: true},
 		},
+		Tools: []string{"channel_manager_integration_get_daily_rates"},
 	},
 	{
 		Group:      "channel-manager",
@@ -110,6 +116,7 @@ var channelManager1 = []operation.Operation{
 			{Name: "propertyIdentifier", Label: "property"},
 		},
 		Body:    operation.RequiredBody,
+		Tools:   []string{"channel_manager_integration_update_daily_rates"},
 		Columns: []string{"identifier", "amount", "closedOnArrival", "closedOnDeparture", "currencyCode", "date", "guestRoomIdentifier", "master"},
 		Fields: []operation.Field{
 			{Name: "amount", Label: "amount", Kind: operation.Number},

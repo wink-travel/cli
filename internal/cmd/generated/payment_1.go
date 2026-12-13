@@ -16,6 +16,7 @@ var payment1 = []operation.Operation{
 		Long:     "Returns aggregated cancellation state counts across the managing entity's bookings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"managing_entity_booking_data_get_aggregate_cancellations"},
 	},
 	{
 		Group:    "payment",
@@ -32,6 +33,7 @@ var payment1 = []operation.Operation{
 			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"UPCOMING", "ACTIVE", "COMPLETED", "REQUESTING_REFUND", "FUNDS_AVAILABLE"}},
 			{Name: "accountFundsOnly", Label: "account-funds-only", Kind: operation.Boolean},
 		},
+		Tools: []string{"managing_entity_booking_data_get_aggregate_funds"},
 	},
 	{
 		Group:    "payment",
@@ -44,6 +46,7 @@ var payment1 = []operation.Operation{
 		Long:     "Returns the ledger balance per currency for the given managing entity. This is the authoritative source of truth for the withdrawal flow. Hotels are denominated in their local/source currency (e.g., THB); other beneficiaries in the internal currency (USD). A balance may be NEGATIVE when Stripe acquiring/refund fees debited to the account exceed its credits; such a balance nets against future credits and is not withdrawable. Read the entry's `withdrawable` flag rather than assuming a returned balance can be paid out.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"user_ledger_get_balance"},
 	},
 	{
 		Group:    "payment",
@@ -56,6 +59,7 @@ var payment1 = []operation.Operation{
 		Long:     "Returns the currently available (withdrawable) funds aggregated per beneficiary for the managing entity's bookings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"managing_entity_booking_data_get_beneficiary_available_funds"},
 	},
 	{
 		Group:    "payment",
@@ -68,6 +72,7 @@ var payment1 = []operation.Operation{
 		Long:     "Returns payment amounts aggregated per beneficiary across the managing entity's bookings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"managing_entity_booking_data_get_beneficiary_payment_amounts"},
 	},
 	{
 		Group:    "payment",
@@ -84,6 +89,7 @@ var payment1 = []operation.Operation{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
 		},
+		Tools:   []string{"user_ledger_search_transactions"},
 		Columns: []string{"id", "accountIdentifier", "accountName", "accountType", "accountUsageType", "createdDate", "description", "fundsType"},
 	},
 	{
@@ -101,6 +107,7 @@ var payment1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"UPCOMING", "ACTIVE", "COMPLETED", "REQUESTING_REFUND", "FUNDS_AVAILABLE"}},
 		},
+		Tools: []string{"managing_entity_booking_data_search_grid"},
 		Fields: []operation.Field{
 			{Name: "skip", Label: "skip", Kind: operation.Integer},
 			{Name: "take", Label: "take", Kind: operation.Integer},
@@ -128,6 +135,7 @@ var payment1 = []operation.Operation{
 			{Name: "destinationIdentifier", Label: "destination-identifier", Kind: operation.Text, Required: true},
 			{Name: "destinationKind", Label: "destination-kind", Kind: operation.Text, Required: true, Values: []string{"BANK_ACCOUNT", "REVOLUT_PAYOUT_ACCOUNT"}},
 		},
+		Tools: []string{"withdrawal_estimate_fees"},
 	},
 	{
 		Group:    "payment",
@@ -144,6 +152,7 @@ var payment1 = []operation.Operation{
 			{Name: "destinationIdentifier", Label: "destination-identifier", Kind: operation.Text, Required: true},
 			{Name: "destinationKind", Label: "destination-kind", Kind: operation.Text, Required: true, Values: []string{"BANK_ACCOUNT", "REVOLUT_PAYOUT_ACCOUNT"}},
 		},
+		Tools:       []string{"withdrawal_create"},
 		Destructive: true,
 	},
 	{
@@ -157,6 +166,7 @@ var payment1 = []operation.Operation{
 		Long:     "Returns all withdrawal records for the given managing entity, ordered most recent first. Includes full fee breakdowns and status for each withdrawal.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"withdrawal_search"},
 		Columns:  []string{"id", "status", "accountIdentifier", "amount", "bankAccountIdentifier", "completedAt", "createdDate", "currencyCode"},
 	},
 	{
@@ -171,5 +181,6 @@ var payment1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "withdrawalId", Label: "withdrawal"},
+		Tools:      []string{"withdrawal_get"},
 	},
 }

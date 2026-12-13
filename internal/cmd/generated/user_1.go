@@ -16,6 +16,7 @@ var user1 = []operation.Operation{
 		Long:     "Creates and persists a new analytics chart owned by the authenticated user with the specified name, sort priority, and visualization configuration. The chart must be filtered on a hotel or account the caller may read analytics of, or on the caller; a chart without such a filter, or with a filter on anything else, is refused unless the caller is a platform administrator.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"chart_request_create"},
 		Fields: []operation.Field{
 			{Name: "name", Label: "name", Kind: operation.Text},
 			{Name: "sort", Label: "sort", Kind: operation.Integer},
@@ -37,6 +38,7 @@ var user1 = []operation.Operation{
 		Short:    "Returns all booking line charts the authenticated caller has created",
 		Long:     "Returns all booking line charts the authenticated caller has created. A saved chart whose hotel, account or user filter the caller may no longer chart, or that has no such filter, is left out.",
 		Host:     operation.API,
+		Tools:    []string{"booking_analytics_search_list"},
 		Columns:  []string{"identifier", "currencyCode"},
 	},
 	{
@@ -49,6 +51,7 @@ var user1 = []operation.Operation{
 		Short:    "Returns a list of all analytics charts saved by the authenticated user, sorted by sort priority",
 		Long:     "Returns a list of all analytics charts saved by the authenticated user, sorted by sort priority.",
 		Host:     operation.API,
+		Tools:    []string{"chart_request_search"},
 		Columns:  []string{"id", "name", "createdDate", "lastUpdate", "ownerIdentifier", "sort", "version"},
 	},
 	{
@@ -62,6 +65,7 @@ var user1 = []operation.Operation{
 		Long:        "Permanently removes a saved analytics chart by its identifier. Only the chart's owner can delete it. Returns a confirmation with success status.",
 		Host:        operation.API,
 		Positional:  operation.Param{Name: "chartIdentifier", Label: "chart"},
+		Tools:       []string{"chart_request_delete"},
 		Destructive: true,
 	},
 	{
@@ -75,6 +79,7 @@ var user1 = []operation.Operation{
 		Long:     "Returns a paginated, filterable grid of the caller's saved booking line charts. A saved chart whose hotel, account or user filter the caller may no longer chart, or that has no such filter, is left out.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"booking_analytics_search_grid"},
 		Paged:    true,
 		Columns:  []string{"identifier", "currencyCode"},
 		Fields: []operation.Field{
@@ -100,6 +105,7 @@ var user1 = []operation.Operation{
 		Long:     "Return a paged sales leaderboard scoped to a geographic level such as continent, country or city.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"leaderboard_search_by_region"},
 		Paged:    true,
 		Fields: []operation.Field{
 			{Name: "currencyCode", Label: "currency-code", Kind: operation.Text},
@@ -122,6 +128,7 @@ var user1 = []operation.Operation{
 		Long:       "Retrieves a single analytics chart by its identifier. Access is restricted to the chart's owner.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "chartIdentifier", Label: "chart"},
+		Tools:      []string{"chart_request_get"},
 	},
 	{
 		Group:    "user",
@@ -134,6 +141,7 @@ var user1 = []operation.Operation{
 		Long:     "Return the single leaderboard entry for one specific affiliate owner.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"leaderboard_get_by_affiliate"},
 		Fields: []operation.Field{
 			{Name: "currencyCode", Label: "currency-code", Kind: operation.Text},
 			{Name: "ownerIdentifier", Label: "owner-identifier", Kind: operation.Text},
@@ -153,6 +161,7 @@ var user1 = []operation.Operation{
 		Host:       operation.API,
 		Positional: operation.Param{Name: "chartIdentifier", Label: "chart"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"chart_request_update"},
 		Fields: []operation.Field{
 			{Name: "name", Label: "name", Kind: operation.Text},
 			{Name: "sort", Label: "sort", Kind: operation.Integer},
@@ -176,6 +185,7 @@ var user1 = []operation.Operation{
 		Host:        operation.API,
 		Positional:  operation.Param{Name: "bookingIdentifier", Label: "booking"},
 		Body:        operation.RequiredBody,
+		Tools:       []string{"booking_cancel"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "cancellationType", Label: "cancellation-type", Kind: operation.Text, Values: []string{"DUPLICATE", "CANCELLATION", "NO_SHOW", "CC_INVALID", "CC_INSUFFICIENT", "DISCRETIONARY"}},
@@ -199,6 +209,7 @@ var user1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "hotelIdentifier", Label: "hotel-identifier", Kind: operation.Text},
 		},
+		Tools:       []string{"booking_cancel_group"},
 		Destructive: true,
 		Columns:     []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 		Fields: []operation.Field{
@@ -222,6 +233,7 @@ var user1 = []operation.Operation{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
 		},
+		Tools:   []string{"booking_search_list"},
 		Paged:   true,
 		Columns: []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
@@ -236,6 +248,7 @@ var user1 = []operation.Operation{
 		Long:       "Returns every booking the authenticated user holds under a single group identifier, such as a multi-room or multi-property reservation.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "groupIdentifier", Label: "group"},
+		Tools:      []string{"booking_get_by_group"},
 		Columns:    []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
@@ -251,6 +264,7 @@ var user1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"NEEDS_REVIEW", "REVIEWED"}},
 		},
+		Tools:   []string{"booking_search_by_review_state"},
 		Columns: []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
@@ -266,6 +280,7 @@ var user1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"PAST", "PRESENT", "FUTURE", "CANCELLED", "CANCELLED_BY_GUEST", "CANCELLED_BY_HOTEL", "CANCELLED_BY_ENGINE", "ACTIVE"}},
 		},
+		Tools:   []string{"booking_search_by_state"},
 		Columns: []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
@@ -279,6 +294,7 @@ var user1 = []operation.Operation{
 		Long:       "Returns the authenticated user's bookings tied to a given Stripe checkout session identifier, useful for reconciling a single payment that produced multiple bookings. A session that belongs to another user returns an empty list, the same as an unknown session.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "stripeSessionIdentifier", Label: "stripe-session"},
+		Tools:      []string{"booking_get_by_transaction"},
 		Columns:    []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 	},
 	{
@@ -320,6 +336,7 @@ var user1 = []operation.Operation{
 		Host:       operation.API,
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"booking_resend_confirmation"},
 	},
 	{
 		Group:    "user",
@@ -332,6 +349,7 @@ var user1 = []operation.Operation{
 		Long:     "Returns a page of the authenticated user's bookings matching the supplied query state, excluding failed bookings.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"booking_search"},
 		Paged:    true,
 		Columns:  []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 		Fields: []operation.Field{
@@ -357,6 +375,7 @@ var user1 = []operation.Operation{
 		Long:       "Returns a single booking owned by the authenticated user, looked up by its booking identifier. Responds 404 when no matching booking exists for the user.",
 		Host:       operation.API,
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
+		Tools:      []string{"booking_get"},
 	},
 	{
 		Group:    "user",
@@ -368,19 +387,7 @@ var user1 = []operation.Operation{
 		Short:    "List the authenticated user's own notifications, newest first",
 		Long:     "List the authenticated user's own notifications, newest first.",
 		Host:     operation.API,
+		Tools:    []string{"notification_search"},
 		Columns:  []string{"id", "name", "body", "createdDate", "ctaUrl", "lastUpdate", "managingEntityIdentifier", "markedAsRemoved"},
-	},
-	{
-		Group:       "user",
-		Resource:    "notification",
-		Verb:        "remove",
-		ID:          "remove-notification",
-		Method:      "DELETE",
-		Path:        "/api/message/{messageIdentifier}",
-		Short:       "Permanently remove a single notification by its identifier",
-		Long:        "Permanently remove a single notification by its identifier.",
-		Host:        operation.API,
-		Positional:  operation.Param{Name: "messageIdentifier", Label: "message"},
-		Destructive: true,
 	},
 }

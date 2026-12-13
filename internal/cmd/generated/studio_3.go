@@ -22,7 +22,8 @@ var studio3 = []operation.Operation{
 			{Name: "itemType", Label: "item-type"},
 			{Name: "hotelIdentifier", Label: "hotel"},
 		},
-		Body: operation.RequiredBody,
+		Body:  operation.RequiredBody,
+		Tools: []string{"transactional_list_copy_item"},
 		Fields: []operation.Field{
 			{Name: "targetListIdentifier", Label: "target-list-identifier", Kind: operation.Text},
 		},
@@ -41,6 +42,7 @@ var studio3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"transactional_list_create"},
 		Fields: []operation.Field{
 			{Name: "animate", Label: "animate", Kind: operation.Boolean},
 			{Name: "animateDelay", Label: "animate-delay", Kind: operation.Integer},
@@ -93,6 +95,7 @@ var studio3 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "source", Label: "source", Kind: operation.Text, Values: []string{"CURATED", "SEARCH", "RANKED"}},
 		},
+		Tools:   []string{"transactional_list_search"},
 		Columns: []string{"id", "name", "status", "animate", "animateDelay", "createdDate", "customizationIdentifier", "kind"},
 	},
 	{
@@ -112,7 +115,8 @@ var studio3 = []operation.Operation{
 			{Name: "itemType", Label: "item-type"},
 			{Name: "hotelIdentifier", Label: "hotel"},
 		},
-		Body: operation.RequiredBody,
+		Body:  operation.RequiredBody,
+		Tools: []string{"transactional_list_move_item"},
 		Fields: []operation.Field{
 			{Name: "targetListIdentifier", Label: "target-list-identifier", Kind: operation.Text},
 		},
@@ -136,6 +140,7 @@ var studio3 = []operation.Operation{
 			{Name: "itemType", Label: "item-type"},
 			{Name: "hotelIdentifier", Label: "hotel"},
 		},
+		Tools:       []string{"transactional_list_remove_item"},
 		Destructive: true,
 	},
 	{
@@ -150,6 +155,7 @@ var studio3 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "listIdentifier", Label: "list"},
+		Tools:       []string{"transactional_list_delete"},
 		Destructive: true,
 	},
 	{
@@ -164,6 +170,7 @@ var studio3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "listIdentifier", Label: "list"},
+		Tools:      []string{"transactional_list_get"},
 	},
 	{
 		Group:      "studio",
@@ -178,6 +185,7 @@ var studio3 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "listIdentifier", Label: "list"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"transactional_list_sort_items"},
 		Others:     []string{"items"},
 		Shapes: []operation.Shape{
 			{Name: "items", Schema: `{"items":{"properties":{"item":{"properties":{"hotelIdentifier":{"format":"uuid","type":"string"},"itemIdentifier":{"format":"uuid","type":"string"},"itemType":{"enum":["HOTEL","GUEST_ROOM","MEETING_ROOM","RESTAURANT","SPA","ADD_ON","ATTRACTION","ACTIVITY","PLACE"],"type":"string"}},"required":["hotelIdentifier","itemIdentifier","itemType"],"type":"object"},"position":{"type":"integer"}},"required":["item","position"],"type":"object"},"type":"array"}`},
@@ -198,6 +206,7 @@ var studio3 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "listIdentifier", Label: "list"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"transactional_list_update"},
 		Fields: []operation.Field{
 			{Name: "animate", Label: "animate", Kind: operation.Boolean},
 			{Name: "animateDelay", Label: "animate-delay", Kind: operation.Integer},

@@ -57,6 +57,7 @@ type rawOperation struct {
 	Description  string            `json:"description"`
 	Tags         []string          `json:"tags"`
 	Deprecated   bool              `json:"deprecated"`
+	MCPTools     []string          `json:"x-wink-mcp-tool"`
 	Parameters   []parameter       `json:"parameters"`
 	Body         *requestBody      `json:"requestBody"`
 	Servers      []json.RawMessage `json:"servers"`

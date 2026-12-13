@@ -6,6 +6,20 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var linkManager2 = []operation.Operation{
 	{
+		Group:    "link-manager",
+		Resource: "tag",
+		Verb:     "list-syndication-categories",
+		ID:       "list-syndication-categories",
+		Method:   "GET",
+		Path:     "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/category/list",
+		Short:    "Returns all syndication categories owned by the managing entity, used to tag and filter WinkLinks content",
+		Long:     "Returns all syndication categories owned by the managing entity, used to tag and filter WinkLinks content.",
+		Host:     operation.API,
+		Account:  "managingEntityIdentifier",
+		Tools:    []string{"syndication_category_search"},
+		Columns:  []string{"id", "name", "createdDate", "lastUpdate", "ownerIdentifier", "userIdentifier", "version"},
+	},
+	{
 		Group:       "link-manager",
 		Resource:    "tag",
 		Verb:        "remove-syndication-category",
@@ -17,6 +31,7 @@ var linkManager2 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "syndicationCategoryIdentifier", Label: "syndication-category"},
+		Tools:       []string{"syndication_category_delete"},
 		Destructive: true,
 	},
 	{
@@ -31,6 +46,7 @@ var linkManager2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "syndicationCategoryIdentifier", Label: "syndication-category"},
+		Tools:      []string{"syndication_category_get"},
 	},
 	{
 		Group:      "link-manager",
@@ -45,6 +61,7 @@ var linkManager2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "syndicationCategoryIdentifier", Label: "syndication-category"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"syndication_category_update"},
 		Fields: []operation.Field{
 			{Name: "name", Label: "name", Kind: operation.Text},
 		},

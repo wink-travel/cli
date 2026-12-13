@@ -16,6 +16,7 @@ var settings1 = []operation.Operation{
 		Long:        "Clear the managing agency from this account, ending its commission entitlement.",
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
+		Tools:       []string{"agency_remove"},
 		Destructive: true,
 	},
 	{
@@ -30,6 +31,7 @@ var settings1 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Body:        operation.RequiredBody,
+		Tools:       []string{"agency_set"},
 		Destructive: true,
 		IfMatch:     true,
 		Fields: []operation.Field{
@@ -81,6 +83,7 @@ var settings1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"branding_assets_update_logo"},
 		IfMatch:  true,
 		Others:   []string{"image"},
 		Shapes: []operation.Shape{
@@ -100,6 +103,7 @@ var settings1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"branding_assets_update_profile_picture"},
 		IfMatch:  true,
 		Others:   []string{"image"},
 		Shapes: []operation.Shape{
@@ -119,6 +123,7 @@ var settings1 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Body:        operation.RequiredBody,
+		Tools:       []string{"managing_entity_create_bank_account"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "accountHolderName", Label: "account-holder-name", Kind: operation.Text},
@@ -147,6 +152,7 @@ var settings1 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "bankAccountIdentifier", Label: "bank-account"},
+		Tools:       []string{"managing_entity_delete_bank_account"},
 		Destructive: true,
 	},
 	{
@@ -162,6 +168,7 @@ var settings1 = []operation.Operation{
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "bankAccountIdentifier", Label: "bank-account"},
 		Body:        operation.RequiredBody,
+		Tools:       []string{"managing_entity_update_bank_account"},
 		Destructive: true,
 		IfMatch:     true,
 		Fields: []operation.Field{
@@ -191,6 +198,7 @@ var settings1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"customization_create"},
 		Fields: []operation.Field{
 			{Name: "appendToPageTitle", Label: "append-to-page-title", Kind: operation.Text},
 			{Name: "cardDesign", Label: "card-design", Kind: operation.Text, Values: []string{"DEFAULT"}},
@@ -254,6 +262,7 @@ var settings1 = []operation.Operation{
 		Long:     "Returns every customization template owned by the given managing entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"customization_search"},
 		Columns:  []string{"id", "name", "appendToPageTitle", "cardDesign", "cardLayout", "cardSize", "createdDate", "defaultCurrency"},
 	},
 	{

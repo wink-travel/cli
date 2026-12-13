@@ -67,6 +67,7 @@ var settings2 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "customizationIdentifier", Label: "customization"},
+		Tools:       []string{"customization_delete"},
 		Destructive: true,
 	},
 	{
@@ -81,6 +82,7 @@ var settings2 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
+		Tools:      []string{"customization_get"},
 	},
 	{
 		Group:    "settings",
@@ -93,6 +95,7 @@ var settings2 = []operation.Operation{
 		Long:     "Loads the managing entity's default customization template, failing when none is designated primary.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"customization_get_primary"},
 	},
 	{
 		Group:      "settings",
@@ -107,6 +110,7 @@ var settings2 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "customizationIdentifier", Label: "customization"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"customization_update"},
 		IfMatch:    true,
 		Fields: []operation.Field{
 			{Name: "appendToPageTitle", Label: "append-to-page-title", Kind: operation.Text},
@@ -174,6 +178,7 @@ var settings2 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Body:        operation.RequiredBody,
+		Tools:       []string{"invite_manager_send_invite"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "email", Label: "email", Kind: operation.Text},
@@ -223,6 +228,7 @@ var settings2 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "email", Label: "email"},
+		Tools:       []string{"invite_manager_remove_manager"},
 		Destructive: true,
 	},
 	{
@@ -249,6 +255,7 @@ var settings2 = []operation.Operation{
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "managerUserIdentifier", Label: "manager-user"},
 		Body:        operation.RequiredBody,
+		Tools:       []string{"invite_manager_update_grants"},
 		Destructive: true,
 		IfMatch:     true,
 		Others:      []string{"sectionGrants"},
@@ -270,6 +277,7 @@ var settings2 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_change_my_account_name"},
 		IfMatch:  true,
 		Fields: []operation.Field{
 			{Name: "legalName", Label: "legal-name", Kind: operation.Text},
@@ -311,6 +319,7 @@ var settings2 = []operation.Operation{
 			{Name: "name", Label: "name", Kind: operation.Text, Required: true},
 			{Name: "managingEntityIdentifier", Label: "managing-entity-identifier", Kind: operation.Text},
 		},
+		Tools: []string{"managing_entity_check_name_by_city"},
 	},
 	{
 		Group:    "settings",
@@ -323,6 +332,7 @@ var settings2 = []operation.Operation{
 		Long:     "Check whether a human-friendly unique ID is available (unique) for a managing entity. Pass an identifier to exclude the current owner of that ID.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_check_unique_id"},
 		Fields: []operation.Field{
 			{Name: "identifier", Label: "identifier", Kind: operation.Text},
 			{Name: "name", Label: "name", Kind: operation.Text},
@@ -341,6 +351,7 @@ var settings2 = []operation.Operation{
 		Long:     "Check whether a URL slug (url-name) is available before assigning it to a managing entity. Pass an identifier to exclude the entity that already owns the slug.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_check_url_name"},
 		Fields: []operation.Field{
 			{Name: "identifier", Label: "identifier", Kind: operation.Text},
 			{Name: "name", Label: "name", Kind: operation.Text},
@@ -358,6 +369,7 @@ var settings2 = []operation.Operation{
 		Short:    "List every managing entity the authenticated user is associated with, across all roles (owner, manager, etc.), unfiltered",
 		Long:     "List every managing entity the authenticated user is associated with, across all roles (owner, manager, etc.), unfiltered.",
 		Host:     operation.API,
+		Tools:    []string{"managing_entity_list_all"},
 		Columns:  []string{"id", "name", "status", "accountEmail", "accountPhoneNumber", "aggregatorSupplyEnabled", "createdDate", "currencyCode"},
 	},
 	{
@@ -373,6 +385,7 @@ var settings2 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "type", Label: "type", Kind: operation.Text, Values: []string{"TRIP_PAY", "FACILITATOR", "DIRECT", "APPLICATION", "HOTEL", "TRAVELIKO", "CORPORATE", "TRAVEL_AGENT", "INFLUENCER", "BLOGGER", "DESTINATION", "CHANNEL_MANAGER", "PROPERTY_MANAGEMENT_SYSTEM", "CENTRAL_RESERVATION_SYSTEM", "GOOGLE_HOTEL_API", "MANAGEMENT_COMPANY", "CHAIN", "BRAND", "EVENT_ORGANIZER", "OTHER"}},
 		},
+		Tools:   []string{"managing_entity_list"},
 		Columns: []string{"id", "name", "status", "accountEmail", "accountPhoneNumber", "aggregatorSupplyEnabled", "createdDate", "currencyCode"},
 	},
 }

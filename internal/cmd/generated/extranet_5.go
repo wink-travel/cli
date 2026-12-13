@@ -6,6 +6,28 @@ import "github.com/wink-travel/cli/internal/operation"
 
 var extranet5 = []operation.Operation{
 	{
+		Group:      "extranet",
+		Resource:   "booking",
+		Verb:       "respond-to-review",
+		ID:         "respond-to-review",
+		Method:     "PATCH",
+		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/review/{reviewIdentifier}/response",
+		Short:      "Lets a hotelier post a public reply to a guest review for the given managing entity, attributing the response to the authenticated user",
+		Long:       "Lets a hotelier post a public reply to a guest review for the given managing entity, attributing the response to the authenticated user.",
+		Host:       operation.API,
+		Account:    "managingEntityIdentifier",
+		Positional: operation.Param{Name: "reviewIdentifier", Label: "review"},
+		Body:       operation.RequiredBody,
+		Tools:      []string{"property_booking_respond_to_review"},
+		Fields: []operation.Field{
+			{Name: "approvedImage", Label: "approved-image", Kind: operation.Boolean},
+			{Name: "approvedText", Label: "approved-text", Kind: operation.Boolean},
+			{Name: "responseFromHotel", Label: "response-from-hotel", Kind: operation.Text},
+		},
+		Required: []string{"approvedImage", "approvedText", "responseFromHotel"},
+		Checked:  true,
+	},
+	{
 		Group:    "extranet",
 		Resource: "booking",
 		Verb:     "search-hotel-bookings",
@@ -17,6 +39,7 @@ var extranet5 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"property_booking_search"},
 		Paged:    true,
 		Columns:  []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 		Fields: []operation.Field{
@@ -43,6 +66,7 @@ var extranet5 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "bookingIdentifier", Label: "booking"},
+		Tools:      []string{"property_booking_get"},
 	},
 	{
 		Group:    "extranet",
@@ -55,6 +79,7 @@ var extranet5 = []operation.Operation{
 		Long:     "Returns grouped sales metrics summarising the property's bookings for dashboard display.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"property_booking_overview"},
 	},
 	{
 		Group:    "extranet",
@@ -67,6 +92,7 @@ var extranet5 = []operation.Operation{
 		Long:     "Returns the property's confirmed bookings rendered in iCalendar (iCal/ICS) format. Subscribe to this feed URL from your calendar application (Google Calendar, Apple Calendar, Outlook, etc.) to display bookings as calendar events. Requires valid CalDAV passkey authentication.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"cal_dav_search_bookings"},
 	},
 	{
 		Group:    "extranet",
@@ -79,6 +105,7 @@ var extranet5 = []operation.Operation{
 		Long:     "Generates a new CalDAV authentication passkey for the property. The updated feed URL and passkey are returned immediately. Any previously issued passkey and calendar subscriptions using the old passkey will stop working and must be resubscribed with the new details.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"cal_dav_regen_auth"},
 	},
 	{
 		Group:    "extranet",
@@ -91,6 +118,7 @@ var extranet5 = []operation.Operation{
 		Long:     "Retrieves the existing CalDAV connection details (authentication passkey and iCalendar feed URL) for the specified property. Returns 404 if the property has not yet configured CalDAV integration.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"cal_dav_get_auth"},
 	},
 	{
 		Group:    "extranet",
@@ -104,6 +132,7 @@ var extranet5 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"cancellation_policy_create"},
 		Fields: []operation.Field{
 			{Name: "advanceCancellationFreeOfCharge", Label: "advance-cancellation-free-of-charge", Kind: operation.Text, Values: []string{"UNTIL_EIGHTEEN_HUNDRED_HOURS_ON_DAY_OF_ARRIVAL", "UNTIL_FOURTEEN_HUNDRED_HOURS_ON_DAY_OF_ARRIVAL", "ONE_DAY_BEFORE_ARRIVAL", "TWO_DAYS_BEFORE_ARRIVAL", "THREE_DAYS_BEFORE_ARRIVAL", "FIVE_DAYS_BEFORE_ARRIVAL", "SEVEN_DAYS_BEFORE_ARRIVAL", "FOURTEEN_DAYS_BEFORE_ARRIVAL", "TWENTYONE_DAYS_BEFORE_ARRIVAL", "THIRTY_DAYS_BEFORE_ARRIVAL", "FOURTY_TWO_DAYS_BEFORE_ARRIVAL", "SIXTY_DAYS_BEFORE_ARRIVAL"}},
 			{Name: "noShowCharge", Label: "no-show-charge", Kind: operation.Text, Values: []string{"SAME_AS_CANCELLATION_FEE", "ONE_HUNDRED_PERCENT_OF_TOTAL_CHARGE"}},
@@ -128,6 +157,7 @@ var extranet5 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "cancellationPolicyIdentifier", Label: "cancellation-policy"},
+		Tools:      []string{"cancellation_policy_verify_removable"},
 	},
 	{
 		Group:    "extranet",
@@ -140,6 +170,7 @@ var extranet5 = []operation.Operation{
 		Long:     "Returns every cancellation policy defined for the given property.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"cancellation_policy_search"},
 		Columns:  []string{"id", "advanceCancellationFreeOfCharge", "createdDate", "hotelIdentifier", "lastUpdate", "noShowCharge", "nonRefundableAfterDeadlineCancellationCharge", "nonRefundableCancellationCharge"},
 	},
 	{
@@ -154,6 +185,7 @@ var extranet5 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "cancellationPolicyIdentifier", Label: "cancellation-policy"},
+		Tools:       []string{"cancellation_policy_delete"},
 		Destructive: true,
 	},
 	{
@@ -168,6 +200,7 @@ var extranet5 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "cancellationPolicyIdentifier", Label: "cancellation-policy"},
+		Tools:      []string{"cancellation_policy_get"},
 	},
 	{
 		Group:      "extranet",
@@ -182,6 +215,7 @@ var extranet5 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "cancellationPolicyIdentifier", Label: "cancellation-policy"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"cancellation_policy_update"},
 		IfMatch:    true,
 		Fields: []operation.Field{
 			{Name: "advanceCancellationFreeOfCharge", Label: "advance-cancellation-free-of-charge", Kind: operation.Text, Values: []string{"UNTIL_EIGHTEEN_HUNDRED_HOURS_ON_DAY_OF_ARRIVAL", "UNTIL_FOURTEEN_HUNDRED_HOURS_ON_DAY_OF_ARRIVAL", "ONE_DAY_BEFORE_ARRIVAL", "TWO_DAYS_BEFORE_ARRIVAL", "THREE_DAYS_BEFORE_ARRIVAL", "FIVE_DAYS_BEFORE_ARRIVAL", "SEVEN_DAYS_BEFORE_ARRIVAL", "FOURTEEN_DAYS_BEFORE_ARRIVAL", "TWENTYONE_DAYS_BEFORE_ARRIVAL", "THIRTY_DAYS_BEFORE_ARRIVAL", "FOURTY_TWO_DAYS_BEFORE_ARRIVAL", "SIXTY_DAYS_BEFORE_ARRIVAL"}},
@@ -207,6 +241,7 @@ var extranet5 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Body:        operation.RequiredBody,
+		Tools:       []string{"channel_manager_update"},
 		Destructive: true,
 		IfMatch:     true,
 		Others:      []string{"rateProvider"},
@@ -229,6 +264,7 @@ var extranet5 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"rate_update_bulk"},
 		Columns:    []string{"id", "available", "closedOnArrival", "closedOnDeparture", "currencyCode", "day", "guestRoomIdentifier", "hotelIdentifier"},
 		Fields: []operation.Field{
 			{Name: "closedOnArrival", Label: "closed-on-arrival", Kind: operation.Boolean},
@@ -262,6 +298,7 @@ var extranet5 = []operation.Operation{
 		Long:     "Returns the property's sales channels as selectable options so you can choose which one to run rate and availability tests against.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"rate_tester_search_channels"},
 		Columns:  []string{"name", "ownerIdentifier", "propertyIdentifier", "subType"},
 	},
 	{
@@ -277,6 +314,7 @@ var extranet5 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"rate_search_daily_rates_page"},
 		Paged:      true,
 		Columns:    []string{"id", "available", "closedOnArrival", "closedOnDeparture", "currencyCode", "day", "guestRoomIdentifier", "hotelIdentifier"},
 		Fields: []operation.Field{
@@ -303,6 +341,7 @@ var extranet5 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"rate_tester_search_rooms"},
 		Columns:  []string{"identifier", "roomName"},
 		Fields: []operation.Field{
 			{Name: "bookingDate", Label: "booking-date", Kind: operation.Date},
@@ -340,6 +379,7 @@ var extranet5 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"rate_search_by_hotel"},
 		Columns:  []string{"id", "available", "closedOnArrival", "closedOnDeparture", "currencyCode", "day", "guestRoomIdentifier", "hotelIdentifier"},
 		Fields: []operation.Field{
 			{Name: "endDate", Label: "end-date", Kind: operation.Date},
@@ -347,40 +387,5 @@ var extranet5 = []operation.Operation{
 		},
 		Required: []string{"endDate", "startDate"},
 		Checked:  true,
-	},
-	{
-		Group:      "extranet",
-		Resource:   "daily-rate",
-		Verb:       "search-master-rate-rates",
-		ID:         "search-master-rate-rates",
-		Method:     "POST",
-		Path:       "/api/managing-entity/{managingEntityIdentifier}/extranet/master-rate/{masterRateIdentifier}/rates/dates",
-		Short:      "Retrieve all daily rates for a single master rate (room type + rate plan) over a specified date range",
-		Long:       "Retrieve all daily rates for a single master rate (room type + rate plan) over a specified date range.",
-		Host:       operation.API,
-		Account:    "managingEntityIdentifier",
-		Positional: operation.Param{Name: "masterRateIdentifier", Label: "master-rate"},
-		Body:       operation.RequiredBody,
-		Columns:    []string{"id", "available", "closedOnArrival", "closedOnDeparture", "currencyCode", "day", "guestRoomIdentifier", "hotelIdentifier"},
-		Fields: []operation.Field{
-			{Name: "endDate", Label: "end-date", Kind: operation.Date},
-			{Name: "startDate", Label: "start-date", Kind: operation.Date},
-		},
-		Required: []string{"endDate", "startDate"},
-		Checked:  true,
-	},
-	{
-		Group:    "extranet",
-		Resource: "daily-rate",
-		Verb:     "update-list",
-		ID:       "update-rate-list",
-		Method:   "PUT",
-		Path:     "/api/managing-entity/{managingEntityIdentifier}/extranet/rate/update",
-		Short:    "Apply per-day rate and availability changes using an explicit list of keyed daily rate updates",
-		Long:     "Apply per-day rate and availability changes using an explicit list of keyed daily rate updates. Each update identifies a specific date and master rate, then applies custom changes for that day. This endpoint supports updates to deltaQuantity with idempotency keys to safely adjust inventory over time.",
-		Host:     operation.API,
-		Account:  "managingEntityIdentifier",
-		Body:     operation.RequiredBody,
-		Columns:  []string{"id", "available", "closedOnArrival", "closedOnDeparture", "currencyCode", "day", "guestRoomIdentifier", "hotelIdentifier"},
 	},
 }

@@ -1,0 +1,37 @@
+# Tools of the public Wink MCP servers that no operation of specs/ names, so that wink has no command
+# for them. Kept by hand, since the specs cannot tell. They are listed in docs/mcp-migration.md, and
+# "make generate" fails when one of them gets a command.
+- activity_stream_create
+- activity_stream_get
+- affiliate_lead_registration_create
+- agentic_booking_book
+- agentic_booking_pay
+- agentic_booking_quote
+- booking_confirmation_show
+- booking_get_public
+- booking_receipt_get
+- campaign_get
+- exchange_rate_count
+- exchange_rate_search
+- facebook_insights_get_lifetime
+- facebook_insights_search
+- instagram_insights_get_lifetime
+- instagram_insights_search
+- inventory_unavailable_notification_create
+- lead_suggestion_suggest_amenities
+- lead_suggestion_suggest_profile
+- lead_suggestion_suggest_welcome_text
+- managing_entity_booking_record_payout
+- managing_entity_search_sales_channel
+- ping
+- property_embeddings_external_contribute
+- property_embeddings_external_delete_mapping
+- property_embeddings_external_query
+- property_embeddings_external_register_mapping
+- property_embeddings_external_search_mappings
+- property_lead_count
+- property_lead_delete
+- property_lead_get
+- property_lead_registration_create
+- property_lead_search
+- sync_booking_with_channel_manager_trigger

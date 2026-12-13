@@ -16,6 +16,7 @@ var settings3 = []operation.Operation{
 		Long:     "Registers a new managing entity (property group, affiliate account, or payment facilitator) for the authenticated user, capturing complete onboarding details. The caller's IP address is recorded for audit purposes.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_registration_create"},
 		Fields: []operation.Field{
 			{Name: "accountEmail", Label: "account-email", Kind: operation.Text},
 			{Name: "accountPhoneNumber", Label: "account-phone-number", Kind: operation.Text},
@@ -50,6 +51,7 @@ var settings3 = []operation.Operation{
 		Long:     "Registers a new managing entity from the minimal WinkLinks onboarding payload, which requires only the information collected during the Wink Links invitation flow. Use this endpoint for simplified, accelerated onboarding. The caller's IP address is recorded for audit purposes.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_registration_create_winklinks"},
 		Fields: []operation.Field{
 			{Name: "cityGeoNameId", Label: "city-geo-name-id", Kind: operation.Text},
 			{Name: "description", Label: "description", Kind: operation.Text},
@@ -73,6 +75,7 @@ var settings3 = []operation.Operation{
 		Host:                operation.API,
 		Positional:          operation.Param{Name: "managingEntityIdentifier", Label: "account-id"},
 		PositionalIsAccount: true,
+		Tools:               []string{"managing_entity_delete_my_account"},
 		Destructive:         true,
 	},
 	{
@@ -86,6 +89,7 @@ var settings3 = []operation.Operation{
 		Long:     "Paginated, filterable search across the managing entities you can access (admins see all). Filter by lifecycle state in the request body. Use this to power a 'select an account to manage' grid.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_search"},
 		Paged:    true,
 		Columns:  []string{"id", "name", "status", "accountEmail", "accountPhoneNumber", "aggregatorSupplyEnabled", "createdDate", "currencyCode"},
 		Fields: []operation.Field{
@@ -111,6 +115,7 @@ var settings3 = []operation.Operation{
 		Long:     "Retrieve a single managing entity by its identifier. Requires read access to that entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"managing_entity_get", "managing_entity_get_my_account"},
 	},
 	{
 		Group:    "settings",
@@ -124,6 +129,7 @@ var settings3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_update_my_account_representative"},
 		IfMatch:  true,
 		Fields: []operation.Field{
 			{Name: "accountEmail", Label: "account-email", Kind: operation.Text},
@@ -144,6 +150,7 @@ var settings3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_update_my_account_address"},
 		IfMatch:  true,
 		Fields: []operation.Field{
 			{Name: "address1", Label: "address1", Kind: operation.Text},
@@ -170,6 +177,7 @@ var settings3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_update_my_account_online_presence", "managing_entity_update_online_presence"},
 		IfMatch:  true,
 		Others:   []string{"onlinePresence"},
 		Shapes: []operation.Shape{
@@ -189,6 +197,7 @@ var settings3 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Body:        operation.RequiredBody,
+		Tools:       []string{"managing_entity_update_my_account_owner"},
 		Destructive: true,
 		IfMatch:     true,
 		Fields: []operation.Field{
@@ -209,6 +218,7 @@ var settings3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_update_profile"},
 		IfMatch:  true,
 		Fields: []operation.Field{
 			{Name: "description", Label: "description", Kind: operation.Text},
@@ -230,6 +240,7 @@ var settings3 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Body:        operation.RequiredBody,
+		Tools:       []string{"managing_entity_update_my_account_status", "managing_entity_update_status"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "reason", Label: "reason", Kind: operation.Text},
@@ -250,6 +261,7 @@ var settings3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_update_my_account_unique_id"},
 		IfMatch:  true,
 		Fields: []operation.Field{
 			{Name: "uniqueId", Label: "unique-id", Kind: operation.Text},
@@ -269,6 +281,7 @@ var settings3 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_update_my_account_url_name"},
 		IfMatch:  true,
 		Fields: []operation.Field{
 			{Name: "urlName", Label: "url-name", Kind: operation.Text},
@@ -287,6 +300,7 @@ var settings3 = []operation.Operation{
 		Long:     "Check whether a managing-entity display name is available (unique). Optionally exclude an existing entity by identifier so it can keep its own name.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"managing_entity_check_name"},
 		Fields: []operation.Field{
 			{Name: "identifier", Label: "identifier", Kind: operation.Text},
 			{Name: "name", Label: "name", Kind: operation.Text},
@@ -305,6 +319,7 @@ var settings3 = []operation.Operation{
 		Long:     "List the notifications addressed to a given managing entity, newest first.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"notification_search_by_entity"},
 		Columns:  []string{"id", "name", "body", "createdDate", "ctaUrl", "lastUpdate", "managingEntityIdentifier", "markedAsRemoved"},
 	},
 	{
@@ -319,6 +334,7 @@ var settings3 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "messageIdentifier", Label: "message"},
+		Tools:       []string{"notification_delete_by_entity"},
 		Destructive: true,
 	},
 	{
@@ -333,6 +349,7 @@ var settings3 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "messageIdentifier", Label: "message"},
+		Tools:      []string{"notification_get_by_entity"},
 	},
 	{
 		Group:    "settings",
@@ -345,6 +362,7 @@ var settings3 = []operation.Operation{
 		Long:     "Return how many of the given managing entity's notifications are unread.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"notification_get_unread_count_by_entity"},
 	},
 	{
 		Group:       "settings",
@@ -358,6 +376,7 @@ var settings3 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Body:        operation.RequiredBody,
+		Tools:       []string{"managing_entity_create_revolut_payout_account"},
 		Destructive: true,
 		Fields: []operation.Field{
 			{Name: "accountHolderName", Label: "account-holder-name", Kind: operation.Text},
@@ -367,19 +386,5 @@ var settings3 = []operation.Operation{
 		},
 		Required: []string{"accountHolderName", "currencyCode", "profileType", "revtag"},
 		Checked:  true,
-	},
-	{
-		Group:       "settings",
-		Resource:    "revolut",
-		Verb:        "remove-payout-account",
-		ID:          "remove-revolut-payout-account",
-		Method:      "DELETE",
-		Path:        "/api/managing-entity/{managingEntityIdentifier}/revolut-payout-account/{revolutPayoutAccountIdentifier}",
-		Short:       "Remove an existing Revolut revtag payout destination from a managing entity",
-		Long:        "Remove an existing Revolut revtag payout destination from a managing entity.",
-		Host:        operation.API,
-		Account:     "managingEntityIdentifier",
-		Positional:  operation.Param{Name: "revolutPayoutAccountIdentifier", Label: "revolut-payout-account"},
-		Destructive: true,
 	},
 }

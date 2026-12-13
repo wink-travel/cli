@@ -145,6 +145,9 @@ func entryOf(o operation.Operation) string {
 	flag("Parts", o.Parts)
 	out.WriteString(queryEntry(o))
 	flag("Deprecated", o.Deprecated)
+	if len(o.Tools) > 0 {
+		fmt.Fprintf(&out, "Tools: []string{%s},\n", quotedList(o.Tools))
+	}
 	flag("Destructive", o.Destructive)
 	flag("IfMatch", o.IfMatch)
 	flag("Paged", o.Paged)

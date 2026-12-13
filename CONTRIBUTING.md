@@ -27,6 +27,8 @@ The table also records which answers are pages (`--paginate`), which operations 
 
 Never edit `internal/cmd/generated/` by hand either: `make generate` writes it from `specs/`, and a test fails when the two differ. So `make specs` is followed by `make generate`, and the diff of the generated table is where a reviewer sees commands appear, go or be renamed. When two operations would get one name, generation fails: name them in `internal/generate/overrides.yaml`.
 
+`make generate` also writes `docs/mcp-migration.md`, the commands that replace the tools of the MCP servers, from `x-wink-mcp-tool` in the specs. The tools of the public MCP servers that no spec names are listed by hand in `internal/generate/unmapped.yaml`: add a new one there. When `make generate` says that a listed tool has a command now, remove it from that file.
+
 ## Tests
 
 - `make test` runs the tests with `-race`. `make cover` also fails when the total coverage, with `internal/cmd/generated/` left out, is under 80% (`COVER_MIN` changes it). `make ci` runs `cover`, so Bamboo enforces it.

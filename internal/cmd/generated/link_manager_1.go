@@ -16,6 +16,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Load the account's WinkLinks syndication settings along with its resolved theme colors.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"syndication_settings_get"},
 	},
 	{
 		Group:    "link-manager",
@@ -29,6 +30,7 @@ var linkManager1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"syndication_settings_update"},
 		Fields: []operation.Field{
 			{Name: "accountNameSize", Label: "account-name-size", Kind: operation.Text, Values: []string{"SM", "MD", "LG", "XL"}},
 			{Name: "cardSize", Label: "card-size", Kind: operation.Text, Values: []string{"FROM_CUSTOMIZATION", "BANNER", "BOOK", "DETAIL"}},
@@ -71,6 +73,7 @@ var linkManager1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "shortenedUrlIdentifier", Label: "shortened-url"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"syndicated_item_copy_shortened_url"},
 		Fields: []operation.Field{
 			{Name: "identifier", Label: "identifier", Kind: operation.Text},
 		},
@@ -89,6 +92,7 @@ var linkManager1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"syndicated_item_create"},
 		Fields: []operation.Field{
 			{Name: "cardSize", Label: "card-size", Kind: operation.Text, Values: []string{"FROM_SETTINGS", "BANNER", "BOOK", "DETAIL"}},
 			{Name: "contentUrl", Label: "content-url", Kind: operation.Text},
@@ -126,6 +130,7 @@ var linkManager1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"syndicated_item_create_from_transactional_list"},
 		Fields: []operation.Field{
 			{Name: "identifier", Label: "identifier", Kind: operation.Text},
 		},
@@ -144,6 +149,7 @@ var linkManager1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"syndicated_item_create_from_transactional_url"},
 		Fields: []operation.Field{
 			{Name: "identifier", Label: "identifier", Kind: operation.Text},
 			{Name: "kind", Label: "kind", Kind: operation.Text, Values: []string{"TRANSACTIONAL_URL", "TRANSACTIONAL_URL_MAP"}},
@@ -165,6 +171,7 @@ var linkManager1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "status", Label: "status", Kind: operation.Text, Values: []string{"PUBLISHED", "ARCHIVED"}},
 		},
+		Tools:   []string{"syndicated_item_search"},
 		Columns: []string{"id", "title", "status", "cardSize", "contentUrl", "createdDate", "disabled", "display"},
 	},
 	{
@@ -179,6 +186,7 @@ var linkManager1 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "syndicatedItemIdentifier", Label: "syndicated-item"},
+		Tools:       []string{"syndicated_item_delete"},
 		Destructive: true,
 	},
 	{
@@ -193,6 +201,7 @@ var linkManager1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "syndicatedItemIdentifier", Label: "syndicated-item"},
+		Tools:      []string{"syndicated_item_get"},
 	},
 	{
 		Group:    "link-manager",
@@ -206,6 +215,7 @@ var linkManager1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"syndicated_item_sort"},
 		Columns:  []string{"id", "title", "status", "cardSize", "contentUrl", "createdDate", "disabled", "display"},
 	},
 	{
@@ -221,6 +231,7 @@ var linkManager1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "syndicatedItemIdentifier", Label: "syndicated-item"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"syndicated_item_update"},
 		Fields: []operation.Field{
 			{Name: "cardSize", Label: "card-size", Kind: operation.Text, Values: []string{"FROM_SETTINGS", "BANNER", "BOOK", "DETAIL"}},
 			{Name: "contentUrl", Label: "content-url", Kind: operation.Text},
@@ -258,6 +269,7 @@ var linkManager1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"shortened_url_consume_external_url"},
 		Fields: []operation.Field{
 			{Name: "createPost", Label: "create-post", Kind: operation.Boolean},
 			{Name: "url", Label: "url", Kind: operation.Text},
@@ -276,6 +288,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Returns whether the proposed URL slug is free to use for the given entity before creation.",
 		Host:     operation.API,
 		Body:     operation.RequiredBody,
+		Tools:    []string{"shortened_url_check_uniqueness"},
 		Fields: []operation.Field{
 			{Name: "entityId", Label: "entity-id", Kind: operation.Text},
 			{Name: "uniqueId", Label: "unique-id", Kind: operation.Text},
@@ -294,6 +307,7 @@ var linkManager1 = []operation.Operation{
 		Long:     "Lists every shortened URL owned by the managing entity.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
+		Tools:    []string{"shortened_url_search"},
 		Columns:  []string{"id", "title", "createdDate", "entityId", "lastUpdate", "ownerIdentifier", "type", "uniqueId"},
 	},
 	{
@@ -308,6 +322,7 @@ var linkManager1 = []operation.Operation{
 		Host:        operation.API,
 		Account:     "managingEntityIdentifier",
 		Positional:  operation.Param{Name: "shortenedUrlIdentifier", Label: "shortened-url"},
+		Tools:       []string{"shortened_url_delete"},
 		Destructive: true,
 	},
 	{
@@ -322,6 +337,7 @@ var linkManager1 = []operation.Operation{
 		Host:       operation.API,
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "shortenedUrlIdentifier", Label: "shortened-url"},
+		Tools:      []string{"shortened_url_get"},
 	},
 	{
 		Group:      "link-manager",
@@ -336,6 +352,7 @@ var linkManager1 = []operation.Operation{
 		Account:    "managingEntityIdentifier",
 		Positional: operation.Param{Name: "shortenedUrlIdentifier", Label: "shortened-url"},
 		Body:       operation.RequiredBody,
+		Tools:      []string{"shortened_url_update"},
 		Fields: []operation.Field{
 			{Name: "entityId", Label: "entity-id", Kind: operation.Text},
 			{Name: "title", Label: "title", Kind: operation.Text},
@@ -367,23 +384,11 @@ var linkManager1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Body:     operation.RequiredBody,
+		Tools:    []string{"syndication_category_create"},
 		Fields: []operation.Field{
 			{Name: "name", Label: "name", Kind: operation.Text},
 		},
 		Required: []string{"name"},
 		Checked:  true,
-	},
-	{
-		Group:    "link-manager",
-		Resource: "tag",
-		Verb:     "list-syndication-categories",
-		ID:       "list-syndication-categories",
-		Method:   "GET",
-		Path:     "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/category/list",
-		Short:    "Returns all syndication categories owned by the managing entity, used to tag and filter WinkLinks content",
-		Long:     "Returns all syndication categories owned by the managing entity, used to tag and filter WinkLinks content.",
-		Host:     operation.API,
-		Account:  "managingEntityIdentifier",
-		Columns:  []string{"id", "name", "createdDate", "lastUpdate", "ownerIdentifier", "userIdentifier", "version"},
 	},
 }

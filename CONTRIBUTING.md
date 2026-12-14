@@ -29,6 +29,8 @@ Never edit `internal/cmd/generated/` by hand either: `make generate` writes it f
 
 `make generate` also writes `docs/mcp-migration.md`, the commands that replace the tools of the MCP servers, from `x-wink-mcp-tool` in the specs. The tools of the public MCP servers that no spec names are listed by hand in `internal/generate/unmapped.yaml`: add a new one there. When `make generate` says that a listed tool has a command now, remove it from that file.
 
+`make docs` writes the command reference in `docs/commands/` from the command tree. Run it after a change to a command, an option or their help text, and after `make generate`: a test fails while the committed pages are stale.
+
 ## Tests
 
 - `make test` runs the tests with `-race`. `make cover` also fails when the total coverage, with `internal/cmd/generated/` left out, is under 80% (`COVER_MIN` changes it). `make ci` runs `cover`, so Bamboo enforces it.

@@ -1,0 +1,738 @@
+<!-- Written by "make docs". Do not edit. -->
+
+# wink
+
+Command-line interface for the Wink Platform
+
+```text
+wink [flags]
+wink [command]
+```
+
+Global options, which every command takes:
+
+```text
+      --account string          account (managing entity) to act on
+      --columns strings         table columns to show, comma separated
+      --debug[=true|false]      trace requests to stderr
+      --env string              platform environment: prod, staging or local
+      --jq string               filter the output with a jq expression
+      --no-color[=true|false]   never use colour
+  -o, --output string           output format: json, yaml, table or text
+      --profile string          named configuration to use
+      --template string         format the output with a Go template
+      --timeout duration        time allowed for one request, such as 30s or 2m (default 1m0s)
+      --yes[=true|false]        say yes to the question before a command that is hard to undo
+```
+
+Options of `wink` itself:
+
+```text
+  -h, --help[=true|false]   help for wink
+```
+
+
+## Commands
+
+- [`wink account`](wink_account.md#wink-account): Choose the account (managing entity) to act on
+  - [`wink account current`](wink_account.md#wink-account-current): Show the selected account
+  - [`wink account get`](wink_account.md#wink-account-get): Show everything about an account
+  - [`wink account list`](wink_account.md#wink-account-list): List your accounts
+  - [`wink account select`](wink_account.md#wink-account-select): Select the account the profile acts on
+- [`wink api`](wink_api.md#wink-api): Call any platform operation
+- [`wink auth`](wink_auth.md#wink-auth): Sign in, check who you are, and sign out
+  - [`wink auth login`](wink_auth.md#wink-auth-login): Log in with a code approved in a browser, or as a machine client
+  - [`wink auth logout`](wink_auth.md#wink-auth-logout): Sign out and delete the stored login
+  - [`wink auth status`](wink_auth.md#wink-auth-status): Show who is signed in, and check that the login works
+  - [`wink auth token`](wink_auth.md#wink-auth-token): Print the access token, for another tool to use
+- [`wink booking-engine`](wink_booking-engine.md#wink-booking-engine): Booking engine operations
+  - [`wink booking-engine checkout`](wink_booking-engine_checkout.md#wink-booking-engine-checkout): Checkout operations
+    - [`wink booking-engine checkout direct`](wink_booking-engine_checkout.md#wink-booking-engine-checkout-direct): Creates initialized bookings and a single Stripe PaymentIntent in one step, preparing the shopping cart for payment
+  - [`wink booking-engine customization-client`](wink_booking-engine_customization-client.md#wink-booking-engine-customization-client): Customization client operations
+    - [`wink booking-engine customization-client show-customization-by-id`](wink_booking-engine_customization-client.md#wink-booking-engine-customization-client-show-customization-by-id): Resolves the affiliate's client configuration from a specific customization record identifier
+    - [`wink booking-engine customization-client show-customization-by-url-name`](wink_booking-engine_customization-client.md#wink-booking-engine-customization-client-show-customization-by-url-name): Resolves the affiliate's client configuration using the company's URL slug
+  - [`wink booking-engine inventory`](wink_booking-engine_inventory.md#wink-booking-engine-inventory): Inventory operations
+    - [`wink booking-engine inventory list-property-reviews`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-list-property-reviews): Return one page of a property's approved guest reviews, newest first, in the same shape as the Partner API's Content.ListReviews (camelCase)
+    - [`wink booking-engine inventory record-visit`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-record-visit): Record one visit to a property's booking page
+    - [`wink booking-engine inventory search-grid-by-city`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-grid-by-city): Returns a page of available properties located in or around the requested city, as grid items
+    - [`wink booking-engine inventory search-grid-by-filters`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-grid-by-filters): Returns a page of properties matching the same filters a saved search stores (region, categories, amenities, stars, review rating, property name, or a point with a radius), as grid items, without saving a list first
+    - [`wink booking-engine inventory search-grid-by-geo-location`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-grid-by-geo-location): Returns a page of properties near a point or within map bounds, as grid items; populate either \`request.userSession.location\` or \`request.userSession.bounds\`
+    - [`wink booking-engine inventory search-grid-by-saved-list`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-grid-by-saved-list): Returns a page of properties matching a saved search (dynamic list) that belongs to this managing entity, as grid items, with the list itself
+    - [`wink booking-engine inventory search-grid-latest`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-grid-latest): Returns the most recently added properties you can sell, newest first, as a page of grid items; the deprecated search answers a bare array
+    - [`wink booking-engine inventory search-ranked-by-agency`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-ranked-by-agency): Returns a page of properties represented by a given management agency, ordered by the requested scoring type, as grid items; cards carry no indicative price band, as with the deprecated endpoint
+    - [`wink booking-engine inventory search-ranked-by-city`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-ranked-by-city): Returns a page of properties in or around a city, ordered by the requested scoring type, as grid items
+    - [`wink booking-engine inventory search-ranked-by-country`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-ranked-by-country): Returns a page of properties within a country, ordered by the requested scoring type, as grid items
+    - [`wink booking-engine inventory search-ranked-global`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-ranked-global): Returns a page of the best-scoring properties worldwide, ordered by the requested scoring type, as grid items; useful as a default result set before any search terms are entered
+    - [`wink booking-engine inventory search-seller-inventory`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-seller-inventory): Returns a paginated page of sellable inventory items resolved from a statically defined list
+    - [`wink booking-engine inventory search-seller-inventory-ranked-list`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-seller-inventory-ranked-list): Returns a paginated page of sellable inventory items ordered by their computed ranking
+    - [`wink booking-engine inventory search-transactional-list-items`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-transactional-list-items): Returns a paginated page of sellable inventory items resolved from a transactional list (curated, saved search, or ranked destination)
+    - [`wink booking-engine inventory show-card`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-card): Resolves a transactional URL by id or short code
+    - [`wink booking-engine inventory show-consumable-url`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-consumable-url): Resolves a 5-character share code into its bookable inventory, merging the posted user session and the caller's geo-IP location, and records a view
+    - [`wink booking-engine inventory show-grid-item`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-grid-item): Returns a single hotel grid item, addressed by its item reference
+    - [`wink booking-engine inventory show-property-content`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-property-content): Return one property's static content without availability or rates, in the same shape as the Partner API's Content.GetProperty (camelCase)
+    - [`wink booking-engine inventory show-property-inventory`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-property-inventory): (deprecated) Return one property's content, availability and rates for the requested dates, pruned to the caller's language and image/video limits
+    - [`wink booking-engine inventory show-property-list`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-property-list): (deprecated) Resolve content, availability and rates for several properties in parallel and return them as a single batched response
+    - [`wink booking-engine inventory show-property-offers`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-property-offers): Return one property's priced room offers for a stay, with the same fields as the Partner API's Inventory.GetPropertyInventory, using REST-style (camelCase) names and enum values
+    - [`wink booking-engine inventory show-property-rate-period`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-property-rate-period): (deprecated) Return the best available rate for every check-in/check-out date-range combination for a property
+    - [`wink booking-engine inventory show-transactional-url-map`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-transactional-url-map): Load the standard map of a shareable link (TransactionalUrl): one pin at the link's hotel, at its lowest price for a night a month ahead for two, in the link customization's currency
+  - [`wink booking-engine lookup`](wink_booking-engine_lookup.md#wink-booking-engine-lookup): Lookup operations
+    - [`wink booking-engine lookup list-search-suggestions`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-list-search-suggestions): Returns matching hotels, cities, countries, and attractions for the given search term, filtered by the managing entity
+    - [`wink booking-engine lookup list-search-suggestions-across-network`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-list-search-suggestions-across-network): Returns matching hotels, cities, countries, and attractions for the given search term, without an owner
+    - [`wink booking-engine lookup list-searchable-cities`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-list-searchable-cities): (deprecated) Returns the distinct cities of the properties you can find: value is the GeoNames id, label the city name, sorted by label
+    - [`wink booking-engine lookup list-searchable-continents`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-list-searchable-continents): (deprecated) Returns the distinct continents of the properties you can find, as value/label pairs sorted by label
+    - [`wink booking-engine lookup list-searchable-countries`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-list-searchable-countries): (deprecated) Returns the distinct countries of the properties you can find: value is the GeoNames id, label the ISO country code, sorted by label
+    - [`wink booking-engine lookup search-by-filters`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-search-by-filters): (deprecated) Returns a page of properties with best prices matching the same filters a saved search stores: region, categories, amenities, stars, review rating, property name, or a point with a radius
+    - [`wink booking-engine lookup search-by-geo-location`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-search-by-geo-location): (deprecated) Returns a page of properties with best prices near a point or within map bounds; populate either \`request.userSession.location\` or \`request.userSession.bounds\`
+    - [`wink booking-engine lookup search-by-saved-list`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-search-by-saved-list): (deprecated) Returns a page of properties with best prices matching a saved search (dynamic list) that belongs to this managing entity
+    - [`wink booking-engine lookup search-inventory-by-city`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-search-inventory-by-city): (deprecated) Returns a page of available properties with best prices located in or around the requested city
+    - [`wink booking-engine lookup search-latest`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-search-latest): (deprecated) Returns the most recently added properties you can sell, newest first, with best prices
+    - [`wink booking-engine lookup search-score-by-country`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-search-score-by-country): (deprecated) Returns a page of properties within a country, ordered by the requested scoring type
+    - [`wink booking-engine lookup search-score-by-global`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-search-score-by-global): (deprecated) Returns a page of the best-scoring properties worldwide, ordered by the requested scoring type; useful as a default result set before any search terms are entered
+    - [`wink booking-engine lookup search-score-inventory-by-agency`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-search-score-inventory-by-agency): (deprecated) Returns a page of properties represented by a given management agency, ordered by the requested scoring type
+    - [`wink booking-engine lookup search-score-inventory-by-city`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-search-score-inventory-by-city): (deprecated) Returns a page of properties in or around a city, ordered by the requested scoring type
+    - [`wink booking-engine lookup show`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-show): Retrieves full details of a single lookup entry identified by its URL-friendly name and type
+    - [`wink booking-engine lookup show-across-network`](wink_booking-engine_lookup.md#wink-booking-engine-lookup-show-across-network): Retrieves full details of a single lookup entry identified by its URL-friendly name and type, without an owner
+  - [`wink booking-engine network-grid`](wink_booking-engine_network-grid.md#wink-booking-engine-network-grid): Network grid operations
+    - [`wink booking-engine network-grid search-by-city`](wink_booking-engine_network-grid.md#wink-booking-engine-network-grid-search-by-city): Returns a page of the properties in or around a city that are offered to the Wink Network, ordered by the requested sort
+    - [`wink booking-engine network-grid search-by-country`](wink_booking-engine_network-grid.md#wink-booking-engine-network-grid-search-by-country): Returns a page of the properties within a country that are offered to the Wink Network, ordered by the requested sort
+    - [`wink booking-engine network-grid search-global`](wink_booking-engine_network-grid.md#wink-booking-engine-network-grid-search-global): Returns a page of the best property of each country among those offered to the Wink Network, ordered by the requested sort; a default result set before any search term is entered
+  - [`wink booking-engine shopping-cart`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart): Shopping cart operations
+    - [`wink booking-engine shopping-cart add-item`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart-add-item): Add a single room reservation item to the specified cart
+    - [`wink booking-engine shopping-cart create`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart-create): Open a new shopping cart populated with the supplied list of room items
+    - [`wink booking-engine shopping-cart delete`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart-delete): Permanently delete the specified shopping cart
+    - [`wink booking-engine shopping-cart delete-all-carts`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart-delete-all-carts): Permanently remove every shopping cart belonging to the authenticated user
+    - [`wink booking-engine shopping-cart delete-item`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart-delete-item): Delete a single room reservation item from the specified cart
+    - [`wink booking-engine shopping-cart delete-item-ancillary`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart-delete-item-ancillary): Detach an add-on (ancillary such as spa, activity, or service) from a cart item
+    - [`wink booking-engine shopping-cart empty`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart-empty): Remove all items from the specified cart while preserving the cart itself for future use
+    - [`wink booking-engine shopping-cart list`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart-list): Retrieve all active shopping carts belonging to the authenticated user, with prices recalculated for their detected geographic location and currency
+    - [`wink booking-engine shopping-cart show`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart-show): Fetch a specific shopping cart by its identifier with item prices recalculated for the user's detected location and preferred currency
+    - [`wink booking-engine shopping-cart update-item`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart-update-item): Modify an existing cart item (e.g., change dates, room configuration, add-ons)
+- [`wink channel-manager`](wink_channel-manager.md#wink-channel-manager): Channel manager operations
+  - [`wink channel-manager list-properties`](wink_channel-manager.md#wink-channel-manager-list-properties): Returns a page of the properties your channel-manager account is connected to
+  - [`wink channel-manager list-property-bookings`](wink_channel-manager.md#wink-channel-manager-list-property-bookings): Returns all bookings for the given property last updated between startDate and endDate (not booking creation date - a booking created before startDate but modified within the window, e.g. cancelled, is included); when endDate is omitted it defaults to startDate plus one day
+  - [`wink channel-manager ping`](wink_channel-manager.md#wink-channel-manager-ping): Health-check endpoint that validates your credentials and returns the API version plus your account's name and status
+  - [`wink channel-manager show-property`](wink_channel-manager.md#wink-channel-manager-show-property): Returns the given property's details together with its full list of room-level master rates
+  - [`wink channel-manager show-property-booking`](wink_channel-manager.md#wink-channel-manager-show-property-booking): Returns the single booking identified by the given booking ID for the given property
+  - [`wink channel-manager show-property-room-rates`](wink_channel-manager.md#wink-channel-manager-show-property-room-rates): Returns the room rate plus every daily rate and availability entry for the given property and master rate within the requested startDate-to-endDate range
+  - [`wink channel-manager update-rates`](wink_channel-manager.md#wink-channel-manager-update-rates): Bulk-updates daily price, availability and stay restrictions for the given property and master rate over a date range; amount is optional, so the call can adjust quantity alone, and currency defaults to the property's currency when omitted
+- [`wink commands`](wink_commands.md#wink-commands): List every command, for a program to read
+- [`wink completion`](wink_completion.md#wink-completion): Generate the autocompletion script for the specified shell
+  - [`wink completion bash`](wink_completion.md#wink-completion-bash): Generate the autocompletion script for bash
+  - [`wink completion fish`](wink_completion.md#wink-completion-fish): Generate the autocompletion script for fish
+  - [`wink completion powershell`](wink_completion.md#wink-completion-powershell): Generate the autocompletion script for powershell
+  - [`wink completion zsh`](wink_completion.md#wink-completion-zsh): Generate the autocompletion script for zsh
+- [`wink config`](wink_config.md#wink-config): Manage profiles and settings
+  - [`wink config configurations`](wink_config_configurations.md#wink-config-configurations): Manage named profiles
+    - [`wink config configurations activate`](wink_config_configurations.md#wink-config-configurations-activate): Make a profile the one used by default
+    - [`wink config configurations create`](wink_config_configurations.md#wink-config-configurations-create): Create a profile, optionally with --env and --account
+    - [`wink config configurations delete`](wink_config_configurations.md#wink-config-configurations-delete): Delete a profile
+    - [`wink config configurations describe`](wink_config_configurations.md#wink-config-configurations-describe): Show the settings and hosts of a profile
+    - [`wink config configurations list`](wink_config_configurations.md#wink-config-configurations-list): List the profiles
+  - [`wink config get`](wink_config.md#wink-config-get): Show a stored setting of the profile
+  - [`wink config list`](wink_config.md#wink-config-list): Show the stored settings of the profile
+  - [`wink config set`](wink_config.md#wink-config-set): Change a setting of the profile
+  - [`wink config unset`](wink_config.md#wink-config-unset): Remove a setting from the profile
+- [`wink exit-codes`](wink_exit-codes.md#wink-exit-codes): Exit codes of wink
+- [`wink extranet`](wink_extranet.md#wink-extranet): Extranet operations
+  - [`wink extranet activity`](wink_extranet_activity.md#wink-extranet-activity): Activity operations
+    - [`wink extranet activity create`](wink_extranet_activity.md#wink-extranet-activity-create): Creates a new activity for the property from the supplied request
+    - [`wink extranet activity create-draft-activity`](wink_extranet_activity.md#wink-extranet-activity-create-draft-activity): Creates an empty DRAFT activity under the given managing entity so a section-by-section editor has an id to patch against
+    - [`wink extranet activity list`](wink_extranet_activity.md#wink-extranet-activity-list): Returns the full list of activities configured for the property
+    - [`wink extranet activity list-pairs`](wink_extranet_activity.md#wink-extranet-activity-list-pairs): Returns activities as lightweight identifier/name pairs, a faster way to populate dropdowns than fetching full objects
+    - [`wink extranet activity patch-active`](wink_extranet_activity.md#wink-extranet-activity-patch-active): Incrementally updates only the active availability flag of an activity
+    - [`wink extranet activity patch-amenities`](wink_extranet_activity.md#wink-extranet-activity-patch-amenities): Incrementally updates only the amenities section (OTA specification codes for equipment, instruction, facilities) of an activity
+    - [`wink extranet activity patch-configuration`](wink_extranet_activity.md#wink-extranet-activity-patch-configuration): Incrementally updates only the configuration section (name, recreation category code, price point, active flag, featured indicator) of an activity
+    - [`wink extranet activity patch-descriptions`](wink_extranet_activity.md#wink-extranet-activity-patch-descriptions): Incrementally updates only the localized descriptions section of an activity
+    - [`wink extranet activity patch-distribution`](wink_extranet_activity.md#wink-extranet-activity-patch-distribution): Incrementally updates only the distribution section (bookability, commission eligibility, price point) of an activity
+    - [`wink extranet activity patch-multimedia`](wink_extranet_activity.md#wink-extranet-activity-patch-multimedia): Replaces the full ordered media list of an activity
+    - [`wink extranet activity patch-proximity`](wink_extranet_activity.md#wink-extranet-activity-patch-proximity): Incrementally updates only the proximity section (proximity code, geo-location, contact, address) of an activity
+    - [`wink extranet activity patch-recognition`](wink_extranet_activity.md#wink-extranet-activity-patch-recognition): Incrementally updates only the recognition section (awards, certifications, ratings) of an activity
+    - [`wink extranet activity patch-schedule`](wink_extranet_activity.md#wink-extranet-activity-patch-schedule): Incrementally updates only the schedule section (applicable date range, opening hours, reservation-required flag, days-of-week pattern) of an activity
+    - [`wink extranet activity patch-social`](wink_extranet_activity.md#wink-extranet-activity-patch-social): Incrementally updates only the social section (social network account links) of an activity
+    - [`wink extranet activity remove`](wink_extranet_activity.md#wink-extranet-activity-remove): Permanently removes the activity identified by its identifier
+    - [`wink extranet activity show`](wink_extranet_activity.md#wink-extranet-activity-show): Returns a single activity by its identifier
+    - [`wink extranet activity update`](wink_extranet_activity.md#wink-extranet-activity-update): Updates an existing activity identified by its identifier with the supplied values
+    - [`wink extranet activity upload-media`](wink_extranet_activity.md#wink-extranet-activity-upload-media): Uploads one or more multipart image/video files to the Wink CDN and attaches the results to the activity
+  - [`wink extranet add-on`](wink_extranet_add-on.md#wink-extranet-add-on): Add on operations
+    - [`wink extranet add-on add-multimedia`](wink_extranet_add-on.md#wink-extranet-add-on-add-multimedia): Attaches an existing image or video reference to the add-on by providing media metadata
+    - [`wink extranet add-on create`](wink_extranet_add-on.md#wink-extranet-add-on-create): Creates a new add-on for the property with the provided details
+    - [`wink extranet add-on create-draft`](wink_extranet_add-on.md#wink-extranet-add-on-create-draft): Creates an empty DRAFT add-on under the given managing entity so a section-by-section editor has an id to patch against
+    - [`wink extranet add-on list`](wink_extranet_add-on.md#wink-extranet-add-on-list): Retrieves a list of all add-ons configured for the specified property
+    - [`wink extranet add-on patch-active`](wink_extranet_add-on.md#wink-extranet-add-on-patch-active): Incrementally updates only the active availability flag of an add-on
+    - [`wink extranet add-on patch-configuration`](wink_extranet_add-on.md#wink-extranet-add-on-patch-configuration): Incrementally updates only the configuration section (name, category and venue, pricing type, base and discounted price, time-slot requirement, mandatory flag, active flag, commissionable flag, featured indicator) of an add-on
+    - [`wink extranet add-on patch-descriptions`](wink_extranet_add-on.md#wink-extranet-add-on-patch-descriptions): Incrementally updates only the localized descriptions section of an add-on
+    - [`wink extranet add-on patch-eligibility`](wink_extranet_add-on.md#wink-extranet-add-on-patch-eligibility): Incrementally updates only the eligibility section (room-type and rate-plan availability restrictions; empty means available to all) of an add-on
+    - [`wink extranet add-on patch-multimedia`](wink_extranet_add-on.md#wink-extranet-add-on-patch-multimedia): Replaces the full ordered media list of an add-on
+    - [`wink extranet add-on patch-restrictions`](wink_extranet_add-on.md#wink-extranet-add-on-patch-restrictions): Incrementally updates only the restrictions section (date-range availability restrictions and min/max group size; empty or omitted date ranges means available on every date, 0 min/max pax means no restriction) of an add-on
+    - [`wink extranet add-on patch-schedule`](wink_extranet_add-on.md#wink-extranet-add-on-patch-schedule): Incrementally updates only the schedule section (applicable date range, opening hours, reservation-required flag, days-of-week pattern) of an add-on
+    - [`wink extranet add-on remove`](wink_extranet_add-on.md#wink-extranet-add-on-remove): Removes the specified add-on from the property
+    - [`wink extranet add-on remove-multimedia`](wink_extranet_add-on.md#wink-extranet-add-on-remove-multimedia): Removes a media entry from the add-on by detaching it but not deleting the asset file
+    - [`wink extranet add-on show`](wink_extranet_add-on.md#wink-extranet-add-on-show): Retrieves a single add-on belonging to the property by its identifier
+    - [`wink extranet add-on update`](wink_extranet_add-on.md#wink-extranet-add-on-update): Replaces the specified add-on with the supplied details
+    - [`wink extranet add-on update-multimedia`](wink_extranet_add-on.md#wink-extranet-add-on-update-multimedia): Updates the metadata (title, description, alt text) of a media entry already attached to the add-on
+    - [`wink extranet add-on upload-binary-media`](wink_extranet_add-on.md#wink-extranet-add-on-upload-binary-media): Uploads one or more multipart image or video files to the Wink CDN and attaches them to the add-on
+  - [`wink extranet affiliate`](wink_extranet_affiliate.md#wink-extranet-affiliate): Affiliate operations
+    - [`wink extranet affiliate invite`](wink_extranet_affiliate.md#wink-extranet-affiliate-invite): Email an invitation asking a user to become an affiliate of the given account
+    - [`wink extranet affiliate search`](wink_extranet_affiliate.md#wink-extranet-affiliate-search): Return a page of affiliates with their sales metrics for the given account, filtered by the supplied grid criteria
+    - [`wink extranet affiliate show`](wink_extranet_affiliate.md#wink-extranet-affiliate-show): Retrieve a single affiliate's company details and booking sales metrics by identifier
+  - [`wink extranet analytics`](wink_extranet_analytics.md#wink-extranet-analytics): Analytics operations
+    - [`wink extranet analytics show-property-booking-analytics`](wink_extranet_analytics.md#wink-extranet-analytics-show-property-booking-analytics): Computes comprehensive booking and revenue analytics for a single property over the specified time period, including booking counts, cancellations, and revenue by service type
+  - [`wink extranet announcement`](wink_extranet_announcement.md#wink-extranet-announcement): Announcement operations
+    - [`wink extranet announcement create`](wink_extranet_announcement.md#wink-extranet-announcement-create): Creates a new date-based announcement for the given property from the supplied request
+    - [`wink extranet announcement list`](wink_extranet_announcement.md#wink-extranet-announcement-list): Returns all announcements configured for the given property
+    - [`wink extranet announcement remove`](wink_extranet_announcement.md#wink-extranet-announcement-remove): Permanently removes an announcement by its identifier from the given property
+    - [`wink extranet announcement show`](wink_extranet_announcement.md#wink-extranet-announcement-show): Returns a single announcement by its identifier, including all configured dates, content in all languages, and visibility settings
+    - [`wink extranet announcement update`](wink_extranet_announcement.md#wink-extranet-announcement-update): Updates an existing announcement identified by its identifier for the given property
+  - [`wink extranet attraction`](wink_extranet_attraction.md#wink-extranet-attraction): Attraction operations
+    - [`wink extranet attraction create`](wink_extranet_attraction.md#wink-extranet-attraction-create): Creates a new attraction under the given managing entity from the supplied request
+    - [`wink extranet attraction create-draft-attraction`](wink_extranet_attraction.md#wink-extranet-attraction-create-draft-attraction): Creates an empty DRAFT attraction under the given managing entity so a section-by-section editor has an id to patch against
+    - [`wink extranet attraction list`](wink_extranet_attraction.md#wink-extranet-attraction-list): Returns all attractions configured for the given managing entity
+    - [`wink extranet attraction list-pairs`](wink_extranet_attraction.md#wink-extranet-attraction-list-pairs): Returns the property's attractions as lightweight identifier/name key-value pairs, suited to dropdowns and pickers
+    - [`wink extranet attraction patch-active`](wink_extranet_attraction.md#wink-extranet-attraction-patch-active): Incrementally updates only the active availability flag of an attraction
+    - [`wink extranet attraction patch-configuration`](wink_extranet_attraction.md#wink-extranet-attraction-patch-configuration): Incrementally updates only the configuration section (name, attraction category code, courtesy phone, active flag, featured indicator) of an attraction
+    - [`wink extranet attraction patch-descriptions`](wink_extranet_attraction.md#wink-extranet-attraction-patch-descriptions): Incrementally updates only the localized descriptions section of an attraction
+    - [`wink extranet attraction patch-distribution`](wink_extranet_attraction.md#wink-extranet-attraction-patch-distribution): Incrementally updates only the distribution section (bookability, commission eligibility, price point) of an attraction
+    - [`wink extranet attraction patch-multimedia`](wink_extranet_attraction.md#wink-extranet-attraction-patch-multimedia): Replaces the full ordered media list of an attraction
+    - [`wink extranet attraction patch-proximity`](wink_extranet_attraction.md#wink-extranet-attraction-patch-proximity): Incrementally updates only the proximity section (proximity code, geo-location, contact, address) of an attraction
+    - [`wink extranet attraction patch-recognition`](wink_extranet_attraction.md#wink-extranet-attraction-patch-recognition): Incrementally updates only the recognition section (awards, certifications, ratings) of an attraction
+    - [`wink extranet attraction patch-schedule`](wink_extranet_attraction.md#wink-extranet-attraction-patch-schedule): Incrementally updates only the schedule section (applicable date range, opening hours, reservation-required flag, days-of-week pattern) of an attraction
+    - [`wink extranet attraction patch-social`](wink_extranet_attraction.md#wink-extranet-attraction-patch-social): Incrementally updates only the social section (social network account links) of an attraction
+    - [`wink extranet attraction remove`](wink_extranet_attraction.md#wink-extranet-attraction-remove): Permanently removes an attraction by its identifier from the given managing entity
+    - [`wink extranet attraction show`](wink_extranet_attraction.md#wink-extranet-attraction-show): Returns a single attraction by its identifier for the given managing entity
+    - [`wink extranet attraction update`](wink_extranet_attraction.md#wink-extranet-attraction-update): Updates an existing attraction identified by its identifier for the given managing entity
+    - [`wink extranet attraction upload-media`](wink_extranet_attraction.md#wink-extranet-attraction-upload-media): Accepts a multipart upload of images and/or videos, stores them on the Wink CDN, and associates them with the attraction
+  - [`wink extranet booking`](wink_extranet_booking.md#wink-extranet-booking): Booking operations
+    - [`wink extranet booking cancel-hotel-booking`](wink_extranet_booking.md#wink-extranet-booking-cancel-hotel-booking): Cancels the booking on behalf of the property, recording the supplied cancellation detail and the acting user
+    - [`wink extranet booking generate-report`](wink_extranet_booking.md#wink-extranet-booking-generate-report): Streams a generated PDF report of the booking's details as a file attachment
+    - [`wink extranet booking is-cancellable`](wink_extranet_booking.md#wink-extranet-booking-is-cancellable): Reports whether the booking (or its group) can still be cancelled by the property, taking cancellation policy and timing into account
+    - [`wink extranet booking list-active-affiliates`](wink_extranet_booking.md#wink-extranet-booking-list-active-affiliates): Returns the distinct affiliates (and their channel type) that have driven bookings to the property as key/value pairs, useful for building filter dropdowns
+    - [`wink extranet booking list-active-master-rates`](wink_extranet_booking.md#wink-extranet-booking-list-active-master-rates): Returns the distinct master rates that have been booked at the property as key/value pairs, useful for building filter dropdowns over your dataset
+    - [`wink extranet booking list-hotel-bookings`](wink_extranet_booking.md#wink-extranet-booking-list-hotel-bookings): Returns a paginated list of bookings for the property, filterable by booking state and a free-text search on traveler email or name
+    - [`wink extranet booking request-refund`](wink_extranet_booking.md#wink-extranet-booking-request-refund): Submits a property-initiated request for a partial refund of funds attributed to the property; the request is queued for admin approval rather than refunded immediately
+    - [`wink extranet booking resend-confirmation-email`](wink_extranet_booking.md#wink-extranet-booking-resend-confirmation-email): Re-sends the booking confirmation email to the traveler in the default language
+    - [`wink extranet booking respond-to-review`](wink_extranet_booking.md#wink-extranet-booking-respond-to-review): Lets a hotelier post a public reply to a guest review for the given managing entity, attributing the response to the authenticated user
+    - [`wink extranet booking search-hotel-bookings`](wink_extranet_booking.md#wink-extranet-booking-search-hotel-bookings): Returns a page of bookings driven by a rich filter/sort state payload, automatically scoped to the property and excluding failed bookings
+    - [`wink extranet booking show-hotel-booking`](wink_extranet_booking.md#wink-extranet-booking-show-hotel-booking): Returns a single booking owned by the property, throwing 404 if no matching booking exists for the given identifiers
+    - [`wink extranet booking show-overview`](wink_extranet_booking.md#wink-extranet-booking-show-overview): Returns grouped sales metrics summarising the property's bookings for dashboard display
+  - [`wink extranet calendar-sync`](wink_extranet_calendar-sync.md#wink-extranet-calendar-sync): Calendar sync operations
+    - [`wink extranet calendar-sync caldav`](wink_extranet_calendar-sync.md#wink-extranet-calendar-sync-caldav): Returns the property's confirmed bookings rendered in iCalendar (iCal/ICS) format
+    - [`wink extranet calendar-sync generate-cal-dav-auth`](wink_extranet_calendar-sync.md#wink-extranet-calendar-sync-generate-cal-dav-auth): Generates a new CalDAV authentication passkey for the property
+    - [`wink extranet calendar-sync show-cal-dav-auth`](wink_extranet_calendar-sync.md#wink-extranet-calendar-sync-show-cal-dav-auth): Retrieves the existing CalDAV connection details (authentication passkey and iCalendar feed URL) for the specified property
+  - [`wink extranet cancellation-policy`](wink_extranet_cancellation-policy.md#wink-extranet-cancellation-policy): Cancellation policy operations
+    - [`wink extranet cancellation-policy create`](wink_extranet_cancellation-policy.md#wink-extranet-cancellation-policy-create): Creates a new cancellation policy for the given property from the supplied request and returns the persisted policy
+    - [`wink extranet cancellation-policy is-removable`](wink_extranet_cancellation-policy.md#wink-extranet-cancellation-policy-is-removable): Checks whether the given cancellation policy can be deleted; a policy still linked to a rate plan is not removable until those associations are cleared first
+    - [`wink extranet cancellation-policy list`](wink_extranet_cancellation-policy.md#wink-extranet-cancellation-policy-list): Returns every cancellation policy defined for the given property
+    - [`wink extranet cancellation-policy remove`](wink_extranet_cancellation-policy.md#wink-extranet-cancellation-policy-remove): Permanently deletes the cancellation policy identified by the given ID from the given property
+    - [`wink extranet cancellation-policy show`](wink_extranet_cancellation-policy.md#wink-extranet-cancellation-policy-show): Returns the single cancellation policy identified by the given ID, or a 404 error if it cannot be found for the property
+    - [`wink extranet cancellation-policy update`](wink_extranet_cancellation-policy.md#wink-extranet-cancellation-policy-update): Updates the cancellation policy identified by the given ID for the given property from the supplied request
+  - [`wink extranet channel-manager`](wink_extranet_channel-manager.md#wink-extranet-channel-manager): Channel manager operations
+    - [`wink extranet channel-manager update`](wink_extranet_channel-manager.md#wink-extranet-channel-manager-update): Assigns the channel manager that owns this property's rates; the chosen channel manager only gains rate access once selected here
+  - [`wink extranet daily-rate`](wink_extranet_daily-rate.md#wink-extranet-daily-rate): Daily rate operations
+    - [`wink extranet daily-rate bulk-update-rate`](wink_extranet_daily-rate.md#wink-extranet-daily-rate-bulk-update-rate): Apply uniform rate and availability changes across all days in a date range for a single master rate
+    - [`wink extranet daily-rate list-channels`](wink_extranet_daily-rate.md#wink-extranet-daily-rate-list-channels): Returns the property's sales channels as selectable options so you can choose which one to run rate and availability tests against
+    - [`wink extranet daily-rate search`](wink_extranet_daily-rate.md#wink-extranet-daily-rate-search): Retrieve a paginated grid of daily rates for a single master rate
+    - [`wink extranet daily-rate search-descriptive-inventories`](wink_extranet_daily-rate.md#wink-extranet-daily-rate-search-descriptive-inventories): Runs a sandbox search against the selected sales channel and returns the available and unavailable rooms, with descriptive daily rate detail, so the property can verify its rates resolve correctly
+    - [`wink extranet daily-rate search-hotel-rates`](wink_extranet_daily-rate.md#wink-extranet-daily-rate-search-hotel-rates): Retrieve all daily rates across every master rate at a property for a specified date range
+    - [`wink extranet daily-rate search-master-rate-rates`](wink_extranet_daily-rate.md#wink-extranet-daily-rate-search-master-rate-rates): Retrieve all daily rates for a single master rate (room type + rate plan) over a specified date range
+    - [`wink extranet daily-rate update-list`](wink_extranet_daily-rate.md#wink-extranet-daily-rate-update-list): Apply per-day rate and availability changes using an explicit list of keyed daily rate updates
+  - [`wink extranet general-manager`](wink_extranet_general-manager.md#wink-extranet-general-manager): General manager operations
+    - [`wink extranet general-manager update`](wink_extranet_general-manager.md#wink-extranet-general-manager-update): Saves the general manager's profile details for the property and returns the updated record
+    - [`wink extranet general-manager upload-profile-picture`](wink_extranet_general-manager.md#wink-extranet-general-manager-upload-profile-picture): Uploads a multipart image or video to the Wink CDN and attaches it to the property's general manager profile
+  - [`wink extranet geo-location`](wink_extranet_geo-location.md#wink-extranet-geo-location): Geo location operations
+    - [`wink extranet geo-location update`](wink_extranet_geo-location.md#wink-extranet-geo-location-update): Updates the property's map coordinates
+  - [`wink extranet guest-room`](wink_extranet_guest-room.md#wink-extranet-guest-room): Guest room operations
+    - [`wink extranet guest-room create`](wink_extranet_guest-room.md#wink-extranet-guest-room-create): Creates a new room type under the given managing entity from the supplied request
+    - [`wink extranet guest-room create-draft`](wink_extranet_guest-room.md#wink-extranet-guest-room-create-draft): Creates an empty DRAFT room type under the given managing entity so a section-by-section editor has an id to patch against
+    - [`wink extranet guest-room duplicate`](wink_extranet_guest-room.md#wink-extranet-guest-room-duplicate): Creates a copy of an existing room type under the same managing entity and returns it as a new room
+    - [`wink extranet guest-room improve`](wink_extranet_guest-room.md#wink-extranet-guest-room-improve): Uses AI to enhance the room type's descriptive text and related copy, returning the suggested improvements
+    - [`wink extranet guest-room list`](wink_extranet_guest-room.md#wink-extranet-guest-room-list): Returns all room types configured for the given managing entity
+    - [`wink extranet guest-room patch-active`](wink_extranet_guest-room.md#wink-extranet-guest-room-patch-active): Incrementally updates only the active availability flag of a room type
+    - [`wink extranet guest-room patch-amenities`](wink_extranet_guest-room.md#wink-extranet-guest-room-patch-amenities): Incrementally updates only the amenities section (general amenities plus disability and security feature codes) of a room type
+    - [`wink extranet guest-room patch-bedrooms`](wink_extranet_guest-room.md#wink-extranet-guest-room-patch-bedrooms): Incrementally updates only the bedrooms section (bed/bedroom configuration list) of a room type
+    - [`wink extranet guest-room patch-classification`](wink_extranet_guest-room.md#wink-extranet-guest-room-patch-classification): Incrementally updates only the classification section (segment, location, view, classification and architecture codes, floor) of a room type
+    - [`wink extranet guest-room patch-descriptions`](wink_extranet_guest-room.md#wink-extranet-guest-room-patch-descriptions): Incrementally updates only the localized descriptions section of a room type
+    - [`wink extranet guest-room patch-distribution`](wink_extranet_guest-room.md#wink-extranet-guest-room-patch-distribution): Incrementally updates only the distribution section (commission eligibility, price point, bookability) of a room type
+    - [`wink extranet guest-room patch-essentials`](wink_extranet_guest-room.md#wink-extranet-guest-room-patch-essentials): Incrementally updates only the essentials section (name, quantity, rack/best-available rates, occupancy) of a room type
+    - [`wink extranet guest-room patch-layout`](wink_extranet_guest-room.md#wink-extranet-guest-room-patch-layout): Incrementally updates only the layout &amp; extras section (size, bathroom/living-room counts, rollaways, cribs) of a room type
+    - [`wink extranet guest-room patch-multimedia`](wink_extranet_guest-room.md#wink-extranet-guest-room-patch-multimedia): Replaces the full ordered media list of a room type (JSON)
+    - [`wink extranet guest-room patch-options`](wink_extranet_guest-room.md#wink-extranet-guest-room-patch-options): Incrementally updates only the room-options section (composite room, shared indicator, gender) of a room type
+    - [`wink extranet guest-room remove`](wink_extranet_guest-room.md#wink-extranet-guest-room-remove): Permanently removes a room type by its identifier from the given managing entity
+    - [`wink extranet guest-room remove-multimedia`](wink_extranet_guest-room.md#wink-extranet-guest-room-remove-multimedia): Removes a single image or video asset, identified by its multimedia identifier, from a room type
+    - [`wink extranet guest-room show`](wink_extranet_guest-room.md#wink-extranet-guest-room-show): Returns a single room type by its identifier for the given managing entity
+    - [`wink extranet guest-room update`](wink_extranet_guest-room.md#wink-extranet-guest-room-update): Replaces the details of an existing room type identified by its identifier
+    - [`wink extranet guest-room upload-media`](wink_extranet_guest-room.md#wink-extranet-guest-room-upload-media): Accepts a multipart upload of images and/or videos, stores them on the Wink CDN, and associates them with the room type
+  - [`wink extranet inventory-usage`](wink_extranet_inventory-usage.md#wink-extranet-inventory-usage): Inventory usage operations
+    - [`wink extranet inventory-usage show-activity-usage`](wink_extranet_inventory-usage.md#wink-extranet-inventory-usage-show-activity-usage): Aggregates every affiliate sales channel currently selling the given activity
+    - [`wink extranet inventory-usage show-add-on-usage`](wink_extranet_inventory-usage.md#wink-extranet-inventory-usage-show-add-on-usage): Aggregates every affiliate sales channel currently selling the given add-on
+    - [`wink extranet inventory-usage show-attraction-usage`](wink_extranet_inventory-usage.md#wink-extranet-inventory-usage-show-attraction-usage): Aggregates every affiliate sales channel currently selling the given attraction
+    - [`wink extranet inventory-usage show-meeting-room-usage`](wink_extranet_inventory-usage.md#wink-extranet-inventory-usage-show-meeting-room-usage): Aggregates every affiliate sales channel currently selling the given meeting room
+    - [`wink extranet inventory-usage show-place-usage`](wink_extranet_inventory-usage.md#wink-extranet-inventory-usage-show-place-usage): Aggregates every affiliate sales channel currently selling the given place
+    - [`wink extranet inventory-usage show-rate-plan-usage`](wink_extranet_inventory-usage.md#wink-extranet-inventory-usage-show-rate-plan-usage): Aggregates every affiliate sales channel currently selling the given rate plan
+    - [`wink extranet inventory-usage show-restaurant-usage`](wink_extranet_inventory-usage.md#wink-extranet-inventory-usage-show-restaurant-usage): Aggregates every affiliate sales channel currently selling the given restaurant
+    - [`wink extranet inventory-usage show-room-type-usage`](wink_extranet_inventory-usage.md#wink-extranet-inventory-usage-show-room-type-usage): Aggregates every affiliate sales channel currently selling the given room type
+    - [`wink extranet inventory-usage show-spa-usage`](wink_extranet_inventory-usage.md#wink-extranet-inventory-usage-show-spa-usage): Aggregates every affiliate sales channel currently selling the given spa
+  - [`wink extranet lifestyle`](wink_extranet_lifestyle.md#wink-extranet-lifestyle): Lifestyle operations
+    - [`wink extranet lifestyle list`](wink_extranet_lifestyle.md#wink-extranet-lifestyle-list): Returns the lifestyle types currently assigned to the property, or an empty set when none are configured
+    - [`wink extranet lifestyle update`](wink_extranet_lifestyle.md#wink-extranet-lifestyle-update): Replaces the property's assigned lifestyle types with the supplied selection
+  - [`wink extranet master-rate`](wink_extranet_master-rate.md#wink-extranet-master-rate): Master rate operations
+    - [`wink extranet master-rate list`](wink_extranet_master-rate.md#wink-extranet-master-rate-list): Returns all master rates (combinations of room types and rate plans) configured for the given property
+    - [`wink extranet master-rate set-perks`](wink_extranet_master-rate.md#wink-extranet-master-rate-set-perks): Replaces the set of perks (room upgrades, early check-in, etc.) offered with a master rate to incentivize bookings
+    - [`wink extranet master-rate show`](wink_extranet_master-rate.md#wink-extranet-master-rate-show): Returns a single master rate (combination of room type, rate plan, and optional perks) by its identifier for the given property
+    - [`wink extranet master-rate toggle`](wink_extranet_master-rate.md#wink-extranet-master-rate-toggle): Enables or disables a master rate for sale to travelers, without modifying its other configuration
+  - [`wink extranet media`](wink_extranet_media.md#wink-extranet-media): Media operations
+    - [`wink extranet media create-multimedia`](wink_extranet_media.md#wink-extranet-media-create-multimedia): Attach a single image or video record to the property
+    - [`wink extranet media remove-list`](wink_extranet_media.md#wink-extranet-media-remove-list): Remove several media records from the property in one call, given their identifiers
+    - [`wink extranet media remove-property-multimedia`](wink_extranet_media.md#wink-extranet-media-remove-property-multimedia): Remove a single media asset from the property by its identifier
+    - [`wink extranet media show-list`](wink_extranet_media.md#wink-extranet-media-show-list): List a property's general images and videos, ordered by their configured sort position
+    - [`wink extranet media update-list`](wink_extranet_media.md#wink-extranet-media-update-list): Save the property's full media collection in one call, creating or updating each entry
+    - [`wink extranet media update-multimedia`](wink_extranet_media.md#wink-extranet-media-update-multimedia): Update the attributes of a single media record identified by its identifier
+    - [`wink extranet media upload-multipart-files`](wink_extranet_media.md#wink-extranet-media-upload-multipart-files): Upload image and/or video files to the Wink CDN and attach the resulting assets to the property
+  - [`wink extranet meeting-room`](wink_extranet_meeting-room.md#wink-extranet-meeting-room): Meeting room operations
+    - [`wink extranet meeting-room create`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-create): Persists a new meeting room for the property and returns the created record
+    - [`wink extranet meeting-room create-draft`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-create-draft): Creates an empty DRAFT meeting room under the given managing entity so a section-by-section editor has an id to patch against
+    - [`wink extranet meeting-room list`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-list): Returns every meeting room configured for the given property
+    - [`wink extranet meeting-room list-pairs`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-list-pairs): Returns the property's meeting rooms as lightweight identifier/name pairs, suited for dropdowns
+    - [`wink extranet meeting-room patch-active`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-patch-active): Incrementally updates only the active availability flag of a meeting room
+    - [`wink extranet meeting-room patch-amenities`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-patch-amenities): Incrementally updates only the amenities section (OTA specification codes) of a meeting room
+    - [`wink extranet meeting-room patch-configuration`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-patch-configuration): Incrementally updates only the configuration section (name, type/level/access codes, capacity, physical dimensions, dedicated/irregular flags, active flag, featured indicator) of a meeting room
+    - [`wink extranet meeting-room patch-descriptions`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-patch-descriptions): Incrementally updates only the localized descriptions section of a meeting room
+    - [`wink extranet meeting-room patch-distribution`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-patch-distribution): Incrementally updates only the distribution section (bookability, commission eligibility, price point) of a meeting room
+    - [`wink extranet meeting-room patch-multimedia`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-patch-multimedia): Replaces the full ordered media list of a meeting room
+    - [`wink extranet meeting-room patch-proximity`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-patch-proximity): Incrementally updates only the proximity section (proximity code, geo-location, contact, address) of a meeting room
+    - [`wink extranet meeting-room patch-recognition`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-patch-recognition): Incrementally updates only the recognition section (awards, certifications, ratings) of a meeting room
+    - [`wink extranet meeting-room patch-schedule`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-patch-schedule): Incrementally updates only the schedule section (applicable date range, opening hours, reservation-required flag, days-of-week pattern) of a meeting room
+    - [`wink extranet meeting-room patch-social`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-patch-social): Incrementally updates only the social section (social network account links) of a meeting room
+    - [`wink extranet meeting-room remove`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-remove): Removes the meeting room identified by its identifier from the property
+    - [`wink extranet meeting-room remove-multimedia`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-remove-multimedia): Detaches the media entry identified by its identifier from the meeting room
+    - [`wink extranet meeting-room show`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-show): Loads a single meeting room by its identifier
+    - [`wink extranet meeting-room update`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-update): Replaces the stored meeting room identified by its identifier with the supplied values
+    - [`wink extranet meeting-room upload-media`](wink_extranet_meeting-room.md#wink-extranet-meeting-room-upload-media): Uploads multipart media files to the meeting room
+  - [`wink extranet place`](wink_extranet_place.md#wink-extranet-place): Place operations
+    - [`wink extranet place create`](wink_extranet_place.md#wink-extranet-place-create): Creates a new place for the property from the supplied request
+    - [`wink extranet place create-draft-place`](wink_extranet_place.md#wink-extranet-place-create-draft-place): Creates an empty DRAFT place under the given managing entity so a section-by-section editor has an id to patch against
+    - [`wink extranet place list`](wink_extranet_place.md#wink-extranet-place-list): Returns the full list of points of interest configured for the property
+    - [`wink extranet place list-pairs`](wink_extranet_place.md#wink-extranet-place-list-pairs): Returns places as lightweight identifier/name pairs, a faster way to populate dropdowns than fetching full objects
+    - [`wink extranet place patch-active`](wink_extranet_place.md#wink-extranet-place-patch-active): Incrementally updates only the active availability flag of a place
+    - [`wink extranet place patch-configuration`](wink_extranet_place.md#wink-extranet-place-patch-configuration): Incrementally updates only the configuration section (name, reference point category code, active flag, featured indicator) of a place
+    - [`wink extranet place patch-descriptions`](wink_extranet_place.md#wink-extranet-place-patch-descriptions): Incrementally updates only the localized descriptions section of a place
+    - [`wink extranet place patch-distribution`](wink_extranet_place.md#wink-extranet-place-patch-distribution): Incrementally updates only the distribution section (bookability, commission eligibility, price point) of a place
+    - [`wink extranet place patch-multimedia`](wink_extranet_place.md#wink-extranet-place-patch-multimedia): Replaces the full ordered media list of a place
+    - [`wink extranet place patch-proximity`](wink_extranet_place.md#wink-extranet-place-patch-proximity): Incrementally updates only the proximity section (proximity code, geo-location, contact, address) of a place
+    - [`wink extranet place patch-recognition`](wink_extranet_place.md#wink-extranet-place-patch-recognition): Incrementally updates only the recognition section (awards, certifications, ratings) of a place
+    - [`wink extranet place patch-schedule`](wink_extranet_place.md#wink-extranet-place-patch-schedule): Incrementally updates only the schedule section (applicable date range, opening hours, reservation-required flag, days-of-week pattern) of a place
+    - [`wink extranet place patch-social`](wink_extranet_place.md#wink-extranet-place-patch-social): Incrementally updates only the social section (social network account links) of a place
+    - [`wink extranet place remove`](wink_extranet_place.md#wink-extranet-place-remove): Permanently removes the place identified by its identifier
+    - [`wink extranet place show`](wink_extranet_place.md#wink-extranet-place-show): Returns a single place by its identifier
+    - [`wink extranet place update`](wink_extranet_place.md#wink-extranet-place-update): Updates an existing place identified by its identifier with the supplied values
+    - [`wink extranet place upload-media`](wink_extranet_place.md#wink-extranet-place-upload-media): Uploads one or more multipart image/video files to the Wink CDN and attaches the results to the place
+  - [`wink extranet policy`](wink_extranet_policy.md#wink-extranet-policy): Policy operations
+    - [`wink extranet policy create`](wink_extranet_policy.md#wink-extranet-policy-create): Persists the initial policy for the managing entity and returns the updated property; requires CONTENT:WRITE permission
+    - [`wink extranet policy show-property-policy`](wink_extranet_policy.md#wink-extranet-policy-show-property-policy): Returns the stored policy (e.g. children and pet rules) for the given managing entity, or a default policy when none has been set
+    - [`wink extranet policy update-property-policy`](wink_extranet_policy.md#wink-extranet-policy-update-property-policy): Replaces the existing policy for the managing entity with the supplied values and returns the updated property; requires CONTENT:WRITE permission
+  - [`wink extranet promotion`](wink_extranet_promotion.md#wink-extranet-promotion): Promotion operations
+    - [`wink extranet promotion create`](wink_extranet_promotion.md#wink-extranet-promotion-create): Create a new promotion with discount/premium rules and qualification criteria
+    - [`wink extranet promotion list`](wink_extranet_promotion.md#wink-extranet-promotion-list): Retrieve all promotions and premiums configured for a property
+    - [`wink extranet promotion remove-rate-modifier`](wink_extranet_promotion.md#wink-extranet-promotion-remove-rate-modifier): Permanently remove a promotion from the property
+    - [`wink extranet promotion show`](wink_extranet_promotion.md#wink-extranet-promotion-show): Retrieve a specific promotion by its identifier for the given property
+    - [`wink extranet promotion update`](wink_extranet_promotion.md#wink-extranet-promotion-update): Modify an existing promotion's name, rules, and qualification criteria
+  - [`wink extranet promotion-bundle`](wink_extranet_promotion-bundle.md#wink-extranet-promotion-bundle): Promotion bundle operations
+    - [`wink extranet promotion-bundle create-rate-modifier-bundle`](wink_extranet_promotion-bundle.md#wink-extranet-promotion-bundle-create-rate-modifier-bundle): Create a new bundle of promotions
+    - [`wink extranet promotion-bundle list-rate-modifier-bundles`](wink_extranet_promotion-bundle.md#wink-extranet-promotion-bundle-list-rate-modifier-bundles): Retrieve all promotion bundles configured for a property
+    - [`wink extranet promotion-bundle remove-rate-modifier-bundle`](wink_extranet_promotion-bundle.md#wink-extranet-promotion-bundle-remove-rate-modifier-bundle): Permanently remove a promotion bundle from the property
+    - [`wink extranet promotion-bundle show-rate-modifier-bundle`](wink_extranet_promotion-bundle.md#wink-extranet-promotion-bundle-show-rate-modifier-bundle): Retrieve a specific promotion bundle by its identifier
+    - [`wink extranet promotion-bundle update-rate-modifier-bundle`](wink_extranet_promotion-bundle.md#wink-extranet-promotion-bundle-update-rate-modifier-bundle): Modify an existing promotion bundle's name, promotions, and override rules
+  - [`wink extranet property`](wink_extranet_property.md#wink-extranet-property): Property operations
+    - [`wink extranet property show-hotel-by-manager`](wink_extranet_property.md#wink-extranet-property-show-hotel-by-manager): Loads the full property record for the given managing-entity identifier, failing with 404 when no match exists
+    - [`wink extranet property suggest-amenities`](wink_extranet_property.md#wink-extranet-property-suggest-amenities): Returns AI-suggested amenities as selectable key/value pairs for the property
+    - [`wink extranet property suggest-profile`](wink_extranet_property.md#wink-extranet-property-suggest-profile): Uses AI to generate suggested profile copy for the property based on the supplied request, returning the suggestions for review
+    - [`wink extranet property update-profile`](wink_extranet_property.md#wink-extranet-property-update-profile): Applies changes to the property's core profile information (such as name and descriptive text) and returns the updated property
+    - [`wink extranet property update-reservations-desk`](wink_extranet_property.md#wink-extranet-property-update-reservations-desk): Updates the reservation desk contact details and hours of operation for the property
+    - [`wink extranet property update-services`](wink_extranet_property.md#wink-extranet-property-update-services): Saves the property's amenity, accessibility, and security feature selections
+  - [`wink extranet rate-plan`](wink_extranet_rate-plan.md#wink-extranet-rate-plan): Rate plan operations
+    - [`wink extranet rate-plan create`](wink_extranet_rate-plan.md#wink-extranet-rate-plan-create): Create and persist a new rate plan for the given property with all availability restrictions, meal inclusions, length-of-stay requirements, occupancy limits, and pricing modifiers
+    - [`wink extranet rate-plan list`](wink_extranet_rate-plan.md#wink-extranet-rate-plan-list): Retrieve all rate plans configured for a given property
+    - [`wink extranet rate-plan remove`](wink_extranet_rate-plan.md#wink-extranet-rate-plan-remove): Permanently remove a rate plan by its identifier from the given property
+    - [`wink extranet rate-plan show`](wink_extranet_rate-plan.md#wink-extranet-rate-plan-show): Fetch the complete details of a specific rate plan by its identifier for the given property
+    - [`wink extranet rate-plan update`](wink_extranet_rate-plan.md#wink-extranet-rate-plan-update): Modify an existing rate plan by its identifier for the given property
+  - [`wink extranet recognition`](wink_extranet_recognition.md#wink-extranet-recognition): Recognition operations
+    - [`wink extranet recognition create`](wink_extranet_recognition.md#wink-extranet-recognition-create): Adds a new recognition to the given property from the supplied request
+    - [`wink extranet recognition list`](wink_extranet_recognition.md#wink-extranet-recognition-list): Returns every recognition (awards, ratings, articles and more) attached to the given property
+    - [`wink extranet recognition list-by-category`](wink_extranet_recognition.md#wink-extranet-recognition-list-by-category): Returns the property's recognitions filtered to a single category, such as AWARD or REVIEW
+    - [`wink extranet recognition remove`](wink_extranet_recognition.md#wink-extranet-recognition-remove): Removes a recognition by its identifier from the given property
+    - [`wink extranet recognition show`](wink_extranet_recognition.md#wink-extranet-recognition-show): Returns a single recognition by its identifier for the given property
+    - [`wink extranet recognition update`](wink_extranet_recognition.md#wink-extranet-recognition-update): Updates an existing recognition identified by its identifier on the given property
+  - [`wink extranet registration`](wink_extranet_registration.md#wink-extranet-registration): Registration operations
+    - [`wink extranet registration register-property`](wink_extranet_registration.md#wink-extranet-registration-register-property): Onboards a new property from an existing Google-sourced lead using the minimum required dataset
+  - [`wink extranet report`](wink_extranet_report.md#wink-extranet-report): Report operations
+    - [`wink extranet report generate-property-report`](wink_extranet_report.md#wink-extranet-report-generate-property-report): Generates a CSV report filtered to show only bookings associated with the specified property
+  - [`wink extranet restaurant`](wink_extranet_restaurant.md#wink-extranet-restaurant): Restaurant operations
+    - [`wink extranet restaurant create`](wink_extranet_restaurant.md#wink-extranet-restaurant-create): Adds a new restaurant to the property from the supplied details
+    - [`wink extranet restaurant create-draft-restaurant`](wink_extranet_restaurant.md#wink-extranet-restaurant-create-draft-restaurant): Creates an empty DRAFT restaurant under the given managing entity so a section-by-section editor has an id to patch against
+    - [`wink extranet restaurant list`](wink_extranet_restaurant.md#wink-extranet-restaurant-list): Lists every restaurant configured for the given property
+    - [`wink extranet restaurant list-pairs`](wink_extranet_restaurant.md#wink-extranet-restaurant-list-pairs): Lists the property's restaurants as identifier/name pairs for dropdowns and pickers
+    - [`wink extranet restaurant patch-active`](wink_extranet_restaurant.md#wink-extranet-restaurant-patch-active): Incrementally updates only the active availability flag of a restaurant
+    - [`wink extranet restaurant patch-amenities`](wink_extranet_restaurant.md#wink-extranet-restaurant-patch-amenities): Incrementally updates only the amenities section of a restaurant — all three OTA code lists (amenities, cuisine types, restaurant category info codes) edited together
+    - [`wink extranet restaurant patch-configuration`](wink_extranet_restaurant.md#wink-extranet-restaurant-patch-configuration): Incrementally updates only the configuration section (name, active flag, featured indicator, seating capacity/party size, meal service flags) of a restaurant
+    - [`wink extranet restaurant patch-descriptions`](wink_extranet_restaurant.md#wink-extranet-restaurant-patch-descriptions): Incrementally updates only the localized descriptions section of a restaurant
+    - [`wink extranet restaurant patch-distribution`](wink_extranet_restaurant.md#wink-extranet-restaurant-patch-distribution): Incrementally updates only the distribution section (bookability, commission eligibility, price point, transactional inventory) of a restaurant
+    - [`wink extranet restaurant patch-multimedia`](wink_extranet_restaurant.md#wink-extranet-restaurant-patch-multimedia): Replaces the full ordered media list of a restaurant
+    - [`wink extranet restaurant patch-proximity`](wink_extranet_restaurant.md#wink-extranet-restaurant-patch-proximity): Incrementally updates only the proximity section (proximity code, geo-location, contact, address) of a restaurant
+    - [`wink extranet restaurant patch-recognition`](wink_extranet_restaurant.md#wink-extranet-restaurant-patch-recognition): Incrementally updates only the recognition section (awards, certifications, ratings) of a restaurant
+    - [`wink extranet restaurant patch-schedule`](wink_extranet_restaurant.md#wink-extranet-restaurant-patch-schedule): Incrementally updates only the schedule section (applicable date range, opening hours, reservation-required flag, days-of-week pattern) of a restaurant
+    - [`wink extranet restaurant patch-social`](wink_extranet_restaurant.md#wink-extranet-restaurant-patch-social): Incrementally updates only the social section (social network account links) of a restaurant
+    - [`wink extranet restaurant remove`](wink_extranet_restaurant.md#wink-extranet-restaurant-remove): Permanently removes a restaurant by its identifier
+    - [`wink extranet restaurant remove-multimedia`](wink_extranet_restaurant.md#wink-extranet-restaurant-remove-multimedia): Detaches a single media entry from a restaurant by its identifier
+    - [`wink extranet restaurant show`](wink_extranet_restaurant.md#wink-extranet-restaurant-show): Loads a single restaurant by its identifier
+    - [`wink extranet restaurant update`](wink_extranet_restaurant.md#wink-extranet-restaurant-update): Replaces an existing restaurant's details by its identifier
+    - [`wink extranet restaurant upload-media`](wink_extranet_restaurant.md#wink-extranet-restaurant-upload-media): Uploads multipart images and videos to the Wink CDN and attaches them to the restaurant
+  - [`wink extranet review`](wink_extranet_review.md#wink-extranet-review): Review operations
+    - [`wink extranet review search`](wink_extranet_review.md#wink-extranet-review-search): Returns a paginated, filterable grid of guest reviews for the property, including filters by date, guest name, rating, and approval status
+    - [`wink extranet review show`](wink_extranet_review.md#wink-extranet-review-show): Loads a single guest review by its identifier, including the guest's text, ratings, images, and the hotel's response if any
+    - [`wink extranet review show-count`](wink_extranet_review.md#wink-extranet-review-show-count): Returns the total number of guest reviews recorded for the property
+  - [`wink extranet sales-channel`](wink_extranet_sales-channel.md#wink-extranet-sales-channel): Sales channel operations
+    - [`wink extranet sales-channel create`](wink_extranet_sales-channel.md#wink-extranet-sales-channel-create): Creates a new sales channel relationship for the given property from the supplied request and returns the persisted channel
+    - [`wink extranet sales-channel list-accounts`](wink_extranet_sales-channel.md#wink-extranet-sales-channel-list-accounts): Returns all sales channels owned by the given property, covering both generic channels and specific affiliate relationships
+    - [`wink extranet sales-channel list-context-rate-modifier-bundle-pairs`](wink_extranet_sales-channel.md#wink-extranet-sales-channel-list-context-rate-modifier-bundle-pairs): Returns the property's sales channels as selectable key/value pairs, each flagged to show whether the given rate modifier bundle (promo bundle) is currently enabled on that channel
+    - [`wink extranet sales-channel list-context-rate-modifier-pairs`](wink_extranet_sales-channel.md#wink-extranet-sales-channel-list-context-rate-modifier-pairs): Returns the property's sales channels as selectable key/value pairs, each flagged to show whether the given rate modifier (promo) is currently enabled on that channel
+    - [`wink extranet sales-channel remove`](wink_extranet_sales-channel.md#wink-extranet-sales-channel-remove): Permanently deletes the sales channel identified by the given ID and returns the removed channel
+    - [`wink extranet sales-channel show`](wink_extranet_sales-channel.md#wink-extranet-sales-channel-show): Returns the single sales channel identified by the given ID, or a 404 error if it cannot be found
+    - [`wink extranet sales-channel toggle-promo-availability`](wink_extranet_sales-channel.md#wink-extranet-sales-channel-toggle-promo-availability): Enables or disables the given rate modifier (promo) across a batch of the property's sales channels in one call, based on the supplied update requests
+    - [`wink extranet sales-channel toggle-promo-bundle-availability`](wink_extranet_sales-channel.md#wink-extranet-sales-channel-toggle-promo-bundle-availability): Enables or disables the given rate modifier bundle (promo bundle) across a batch of the property's sales channels in one call, based on the supplied update requests
+    - [`wink extranet sales-channel update`](wink_extranet_sales-channel.md#wink-extranet-sales-channel-update): Updates the configuration of the sales channel identified by the given ID for the given property from the supplied request
+  - [`wink extranet sales-channel-membership`](wink_extranet_sales-channel-membership.md#wink-extranet-sales-channel-membership): Sales channel membership operations
+    - [`wink extranet sales-channel-membership list-add-on-sales-channels`](wink_extranet_sales-channel-membership.md#wink-extranet-sales-channel-membership-list-add-on-sales-channels): Returns every sales channel of the property with its current membership for the given add-on, one selectable key/value pair per channel (key = channel ID, label = channel owner, selected = current membership), sorted by label
+    - [`wink extranet sales-channel-membership list-channel-add-ons`](wink_extranet_sales-channel-membership.md#wink-extranet-sales-channel-membership-list-channel-add-ons): Returns the property's add-ons as id/name key-value pairs, suitable for attaching add-on inventory to a sales channel
+    - [`wink extranet sales-channel-membership list-master-rate-pairs`](wink_extranet_sales-channel-membership.md#wink-extranet-sales-channel-membership-list-master-rate-pairs): Returns the property's master rates as id/name key-value pairs, suitable for selecting a master rate when configuring inventory
+    - [`wink extranet sales-channel-membership list-master-rate-sales-channels`](wink_extranet_sales-channel-membership.md#wink-extranet-sales-channel-membership-list-master-rate-sales-channels): Returns every sales channel of the property with its current membership for the given master rate, one selectable key/value pair per channel (key = channel ID, label = channel owner, selected = current membership), sorted by label
+    - [`wink extranet sales-channel-membership replace-add-on-sales-channels`](wink_extranet_sales-channel-membership.md#wink-extranet-sales-channel-membership-replace-add-on-sales-channels): Replaces the full sales-channel membership of the given add-on with the channel IDs in the request body, then returns the updated list
+    - [`wink extranet sales-channel-membership replace-master-rate-sales-channels`](wink_extranet_sales-channel-membership.md#wink-extranet-sales-channel-membership-replace-master-rate-sales-channels): Replaces the full sales-channel membership of the given master rate with the channel IDs in the request body, then returns the updated list
+  - [`wink extranet sales-channel-request`](wink_extranet_sales-channel-request.md#wink-extranet-sales-channel-request): Sales channel request operations
+    - [`wink extranet sales-channel-request create`](wink_extranet_sales-channel-request.md#wink-extranet-sales-channel-request-create): Submits a new sales-channel relationship request on behalf of the property and returns the persisted request
+    - [`wink extranet sales-channel-request list`](wink_extranet_sales-channel-request.md#wink-extranet-sales-channel-request-list): Returns the inbound relationship requests awaiting this supplier property's decision (those in the REQUESTING state)
+    - [`wink extranet sales-channel-request remove`](wink_extranet_sales-channel-request.md#wink-extranet-sales-channel-request-remove): Rejects the inbound relationship request identified by its sales-channel request identifier and returns the resulting record
+  - [`wink extranet scheduler`](wink_extranet_scheduler.md#wink-extranet-scheduler): Scheduler operations
+    - [`wink extranet scheduler create-schedule-item`](wink_extranet_scheduler.md#wink-extranet-scheduler-create-schedule-item): Creates a new calendar item (schedule event) for a piece of inventory such as a meeting room, restaurant, spa, activity, attraction or place
+    - [`wink extranet scheduler list-schedule-items`](wink_extranet_scheduler.md#wink-extranet-scheduler-list-schedule-items): Returns all calendar items for a piece of inventory (meeting room, restaurant, spa, activity, attraction or place) that fall within the requested start and end date range
+    - [`wink extranet scheduler remove-schedule-item`](wink_extranet_scheduler.md#wink-extranet-scheduler-remove-schedule-item): Removes a calendar item identified by its identifier from the inventory's schedule
+    - [`wink extranet scheduler update-schedule-item`](wink_extranet_scheduler.md#wink-extranet-scheduler-update-schedule-item): Updates an existing calendar item identified by its identifier on a piece of inventory
+  - [`wink extranet social-network`](wink_extranet_social-network.md#wink-extranet-social-network): Social network operations
+    - [`wink extranet social-network list`](wink_extranet_social-network.md#wink-extranet-social-network-list): Returns the property's configured social network links, or an empty set when none are set
+    - [`wink extranet social-network update-socials`](wink_extranet_social-network.md#wink-extranet-social-network-update-socials): Replaces the property's social network links with the supplied set
+  - [`wink extranet spa`](wink_extranet_spa.md#wink-extranet-spa): Spa operations
+    - [`wink extranet spa create`](wink_extranet_spa.md#wink-extranet-spa-create): Creates a new spa facility under the property's inventory
+    - [`wink extranet spa create-draft-spa`](wink_extranet_spa.md#wink-extranet-spa-create-draft-spa): Creates an empty DRAFT spa under the given managing entity so a section-by-section editor has an id to patch against
+    - [`wink extranet spa delete-multimedia`](wink_extranet_spa.md#wink-extranet-spa-delete-multimedia): Detaches and permanently removes a single image or video asset from the spa's media library
+    - [`wink extranet spa list`](wink_extranet_spa.md#wink-extranet-spa-list): Retrieves all spas owned by a property
+    - [`wink extranet spa list-pairs`](wink_extranet_spa.md#wink-extranet-spa-list-pairs): Retrieves lightweight identifier/name pairs for all spas owned by a property
+    - [`wink extranet spa patch-active`](wink_extranet_spa.md#wink-extranet-spa-patch-active): Incrementally updates only the active availability flag of a spa
+    - [`wink extranet spa patch-amenities`](wink_extranet_spa.md#wink-extranet-spa-patch-amenities): Incrementally updates only the amenities section (OTA specification codes for massage types, facilities, wellness offerings) of a spa
+    - [`wink extranet spa patch-configuration`](wink_extranet_spa.md#wink-extranet-spa-patch-configuration): Incrementally updates only the configuration section (name, active flag, featured indicator) of a spa
+    - [`wink extranet spa patch-descriptions`](wink_extranet_spa.md#wink-extranet-spa-patch-descriptions): Incrementally updates only the localized descriptions section of a spa
+    - [`wink extranet spa patch-distribution`](wink_extranet_spa.md#wink-extranet-spa-patch-distribution): Incrementally updates only the distribution section (bookability, commission eligibility, price point, transactional inventory) of a spa
+    - [`wink extranet spa patch-multimedia`](wink_extranet_spa.md#wink-extranet-spa-patch-multimedia): Replaces the full ordered media list of a spa
+    - [`wink extranet spa patch-proximity`](wink_extranet_spa.md#wink-extranet-spa-patch-proximity): Incrementally updates only the proximity section (proximity code, geo-location, contact, address) of a spa
+    - [`wink extranet spa patch-recognition`](wink_extranet_spa.md#wink-extranet-spa-patch-recognition): Incrementally updates only the recognition section (awards, certifications, ratings) of a spa
+    - [`wink extranet spa patch-schedule`](wink_extranet_spa.md#wink-extranet-spa-patch-schedule): Incrementally updates only the schedule section (applicable date range, opening hours, reservation-required flag, days-of-week pattern) of a spa
+    - [`wink extranet spa patch-social`](wink_extranet_spa.md#wink-extranet-spa-patch-social): Incrementally updates only the social section (social network account links) of a spa
+    - [`wink extranet spa remove`](wink_extranet_spa.md#wink-extranet-spa-remove): Permanently removes a spa facility identified by its spa identifier from the property's inventory
+    - [`wink extranet spa show`](wink_extranet_spa.md#wink-extranet-spa-show): Retrieves the complete details of a single spa facility, including descriptions, multimedia assets, contact information, location, pricing, amenities, operating hours, and bookability status
+    - [`wink extranet spa update`](wink_extranet_spa.md#wink-extranet-spa-update): Updates the editable fields of an existing spa facility identified by its spa identifier
+    - [`wink extranet spa upload-media`](wink_extranet_spa.md#wink-extranet-spa-upload-media): Accepts multipart image and/or video files, uploads them to the Wink CDN, and attaches the resulting media assets to the spa
+  - [`wink extranet test-booking`](wink_extranet_test-booking.md#wink-extranet-test-booking): Test booking operations
+    - [`wink extranet test-booking create`](wink_extranet_test-booking.md#wink-extranet-test-booking-create): Runs a sandbox booking so the property can verify a sales channel returns the expected rates and availability
+  - [`wink extranet welcome-text`](wink_extranet_welcome-text.md#wink-extranet-welcome-text): Welcome text operations
+    - [`wink extranet welcome-text improve`](wink_extranet_welcome-text.md#wink-extranet-welcome-text-improve): Uses AI to refine the property's existing welcome description and returns the improved copy without saving it
+    - [`wink extranet welcome-text suggest-property`](wink_extranet_welcome-text.md#wink-extranet-welcome-text-suggest-property): Generates an AI-suggested welcome description for the property from the supplied prompt, returning the suggestion without saving it
+    - [`wink extranet welcome-text update`](wink_extranet_welcome-text.md#wink-extranet-welcome-text-update): Persists the localized welcome text for the given property from the supplied request
+- [`wink help`](wink_help.md#wink-help): Help about any command
+- [`wink link-manager`](wink_link-manager.md#wink-link-manager): Link manager operations
+  - [`wink link-manager design`](wink_link-manager_design.md#wink-link-manager-design): Design operations
+    - [`wink link-manager design show-syndication-settings`](wink_link-manager_design.md#wink-link-manager-design-show-syndication-settings): Load the account's WinkLinks syndication settings along with its resolved theme colors
+    - [`wink link-manager design upsert-syndication-settings`](wink_link-manager_design.md#wink-link-manager-design-upsert-syndication-settings): Create or replace the account's WinkLinks syndication settings
+  - [`wink link-manager entry`](wink_link-manager_entry.md#wink-link-manager-entry): Entry operations
+    - [`wink link-manager entry copy-shortened-url`](wink_link-manager_entry.md#wink-link-manager-entry-copy-shortened-url): Creates a WinkLinks entry by cloning the target of an existing shortened URL
+    - [`wink link-manager entry create-syndication-entry`](wink_link-manager_entry.md#wink-link-manager-entry-create-syndication-entry): Creates a new WinkLinks entry from a fully specified upsert payload
+    - [`wink link-manager entry create-transactional-list-syndication-entry`](wink_link-manager_entry.md#wink-link-manager-entry-create-transactional-list-syndication-entry): Syndicates a transactional list into a new WinkLinks grid entry
+    - [`wink link-manager entry create-transactional-url-syndication-entry`](wink_link-manager_entry.md#wink-link-manager-entry-create-transactional-url-syndication-entry): Syndicates a shareable supplier URL into a new WinkLinks entry
+    - [`wink link-manager entry list-syndication-entries`](wink_link-manager_entry.md#wink-link-manager-entry-list-syndication-entries): Lists the account's WinkLinks entries, optionally filtered by publication status
+    - [`wink link-manager entry remove-syndication-entry`](wink_link-manager_entry.md#wink-link-manager-entry-remove-syndication-entry): Permanently removes a WinkLinks entry by its identifier
+    - [`wink link-manager entry show-syndication-entry`](wink_link-manager_entry.md#wink-link-manager-entry-show-syndication-entry): Loads a single WinkLinks entry by its identifier
+    - [`wink link-manager entry sort-syndication-entry-list`](wink_link-manager_entry.md#wink-link-manager-entry-sort-syndication-entry-list): Applies new display slots to the entry list from the supplied id/position pairs
+    - [`wink link-manager entry update-syndication-entry`](wink_link-manager_entry.md#wink-link-manager-entry-update-syndication-entry): Replaces an existing WinkLinks entry's content by its identifier
+  - [`wink link-manager shortened-url`](wink_link-manager_shortened-url.md#wink-link-manager-shortened-url): Shortened url operations
+    - [`wink link-manager shortened-url consume-external-url`](wink_link-manager_shortened-url.md#wink-link-manager-shortened-url-consume-external-url): Scrapes Open Graph metadata from an external URL and creates a shortened URL entry from it
+    - [`wink link-manager shortened-url is-slug-unique`](wink_link-manager_shortened-url.md#wink-link-manager-shortened-url-is-slug-unique): Returns whether the proposed URL slug is free to use for the given entity before creation
+    - [`wink link-manager shortened-url list`](wink_link-manager_shortened-url.md#wink-link-manager-shortened-url-list): Lists every shortened URL owned by the managing entity
+    - [`wink link-manager shortened-url remove`](wink_link-manager_shortened-url.md#wink-link-manager-shortened-url-remove): Permanently removes a shortened URL by its identifier
+    - [`wink link-manager shortened-url show`](wink_link-manager_shortened-url.md#wink-link-manager-shortened-url-show): Loads a single shortened URL by its identifier
+    - [`wink link-manager shortened-url update`](wink_link-manager_shortened-url.md#wink-link-manager-shortened-url-update): Edits an existing shortened URL's slug and target by its identifier
+  - [`wink link-manager tag`](wink_link-manager_tag.md#wink-link-manager-tag): Tag operations
+    - [`wink link-manager tag create-syndication-category`](wink_link-manager_tag.md#wink-link-manager-tag-create-syndication-category): Creates a new syndication category for the managing entity and returns the persisted record
+    - [`wink link-manager tag list-syndication-categories`](wink_link-manager_tag.md#wink-link-manager-tag-list-syndication-categories): Returns all syndication categories owned by the managing entity, used to tag and filter WinkLinks content
+    - [`wink link-manager tag remove-syndication-category`](wink_link-manager_tag.md#wink-link-manager-tag-remove-syndication-category): Removes the syndication category identified by its identifier from the managing entity
+    - [`wink link-manager tag show-syndication-category`](wink_link-manager_tag.md#wink-link-manager-tag-show-syndication-category): Returns a single syndication category by its identifier within the managing entity
+    - [`wink link-manager tag update-syndication-category`](wink_link-manager_tag.md#wink-link-manager-tag-update-syndication-category): Updates an existing syndication category identified by its identifier and returns the updated record
+- [`wink payment`](wink_payment.md#wink-payment): Payment operations
+  - [`wink payment ledger`](wink_payment_ledger.md#wink-payment-ledger): Ledger operations
+    - [`wink payment ledger list-aggregate-cancellation-data`](wink_payment_ledger.md#wink-payment-ledger-list-aggregate-cancellation-data): Returns aggregated cancellation state counts across the managing entity's bookings
+    - [`wink payment ledger list-aggregate-funds`](wink_payment_ledger.md#wink-payment-ledger-list-aggregate-funds): Returns total aggregate funds for the managing entity, optionally filtered by financial state; when accountFundsOnly is true only funds earned by this account as a beneficiary are summed, otherwise the full booking amounts it participated in
+    - [`wink payment ledger list-available-balances`](wink_payment_ledger.md#wink-payment-ledger-list-available-balances): Returns the ledger balance per currency for the given managing entity
+    - [`wink payment ledger list-available-funds`](wink_payment_ledger.md#wink-payment-ledger-list-available-funds): Returns the currently available (withdrawable) funds aggregated per beneficiary for the managing entity's bookings
+    - [`wink payment ledger list-beneficiary-payment-amounts`](wink_payment_ledger.md#wink-payment-ledger-list-beneficiary-payment-amounts): Returns payment amounts aggregated per beneficiary across the managing entity's bookings
+    - [`wink payment ledger list-transaction-history`](wink_payment_ledger.md#wink-payment-ledger-list-transaction-history): Returns a page of ledger entries for the given managing entity, ordered newest first
+    - [`wink payment ledger search-bookings`](wink_payment_ledger.md#wink-payment-ledger-search-bookings): Returns a paged grid of the managing entity's bookings together with aggregate funds, driven by the supplied pageable/filter state and optionally narrowed to a financial state
+  - [`wink payment withdrawal`](wink_payment_withdrawal.md#wink-payment-withdrawal): Withdrawal operations
+    - [`wink payment withdrawal estimate-fees`](wink_payment_withdrawal.md#wink-payment-withdrawal-estimate-fees): Calculates the fee breakdown for a full-balance withdrawal to the chosen payout destination
+    - [`wink payment withdrawal initiate`](wink_payment_withdrawal.md#wink-payment-withdrawal-initiate): Initiates a full-balance withdrawal to the chosen payout destination on the given managing entity
+    - [`wink payment withdrawal list-history`](wink_payment_withdrawal.md#wink-payment-withdrawal-list-history): Returns all withdrawal records for the given managing entity, ordered most recent first
+    - [`wink payment withdrawal show`](wink_payment_withdrawal.md#wink-payment-withdrawal-show): Returns a single withdrawal record by identifier, including its full fee breakdown, current status, and timestamps
+- [`wink reference`](wink_reference.md#wink-reference): Reference operations
+  - [`wink reference country`](wink_reference_country.md#wink-reference-country): Country operations
+    - [`wink reference country list`](wink_reference_country.md#wink-reference-country-list): Returns all supported countries as lightweight records, sorted by country name
+  - [`wink reference currency`](wink_reference_currency.md#wink-reference-currency): Currency operations
+    - [`wink reference currency list`](wink_reference_currency.md#wink-reference-currency-list): (deprecated) Returns the ISO currency codes the platform supports for pricing and exchange-rate lookups
+    - [`wink reference currency list-exchange-rates-for-target-currency`](wink_reference_currency.md#wink-reference-currency-list-exchange-rates-for-target-currency): Returns exchange-rate quotes from the given target currency to every supported source currency
+    - [`wink reference currency show-exchange-rate`](wink_reference_currency.md#wink-reference-currency-show-exchange-rate): Returns the exchange-rate quote between a specific source and target currency pair, or fails if no quote exists
+  - [`wink reference geo-data`](wink_reference_geo-data.md#wink-reference-geo-data): Geo data operations
+    - [`wink reference geo-data list-cities-by-name`](wink_reference_geo-data.md#wink-reference-geo-data-list-cities-by-name): Return all cities whose name matches the given search term, as lightweight geo records with coordinates, geoname identifiers, and timezone information
+    - [`wink reference geo-data list-continents`](wink_reference_geo-data.md#wink-reference-geo-data-list-continents): Return the seven continents as ISO 3166-1 code / name pairs for use in location-selection dropdowns and filters
+    - [`wink reference geo-data list-geo-ip-countries`](wink_reference_geo-data.md#wink-reference-geo-data-list-geo-ip-countries): Return all 249 supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows
+    - [`wink reference geo-data list-geo-ip-timezones`](wink_reference_geo-data.md#wink-reference-geo-data-list-geo-ip-timezones): Return the full list of 600+ supported IANA time-zone identifiers for use in location-aware scheduling and UI dropdowns
+    - [`wink reference geo-data list-matching-cities`](wink_reference_geo-data.md#wink-reference-geo-data-list-matching-cities): Returns cities and islands whose name phonetically matches the supplied term using a sounds-like search
+    - [`wink reference geo-data show-geo-name-by-id`](wink_reference_geo-data.md#wink-reference-geo-data-show-geo-name-by-id): Returns a single geo-name by its GeoNames identifier, throwing 404 if none exists
+  - [`wink reference geo-location`](wink_reference_geo-location.md#wink-reference-geo-location): Geo location operations
+    - [`wink reference geo-location show-user-location`](wink_reference_geo-location.md#wink-reference-geo-location-show-user-location): Resolve the approximate geographic location and timezone of the API caller based on their IP address
+    - [`wink reference geo-location show-user-location2`](wink_reference_geo-location.md#wink-reference-geo-location-show-user-location2): Legacy endpoint that returns a fixed status string
+  - [`wink reference language`](wink_reference_language.md#wink-reference-language): Language operations
+    - [`wink reference language list`](wink_reference_language.md#wink-reference-language-list): (deprecated) Returns the complete list of languages the platform supports
+  - [`wink reference lifestyle`](wink_reference_lifestyle.md#wink-reference-lifestyle): Lifestyle operations
+    - [`wink reference lifestyle list`](wink_reference_lifestyle.md#wink-reference-lifestyle-list): Returns the full set of supported traveler lifestyles as identifier/label key-value pairs (e.g., LIFESTYLE\_ADVENTURE/Adventure, LIFESTYLE\_LUXURY/Luxury)
+  - [`wink reference ota`](wink_reference_ota.md#wink-reference-ota): Ota operations
+    - [`wink reference ota list-available-codes-for-category`](wink_reference_ota.md#wink-reference-ota-list-available-codes-for-category): (deprecated) List every OTA code belonging to the requested category as code/name pairs
+    - [`wink reference ota list-available-ota-categories`](wink_reference_ota.md#wink-reference-ota-list-available-ota-categories): (deprecated) List the supported OTA code categories as code/name pairs
+  - [`wink reference perk`](wink_reference_perk.md#wink-reference-perk): Perk operations
+    - [`wink reference perk list`](wink_reference_perk.md#wink-reference-perk-list): Retrieves every perk available in the platform's reference data, sorted by display order (ascending)
+  - [`wink reference property`](wink_reference_property.md#wink-reference-property): Property operations
+    - [`wink reference property show-hotel-names`](wink_reference_property.md#wink-reference-property-show-hotel-names): Find active properties whose name matches the search term, returned as id/name pairs for selectors
+  - [`wink reference rate-provider`](wink_reference_rate-provider.md#wink-reference-rate-provider): Rate provider operations
+    - [`wink reference rate-provider list-channel-managers`](wink_reference_rate-provider.md#wink-reference-rate-provider-list-channel-managers): Returns all channel managers / rate providers available on Wink as identifier/name pairs
+  - [`wink reference social-network`](wink_reference_social-network.md#wink-reference-social-network): Social network operations
+    - [`wink reference social-network list`](wink_reference_social-network.md#wink-reference-social-network-list): Lists the supported social network types as identifier/label pairs (e.g., FACEBOOK/Facebook, INSTAGRAM/Instagram)
+  - [`wink reference timezone`](wink_reference_timezone.md#wink-reference-timezone): Timezone operations
+    - [`wink reference timezone list`](wink_reference_timezone.md#wink-reference-timezone-list): Returns every available timezone formatted with its GMT offset (e.g. "GMT+7:00"), one entry per distinct offset
+    - [`wink reference timezone list-for-name`](wink_reference_timezone.md#wink-reference-timezone-list-for-name): Returns timezones whose full English display name starts with the supplied city path variable (case-insensitive); yields an empty list when the city is blank
+- [`wink schema`](wink_schema.md#wink-schema): Show the JSON Schema of what a command takes and answers
+- [`wink settings`](wink_settings.md#wink-settings): Settings operations
+  - [`wink settings agency`](wink_settings_agency.md#wink-settings-agency): Agency operations
+    - [`wink settings agency remove-manager-agency`](wink_settings_agency.md#wink-settings-agency-remove-manager-agency): Clear the managing agency from this account, ending its commission entitlement
+    - [`wink settings agency update-manager-agency`](wink_settings_agency.md#wink-settings-agency-update-manager-agency): Designate another platform entity as the managing agency for this account
+  - [`wink settings asset`](wink_settings_asset.md#wink-settings-asset): Asset operations
+    - [`wink settings asset remove-logo`](wink_settings_asset.md#wink-settings-asset-remove-logo): Removes the logo from a managing entity and deletes the asset from the Wink CDN
+    - [`wink settings asset remove-profile-picture`](wink_settings_asset.md#wink-settings-asset-remove-profile-picture): Removes the profile picture from a managing entity and deletes the asset from the Wink CDN
+    - [`wink settings asset update-logo`](wink_settings_asset.md#wink-settings-asset-update-logo): Updates managing entity logo
+    - [`wink settings asset update-profile-picture`](wink_settings_asset.md#wink-settings-asset-update-profile-picture): Updates managing entity profile picture
+  - [`wink settings bank-account`](wink_settings_bank-account.md#wink-settings-bank-account): Bank account operations
+    - [`wink settings bank-account add`](wink_settings_bank-account.md#wink-settings-bank-account-add): Add a bank account to an existing managing entity
+    - [`wink settings bank-account remove`](wink_settings_bank-account.md#wink-settings-bank-account-remove): Remove an existing bank account from a managing entity
+    - [`wink settings bank-account upsert`](wink_settings_bank-account.md#wink-settings-bank-account-upsert): Update an existing bank account for a managing entity
+  - [`wink settings customization`](wink_settings_customization.md#wink-settings-customization): Customization operations
+    - [`wink settings customization create`](wink_settings_customization.md#wink-settings-customization-create): Persists a new customization template for the managing entity and returns the created record
+    - [`wink settings customization create-draft-customization`](wink_settings_customization.md#wink-settings-customization-create-draft-customization): Creates a non-primary customization seeded with the platform defaults so a section-by-section editor has an id to patch against
+    - [`wink settings customization list-application-configurations-by-owner`](wink_settings_customization.md#wink-settings-customization-list-application-configurations-by-owner): Returns every customization template owned by the given managing entity
+    - [`wink settings customization patch-analytics`](wink_settings_customization.md#wink-settings-customization-patch-analytics): Replaces only the analytics section (Google Analytics, Tag Manager and Maps keys) of a customization and returns the full updated customization
+    - [`wink settings customization patch-booking`](wink_settings_customization.md#wink-settings-customization-patch-booking): Replaces only the booking section (book click action, card and search display flags, hosting, and booking notification emails) of a customization and returns the full updated customization
+    - [`wink settings customization patch-branding`](wink_settings_customization.md#wink-settings-customization-patch-branding): Replaces only the branding section (card design, card layout, card size, page layout and font) of a customization and returns the full updated customization
+    - [`wink settings customization patch-email`](wink_settings_customization.md#wink-settings-customization-patch-email): Replaces only the email section (confirmation-email logos) of a customization and returns the full updated customization
+    - [`wink settings customization patch-general`](wink_settings_customization.md#wink-settings-customization-patch-general): Replaces only the general section (name, default currency and language, and page-title suffix) of a customization and returns the full updated customization
+    - [`wink settings customization patch-itinerary`](wink_settings_customization.md#wink-settings-customization-patch-itinerary): Replaces only the itinerary section (initial date window, room configuration and promotional codes) of a customization and returns the full updated customization
+    - [`wink settings customization patch-theme`](wink_settings_customization.md#wink-settings-customization-patch-theme): Replaces only the theme section (colour palette) of a customization and returns the full updated customization
+    - [`wink settings customization remove`](wink_settings_customization.md#wink-settings-customization-remove): Removes the customization template identified by its identifier from the managing entity
+    - [`wink settings customization show-application-configuration`](wink_settings_customization.md#wink-settings-customization-show-application-configuration): Loads a single customization template by its identifier
+    - [`wink settings customization show-primary-application-configuration`](wink_settings_customization.md#wink-settings-customization-show-primary-application-configuration): Loads the managing entity's default customization template, failing when none is designated primary
+    - [`wink settings customization update`](wink_settings_customization.md#wink-settings-customization-update): Replaces the stored customization template identified by its identifier with the supplied values
+  - [`wink settings manager`](wink_settings_manager.md#wink-settings-manager): Manager operations
+    - [`wink settings manager accept-invite`](wink_settings_manager.md#wink-settings-manager-accept-invite): Accepts the invite to manager a property or account
+    - [`wink settings manager invite`](wink_settings_manager.md#wink-settings-manager-invite): Send a user an invitation to co-manage this account
+    - [`wink settings manager list-invites`](wink_settings_manager.md#wink-settings-manager-list-invites): List the pending manager invitations addressed to the authenticated user across all accounts
+    - [`wink settings manager reject-invite`](wink_settings_manager.md#wink-settings-manager-reject-invite): Remove manager by specified identifier
+    - [`wink settings manager remove-company-user`](wink_settings_manager.md#wink-settings-manager-remove-company-user): Revoke a manager's access to this account, identified by their email address
+    - [`wink settings manager show-invite-count`](wink_settings_manager.md#wink-settings-manager-show-invite-count): Count the pending manager invitations addressed to the authenticated user across all accounts
+    - [`wink settings manager update-grants`](wink_settings_manager.md#wink-settings-manager-update-grants): Replace an existing manager's per-section grants to widen or narrow their access
+  - [`wink settings managing-entity`](wink_settings_managing-entity.md#wink-settings-managing-entity): Managing entity operations
+    - [`wink settings managing-entity change-name`](wink_settings_managing-entity.md#wink-settings-managing-entity-change-name): Gives owners a way to change the name of their account
+    - [`wink settings managing-entity fix-city`](wink_settings_managing-entity.md#wink-settings-managing-entity-fix-city): Add city record profile
+    - [`wink settings managing-entity is-name-unique`](wink_settings_managing-entity.md#wink-settings-managing-entity-is-name-unique): Verifies that the name is unique
+    - [`wink settings managing-entity is-unique-id-unique`](wink_settings_managing-entity.md#wink-settings-managing-entity-is-unique-id-unique): Check whether a human-friendly unique ID is available (unique) for a managing entity
+    - [`wink settings managing-entity is-url-name-unique`](wink_settings_managing-entity.md#wink-settings-managing-entity-is-url-name-unique): Check whether a URL slug (url-name) is available before assigning it to a managing entity
+    - [`wink settings managing-entity list`](wink_settings_managing-entity.md#wink-settings-managing-entity-list): List every managing entity the authenticated user is associated with, across all roles (owner, manager, etc.), unfiltered
+    - [`wink settings managing-entity list-accessible`](wink_settings_managing-entity.md#wink-settings-managing-entity-list-accessible): List every managing entity you own, optionally narrowed to a single entity type via the \`type\` query parameter
+    - [`wink settings managing-entity register`](wink_settings_managing-entity.md#wink-settings-managing-entity-register): Registers a new managing entity (property group, affiliate account, or payment facilitator) for the authenticated user, capturing complete onboarding details
+    - [`wink settings managing-entity register-from-wink-links`](wink_settings_managing-entity.md#wink-settings-managing-entity-register-from-wink-links): Registers a new managing entity from the minimal WinkLinks onboarding payload, which requires only the information collected during the Wink Links invitation flow
+    - [`wink settings managing-entity remove`](wink_settings_managing-entity.md#wink-settings-managing-entity-remove): Delete a managing entity by identifier
+    - [`wink settings managing-entity search`](wink_settings_managing-entity.md#wink-settings-managing-entity-search): Paginated, filterable search across the managing entities you can access (admins see all)
+    - [`wink settings managing-entity show`](wink_settings_managing-entity.md#wink-settings-managing-entity-show): Retrieve a single managing entity by its identifier
+    - [`wink settings managing-entity update-account-representative`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-account-representative): Updates managing entity account representative
+    - [`wink settings managing-entity update-address`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-address): Updates managing entity address
+    - [`wink settings managing-entity update-company-online-presence`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-company-online-presence): Updates affiliate account online presence
+    - [`wink settings managing-entity update-owner`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-owner): Updates entity owner
+    - [`wink settings managing-entity update-profile`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-profile): Update the managing entity's display name and description
+    - [`wink settings managing-entity update-status`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-status): Update the managing entity's lifecycle status (e.g. activate, deactivate, suspend)
+    - [`wink settings managing-entity update-unique-id`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-unique-id): Updates managing entity unique ID
+    - [`wink settings managing-entity update-url-name`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-url-name): Updates managing entity url slug
+    - [`wink settings managing-entity verify-name`](wink_settings_managing-entity.md#wink-settings-managing-entity-verify-name): Check whether a managing-entity display name is available (unique)
+  - [`wink settings notification`](wink_settings_notification.md#wink-settings-notification): Notification operations
+    - [`wink settings notification list`](wink_settings_notification.md#wink-settings-notification-list): List the notifications addressed to a given managing entity, newest first
+    - [`wink settings notification remove`](wink_settings_notification.md#wink-settings-notification-remove): Permanently remove a notification belonging to the given managing entity by its identifier
+    - [`wink settings notification show`](wink_settings_notification.md#wink-settings-notification-show): Retrieve a single notification belonging to the given managing entity by its identifier
+    - [`wink settings notification show-unread-message-count`](wink_settings_notification.md#wink-settings-notification-show-unread-message-count): Return how many of the given managing entity's notifications are unread
+  - [`wink settings revolut`](wink_settings_revolut.md#wink-settings-revolut): Revolut operations
+    - [`wink settings revolut add-payout-account`](wink_settings_revolut.md#wink-settings-revolut-add-payout-account): Add a Revolut revtag payout destination to an existing managing entity
+    - [`wink settings revolut remove-payout-account`](wink_settings_revolut.md#wink-settings-revolut-remove-payout-account): Remove an existing Revolut revtag payout destination from a managing entity
+    - [`wink settings revolut upsert-payout-account`](wink_settings_revolut.md#wink-settings-revolut-upsert-payout-account): Update an existing Revolut revtag payout destination
+- [`wink skills`](wink_skills.md#wink-skills): Install the agent skills that ship with wink
+  - [`wink skills install`](wink_skills.md#wink-skills-install): Install agent skills for Claude Code and Codex
+  - [`wink skills list`](wink_skills.md#wink-skills-list): List the bundled agent skills and where they are installed
+  - [`wink skills path`](wink_skills.md#wink-skills-path): Print the directories a bundled skill is installed in
+  - [`wink skills update`](wink_skills.md#wink-skills-update): Refresh the agent skills that are already installed
+- [`wink social`](wink_social.md#wink-social): Social operations
+  - [`wink social connection`](wink_social_connection.md#wink-social-connection): Connection operations
+    - [`wink social connection remove-managed-social-settings-connection`](wink_social_connection.md#wink-social-connection-remove-managed-social-settings-connection): Disconnects the specified social platform from the managing entity's managed social settings
+  - [`wink social post`](wink_social_post.md#wink-social-post): Post operations
+    - [`wink social post create-managed-social-post`](wink_social_post.md#wink-social-post-create-managed-social-post): Creates a new managed social post for the account, recording the authenticated user as its author
+    - [`wink social post search-managed-social-post-calendar`](wink_social_post.md#wink-social-post-search-managed-social-post-calendar): Returns the account's posts falling within the requested date range for calendar display
+    - [`wink social post search-managed-social-posts`](wink_social_post.md#wink-social-post-search-managed-social-posts): Returns a paginated page of scheduled posts for the account driven by the supplied search/filter state
+    - [`wink social post show-managed-social-post`](wink_social_post.md#wink-social-post-show-managed-social-post): Returns a single managed social post by its identifier for the account
+    - [`wink social post update-managed-social-post`](wink_social_post.md#wink-social-post-update-managed-social-post): Updates an existing managed social post identified by its identifier with the supplied content
+    - [`wink social post update-managed-social-post-status`](wink_social_post.md#wink-social-post-update-managed-social-post-status): Bulk-updates the status (e.g. scheduled, paused, cancelled) of one or more posts for the account
+  - [`wink social settings`](wink_social_settings.md#wink-social-settings): Settings operations
+    - [`wink social settings create-managed-social-settings`](wink_social_settings.md#wink-social-settings-create-managed-social-settings): Creates the initial managed-social settings for the managing entity and returns the persisted configuration
+    - [`wink social settings show-managed-social-settings`](wink_social_settings.md#wink-social-settings-show-managed-social-settings): Returns the managed-social settings configured for the given managing entity
+    - [`wink social settings update-managed-social-settings`](wink_social_settings.md#wink-social-settings-update-managed-social-settings): Applies partial changes to the managing entity's existing managed-social settings and returns the updated configuration
+- [`wink studio`](wink_studio.md#wink-studio): Studio operations
+  - [`wink studio analytics`](wink_studio_analytics.md#wink-studio-analytics): Analytics operations
+    - [`wink studio analytics list-share-analytics`](wink_studio_analytics.md#wink-studio-analytics-list-share-analytics): Returns time-series line charts of share activity for the given managing entity; requires ANALYTICS:READ permission
+    - [`wink studio analytics show-account-link-share-analytics`](wink_studio_analytics.md#wink-studio-analytics-show-account-link-share-analytics): Returns the managing entity's account link clicks, views and Book Now bookings over the last 7, 30 or 90 days, optionally narrowed to one destination: IBE is the clicks that opened the booking engine (Book Now), BIO is Link-in-bio, ANY is both
+    - [`wink studio analytics show-affiliate-booking-analytics`](wink_studio_analytics.md#wink-studio-analytics-show-affiliate-booking-analytics): Computes comprehensive booking and revenue analytics aggregated across all of the affiliate company's properties over the specified period
+    - [`wink studio analytics show-aggregate-share-analytics`](wink_studio_analytics.md#wink-studio-analytics-show-aggregate-share-analytics): Returns the aggregate, lifetime share metrics for the given managing entity; requires ANALYTICS:READ permission
+    - [`wink studio analytics show-booking-overview`](wink_studio_analytics.md#wink-studio-analytics-show-booking-overview): Returns aggregated sales metrics summarizing the affiliate company's current booking status, including confirmed, pending, and cancelled bookings
+    - [`wink studio analytics show-bookings-by-source`](wink_studio_analytics.md#wink-studio-analytics-show-bookings-by-source): Returns visits, bookings, cancellations and revenue per booking source (LINK, BOOK\_NOW\_LINK, EMBED\_REDIRECT, EMBED\_MODAL, MCP\_AGENT, WINKLINKS) over the last 7, 30 or 90 days; requires ANALYTICS:READ permission
+    - [`wink studio analytics show-hotel-booking-analytics`](wink_studio_analytics.md#wink-studio-analytics-show-hotel-booking-analytics): Computes booking and revenue analytics for a single hotel over the specified period, with amounts converted to USD
+    - [`wink studio analytics show-transactional-url-share-analytics`](wink_studio_analytics.md#wink-studio-analytics-show-transactional-url-share-analytics): Returns one shareable link's clicks and shares over the last 7, 30 or 90 days: totals, a daily chart, shares by platform, and the top referrers and countries; requires ANALYTICS:READ permission
+    - [`wink studio analytics show-transactional-url-sparklines`](wink_studio_analytics.md#wink-studio-analytics-show-transactional-url-sparklines): Returns the daily clicks of every shareable link the managing entity owns over the last 7, 30 or 90 days, keyed by link, in one response so a list of links needs one request, not one per link
+  - [`wink studio available-supplier`](wink_studio_available-supplier.md#wink-studio-available-supplier): Available supplier operations
+    - [`wink studio available-supplier list-latest-suppliers`](wink_studio_available-supplier.md#wink-studio-available-supplier-list-latest-suppliers): Retrieve a paginated list of the most recently added suppliers
+    - [`wink studio available-supplier list-unique-cities`](wink_studio_available-supplier.md#wink-studio-available-supplier-list-unique-cities): Retrieve a list of distinct cities where active suppliers are located
+    - [`wink studio available-supplier list-unique-countries`](wink_studio_available-supplier.md#wink-studio-available-supplier-list-unique-countries): Retrieve a list of distinct countries where active suppliers are located
+    - [`wink studio available-supplier search`](wink_studio_available-supplier.md#wink-studio-available-supplier-search): Return a paginated list of available suppliers filtered by the supplied search and filter criteria
+    - [`wink studio available-supplier show`](wink_studio_available-supplier.md#wink-studio-available-supplier-show): Retrieve complete details for a specific supplier, including property information, location, ratings, amenities, and availability metrics
+  - [`wink studio catalog`](wink_studio_catalog.md#wink-studio-catalog): Catalog operations
+    - [`wink studio catalog list-embeddable-inventories`](wink_studio_catalog.md#wink-studio-catalog-list-embeddable-inventories): Lists the managing entity's campaign inventory that can be rendered by Wink Web Components
+  - [`wink studio connect-with-supplier`](wink_studio_connect-with-supplier.md#wink-studio-connect-with-supplier): Connect with supplier operations
+    - [`wink studio connect-with-supplier create-request`](wink_studio_connect-with-supplier.md#wink-studio-connect-with-supplier-create-request): Submits a new relationship request from the company to a supplier and returns the persisted request once created
+    - [`wink studio connect-with-supplier list-requests`](wink_studio_connect-with-supplier.md#wink-studio-connect-with-supplier-list-requests): Returns all sales-channel relationship requests owned by the given company, across every supplier
+    - [`wink studio connect-with-supplier re-apply-supplier-request`](wink_studio_connect-with-supplier.md#wink-studio-connect-with-supplier-re-apply-supplier-request): Re-submits a previously rejected relationship request; permitted only once the 90-day cool-off period has elapsed
+    - [`wink studio connect-with-supplier remove-request`](wink_studio_connect-with-supplier.md#wink-studio-connect-with-supplier-remove-request): Removes the relationship request identified by its sales-channel request identifier
+    - [`wink studio connect-with-supplier show-request`](wink_studio_connect-with-supplier.md#wink-studio-connect-with-supplier-show-request): Returns the single relationship request between the given company and a specific supplier managing entity
+  - [`wink studio link-transactional`](wink_studio_link-transactional.md#wink-studio-link-transactional): Link transactional operations
+    - [`wink studio link-transactional create-supplier-url`](wink_studio_link-transactional.md#wink-studio-link-transactional-create-supplier-url): Creates a new transactional URL owned by the specified managing entity
+    - [`wink studio link-transactional list-room-types`](wink_studio_link-transactional.md#wink-studio-link-transactional-list-room-types): Active room types of a hotel, each with the rate plans that have an active master rate for it; used to focus a transactional URL
+    - [`wink studio link-transactional list-supplier-urls`](wink_studio_link-transactional.md#wink-studio-link-transactional-list-supplier-urls): Retrieves all transactional URLs owned by the specified managing entity
+    - [`wink studio link-transactional patch-configuration`](wink_studio_link-transactional.md#wink-studio-link-transactional-patch-configuration): Updates only the configuration section (name, customization, keywords, Twitter account, Facebook app id); every other section is left untouched
+    - [`wink studio link-transactional patch-descriptions`](wink_studio_link-transactional.md#wink-studio-link-transactional-patch-descriptions): Replaces only the localized descriptions; at least one is required
+    - [`wink studio link-transactional patch-filter`](wink_studio_link-transactional.md#wink-studio-link-transactional-patch-filter): Replaces only the room type / rate plan focus; sending neither makes the link hotel-level
+    - [`wink studio link-transactional patch-multimedia-theme`](wink_studio_link-transactional.md#wink-studio-link-transactional-patch-multimedia-theme): Replaces only the selected images and the theme (null theme means no theme)
+    - [`wink studio link-transactional remove-supplier-url`](wink_studio_link-transactional.md#wink-studio-link-transactional-remove-supplier-url): Permanently removes the transactional URL
+    - [`wink studio link-transactional show-cards`](wink_studio_link-transactional.md#wink-studio-link-transactional-show-cards): One signed social card per live template, drawn with the link's photo, its current price as a crawler would see it, and the requested language
+    - [`wink studio link-transactional show-supplier-url`](wink_studio_link-transactional.md#wink-studio-link-transactional-show-supplier-url): Retrieves a single transactional URL by its identifier, ensuring it belongs to the specified managing entity
+    - [`wink studio link-transactional update-supplier-url`](wink_studio_link-transactional.md#wink-studio-link-transactional-update-supplier-url): Updates an existing transactional URL with the provided details
+  - [`wink studio property-search`](wink_studio_property-search.md#wink-studio-property-search): Property search operations
+    - [`wink studio property-search list-searchable-categories`](wink_studio_property-search.md#wink-studio-property-search-list-searchable-categories): Returns the property category facets (category, location, segment, architecture, brand, chain) of the properties you can sell, with how many properties each covers
+    - [`wink studio property-search list-searchable-cities`](wink_studio_property-search.md#wink-studio-property-search-list-searchable-cities): Returns the distinct cities of the properties you can sell: value is the GeoNames id, label the city name, sorted by label
+    - [`wink studio property-search list-searchable-continents`](wink_studio_property-search.md#wink-studio-property-search-list-searchable-continents): Returns the distinct continents of the properties you can sell, as value/label pairs sorted by label
+    - [`wink studio property-search list-searchable-countries`](wink_studio_property-search.md#wink-studio-property-search-list-searchable-countries): Returns the distinct countries of the properties you can sell: value is the GeoNames id, label the ISO country code, sorted by label
+    - [`wink studio property-search search-by-filters`](wink_studio_property-search.md#wink-studio-property-search-search-by-filters): Returns a page of properties matching the same filters a saved search stores (region, categories, amenities, stars, review rating, property name, or a point with a radius), each priced for the itinerary in the user session
+    - [`wink studio property-search search-by-saved-list`](wink_studio_property-search.md#wink-studio-property-search-search-by-saved-list): Returns a page of properties matching a saved search (dynamic list) that belongs to this managing entity, each priced for the itinerary in the user session
+    - [`wink studio property-search search-latest`](wink_studio_property-search.md#wink-studio-property-search-search-latest): Returns the most recently added properties you can sell, newest first, each priced for the itinerary in the user session
+  - [`wink studio sales-channel`](wink_studio_sales-channel.md#wink-studio-sales-channel): Sales channel operations
+    - [`wink studio sales-channel search`](wink_studio_sales-channel.md#wink-studio-sales-channel-search): Returns a paginated, filterable grid of the affiliate's sales channels
+    - [`wink studio sales-channel show`](wink_studio_sales-channel.md#wink-studio-sales-channel-show): Loads the single sales channel linking the affiliate to the given supplier, or 404 if none exists
+  - [`wink studio transactional-list`](wink_studio_transactional-list.md#wink-studio-transactional-list): Transactional list operations
+    - [`wink studio transactional-list add-item-to-seller-inventory-list`](wink_studio_transactional-list.md#wink-studio-transactional-list-add-item-to-seller-inventory-list): Appends a room, addressed by its item reference, to an existing CURATED list identified by its identifier
+    - [`wink studio transactional-list add-supplier-item-to-seller-inventory-list`](wink_studio_transactional-list.md#wink-studio-transactional-list-add-supplier-item-to-seller-inventory-list): Appends a supplier to an existing CURATED list, resolved to its best-priced room for the caller's location
+    - [`wink studio transactional-list copy-item-to-seller-inventory-list`](wink_studio_transactional-list.md#wink-studio-transactional-list-copy-item-to-seller-inventory-list): Duplicates an item into a target CURATED list, leaving the original item in place on the source list
+    - [`wink studio transactional-list create-seller-inventory-list`](wink_studio_transactional-list.md#wink-studio-transactional-list-create-seller-inventory-list): Creates a new curated or saved-search grid for the managing entity from the supplied request
+    - [`wink studio transactional-list create-seller-inventory-list-with-supplier`](wink_studio_transactional-list.md#wink-studio-transactional-list-create-seller-inventory-list-with-supplier): Creates a new curated list seeded with a supplier resolved to its best-priced room for the caller's location
+    - [`wink studio transactional-list list-seller-inventory-lists`](wink_studio_transactional-list.md#wink-studio-transactional-list-list-seller-inventory-lists): Lists all curated, saved-search and ranked grids owned by the managing entity, optionally filtered to one source
+    - [`wink studio transactional-list move-item-to-seller-inventory-list`](wink_studio_transactional-list.md#wink-studio-transactional-list-move-item-to-seller-inventory-list): Relocates an item to a target CURATED list, removing it from the source list
+    - [`wink studio transactional-list remove-item-from-seller-inventory-list`](wink_studio_transactional-list.md#wink-studio-transactional-list-remove-item-from-seller-inventory-list): Deletes a single item from a CURATED list, addressed by its item reference
+    - [`wink studio transactional-list remove-seller-inventory-list`](wink_studio_transactional-list.md#wink-studio-transactional-list-remove-seller-inventory-list): Permanently removes the identified curated or saved-search grid belonging to the managing entity
+    - [`wink studio transactional-list show-seller-inventory-list`](wink_studio_transactional-list.md#wink-studio-transactional-list-show-seller-inventory-list): Retrieves a single curated or saved-search grid by its identifier, scoped to the owning managing entity; returns 404 if not found
+    - [`wink studio transactional-list sort-seller-inventory-list-items`](wink_studio_transactional-list.md#wink-studio-transactional-list-sort-seller-inventory-list-items): Applies a new display order to the items within an existing CURATED list
+    - [`wink studio transactional-list update-seller-inventory-list`](wink_studio_transactional-list.md#wink-studio-transactional-list-update-seller-inventory-list): Updates the identified curated or saved-search grid owned by the managing entity with the values in the request body
+- [`wink travel-agent`](wink_travel-agent.md#wink-travel-agent): Travel agent operations
+  - [`wink travel-agent booking`](wink_travel-agent_booking.md#wink-travel-agent-booking): Booking operations
+    - [`wink travel-agent booking cancel`](wink_travel-agent_booking.md#wink-travel-agent-booking-cancel): (deprecated) Cancels the agency's booking using the supplied cancellation reason and returns the updated booking once processing completes
+    - [`wink travel-agent booking create-agent-booking`](wink_travel-agent_booking.md#wink-travel-agent-booking-create-agent-booking): (deprecated) Books inventory on behalf of the agent identified by the managing entity, debiting their TripPay balance for the booking amount and returning the resulting confirmations
+    - [`wink travel-agent booking immediate-group-refund`](wink_travel-agent_booking.md#wink-travel-agent-booking-immediate-group-refund): (deprecated) Issue an immediate full refund for all bookings in a group facilitated by the agency, within the configured time window
+    - [`wink travel-agent booking immediate-refund`](wink_travel-agent_booking.md#wink-travel-agent-booking-immediate-refund): (deprecated) Issue an immediate full refund for a single agency booking within the configured time window
+    - [`wink travel-agent booking resend-confirmation-email`](wink_travel-agent_booking.md#wink-travel-agent-booking-resend-confirmation-email): (deprecated) Re-sends the booking confirmation email to the traveler for the agency's booking
+    - [`wink travel-agent booking search`](wink_travel-agent_booking.md#wink-travel-agent-booking-search): (deprecated) Returns a paginated, filterable grid of bookings the agency facilitated, excluding failed bookings
+    - [`wink travel-agent booking show`](wink_travel-agent_booking.md#wink-travel-agent-booking-show): (deprecated) Returns a single booking by its identifier, scoped to the agency that facilitated it
+  - [`wink travel-agent report`](wink_travel-agent_report.md#wink-travel-agent-report): Report operations
+    - [`wink travel-agent report generate-agent-report`](wink_travel-agent_report.md#wink-travel-agent-report-generate-agent-report): Generates a CSV report filtered to show only bookings associated with the specified managing entity (travel agent)
+- [`wink user`](wink_user.md#wink-user): User operations
+  - [`wink user analytics`](wink_user_analytics.md#wink-user-analytics): Analytics operations
+    - [`wink user analytics create-chart-request`](wink_user_analytics.md#wink-user-analytics-create-chart-request): Creates and persists a new analytics chart owned by the authenticated user with the specified name, sort priority, and visualization configuration
+    - [`wink user analytics list-booking-analytics`](wink_user_analytics.md#wink-user-analytics-list-booking-analytics): Returns all booking line charts the authenticated caller has created
+    - [`wink user analytics list-chart-requests`](wink_user_analytics.md#wink-user-analytics-list-chart-requests): Returns a list of all analytics charts saved by the authenticated user, sorted by sort priority
+    - [`wink user analytics remove-chart-request`](wink_user_analytics.md#wink-user-analytics-remove-chart-request): Permanently removes a saved analytics chart by its identifier
+    - [`wink user analytics search-booking-analytics`](wink_user_analytics.md#wink-user-analytics-search-booking-analytics): Returns a paginated, filterable grid of the caller's saved booking line charts
+    - [`wink user analytics search-leaderboard`](wink_user_analytics.md#wink-user-analytics-search-leaderboard): Return a paged sales leaderboard scoped to a geographic level such as continent, country or city
+    - [`wink user analytics show-chart-request`](wink_user_analytics.md#wink-user-analytics-show-chart-request): Retrieves a single analytics chart by its identifier
+    - [`wink user analytics show-leaderboard-by-owner`](wink_user_analytics.md#wink-user-analytics-show-leaderboard-by-owner): Return the single leaderboard entry for one specific affiliate owner
+    - [`wink user analytics update-chart-request`](wink_user_analytics.md#wink-user-analytics-update-chart-request): Updates an existing analytics chart with a new name, sort priority, or visualization configuration
+  - [`wink user booking`](wink_user_booking.md#wink-user-booking): Booking operations
+    - [`wink user booking cancel`](wink_user_booking.md#wink-user-booking-cancel): Cancels a single booking on behalf of the authenticated traveler, applying the cancellation policy and any resulting refund
+    - [`wink user booking cancel-group-booking`](wink_user_booking.md#wink-user-booking-cancel-group-booking): Cancels every booking under a group identifier, or only those for a specific hotel when hotelIdentifier is supplied
+    - [`wink user booking list`](wink_user_booking.md#wink-user-booking-list): Returns a page of all bookings belonging to the authenticated user, controlled by the page and size query parameters
+    - [`wink user booking list-by-group-id`](wink_user_booking.md#wink-user-booking-list-by-group-id): Returns every booking the authenticated user holds under a single group identifier, such as a multi-room or multi-property reservation
+    - [`wink user booking list-by-review-state`](wink_user_booking.md#wink-user-booking-list-by-review-state): Returns the authenticated user's bookings filtered by review status, for example those still needing a guest review
+    - [`wink user booking list-by-state`](wink_user_booking.md#wink-user-booking-list-by-state): Returns the authenticated user's bookings filtered by temporal state, such as FUTURE or PAST stays
+    - [`wink user booking list-by-transaction-id`](wink_user_booking.md#wink-user-booking-list-by-transaction-id): Returns the authenticated user's bookings tied to a given Stripe checkout session identifier, useful for reconciling a single payment that produced multiple bookings
+    - [`wink user booking preview-group-refund`](wink_user_booking.md#wink-user-booking-preview-group-refund): Read-only preview of the refund for cancelling a group booking, optionally scoped to one hotel, reporting per-booking refundability and the aggregate
+    - [`wink user booking preview-refund`](wink_user_booking.md#wink-user-booking-preview-refund): Read-only preview of the refund and cancellation policy for cancelling a single booking, so the traveler is informed before confirming
+    - [`wink user booking resend-confirmation-email`](wink_user_booking.md#wink-user-booking-resend-confirmation-email): Re-sends the confirmation email for the given booking to the authenticated traveler
+    - [`wink user booking search`](wink_user_booking.md#wink-user-booking-search): Returns a page of the authenticated user's bookings matching the supplied query state, excluding failed bookings
+    - [`wink user booking show`](wink_user_booking.md#wink-user-booking-show): Returns a single booking owned by the authenticated user, looked up by its booking identifier
+  - [`wink user notification`](wink_user_notification.md#wink-user-notification): Notification operations
+    - [`wink user notification list-all-notifications`](wink_user_notification.md#wink-user-notification-list-all-notifications): List the authenticated user's own notifications, newest first
+    - [`wink user notification remove`](wink_user_notification.md#wink-user-notification-remove): Permanently remove a single notification by its identifier
+    - [`wink user notification show`](wink_user_notification.md#wink-user-notification-show): Retrieve a single notification by its identifier
+    - [`wink user notification show-unread-message-count`](wink_user_notification.md#wink-user-notification-show-unread-message-count): Return how many of the authenticated user's own notifications are unread
+  - [`wink user profile`](wink_user_profile.md#wink-user-profile): Profile operations
+    - [`wink user profile show`](wink_user_profile.md#wink-user-profile-show): Retrieves the authenticated user's complete profile including personal details, preferences, and contact information
+    - [`wink user profile show-user-profile`](wink_user_profile.md#wink-user-profile-show-user-profile): Returns the authenticated user's profile data
+    - [`wink user profile update`](wink_user_profile.md#wink-user-profile-update): Updates the authenticated user's profile with the provided information
+    - [`wink user profile update-user-profile`](wink_user_profile.md#wink-user-profile-update-user-profile): Updates the authenticated user's profile with the supplied values and returns the saved profile
+  - [`wink user review`](wink_user_review.md#wink-user-review): Review operations
+    - [`wink user review populate`](wink_user_review.md#wink-user-review-populate): Returns the review questionnaire for the given booking, including the available questions and their answer options, scoped to the authenticated user
+    - [`wink user review submit`](wink_user_review.md#wink-user-review-submit): Submits the authenticated guest's completed review for the given booking and returns the persisted review
+- [`wink version`](wink_version.md#wink-version): Print the version, commit and build date
+- [`wink webhooks`](wink_webhooks.md#wink-webhooks): Webhooks operations
+  - [`wink webhooks create`](wink_webhooks.md#wink-webhooks-create): Registers a new webhook subscription for the managing entity and returns the persisted record
+  - [`wink webhooks delete`](wink_webhooks.md#wink-webhooks-delete): Permanently removes the webhook identified by its id from the managing entity
+  - [`wink webhooks delivery`](wink_webhooks_delivery.md#wink-webhooks-delivery): Delivery operations
+    - [`wink webhooks delivery cancel`](wink_webhooks_delivery.md#wink-webhooks-delivery-cancel): Cancels a delivery so it will not be attempted again unless redelivered
+    - [`wink webhooks delivery redeliver`](wink_webhooks_delivery.md#wink-webhooks-delivery-redeliver): Resets a single DEAD or CANCELLED delivery back to PENDING, due immediately
+    - [`wink webhooks delivery redeliver-dead`](wink_webhooks_delivery.md#wink-webhooks-delivery-redeliver-dead): Bulk-resets every DEAD delivery for one webhook back to PENDING, due immediately
+    - [`wink webhooks delivery search`](wink_webhooks_delivery.md#wink-webhooks-delivery-search): Pages through the deliveries (event x webhook endpoint) belonging to this managing entity, optionally scoped to one webhook
+    - [`wink webhooks delivery send-test-event`](wink_webhooks_delivery.md#wink-webhooks-delivery-send-test-event): Writes a synthetic, already-DISPATCHED outbox letter addressed to the caller and one PENDING delivery for the chosen webhook, bypassing fan-out
+    - [`wink webhooks delivery show`](wink_webhooks_delivery.md#wink-webhooks-delivery-show): One delivery, including its full attempt history
+  - [`wink webhooks event`](wink_webhooks_event.md#wink-webhooks-event): Event operations
+    - [`wink webhooks event search`](wink_webhooks_event.md#wink-webhooks-event-search): Pages through the outbox events addressed to this managing entity (all subscriptions)
+    - [`wink webhooks event show`](wink_webhooks_event.md#wink-webhooks-event-show): One outbox event including the exact JSON body delivered to subscribers
+  - [`wink webhooks list`](wink_webhooks.md#wink-webhooks-list): Returns every webhook registered by the given managing entity
+  - [`wink webhooks list-event-types`](wink_webhooks.md#wink-webhooks-list-event-types): Returns the full set of subscribable event types as identifier/name pairs, so callers know which triggers a webhook can listen for
+  - [`wink webhooks rotate-secret`](wink_webhooks.md#wink-webhooks-rotate-secret): Generates a new signing secret
+  - [`wink webhooks show`](wink_webhooks.md#wink-webhooks-show): Returns a single webhook by its identifier within the given managing entity
+  - [`wink webhooks update`](wink_webhooks.md#wink-webhooks-update): Applies the supplied changes to an existing webhook identified by its id and returns the updated record

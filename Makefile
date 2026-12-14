@@ -7,7 +7,7 @@ LDFLAGS := -X $(MODULE)/internal/version.version=$(VERSION) \
            -X $(MODULE)/internal/version.date=$(DATE)
 TOOL    := go tool -modfile=tools/go.mod
 
-.PHONY: build test cover fuzz vet lint vuln ci e2e e2e-agent snapshot generate specs
+.PHONY: build test cover fuzz vet lint vuln ci e2e e2e-agent snapshot generate docs specs
 
 build:
 	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o bin/wink ./cmd/wink
@@ -55,6 +55,10 @@ snapshot:
 ## The resource commands into internal/cmd/generated/, and docs/mcp-migration.md, from specs/.
 generate:
 	go run ./internal/generate/genctl -specs specs -out internal/cmd/generated
+
+## The command reference, into docs/commands/.
+docs:
+	go run ./internal/docgen/docsctl -out docs/commands
 
 ## The published API specs, into specs/. Nothing is touched unless something changed.
 specs:

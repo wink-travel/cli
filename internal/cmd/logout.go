@@ -132,6 +132,7 @@ func (l *logoutRun) run(ctx context.Context, all bool) error {
 			stopped = ctx.Err()
 			break
 		}
+		forgetAccounts(l.session.streams, name)
 		result, err := l.profile(ctx, name)
 		if errors.Is(err, context.Canceled) {
 			stopped = err

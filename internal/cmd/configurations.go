@@ -205,5 +205,6 @@ func (s *session) deleteProfile(cmd *cobra.Command, args []string) error {
 	}
 	say(cmd, "Deleted profile %s.", name)
 	deleteLogin(cmd, store, loginID)
+	forgetAccounts(s.streams, name)
 	return nil
 }

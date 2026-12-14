@@ -68,6 +68,32 @@ wink extranet rate-plan list --jq '.[].name'
 wink api /api/managing-entity/{account}/webhook/list
 ```
 
+### Tab completion
+
+Homebrew installs it. However else you installed `wink`, add it for your shell, then start a new one:
+
+```bash
+# bash, with the bash-completion package installed
+mkdir -p ~/.local/share/bash-completion/completions
+wink completion bash > ~/.local/share/bash-completion/completions/wink
+
+# zsh: any directory on your fpath, set before compinit runs
+mkdir -p ~/.zfunc && wink completion zsh > ~/.zfunc/_wink
+echo 'fpath=(~/.zfunc $fpath); autoload -U compinit; compinit' >> ~/.zshrc
+
+# fish
+wink completion fish > ~/.config/fish/completions/wink.fish
+```
+
+In PowerShell, add `wink completion powershell | Out-String | Invoke-Expression` to your profile. On macOS, bash needs the package `bash-completion@2`, and `wink completion bash --help` says more for each shell.
+
+Besides commands and flags, Tab completes profiles, `--env`, `--output`, options that take one of a fixed list of values, and your accounts (`--account`, `wink account select`, `wink account get`):
+
+- The list of accounts is kept for 5 minutes for each profile, in `completion/` beside `config.yaml`: ids, unique ids and names, never a token. `wink auth logout` and `wink config delete` remove it.
+- When it is older, completing asks the platform once and waits at most 1 second.
+- Completion never asks you to sign in and never renews a login. Once the access token has expired, no accounts are offered until another command has renewed it.
+- No accounts are offered when you are signed out, or with `WINK_TOKEN`, `WINK_CLIENT_ID` or `WINK_CLIENT_SECRET` set.
+
 ## Command model
 
 | Kind | Commands | Source |

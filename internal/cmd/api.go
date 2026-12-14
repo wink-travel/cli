@@ -44,6 +44,7 @@ func newAPICommand(info version.Info, s *session) *cobra.Command {
 	flags.BoolVarP(&f.include, "include", "i", false, "show the status and headers of the answer")
 	flags.BoolVar(&f.paginate, "paginate", false, "fetch every page of a list or grid and merge them into one")
 	addDryRunOption(command)
+	completeValues(command, "host", "api", "integrations")
 	return command
 }
 

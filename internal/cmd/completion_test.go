@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -191,7 +192,9 @@ func TestAccountCompletionDoesNotRefresh(t *testing.T) {
 
 func TestASlowServerDoesNotHoldCompletion(t *testing.T) {
 	release := make(chan struct{})
+	var asked atomic.Bool
 	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked.Store(true)
 		select {
 		case <-release:
 		case <-r.Context().Done():
@@ -210,6 +213,9 @@ func TestASlowServerDoesNotHoldCompletion(t *testing.T) {
 	}
 	if took := time.Since(started); took > completionLimit+time.Second {
 		t.Errorf("took %s", took)
+	}
+	if !asked.Load() {
+		t.Error("the server was not asked")
 	}
 }
 
@@ -237,6 +243,51 @@ func TestSettingsValuesComplete(t *testing.T) {
 		if got := completion(t, env, c.args...); !slices.Equal(got, c.want) {
 			t.Errorf("%v = %q, want %q", c.args, got, c.want)
 		}
+	}
+}
+
+func TestConfigArgumentsComplete(t *testing.T) {
+	env := configDir(t, "profiles:\n  work:\n    env: staging\n")
+	profiles := []string{"default", "work"}
+	keys := config.Keys()
+	for _, c := range []struct {
+		args []string
+		want []string
+	}{
+		{[]string{"config", "configurations", "activate", ""}, profiles},
+		{[]string{"config", "configurations", "describe", ""}, profiles},
+		{[]string{"config", "configurations", "delete", ""}, profiles},
+		{[]string{"config", "configurations", "delete", "work", ""}, nil},
+		{[]string{"config", "set", ""}, keys},
+		{[]string{"config", "get", ""}, keys},
+		{[]string{"config", "unset", ""}, keys},
+		{[]string{"config", "set", "env", ""}, []string{"prod", "staging", "local"}},
+		{[]string{"config", "set", "output", ""}, []string{"json", "yaml", "table", "text"}},
+		{[]string{"config", "set", "api_host", ""}, nil},
+		{[]string{"config", "get", "env", ""}, nil},
+	} {
+		if got := completion(t, env, c.args...); !slices.Equal(got, c.want) {
+			t.Errorf("%v = %q, want %q", c.args, got, c.want)
+		}
+	}
+}
+
+// A uniqueId that is the name of another account would not say which is meant, and an account
+// listed twice is offered once.
+func TestAccountsAreOfferedOnceAndUnambiguously(t *testing.T) {
+	a := newAccounts(t)
+	a.byID = map[string]string{
+		hotelID:  accountJSON(hotelID, "Fake Hotel", "grand"),
+		agencyID: accountJSON(agencyID, "Grand", "fake-agency"),
+		"again":  accountJSON(agencyID, "Grand", "fake-agency"),
+	}
+	env := a.loggedIn(t, "")
+	got := completion(t, env, "--account", "")
+	want := []string{hotelID + "\tFake Hotel", "fake-agency\tGrand"}
+	slices.Sort(got)
+	slices.Sort(want)
+	if !slices.Equal(got, want) {
+		t.Errorf("offered %q, want %q", got, want)
 	}
 }
 

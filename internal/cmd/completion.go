@@ -38,15 +38,46 @@ func completeGlobalFlags(info version.Info, s *session, root *cobra.Command) {
 	completeValues(root, "output", string(output.JSON), string(output.YAML), string(output.Table), string(output.Text))
 	// Both flags are declared on the root, so registering cannot fail.
 	_ = root.RegisterFlagCompletionFunc("profile", func(_ *cobra.Command, _ []string, _ string) ([]string, cobra.ShellCompDirective) {
-		file, err := config.Load(configPath(s.streams))
-		if err != nil {
-			return nil, noFiles
-		}
-		return file.Names(), noFiles
+		return s.profileNames(), noFiles
 	})
 	_ = root.RegisterFlagCompletionFunc("account", func(cmd *cobra.Command, _ []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 		return s.completeAccounts(cmd, info, toComplete), noFiles
 	})
+}
+
+// profileNames are the profiles of the config file, or none when it cannot be read.
+func (s *session) profileNames() []string {
+	file, err := config.Load(configPath(s.streams))
+	if err != nil {
+		return nil
+	}
+	return file.Names()
+}
+
+// completeProfileArgument completes the name that "config configurations" commands take.
+func completeProfileArgument(s *session) cobra.CompletionFunc {
+	return func(_ *cobra.Command, args []string, _ string) ([]string, cobra.ShellCompDirective) {
+		if len(args) > 0 {
+			return nil, noFiles
+		}
+		return s.profileNames(), noFiles
+	}
+}
+
+// completeSetting completes the arguments of "config set", "get" and "unset": the key and, for
+// "set", the value of a key that has a fixed list of them.
+func completeSetting(withValue bool) cobra.CompletionFunc {
+	return func(_ *cobra.Command, args []string, _ string) ([]string, cobra.ShellCompDirective) {
+		switch {
+		case len(args) == 0:
+			return config.Keys(), noFiles
+		case len(args) == 1 && withValue && args[0] == "env":
+			return environments, noFiles
+		case len(args) == 1 && withValue && args[0] == "output":
+			return output.Formats(), noFiles
+		}
+		return nil, noFiles
+	}
 }
 
 // completeAccountArgument completes the one argument of "account select" and "account get".
@@ -64,14 +95,26 @@ func completeAccountArgument(info version.Info, s *session) cobra.CompletionFunc
 // nothing to offer and nothing is said.
 func (s *session) completeAccounts(cmd *cobra.Command, info version.Info, toComplete string) []string {
 	entries := s.cachedAccounts(cmd, info)
-	uses := map[string]int{}
+	// meant is the accounts that each uniqueId or name stands for, as "account select" reads them.
+	meant := map[string]map[string]bool{}
 	for _, e := range entries {
-		uses[strings.ToLower(e.UniqueID)]++
+		for _, value := range []string{e.UniqueID, e.Name} {
+			value = strings.ToLower(value)
+			if meant[value] == nil {
+				meant[value] = map[string]bool{}
+			}
+			meant[value][strings.ToLower(e.ID)] = true
+		}
 	}
 	var offered []string
+	seen := map[string]bool{}
 	for _, e := range entries {
+		if seen[strings.ToLower(e.ID)] {
+			continue
+		}
+		seen[strings.ToLower(e.ID)] = true
 		word := e.ID
-		if shellWord.MatchString(e.UniqueID) && uses[strings.ToLower(e.UniqueID)] == 1 &&
+		if shellWord.MatchString(e.UniqueID) && len(meant[strings.ToLower(e.UniqueID)]) == 1 &&
 			(hasPrefixFold(e.UniqueID, toComplete) || !hasPrefixFold(e.ID, toComplete)) {
 			word = e.UniqueID
 		}

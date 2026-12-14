@@ -23,11 +23,14 @@ var environmentKeys = []string{"account", "api_host", "integrations_host", "iam_
 // newConfigCommand returns "wink config".
 func newConfigCommand(s *session) *cobra.Command {
 	group := &cobra.Command{Use: "config", Short: "Manage profiles and settings"}
+	set := configCommand("set <key> <value>", "Change a setting of the profile", cobra.ExactArgs(2), s.set)
+	set.ValidArgsFunction = completeSetting(true)
+	get := configCommand("get <key>", "Show a stored setting of the profile", cobra.ExactArgs(1), s.get)
+	get.ValidArgsFunction = completeSetting(false)
+	unset := configCommand("unset <key>", "Remove a setting from the profile", cobra.ExactArgs(1), s.unset)
+	unset.ValidArgsFunction = completeSetting(false)
 	group.AddCommand(
-		newConfigurationsCommand(s),
-		configCommand("set <key> <value>", "Change a setting of the profile", cobra.ExactArgs(2), s.set),
-		configCommand("get <key>", "Show a stored setting of the profile", cobra.ExactArgs(1), s.get),
-		configCommand("unset <key>", "Remove a setting from the profile", cobra.ExactArgs(1), s.unset),
+		newConfigurationsCommand(s), set, get, unset,
 		configCommand("list", "Show the stored settings of the profile", cobra.NoArgs, s.list),
 	)
 	return group

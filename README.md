@@ -87,11 +87,11 @@ wink completion fish > ~/.config/fish/completions/wink.fish
 
 In PowerShell, add `wink completion powershell | Out-String | Invoke-Expression` to your profile. On macOS, bash needs the package `bash-completion@2`, and `wink completion bash --help` says more for each shell.
 
-Besides commands and flags, Tab completes profiles, `--env`, `--output`, options that take one of a fixed list of values, and your accounts (`--account`, `wink account select`, `wink account get`):
+Besides commands and flags, Tab completes profiles, the keys of `wink config set`, `get` and `unset`, `--env`, `--output`, options that take one of a fixed list of values, and your accounts (`--account`, `wink account select`, `wink account get`):
 
-- The list of accounts is kept for 5 minutes for each profile, in `completion/` beside `config.yaml`: ids, unique ids and names, never a token. `wink auth logout` and `wink config delete` remove it.
+- The list of accounts is kept for 5 minutes for each profile, in `completion/` beside `config.yaml`: ids, unique ids and names, never a token. `wink auth logout` and `wink config configurations delete` remove it.
 - When it is older, completing asks the platform once and waits at most 1 second.
-- Completion never asks you to sign in and never renews a login. Once the access token has expired, no accounts are offered until another command has renewed it.
+- Completion never asks you to sign in and never renews a login. Once the access token has expired and the kept list is older than 5 minutes, no accounts are offered until another command has renewed the login.
 - No accounts are offered when you are signed out, or with `WINK_TOKEN`, `WINK_CLIENT_ID` or `WINK_CLIENT_SECRET` set.
 
 ## Command model

@@ -14,12 +14,16 @@ import (
 // newConfigurationsCommand returns "wink config configurations".
 func newConfigurationsCommand(s *session) *cobra.Command {
 	group := &cobra.Command{Use: "configurations", Short: "Manage named profiles"}
+	activate := configCommand("activate <name>", "Make a profile the one used by default", cobra.ExactArgs(1), s.activate)
+	describe := configCommand("describe <name>", "Show the settings and hosts of a profile", cobra.ExactArgs(1), s.describe)
+	remove := configCommand("delete <name>", "Delete a profile", cobra.ExactArgs(1), s.deleteProfile)
+	for _, command := range []*cobra.Command{activate, describe, remove} {
+		command.ValidArgsFunction = completeProfileArgument(s)
+	}
 	group.AddCommand(
 		configCommand("create <name>", "Create a profile, optionally with --env and --account", cobra.ExactArgs(1), s.create),
-		configCommand("activate <name>", "Make a profile the one used by default", cobra.ExactArgs(1), s.activate),
 		configCommand("list", "List the profiles", cobra.NoArgs, s.listProfiles),
-		configCommand("describe <name>", "Show the settings and hosts of a profile", cobra.ExactArgs(1), s.describe),
-		configCommand("delete <name>", "Delete a profile", cobra.ExactArgs(1), s.deleteProfile),
+		activate, describe, remove,
 	)
 	return group
 }

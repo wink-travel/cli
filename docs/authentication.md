@@ -34,7 +34,7 @@ wink api /api/profile
 wink auth login --client-credentials --client-id "$ID" --client-secret-stdin <<<"$SECRET"
 ```
 
-A machine client's tokens last 8 hours and wink mints new ones as needed. A token that is still good is kept between runs in the credential store. Where there is no keychain, that is a plain `0600` file.
+A machine client's tokens last 8 hours and wink mints new ones as needed. A token that is still good is kept between runs in the credential store. Where there is no keychain, that is a plain `0600` file; on Windows a plain file is protected only by the permissions of its directory.
 
 ## WINK_TOKEN
 
@@ -48,7 +48,7 @@ A credential of the environment is sent only to the hosts of Wink's own environm
 
 ## Where a login is kept
 
-Each profile's login is a file encrypted with a key that is in the OS keychain (macOS Keychain, Windows Credential Manager or Linux Secret Service). Where there is no keychain at all, as on a headless Linux machine or in a container, the login is saved in an unencrypted `0600` file with a warning. Do not share a config directory between machines or containers.
+Each profile's login is a file encrypted with a key that is in the OS keychain (macOS Keychain, Windows Credential Manager or Linux Secret Service). Where there is no keychain at all, as on a headless Linux machine or in a container, the login is saved in an unencrypted `0600` file with a warning (on Windows, only the permissions of the directory protect it). Do not share a config directory between machines or containers.
 
 ## Checking and ending a login
 

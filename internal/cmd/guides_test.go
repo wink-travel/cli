@@ -50,6 +50,34 @@ func TestGuideExitCodes(t *testing.T) {
 	}
 }
 
+// Commands named in running text or in a substitution must exist too, with the options they are
+// given there. Their arguments are not counted: the text often names a command without them.
+func TestGuideMentionsResolve(t *testing.T) {
+	mention := regexp.MustCompile("(?:`|\\$\\()(wink [^`)<\n]*[^`)< \n])")
+	found := 0
+	for _, name := range guides {
+		for _, m := range mention.FindAllStringSubmatch(readDoc(t, filepath.Join("../../docs", name)), -1) {
+			found++
+			root := exampleRoot()
+			root.InitDefaultHelpCmd() // cobra adds "help" only when it runs
+			command, rest, err := root.Find(strings.Fields(m[1])[1:])
+			if err == nil {
+				command.InitDefaultHelpFlag()
+				err = command.ParseFlags(rest)
+			}
+			if err == nil && command.HasSubCommands() && len(command.Flags().Args()) > 0 {
+				err = fmt.Errorf("unknown command")
+			}
+			if err != nil {
+				t.Errorf("%s: %s: %v", name, m[1], err)
+			}
+		}
+	}
+	if found == 0 {
+		t.Error("no commands are mentioned")
+	}
+}
+
 var markdownLink = regexp.MustCompile(`\]\(([^)\s]+)\)`)
 
 // anchors are the ids GitHub gives the headings of a page.

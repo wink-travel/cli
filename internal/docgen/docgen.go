@@ -163,8 +163,8 @@ var escaper = strings.NewReplacer(
 // escape keeps a line of plain text from being read as Markdown or HTML.
 func escape(line string) string { return escaper.Replace(line) }
 
-// Write makes dir hold exactly pages: pages of commands that are gone are removed. Files other
-// than Markdown are left alone.
+// Write writes pages into dir and removes the pages of commands that are gone. Only files that
+// docsctl wrote are removed, so that a wrong directory does not lose hand-written ones.
 func Write(dir string, pages map[string][]byte) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil { //nolint:gosec // documentation is world readable
 		return err
@@ -175,6 +175,13 @@ func Write(dir string, pages map[string][]byte) error {
 	}
 	for _, path := range old {
 		if _, keep := pages[filepath.Base(path)]; keep {
+			continue
+		}
+		written, err := os.ReadFile(path) //nolint:gosec // a page in the directory asked for
+		if err != nil {
+			return err
+		}
+		if !bytes.HasPrefix(written, []byte(strings.TrimSpace(notice))) {
 			continue
 		}
 		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {

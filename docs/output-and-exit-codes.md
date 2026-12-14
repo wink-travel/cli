@@ -19,7 +19,7 @@ Errors go to standard error, in the same format as the output.
 
 ## Lists
 
-Where a command has `--paginate`, it fetches every page and shows one answer with all the items in `content`. If a page fails, nothing is shown. The [command reference](commands/README.md) shows which commands have it.
+Without `--paginate` a command shows one page. Where a command has the option, it fetches every page and shows one answer with all the items in `content`. If a page fails, nothing is shown. The [command reference](commands/README.md) shows which commands have it.
 
 ```bash
 wink api '/api/booking/list?size=50' --paginate --jq '.content[]'

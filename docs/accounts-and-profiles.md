@@ -29,6 +29,8 @@ wink config configurations describe staging
 wink config configurations list
 ```
 
+A new profile has no login: run `wink auth login` with it active, or with `--profile staging`.
+
 `wink config set`, `get`, `unset` and `list` act on the profile named by `--profile`, else `WINK_PROFILE`, else the active one. Deleting a profile deletes its login.
 
 ## Settings

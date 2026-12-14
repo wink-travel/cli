@@ -48,7 +48,7 @@ func TestEveryCommandHasASection(t *testing.T) {
 	var walk func(c *cobra.Command)
 	walk = func(c *cobra.Command) {
 		for _, child := range c.Commands() {
-			if child.Hidden {
+			if child.Hidden || child.Deprecated != "" {
 				continue
 			}
 			commands++
@@ -81,6 +81,12 @@ func TestPagesAreReproducible(t *testing.T) {
 		if home != "/" && bytes.Contains(page, []byte(home)) {
 			t.Errorf("%s holds a path of this machine", name)
 		}
+	}
+}
+
+func TestIndexListsVersionOption(t *testing.T) {
+	if index := Pages(Root())[Index]; !bytes.Contains(index, []byte("--version")) {
+		t.Error("--version is not in the index")
 	}
 }
 
@@ -122,8 +128,8 @@ func TestPages(t *testing.T) {
 
 func TestWrite(t *testing.T) {
 	dir := t.TempDir()
-	for _, name := range []string{"gone.md", "keep.txt"} {
-		if err := os.WriteFile(filepath.Join(dir, name), nil, 0o600); err != nil {
+	for name, text := range map[string]string{"gone.md": notice, "hand-written.md": "# Mine", "keep.txt": notice} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -138,7 +144,7 @@ func TestWrite(t *testing.T) {
 	for _, e := range entries {
 		names = append(names, e.Name())
 	}
-	if want := []string{"keep.txt", "new.md"}; !slices.Equal(names, want) {
+	if want := []string{"hand-written.md", "keep.txt", "new.md"}; !slices.Equal(names, want) {
 		t.Errorf("got %v, want %v", names, want)
 	}
 }

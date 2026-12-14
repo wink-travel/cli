@@ -12,9 +12,9 @@ import (
 )
 
 // Root is the command tree of wink, built without anything of the machine it is built on: no
-// environment, no terminal and no version.
+// environment and no terminal. The version is a placeholder, without which cobra adds no --version.
 func Root() *cobra.Command {
-	return cmd.NewRootCommand(version.Info{}, output.IO{
+	return cmd.NewRootCommand(version.Info{Version: "dev"}, output.IO{
 		In:     strings.NewReader(""),
 		Out:    io.Discard,
 		Err:    io.Discard,

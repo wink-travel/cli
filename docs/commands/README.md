@@ -28,7 +28,8 @@ Global options, which every command takes:
 Options of `wink` itself:
 
 ```text
-  -h, --help[=true|false]   help for wink
+  -h, --help[=true|false]      help for wink
+  -v, --version[=true|false]   version for wink
 ```
 
 

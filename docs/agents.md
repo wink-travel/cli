@@ -20,9 +20,11 @@ Both work logged out. Use them rather than reading `--help` text.
 wink commands --json                       # every command, with its HTTP method and path
 wink commands --group extranet             # one group
 wink commands --search "cancel a booking"  # best match first
-wink schema extranet activity create       # JSON Schema of arguments, flags, body and answer
+wink schema extranet activity create       # JSON Schema of its arguments, flags and body
 wink commands --mcp-tool <tool_name>       # the command that replaces an MCP tool
 ```
+
+`wink schema` describes the answer of list commands only.
 
 If you know the platform through its MCP server, [the migration table](mcp-migration.md) lists the command for each tool.
 
@@ -48,4 +50,4 @@ wink webhooks create --data @webhook.json --dry-run
 
 ## Output
 
-Output is JSON when standard output is not a terminal, errors go to standard error, and [exit codes](output-and-exit-codes.md#exit-codes) are stable.
+Output is JSON when standard output is not a terminal, unless `WINK_OUTPUT` or the profile sets another format: pass `-o json` to be sure. Errors go to standard error, and [exit codes](output-and-exit-codes.md#exit-codes) are stable.

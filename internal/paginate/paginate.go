@@ -19,7 +19,8 @@ const MaxPages = 10000
 type Send func(context.Context, api.Request) (*api.Response, error)
 
 // All sends first and the requests for the pages after it, and returns one page holding every item,
-// with the status of the first answer. It returns the whole list or an error, never a part of it.
+// with the status of the first answer. Where the page is nested as "page", the other members are those
+// of the first answer. It returns the whole list or an error, never a part of it.
 // first is not changed.
 func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error) {
 	asked, err := plan(first)
@@ -34,11 +35,11 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 			return nil, 0, onPage(count, err)
 		}
 		current, ok := readPage(response.Body)
-		if !ok {
+		if !ok || count > 1 && (current.outer != nil) != (run.outer != nil) {
 			return nil, 0, onPage(count, notAPage(first.Method, response.Status))
 		}
 		if count == 1 {
-			run = collected{envelope: current.envelope, status: response.Status, items: []json.RawMessage{}}
+			run = collected{outer: current.outer, envelope: current.envelope, status: response.Status, items: []json.RawMessage{}}
 		}
 		number, known := asked.number(current.size)
 		if !known || current.number != number {
@@ -51,7 +52,7 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 		}
 		run.items = append(run.items, current.items...)
 		run.total = current.totalElements
-		if current.number+1 >= current.totalPages {
+		if current.number+1 >= current.totalPages && !current.mayGoOn() {
 			body, err := run.merge()
 			return body, run.status, err
 		}
@@ -73,6 +74,7 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 
 // collected is what has been gathered so far.
 type collected struct {
+	outer    map[string]json.RawMessage
 	envelope map[string]json.RawMessage
 	status   int
 	items    []json.RawMessage
@@ -81,18 +83,27 @@ type collected struct {
 
 // merge returns the first answer's object, describing every item as one page.
 func (c collected) merge() ([]byte, error) {
+	total := c.total
+	if c.outer != nil {
+		// The total of a nested page can be a lower bound, below what was found.
+		total = max(total, len(c.items))
+	}
 	items, err := encode(c.items)
 	if err != nil {
 		return nil, err
 	}
 	pages := min(len(c.items), 1)
 	result := replaced(c.envelope, map[string]string{
-		"number": "0", "totalPages": fmt.Sprint(pages), "totalElements": fmt.Sprint(c.total),
+		"number": "0", "totalPages": fmt.Sprint(pages), "totalElements": fmt.Sprint(total),
 		"size": fmt.Sprint(len(c.items)), "numberOfElements": fmt.Sprint(len(c.items)),
 		"first": "true", "last": "true",
 	})
 	result["content"] = items
-	return encode(result)
+	merged, err := encode(result)
+	if err != nil || c.outer == nil {
+		return merged, err
+	}
+	return encode(replaced(c.outer, map[string]string{nestedMember: string(merged)}))
 }
 
 // stopped says why the pages cannot be followed, and what became of the request. A POST may have

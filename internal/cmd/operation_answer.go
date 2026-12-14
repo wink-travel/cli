@@ -28,6 +28,8 @@ func asksForTable(o output.Options) bool {
 type page struct {
 	Content                           json.RawMessage
 	Number, TotalPages, TotalElements int
+	// Page is the page of an answer that holds it next to other members.
+	Page *page
 }
 
 // rowsOfPage returns the rows of a page and the line that tells of the rest, which is empty when the page
@@ -37,6 +39,9 @@ func rowsOfPage(body []byte, merged bool) ([]byte, string, bool) {
 	var p page
 	if json.Unmarshal(body, &p) != nil {
 		return nil, "", false
+	}
+	if p.Content == nil && p.Page != nil {
+		p = *p.Page
 	}
 	var rows []json.RawMessage
 	if json.Unmarshal(p.Content, &rows) != nil || rows == nil {

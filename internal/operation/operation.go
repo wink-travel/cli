@@ -106,6 +106,8 @@ type Operation struct {
 	IfMatch bool
 	// Paged marks an operation whose answer is a page of a list, which --paginate follows.
 	Paged bool
+	// NestedPage marks a Paged answer that holds its page as "page", next to other members.
+	NestedPage bool
 	// Columns are the fields of an item of the answer that a table shows by default, in order.
 	Columns []string
 	// Fields are the plain top-level fields of the JSON body that have an option, in the order of the spec.

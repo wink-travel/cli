@@ -50,11 +50,11 @@ func TestIfMatchRequiredStillFails(t *testing.T) {
 
 func TestPagedAndColumnsRendered(t *testing.T) {
 	files := render(t, []operation.Operation{
-		{Group: "widgets", Verb: "a", ID: "a", Method: "GET", Path: "/api/a", Host: operation.API, IfMatch: true, Paged: true, Columns: []string{"id", "name"}},
+		{Group: "widgets", Verb: "a", ID: "a", Method: "GET", Path: "/api/a", Host: operation.API, IfMatch: true, Paged: true, NestedPage: true, Columns: []string{"id", "name"}},
 		{Group: "widgets", Verb: "b", ID: "b", Method: "GET", Path: "/api/b", Host: operation.API},
 	})
 	source := string(files["widgets_1.go"])
-	for _, want := range []string{`IfMatch:\s+true,`, `Paged:\s+true,`, `Columns:\s+\[\]string\{"id", "name"\},`} {
+	for _, want := range []string{`IfMatch:\s+true,`, `Paged:\s+true,`, `NestedPage:\s+true,`, `Columns:\s+\[\]string\{"id", "name"\},`} {
 		if len(regexp.MustCompile(want).FindAllString(source, -1)) != 1 {
 			t.Errorf("%q is not written once:\n%s", want, source)
 		}

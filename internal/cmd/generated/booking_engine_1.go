@@ -123,6 +123,9 @@ var bookingEngine1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
+		Paged:      true,
+		NestedPage: true,
+		Columns:    []string{"identifier", "available", "sort", "supplierIdentifier", "type"},
 		Fields: []operation.Field{
 			{Name: "geoNameId", Label: "geo-name-id", Kind: operation.Text},
 			{Name: "page", Label: "page", Kind: operation.Integer},
@@ -152,6 +155,9 @@ var bookingEngine1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
+		Paged:      true,
+		NestedPage: true,
+		Columns:    []string{"identifier", "available", "sort", "supplierIdentifier", "type"},
 		Fields: []operation.Field{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
@@ -179,6 +185,9 @@ var bookingEngine1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
+		Paged:      true,
+		NestedPage: true,
+		Columns:    []string{"identifier", "available", "sort", "supplierIdentifier", "type"},
 		Fields: []operation.Field{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
@@ -211,6 +220,9 @@ var bookingEngine1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
+		Paged:      true,
+		NestedPage: true,
+		Columns:    []string{"identifier", "available", "sort", "supplierIdentifier", "type"},
 		Fields: []operation.Field{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
@@ -237,6 +249,9 @@ var bookingEngine1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
+		Paged:      true,
+		NestedPage: true,
+		Columns:    []string{"identifier", "available", "sort", "supplierIdentifier", "type"},
 		Fields: []operation.Field{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
@@ -263,6 +278,9 @@ var bookingEngine1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
+		Paged:      true,
+		NestedPage: true,
+		Columns:    []string{"identifier", "available", "sort", "supplierIdentifier", "type"},
 		Fields: []operation.Field{
 			{Name: "cityGeoNameId", Label: "city-geo-name-id", Kind: operation.Text},
 			{Name: "cityUrlName", Label: "city-url-name", Kind: operation.Text},
@@ -293,6 +311,9 @@ var bookingEngine1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
+		Paged:      true,
+		NestedPage: true,
+		Columns:    []string{"identifier", "available", "sort", "supplierIdentifier", "type"},
 		Fields: []operation.Field{
 			{Name: "geoNameId", Label: "geo-name-id", Kind: operation.Text},
 			{Name: "page", Label: "page", Kind: operation.Integer},
@@ -323,6 +344,9 @@ var bookingEngine1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
+		Paged:      true,
+		NestedPage: true,
+		Columns:    []string{"identifier", "available", "sort", "supplierIdentifier", "type"},
 		Fields: []operation.Field{
 			{Name: "countryCode", Label: "country-code", Kind: operation.Text},
 			{Name: "page", Label: "page", Kind: operation.Integer},
@@ -352,6 +376,9 @@ var bookingEngine1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
 		},
+		Paged:      true,
+		NestedPage: true,
+		Columns:    []string{"identifier", "available", "sort", "supplierIdentifier", "type"},
 		Fields: []operation.Field{
 			{Name: "page", Label: "page", Kind: operation.Integer},
 			{Name: "size", Label: "size", Kind: operation.Integer},
@@ -363,33 +390,6 @@ var bookingEngine1 = []operation.Operation{
 			{Name: "userSession", Schema: `{"properties":{"currency":{"type":"string"},"itinerary":{"properties":{"children":{"type":"integer"},"endDate":{"format":"date","type":"string"},"guests":{"type":"integer"},"items":{"items":{"properties":{"adults":{"type":"integer"},"children":{"items":{"properties":{"age":{"type":"integer"},"quantity":{"type":"integer"}},"required":["age","quantity"],"type":"object"},"type":"array"},"quantity":{"type":"integer"}},"required":["adults"],"type":"object"},"type":"array"},"nights":{"type":"integer"},"room":{"properties":{"adults":{"type":"integer"},"children":{"items":{"properties":{"age":{"type":"integer"},"quantity":{"type":"integer"}},"required":["age","quantity"],"type":"object"},"type":"array"},"quantity":{"type":"integer"}},"required":["adults"],"type":"object"},"rooms":{"type":"integer"},"startDate":{"format":"date","type":"string"}},"required":["startDate"],"type":"object"},"language":{"type":"string"},"lifestyle":{"enum":["LIFESTYLE_HEALTH_FITNESS","LIFESTYLE_RELAX","LIFESTYLE_ADULT_ONLY","LIFESTYLE_ADVENTURE","LIFESTYLE_BUSINESS","LIFESTYLE_LGBT","LIFESTYLE_SINGLE_PARENT","LIFESTYLE_SOLO_FEMALE","LIFESTYLE_BEAUTY","LIFESTYLE_FOODIE","LIFESTYLE_FAMILY","LIFESTYLE_ROMANCE","LIFESTYLE_COUPLE","LIFESTYLE_SOLO","LIFESTYLE_BACKPACKER","LIFESTYLE_SHOPPING","LIFESTYLE_SPORTS","LIFESTYLE_MOUNTAIN","LIFESTYLE_BEACH","LIFESTYLE_CITY","LIFESTYLE_COUNTRY","LIFESTYLE_CULTURE","LIFESTYLE_ECO"],"type":"string"},"promotionalCodes":{"items":{"type":"string"},"type":"array"},"residency":{"type":"string"},"selectedRoomConfigurationIndex":{"type":"integer"}},"required":["itinerary"],"type":"object"}`},
 		},
 		Required: []string{"page", "size", "sort", "userSession"},
-		Checked:  true,
-	},
-	{
-		Group:    "booking-engine",
-		Resource: "inventory",
-		Verb:     "search-seller-inventory",
-		ID:       "search-seller-inventory",
-		Method:   "POST",
-		Path:     "/api/public/{managingEntityIdentifier}/inventory/grid",
-		Short:    "Returns a paginated page of sellable inventory items resolved from a statically defined list",
-		Long:     "Returns a paginated page of sellable inventory items resolved from a statically defined list.",
-		Host:     operation.API,
-		Account:  "managingEntityIdentifier",
-		Body:     operation.RequiredBody,
-		Tools:    []string{"widget_inventory_search_grid"},
-		Fields: []operation.Field{
-			{Name: "customizationIdentifier", Label: "customization-identifier", Kind: operation.Text},
-			{Name: "identifier", Label: "identifier", Kind: operation.Text},
-			{Name: "locale", Label: "locale", Kind: operation.Text},
-			{Name: "page", Label: "page", Kind: operation.Integer},
-			{Name: "size", Label: "size", Kind: operation.Integer},
-		},
-		Others: []string{"userSession"},
-		Shapes: []operation.Shape{
-			{Name: "userSession", Schema: `{"properties":{"currency":{"type":"string"},"itinerary":{"properties":{"children":{"type":"integer"},"endDate":{"format":"date","type":"string"},"guests":{"type":"integer"},"items":{"items":{"properties":{"adults":{"type":"integer"},"children":{"items":{"properties":{"age":{"type":"integer"},"quantity":{"type":"integer"}},"required":["age","quantity"],"type":"object"},"type":"array"},"quantity":{"type":"integer"}},"required":["adults"],"type":"object"},"type":"array"},"nights":{"type":"integer"},"room":{"properties":{"adults":{"type":"integer"},"children":{"items":{"properties":{"age":{"type":"integer"},"quantity":{"type":"integer"}},"required":["age","quantity"],"type":"object"},"type":"array"},"quantity":{"type":"integer"}},"required":["adults"],"type":"object"},"rooms":{"type":"integer"},"startDate":{"format":"date","type":"string"}},"required":["startDate"],"type":"object"},"language":{"type":"string"},"lifestyle":{"enum":["LIFESTYLE_HEALTH_FITNESS","LIFESTYLE_RELAX","LIFESTYLE_ADULT_ONLY","LIFESTYLE_ADVENTURE","LIFESTYLE_BUSINESS","LIFESTYLE_LGBT","LIFESTYLE_SINGLE_PARENT","LIFESTYLE_SOLO_FEMALE","LIFESTYLE_BEAUTY","LIFESTYLE_FOODIE","LIFESTYLE_FAMILY","LIFESTYLE_ROMANCE","LIFESTYLE_COUPLE","LIFESTYLE_SOLO","LIFESTYLE_BACKPACKER","LIFESTYLE_SHOPPING","LIFESTYLE_SPORTS","LIFESTYLE_MOUNTAIN","LIFESTYLE_BEACH","LIFESTYLE_CITY","LIFESTYLE_COUNTRY","LIFESTYLE_CULTURE","LIFESTYLE_ECO"],"type":"string"},"promotionalCodes":{"items":{"type":"string"},"type":"array"},"residency":{"type":"string"},"selectedRoomConfigurationIndex":{"type":"integer"}},"required":["itinerary"],"type":"object"}`},
-		},
-		Required: []string{"identifier", "page", "size", "userSession"},
 		Checked:  true,
 	},
 }

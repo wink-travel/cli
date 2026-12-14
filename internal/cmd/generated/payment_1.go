@@ -107,7 +107,10 @@ var payment1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "state", Label: "state", Kind: operation.Text, Values: []string{"UPCOMING", "ACTIVE", "COMPLETED", "REQUESTING_REFUND", "FUNDS_AVAILABLE"}},
 		},
-		Tools: []string{"managing_entity_booking_data_search_grid"},
+		Tools:      []string{"managing_entity_booking_data_search_grid"},
+		Paged:      true,
+		NestedPage: true,
+		Columns:    []string{"id", "agentPayment", "agentSelfManaged", "bookingCode", "bookingContractIdentifier", "bookingStatus", "cancelReason", "cancellable"},
 		Fields: []operation.Field{
 			{Name: "skip", Label: "skip", Kind: operation.Integer},
 			{Name: "take", Label: "take", Kind: operation.Integer},

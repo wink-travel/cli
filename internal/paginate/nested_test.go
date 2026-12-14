@@ -1,0 +1,115 @@
+package paginate
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/wink-travel/cli/internal/api"
+	"github.com/wink-travel/cli/internal/clierr"
+)
+
+// grid is a fake grid of items in pages of two, with the page nested as "page" next to member. Its
+// total is only a lower bound: it claims one page, and "last" stays false while a full page is served.
+func grid(member string, items int) func(n int) (*api.Response, error, bool) {
+	return func(n int) (*api.Response, error, bool) {
+		return gridPage(member, items, n-1, n), nil, true
+	}
+}
+
+func gridPage(member string, items, number, request int) *api.Response {
+	var content []string
+	for i := number * 2; i < min(items, number*2+2); i++ {
+		content = append(content, fmt.Sprintf(`{"n":%d}`, i))
+	}
+	return answered(fmt.Sprintf(`{%q:{"of":%d},"page":{"content":[%s],"number":%d,"size":2,"totalPages":1,"totalElements":2,"last":%t}}`,
+		member, request, strings.Join(content, ","), number, len(content) < 2))
+}
+
+type nested struct {
+	List, Funds *struct{ Of int }
+	Page        struct {
+		Content                                           []struct{ N int }
+		TotalElements, TotalPages, NumberOfElements, Size int
+		Last                                              bool
+	}
+}
+
+// A totalPages that understates does not cut the list short: a short or empty page ends it, and the
+// members next to the page are those of the first answer.
+func TestNestedPageUnderstated(t *testing.T) {
+	for _, c := range []struct {
+		member          string
+		items, requests int
+	}{{"list", 5, 3}, {"funds", 4, 3}, {"list", 1, 1}, {"funds", 0, 1}} {
+		s := &server{answer: grid(c.member, c.items)}
+		body, _, err := All(context.Background(), s.send, post(`{"page":0,"size":2}`))
+		var got nested
+		if err != nil || json.Unmarshal(body, &got) != nil {
+			t.Fatalf("%+v: %v %s", c, err, body)
+		}
+		first := got.List
+		if c.member == "funds" {
+			first = got.Funds
+		}
+		page := got.Page
+		if len(s.sent) != c.requests || first == nil || first.Of != 1 || len(page.Content) != c.items ||
+			page.TotalElements != max(c.items, 2) || page.NumberOfElements != c.items || page.Size != c.items || !page.Last {
+			t.Errorf("%+v: %d requests, %s", c, len(s.sent), body)
+		}
+		for i, item := range page.Content {
+			if item.N != i {
+				t.Errorf("%+v: item %d is %d", c, i, item.N)
+			}
+		}
+	}
+}
+
+// "last" on a full page is believed once totalPages is reached too.
+func TestNestedPageSaysLast(t *testing.T) {
+	s := &server{answer: func(int) (*api.Response, error, bool) {
+		return answered(`{"page":{"content":[1,2],"number":0,"size":2,"totalPages":1,"totalElements":2,"last":true}}`), nil, true
+	}}
+	if _, _, err := All(context.Background(), s.send, api.Request{}); err != nil || len(s.sent) != 1 {
+		t.Errorf("%d requests, %v", len(s.sent), err)
+	}
+}
+
+// A grid asked for by skip and take goes on past an understated total.
+func TestNestedPageBySkip(t *testing.T) {
+	s := &server{answer: grid("funds", 5)}
+	if _, _, err := All(context.Background(), s.send, post(`{"skip":0,"take":2}`)); err != nil || len(s.sent) != 3 {
+		t.Fatalf("%d requests, %v", len(s.sent), err)
+	}
+	if got := string(s.sent[2].Body); got != `{"skip":4,"take":2}` {
+		t.Errorf("the third request was %s", got)
+	}
+}
+
+func TestNestedPageFails(t *testing.T) {
+	for name, second := range map[string]func() (*api.Response, error){
+		"an error": func() (*api.Response, error) {
+			return nil, &clierr.Error{Code: clierr.RateLimited, Detail: "slow down"}
+		},
+		"no page":      func() (*api.Response, error) { return answered(`{"list":{}}`), nil },
+		"another kind": func() (*api.Response, error) { return pageOf(5, 1, 2), nil },
+		"ignored page": func() (*api.Response, error) { return gridPage("list", 5, 0, 2), nil },
+	} {
+		s := &server{}
+		s.answer = func(n int) (*api.Response, error, bool) {
+			if n == 1 {
+				return gridPage("list", 5, 0, 1), nil, true
+			}
+			response, err := second()
+			return response, err, true
+		}
+		body, _, err := All(context.Background(), s.send, post(`{"page":0,"size":2}`))
+		var typed *clierr.Error
+		if body != nil || !errors.As(err, &typed) || !strings.HasPrefix(typed.Detail, "page 2: ") {
+			t.Errorf("%s: %v %s", name, err, body)
+		}
+	}
+}

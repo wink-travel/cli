@@ -7,15 +7,43 @@ import (
 	"strconv"
 )
 
+// nestedMember is where a grid answer holds its page, next to members such as "list" or "funds".
+const nestedMember = "page"
+
 // page is one answer of a list or grid.
 type page struct {
+	// outer is the whole answer when the page is nested in it, and nil when the answer is the page.
+	outer                                   map[string]json.RawMessage
 	envelope                                map[string]json.RawMessage
 	items                                   []json.RawMessage
 	number, size, totalPages, totalElements int
 }
 
-// readPage reads the platform's page object, and reports whether body is one.
+// readPage reads an answer of a list or grid: the platform's page object, or an object that holds one
+// as "page". It reports whether body is either.
 func readPage(body []byte) (page, bool) {
+	if p, ok := readObject(body); ok {
+		return p, true
+	}
+	var outer map[string]json.RawMessage
+	if json.Unmarshal(body, &outer) != nil {
+		return page{}, false
+	}
+	p, ok := readObject(outer[nestedMember])
+	p.outer = outer
+	return p, ok
+}
+
+// mayGoOn reports a nested page after which there can be more than totalPages says. There the total
+// can be only a lower bound, and then "last" stays false as long as full pages come back, so only a
+// short page or "last" ends the list.
+func (p page) mayGoOn() bool {
+	full := p.size > 0 && len(p.items) >= p.size
+	return p.outer != nil && full && string(p.envelope["last"]) != "true"
+}
+
+// readObject reads the platform's page object, and reports whether body is one.
+func readObject(body []byte) (page, bool) {
 	var p page
 	if json.Unmarshal(body, &p.envelope) != nil {
 		return page{}, false

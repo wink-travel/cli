@@ -68,6 +68,29 @@ func TestNestedPageUnderstated(t *testing.T) {
 	}
 }
 
+// A total that understates only partway, after pages that it did count, does not end the list either.
+func TestNestedPageUnderstatedPartway(t *testing.T) {
+	s := &server{answer: func(n int) (*api.Response, error, bool) {
+		response := gridPage("list", 7, n-1, n)
+		response.Body = []byte(strings.Replace(string(response.Body), `"totalPages":1`, `"totalPages":2`, 1))
+		return response, nil, true
+	}}
+	if _, _, err := All(context.Background(), s.send, post(`{"page":0,"size":2}`)); err != nil || len(s.sent) != 4 {
+		t.Errorf("%d requests, %v", len(s.sent), err)
+	}
+}
+
+// A grid that never serves a short page is given up on, with nothing of it returned.
+func TestNestedPageNeverEnds(t *testing.T) {
+	s := &server{answer: func(n int) (*api.Response, error, bool) {
+		return gridPage("list", 1<<30, n-1, n), nil, true
+	}}
+	body, _, err := All(context.Background(), s.send, post(`{"page":0,"size":2}`))
+	if body != nil || err == nil || len(s.sent) != MaxPages {
+		t.Errorf("%d requests, %v", len(s.sent), err)
+	}
+}
+
 // "last" on a full page is believed once totalPages is reached too.
 func TestNestedPageSaysLast(t *testing.T) {
 	s := &server{answer: func(int) (*api.Response, error, bool) {

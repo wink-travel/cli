@@ -28,6 +28,8 @@ func asksForTable(o output.Options) bool {
 type page struct {
 	Content                           json.RawMessage
 	Number, TotalPages, TotalElements int
+	Size                              int
+	Last                              bool
 	// Page is the page of an answer that holds it next to other members.
 	Page *page
 }
@@ -40,7 +42,8 @@ func rowsOfPage(body []byte, merged bool) ([]byte, string, bool) {
 	if json.Unmarshal(body, &p) != nil {
 		return nil, "", false
 	}
-	if p.Content == nil && p.Page != nil {
+	nested := p.Content == nil && p.Page != nil
+	if nested {
 		p = *p.Page
 	}
 	var rows []json.RawMessage
@@ -48,7 +51,12 @@ func rowsOfPage(body []byte, merged bool) ([]byte, string, bool) {
 		return nil, "", false
 	}
 	note := ""
-	if !merged && p.TotalPages > 1 {
+	switch {
+	case merged:
+	// The totals of a nested page can be lower bounds: a full page that is not the last may go on.
+	case nested && p.Size > 0 && len(rows) >= p.Size && !p.Last && p.Number+1 >= p.TotalPages:
+		note = fmt.Sprintf("page %d, %d rows: there may be more", p.Number+1, len(rows))
+	case p.TotalPages > 1:
 		note = fmt.Sprintf("page %d of %d, %d items", p.Number+1, p.TotalPages, p.TotalElements)
 	}
 	return bytes.Clone(p.Content), note, true

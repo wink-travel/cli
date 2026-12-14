@@ -58,6 +58,10 @@ func TestPaginateGridCommands(t *testing.T) {
 		if table := wink(t, env, append(args, "-o", "table")...); table.code != 0 || !strings.Contains(table.stdout, "i4") || strings.Contains(table.stderr, "items") {
 			t.Errorf("%s: table %+v", member, table)
 		}
+		grids(e, member, -1)
+		if one := wink(t, env, append(words(o), "--data", body, "-o", "table")...); !strings.Contains(one.stderr, "page 1, 2 rows: there may be more") {
+			t.Errorf("%s: one full page %+v", member, one)
+		}
 		grids(e, member, 1)
 		if failed := invokeWith(false, env, args...); failed.code == 0 || failed.stdout != "" || !strings.Contains(failed.stderr, "page 2") {
 			t.Errorf("%s: a failure midway %+v", member, failed)

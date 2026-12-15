@@ -136,3 +136,16 @@ func TestNestedPageFails(t *testing.T) {
 		}
 	}
 }
+
+// A list that starts partway counts the items before its first page in the total, which the server
+// understates.
+func TestNestedPageTotalCountsSkipped(t *testing.T) {
+	s := &server{answer: func(n int) (*api.Response, error, bool) {
+		return gridPage("list", 7, n, n+1), nil, true
+	}}
+	body, _, err := All(context.Background(), s.send, post(`{"page":1,"size":2}`))
+	var got nested
+	if err != nil || json.Unmarshal(body, &got) != nil || got.Page.TotalElements != 7 || len(got.Page.Content) != 5 {
+		t.Errorf("%v %s", err, body)
+	}
+}

@@ -39,7 +39,8 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 			return nil, 0, onPage(count, notAPage(first.Method, response.Status))
 		}
 		if count == 1 {
-			run = collected{outer: current.outer, envelope: current.envelope, status: response.Status, items: []json.RawMessage{}}
+			run = collected{outer: current.outer, envelope: current.envelope, status: response.Status, items: []json.RawMessage{},
+				skipped: current.number * current.size}
 		}
 		number, known := asked.number(current.size)
 		if !known || current.number != number {
@@ -79,14 +80,16 @@ type collected struct {
 	status   int
 	items    []json.RawMessage
 	total    int
+	// skipped is how many items lie before the first page that was asked for.
+	skipped int
 }
 
 // merge returns the first answer's object, describing every item as one page.
 func (c collected) merge() ([]byte, error) {
 	total := c.total
 	if c.outer != nil {
-		// The total of a nested page can be a lower bound, below what was found.
-		total = max(total, len(c.items))
+		// The total of a nested page can be a lower bound, below what was found and what was skipped.
+		total = max(total, c.skipped+len(c.items))
 	}
 	items, err := encode(c.items)
 	if err != nil {

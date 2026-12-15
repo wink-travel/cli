@@ -54,7 +54,7 @@ func rowsOfPage(body []byte, merged bool) ([]byte, string, bool) {
 	switch {
 	case merged:
 	// The totals of a nested page can be lower bounds: a full page that is not the last may go on.
-	case nested && p.Size > 0 && len(rows) >= p.Size && !p.Last && p.Number+1 >= p.TotalPages:
+	case nested && p.Size > 0 && len(rows) >= p.Size && !p.Last:
 		note = fmt.Sprintf("page %d, %d rows: there may be more", p.Number+1, len(rows))
 	case p.TotalPages > 1:
 		note = fmt.Sprintf("page %d of %d, %d items", p.Number+1, p.TotalPages, p.TotalElements)

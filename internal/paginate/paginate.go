@@ -29,9 +29,16 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 	}
 	var run collected
 	request := first
+	// probing is set when the request asks for the page after the last one the totals know of, only to
+	// see whether a full page was the end.
+	probing := false
 	for count := 1; ; count++ {
 		response, err := send(ctx, request)
 		if err != nil {
+			if probing && pastTheEnd(err) {
+				body, mergeErr := run.merge()
+				return body, run.status, mergeErr
+			}
 			return nil, 0, onPage(count, err)
 		}
 		current, ok := readPage(response.Body)
@@ -53,7 +60,7 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 		}
 		run.items = append(run.items, current.items...)
 		run.total = current.totalElements
-		if current.number+1 >= current.totalPages && !current.mayGoOn() {
+		if current.number+1 >= current.totalPages && !current.mayGoOn(asked.size) {
 			body, err := run.merge()
 			return body, run.status, err
 		}
@@ -69,8 +76,16 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 		if request, err = asked.next(first, current.number+1, current.size); err != nil {
 			return nil, 0, err
 		}
+		probing = current.number+1 >= current.totalPages
 		asked = asked.following(current.number + 1)
 	}
+}
+
+// pastTheEnd reports an answer that says a page does not exist, as a server may say of the page after
+// a full last one. It is how the walk learns that the list has ended, not a failure of it.
+func pastTheEnd(err error) bool {
+	var typed *clierr.Error
+	return errors.As(err, &typed) && (typed.Status == http.StatusBadRequest || typed.Status == http.StatusNotFound)
 }
 
 // collected is what has been gathered so far.

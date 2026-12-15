@@ -149,3 +149,40 @@ func TestNestedPageTotalCountsSkipped(t *testing.T) {
 		t.Errorf("%v %s", err, body)
 	}
 }
+
+// The request for the page after a full last one may be refused as a page that does not exist: that
+// ends the list, whereas any other refusal is a failure.
+func TestNestedPageProbeRefused(t *testing.T) {
+	for _, c := range []struct {
+		status int
+		fails  bool
+	}{{400, false}, {404, false}, {500, true}, {403, true}} {
+		s := &server{answer: func(n int) (*api.Response, error, bool) {
+			if n == 3 {
+				return nil, &clierr.Error{Code: clierr.General, Status: c.status, Title: "refused"}, true
+			}
+			return gridPage("list", 4, n-1, n), nil, true
+		}}
+		body, _, err := All(context.Background(), s.send, post(`{"page":0,"size":2}`))
+		var got nested
+		if c.fails {
+			if err == nil || body != nil {
+				t.Errorf("%d: %v %s", c.status, err, body)
+			}
+			continue
+		}
+		if err != nil || json.Unmarshal(body, &got) != nil || len(got.Page.Content) != 4 || got.Page.TotalElements != 4 || !got.Page.Last {
+			t.Errorf("%d: %v %s", c.status, err, body)
+		}
+	}
+}
+
+// A page is full by the size that was asked for, not by a size that only counts what the answer holds.
+func TestNestedPageFullBySizeAsked(t *testing.T) {
+	s := &server{answer: func(int) (*api.Response, error, bool) {
+		return answered(`{"page":{"content":[1,2,3],"number":0,"size":3,"totalPages":1,"totalElements":3,"last":false}}`), nil, true
+	}}
+	if _, _, err := All(context.Background(), s.send, post(`{"page":0,"size":5}`)); err != nil || len(s.sent) != 1 {
+		t.Errorf("%d requests, %v", len(s.sent), err)
+	}
+}

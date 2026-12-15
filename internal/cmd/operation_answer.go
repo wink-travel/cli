@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/wink-travel/cli/internal/output"
+	"github.com/wink-travel/cli/internal/paginate"
 )
 
 // answerShape is what an operation knows of its answer that a table needs. The zero value is a
@@ -54,7 +55,7 @@ func rowsOfPage(body []byte, merged bool) ([]byte, string, bool) {
 	switch {
 	case merged:
 	// The totals of a nested page can be lower bounds: a full page that is not the last may go on.
-	case nested && p.Size > 0 && len(rows) >= p.Size && !p.Last:
+	case nested && paginate.MayGoOn(len(rows), p.Size, 0, p.Last):
 		note = fmt.Sprintf("page %d, %d rows: there may be more", p.Number+1, len(rows))
 	case p.TotalPages > 1:
 		note = fmt.Sprintf("page %d of %d, %d items", p.Number+1, p.TotalPages, p.TotalElements)

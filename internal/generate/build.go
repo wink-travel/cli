@@ -111,7 +111,6 @@ func describe(group string, host operation.Host, schemas map[string]json.RawMess
 	if err := needs(&o, raw); err != nil {
 		return o, err
 	}
-	var err error
 	found, err := answerOf(schemas, raw)
 	o.Paged, o.NestedPage, o.Columns = found.paged, found.nested, found.columns
 	if err != nil {

@@ -29,6 +29,8 @@ type position struct {
 	page  int
 	// skip is that of a first grid request, whose page depends on the size the server answers with.
 	skip int
+	// size is the page size the request asks for, or 0 where it names none.
+	size int
 	// later is set once the page is one that was worked out here.
 	later bool
 }
@@ -94,6 +96,8 @@ func planBody(body []byte) (position, error) {
 			at.page = value
 		case "skip":
 			at.skip = value
+		case "size", "take":
+			at.size = value
 		}
 	}
 	if byGrid {
@@ -123,7 +127,7 @@ func (p position) number(size int) (int, bool) {
 }
 
 func (p position) following(page int) position {
-	return position{style: p.style, page: page, later: true}
+	return position{style: p.style, page: page, size: p.size, later: true}
 }
 
 // next is first changed to ask for page, in pages of size.

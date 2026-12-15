@@ -20,8 +20,8 @@ func grids(e *echo, member string, fail int) {
 		number := served % 3
 		served++
 		if number == fail {
-			w.WriteHeader(http.StatusBadRequest)
-			_, _ = io.WriteString(w, `{"title":"Bad Request"}`)
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = io.WriteString(w, `{"title":"Forbidden"}`)
 			return
 		}
 		var items []string

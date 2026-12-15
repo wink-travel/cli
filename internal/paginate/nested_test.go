@@ -57,7 +57,7 @@ func TestNestedPageUnderstated(t *testing.T) {
 		}
 		page := got.Page
 		if len(s.sent) != c.requests || first == nil || first.Of != 1 || len(page.Content) != c.items ||
-			page.TotalElements != max(c.items, 2) || page.NumberOfElements != c.items || page.Size != c.items || !page.Last {
+			page.TotalElements != c.items || page.NumberOfElements != c.items || page.Size != c.items || !page.Last {
 			t.Errorf("%+v: %d requests, %s", c, len(s.sent), body)
 		}
 		for i, item := range page.Content {

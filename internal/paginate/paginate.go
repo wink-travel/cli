@@ -88,8 +88,9 @@ type collected struct {
 func (c collected) merge() ([]byte, error) {
 	total := c.total
 	if c.outer != nil {
-		// The total of a nested page can be a lower bound, below what was found and what was skipped.
-		total = max(total, c.skipped+len(c.items))
+		// The total of a nested page is only a lower bound, and an empty page past the end can give
+		// more than there is. The walk has reached the end, so what lay before it and what it found is all.
+		total = c.skipped + len(c.items)
 	}
 	items, err := encode(c.items)
 	if err != nil {

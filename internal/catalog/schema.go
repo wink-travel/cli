@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"encoding/json"
+	"maps"
 
 	"github.com/wink-travel/cli/internal/operation"
 )
@@ -169,7 +170,9 @@ var pageFields = []string{"number", "size", "totalElements", "totalPages"}
 
 // OutputSchema describes the answer of an operation as far as the spec says: the item of a list has
 // the fields that a table shows by default, whose types the generator does not keep, and a page
-// has the usual counts. It returns nil when the spec says nothing about the answer.
+// has the usual counts. Where the answer holds the page under "page", only that is described, not
+// the members next to it, such as "list" or "funds". It returns nil when the spec says nothing about
+// the answer.
 func OutputSchema(o operation.Operation) Schema {
 	if !o.Paged && len(o.Columns) == 0 {
 		return nil
@@ -192,6 +195,10 @@ func OutputSchema(o operation.Operation) Schema {
 	for _, name := range pageFields {
 		properties[name] = Schema{"type": "integer"}
 	}
-	schema["type"], schema["properties"], schema["required"] = "object", properties, []string{"content"}
+	page := Schema{"type": "object", "properties": properties, "required": []string{"content"}}
+	if o.NestedPage {
+		page = Schema{"type": "object", "properties": Schema{"page": page}, "required": []string{"page"}}
+	}
+	maps.Copy(schema, page)
 	return schema
 }

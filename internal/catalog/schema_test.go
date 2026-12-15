@@ -114,6 +114,19 @@ func TestOutputSchemaOfAPage(t *testing.T) {
 	}
 }
 
+func TestOutputSchemaOfANestedPage(t *testing.T) {
+	schema := OutputSchema(operation.Operation{Paged: true, NestedPage: true, Columns: []string{"id"}})
+	if err := Conforms(schema); err != nil {
+		t.Fatal(err)
+	}
+	got := asJSON(t, schema)
+	for _, want := range []string{`"page":{"properties":{"content":{`, `"required":["page"]`, `"required":["content"]`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %s in %s", want, got)
+		}
+	}
+}
+
 func TestOutputSchemaOfAList(t *testing.T) {
 	got := asJSON(t, OutputSchema(operation.Operation{Columns: []string{"id"}}))
 	if !strings.Contains(got, `"type":"array"`) || strings.Contains(got, "totalPages") {

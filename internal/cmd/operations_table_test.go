@@ -128,8 +128,8 @@ func TestCommittedCounts(t *testing.T) {
 	if uploads != 10 || lists != 9 {
 		t.Errorf("%d uploads (10), %d of them lists of files (9)", uploads, lists)
 	}
-	if paged != 30 || ifMatch != 124 || columns != 77 || withFields != 228 || fields != 1273 || checked != 282 {
-		t.Errorf("%d pages (30), %d with If-Match (124), %d with columns (77), %d with field options (228), %d fields (1273), %d checked (282): "+
+	if paged != 43 || ifMatch != 124 || columns != 90 || withFields != 228 || fields != 1273 || checked != 282 {
+		t.Errorf("%d pages (43), %d with If-Match (124), %d with columns (90), %d with field options (228), %d fields (1273), %d checked (282): "+
 			"read the diff of the table and update the numbers on purpose", paged, ifMatch, columns, withFields, fields, checked)
 	}
 }

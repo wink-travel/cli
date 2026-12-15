@@ -19,7 +19,8 @@ const MaxPages = 10000
 type Send func(context.Context, api.Request) (*api.Response, error)
 
 // All sends first and the requests for the pages after it, and returns one page holding every item,
-// with the status of the first answer. It returns the whole list or an error, never a part of it.
+// with the status of the first answer. Where the page is nested as "page", the other members are those
+// of the first answer. It returns the whole list or an error, never a part of it.
 // first is not changed.
 func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error) {
 	asked, err := plan(first)
@@ -28,17 +29,25 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 	}
 	var run collected
 	request := first
+	// probing is set when the request asks for the page after the last one the totals know of, only to
+	// see whether a full page was the end.
+	probing := false
 	for count := 1; ; count++ {
 		response, err := send(ctx, request)
 		if err != nil {
+			if probing && pastTheEnd(err) {
+				body, mergeErr := run.merge()
+				return body, run.status, mergeErr
+			}
 			return nil, 0, onPage(count, err)
 		}
 		current, ok := readPage(response.Body)
-		if !ok {
+		if !ok || count > 1 && (current.outer != nil) != (run.outer != nil) {
 			return nil, 0, onPage(count, notAPage(first.Method, response.Status))
 		}
 		if count == 1 {
-			run = collected{envelope: current.envelope, status: response.Status, items: []json.RawMessage{}}
+			run = collected{outer: current.outer, envelope: current.envelope, status: response.Status, items: []json.RawMessage{},
+				skipped: current.number * current.size}
 		}
 		number, known := asked.number(current.size)
 		if !known || current.number != number {
@@ -51,7 +60,7 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 		}
 		run.items = append(run.items, current.items...)
 		run.total = current.totalElements
-		if current.number+1 >= current.totalPages {
+		if current.number+1 >= current.totalPages && !current.mayGoOn(asked.size) {
 			body, err := run.merge()
 			return body, run.status, err
 		}
@@ -67,32 +76,53 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 		if request, err = asked.next(first, current.number+1, current.size); err != nil {
 			return nil, 0, err
 		}
+		probing = current.number+1 >= current.totalPages
 		asked = asked.following(current.number + 1)
 	}
 }
 
+// pastTheEnd reports an answer that says a page does not exist, as a server may say of the page after
+// a full last one. It is how the walk learns that the list has ended, not a failure of it.
+func pastTheEnd(err error) bool {
+	var typed *clierr.Error
+	return errors.As(err, &typed) && (typed.Status == http.StatusBadRequest || typed.Status == http.StatusNotFound)
+}
+
 // collected is what has been gathered so far.
 type collected struct {
+	outer    map[string]json.RawMessage
 	envelope map[string]json.RawMessage
 	status   int
 	items    []json.RawMessage
 	total    int
+	// skipped is how many items lie before the first page that was asked for.
+	skipped int
 }
 
 // merge returns the first answer's object, describing every item as one page.
 func (c collected) merge() ([]byte, error) {
+	total := c.total
+	if c.outer != nil {
+		// The total of a nested page is only a lower bound, and an empty page past the end can give
+		// more than there is. The walk has reached the end, so what lay before it and what it found is all.
+		total = c.skipped + len(c.items)
+	}
 	items, err := encode(c.items)
 	if err != nil {
 		return nil, err
 	}
 	pages := min(len(c.items), 1)
 	result := replaced(c.envelope, map[string]string{
-		"number": "0", "totalPages": fmt.Sprint(pages), "totalElements": fmt.Sprint(c.total),
+		"number": "0", "totalPages": fmt.Sprint(pages), "totalElements": fmt.Sprint(total),
 		"size": fmt.Sprint(len(c.items)), "numberOfElements": fmt.Sprint(len(c.items)),
 		"first": "true", "last": "true",
 	})
 	result["content"] = items
-	return encode(result)
+	merged, err := encode(result)
+	if err != nil || c.outer == nil {
+		return merged, err
+	}
+	return encode(replaced(c.outer, map[string]string{nestedMember: string(merged)}))
 }
 
 // stopped says why the pages cannot be followed, and what became of the request. A POST may have

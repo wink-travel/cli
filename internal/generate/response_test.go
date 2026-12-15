@@ -134,3 +134,31 @@ func TestAnswerBrokenRef(t *testing.T) {
 		}
 	}
 }
+
+// A grid holds its page as "page", next to other members: it is a page, and its columns are those of
+// page.content.
+func TestAnswerNestedPage(t *testing.T) {
+	components := `"Page":` + pageOf + "," + item
+	for name, c := range map[string]struct {
+		schema string
+		paged  bool
+	}{
+		"with a list":  {`{"type":"object","properties":{"list":{"type":"object"},"page":{"$ref":"#/components/schemas/Page"}}}`, true},
+		"with funds":   {`{"type":"object","properties":{"funds":{"type":"array"},"page":{"$ref":"#/components/schemas/Page"}}}`, true},
+		"page number":  {`{"type":"object","properties":{"page":{"type":"integer"}}}`, false},
+		"two deep":     {`{"type":"object","properties":{"page":{"type":"object","properties":{"page":{"$ref":"#/components/schemas/Page"}}}}}`, false},
+		"its own page": {`{"$ref":"#/components/schemas/Page"}`, false},
+	} {
+		got, err := Build(answering(c.schema, components), nil)
+		if err != nil || len(got) != 1 {
+			t.Fatalf("%s: %+v, %v", name, got, err)
+		}
+		if got[0].NestedPage != c.paged || c.paged && (!got[0].Paged || !slices.Contains(got[0].Columns, "id")) {
+			t.Errorf("%s: paged %v, nested %v, %v", name, got[0].Paged, got[0].NestedPage, got[0].Columns)
+		}
+	}
+	broken := `{"type":"object","properties":{"page":{"$ref":"#/components/schemas/Gone"}}}`
+	if _, err := Build(answering(broken, ""), nil); err == nil {
+		t.Error("a $ref that cannot be followed is an error")
+	}
+}

@@ -151,6 +151,7 @@ func entryOf(o operation.Operation) string {
 	flag("Destructive", o.Destructive)
 	flag("IfMatch", o.IfMatch)
 	flag("Paged", o.Paged)
+	flag("NestedPage", o.NestedPage)
 	if len(o.Columns) > 0 {
 		fmt.Fprintf(&out, "Columns: []string{%s},\n", quotedList(o.Columns))
 	}

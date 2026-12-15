@@ -8,6 +8,33 @@ var bookingEngine4 = []operation.Operation{
 	{
 		Group:    "booking-engine",
 		Resource: "network-grid",
+		Verb:     "search-by-country",
+		ID:       "search-by-country",
+		Method:   "POST",
+		Path:     "/api/public/network/grid/country",
+		Short:    "Returns a page of the properties within a country that are offered to the Wink Network, ordered by the requested sort",
+		Long:     "Returns a page of the properties within a country that are offered to the Wink Network, ordered by the requested sort. Each property carries `priceBand`, the Wink Network's indicative band: the cheapest and dearest night (2 adults, one to three nights) the engine priced over seven consecutive check-in dates starting 21 days out, from the Network's stored band, only for dates that were bookable then. It is absent when the Network has no band. Prices are indicative only.",
+		Host:     operation.API,
+		Body:     operation.OptionalBody,
+		Query: []operation.Query{
+			{Name: "countryCode", Label: "country-code", Kind: operation.Text, Required: true},
+		},
+		Paged: true,
+		Fields: []operation.Field{
+			{Name: "language", Label: "language", Kind: operation.Text},
+			{Name: "page", Label: "page", Kind: operation.Integer},
+			{Name: "size", Label: "size", Kind: operation.Integer},
+			{Name: "sort", Label: "sort", Kind: operation.Text, Values: []string{"RECOMMENDED", "PRICE_LOW_TO_HIGH", "PRICE_HIGH_TO_LOW", "ECO", "STAR_RATING_LOW_TO_HIGH", "STAR_RATING_HIGH_TO_LOW"}},
+		},
+		Others: []string{"searchFilters"},
+		Shapes: []operation.Shape{
+			{Name: "searchFilters", Schema: `{"properties":{"directOnly":{"type":"boolean"},"lifestyle":{"enum":["LIFESTYLE_HEALTH_FITNESS","LIFESTYLE_RELAX","LIFESTYLE_ADULT_ONLY","LIFESTYLE_ADVENTURE","LIFESTYLE_BUSINESS","LIFESTYLE_LGBT","LIFESTYLE_SINGLE_PARENT","LIFESTYLE_SOLO_FEMALE","LIFESTYLE_BEAUTY","LIFESTYLE_FOODIE","LIFESTYLE_FAMILY","LIFESTYLE_ROMANCE","LIFESTYLE_COUPLE","LIFESTYLE_SOLO","LIFESTYLE_BACKPACKER","LIFESTYLE_SHOPPING","LIFESTYLE_SPORTS","LIFESTYLE_MOUNTAIN","LIFESTYLE_BEACH","LIFESTYLE_CITY","LIFESTYLE_COUNTRY","LIFESTYLE_CULTURE","LIFESTYLE_ECO"],"type":"string"},"nameSoundsLike":{"type":"string"},"radiusInMeters":{"type":"integer"},"starRating":{"type":"integer"}},"type":"object"}`},
+		},
+		Checked: true,
+	},
+	{
+		Group:    "booking-engine",
+		Resource: "network-grid",
 		Verb:     "search-global",
 		ID:       "search-global",
 		Method:   "POST",

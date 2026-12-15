@@ -4,7 +4,7 @@ description: Use when you need to call the Wink Platform (wink.travel) from a sh
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
 ---
 
 # wink-cli
@@ -77,7 +77,7 @@ Prefer these generated commands. Fall back to `wink api <path>` only when no com
 
 - Output is JSON whenever stdout is not a terminal, so you get structured data without `-o json`. Say `-o json` anyway in scripts that must not depend on a profile setting.
 - Use `--jq '<expr>'` to keep only what you need, so large answers do not fill your context: `wink webhooks list --jq '.[].name'`.
-- `--paginate` fetches every page of a list and returns one object with all items in `content`. It can be many requests: use it on purpose, and filter with `--jq '.content[]'`. Without it you get one page.
+- `--paginate` fetches every page of a list and returns one object with all items in `content`, or in `page.content` when the answer holds its page under `page` (grid searches). It can be many requests: use it on purpose, and filter with `--jq '.content[]'` (`.page.content[]` there). Without it you get one page.
 - Errors go to stderr as JSON, `{"error": {"title": ..., "detail": ...}}`: read `.error.title` and `.error.detail`. Answers may hold personal data or secrets: do not paste them into logs or messages unless the user needs them.
 
 ## 6. Change things safely

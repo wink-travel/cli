@@ -62,25 +62,33 @@ type property struct {
 	schema json.RawMessage
 }
 
-// answerOf reads the answer of an operation, the 200 of application/json: whether it is a page of a
-// list, and the plain fields of one item, which a table shows by default. An answer of another kind
-// has neither. A $ref that cannot be followed is an error: the table would quietly lack columns.
-func answerOf(schemas map[string]json.RawMessage, raw rawOperation) (bool, []string, error) {
+// answer is what the table keeps of the answer of an operation.
+type answer struct {
+	// paged is set when the answer is a page of a list, or holds one as "page".
+	paged, nested bool
+	// columns are the plain fields of one item, which a table shows by default.
+	columns []string
+}
+
+// answerOf reads the answer of an operation, the 200 of application/json. An answer that is no list
+// gives the zero value. A $ref that cannot be followed is an error: the table would quietly lack
+// columns.
+func answerOf(schemas map[string]json.RawMessage, raw rawOperation) (answer, error) {
 	media, has := raw.Responses["200"].Content["application/json"]
 	if !has || len(media.Schema) == 0 {
-		return false, nil, nil
+		return answer{}, nil
 	}
 	top, err := resolve(schemas, media.Schema)
 	if err != nil {
-		return false, nil, err
+		return answer{}, err
 	}
-	paged, items, err := listOf(schemas, top)
+	found, items, err := listOf(schemas, top)
 	if err != nil || len(items) == 0 {
 		// A page whose items are not described is still a page to follow, only without columns.
-		return paged, nil, err
+		return found, err
 	}
-	columns, err := plainFields(schemas, items)
-	return paged, columns, err
+	found.columns, err = plainFields(schemas, items)
+	return found, err
 }
 
 // resolve follows $refs until a schema is reached.
@@ -108,18 +116,49 @@ func resolve(schemas map[string]json.RawMessage, raw json.RawMessage) (node, err
 
 // listOf returns the schema of one item of a list answer, and whether the list is a page. A schema that
 // is no list gives none.
-func listOf(schemas map[string]json.RawMessage, top node) (bool, json.RawMessage, error) {
+func listOf(schemas map[string]json.RawMessage, top node) (answer, json.RawMessage, error) {
 	if top.kind() == "array" {
-		return false, top.Items, nil
+		return answer{}, top.Items, nil
 	}
-	properties, err := orderedProperties(top.Properties)
-	if err != nil || len(properties) == 0 {
-		return false, nil, err
+	members, err := membersOf(top)
+	if err != nil {
+		return answer{}, nil, err
+	}
+	if _, has := members["content"]; has {
+		paged, items, err := pageOfList(schemas, members)
+		return answer{paged: paged}, items, err
+	}
+	// A grid holds its page as "page", next to members such as "list" or "funds".
+	inner, has := members["page"]
+	if !has {
+		return answer{}, nil, nil
+	}
+	page, err := resolve(schemas, inner)
+	if err != nil {
+		return answer{}, nil, err
+	}
+	if members, err = membersOf(page); err != nil {
+		return answer{}, nil, err
+	}
+	paged, items, err := pageOfList(schemas, members)
+	return answer{paged: paged, nested: paged}, items, err
+}
+
+// membersOf are the properties of a schema by name.
+func membersOf(n node) (map[string]json.RawMessage, error) {
+	properties, err := orderedProperties(n.Properties)
+	if err != nil {
+		return nil, err
 	}
 	members := map[string]json.RawMessage{}
 	for _, p := range properties {
 		members[p.name] = p.schema
 	}
+	return members, nil
+}
+
+// pageOfList reports whether members are those of a page, and returns the schema of one of its items.
+func pageOfList(schemas, members map[string]json.RawMessage) (bool, json.RawMessage, error) {
 	content, has := members["content"]
 	if !has {
 		return false, nil, nil

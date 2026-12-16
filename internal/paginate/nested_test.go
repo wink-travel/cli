@@ -150,30 +150,33 @@ func TestNestedPageTotalCountsSkipped(t *testing.T) {
 	}
 }
 
-// The request for the page after a full last one may be refused as a page that does not exist: that
-// ends the list, whereas any other refusal is a failure.
+// A refused page is a failure, the one after a full page too: nothing tells a page that does not
+// exist from any other refusal, so to stop there could pass a part of the list off as all of it.
 func TestNestedPageProbeRefused(t *testing.T) {
-	for _, c := range []struct {
-		status int
-		fails  bool
-	}{{400, false}, {404, false}, {500, true}, {403, true}} {
+	for _, status := range []int{400, 404, 500, 403} {
 		s := &server{answer: func(n int) (*api.Response, error, bool) {
 			if n == 3 {
-				return nil, &clierr.Error{Code: clierr.General, Status: c.status, Title: "refused"}, true
+				return nil, &clierr.Error{Code: clierr.General, Status: status, Title: "refused"}, true
 			}
 			return gridPage("list", 4, n-1, n), nil, true
 		}}
 		body, _, err := All(context.Background(), s.send, post(`{"page":0,"size":2}`))
-		var got nested
-		if c.fails {
-			if err == nil || body != nil {
-				t.Errorf("%d: %v %s", c.status, err, body)
-			}
-			continue
+		if err == nil || body != nil || !strings.HasPrefix(err.Error(), "page 3: ") {
+			t.Errorf("%d: %v %s", status, err, body)
 		}
-		if err != nil || json.Unmarshal(body, &got) != nil || len(got.Page.Content) != 4 || got.Page.TotalElements != 4 || !got.Page.Last {
-			t.Errorf("%d: %v %s", c.status, err, body)
-		}
+	}
+}
+
+// An empty first page past the end does not show that the items before it exist, so the total stays
+// the one the server gave.
+func TestNestedPagePastTheEndKeepsTotal(t *testing.T) {
+	s := &server{answer: func(int) (*api.Response, error, bool) {
+		return answered(`{"page":{"content":[],"number":10,"size":2,"totalPages":3,"totalElements":5,"last":true}}`), nil, true
+	}}
+	body, _, err := All(context.Background(), s.send, post(`{"page":10,"size":2}`))
+	var got nested
+	if err != nil || json.Unmarshal(body, &got) != nil || got.Page.TotalElements != 5 {
+		t.Errorf("%v %s", err, body)
 	}
 }
 

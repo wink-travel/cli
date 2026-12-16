@@ -162,7 +162,11 @@ func TestNestedPageProbeRefused(t *testing.T) {
 		}}
 		body, _, err := All(context.Background(), s.send, post(`{"page":0,"size":2}`))
 		if err == nil || body != nil || !strings.HasPrefix(err.Error(), "page 3: ") {
-			t.Errorf("%d: %v %s", status, err, body)
+			t.Fatalf("%d: %v %s", status, err, body)
+		}
+		// Only a refusal that can mean "no such page" is explained as a possible end.
+		if hinted := strings.Contains(err.Error(), "may end there"); hinted != (status == 400 || status == 404) {
+			t.Errorf("%d: %v", status, err)
 		}
 	}
 }
@@ -187,5 +191,35 @@ func TestNestedPageFullBySizeAsked(t *testing.T) {
 	}}
 	if _, _, err := All(context.Background(), s.send, post(`{"page":0,"size":5}`)); err != nil || len(s.sent) != 1 {
 		t.Errorf("%d requests, %v", len(s.sent), err)
+	}
+}
+
+// A refusal of a page that the totals promised is not explained as a possible end.
+func TestNestedPageRefusedBeforeTheEnd(t *testing.T) {
+	s := &server{answer: func(n int) (*api.Response, error, bool) {
+		if n == 2 {
+			return nil, &clierr.Error{Code: clierr.NotFound, Status: 404, Title: "refused"}, true
+		}
+		response := gridPage("list", 7, n-1, n)
+		response.Body = []byte(strings.Replace(string(response.Body), `"totalPages":1`, `"totalPages":4`, 1))
+		return response, nil, true
+	}}
+	if _, _, err := All(context.Background(), s.send, post(`{"page":0,"size":2}`)); err == nil || strings.Contains(err.Error(), "may end there") {
+		t.Errorf("%v", err)
+	}
+}
+
+// An empty page past the end leaves the server's total, also where no size is known to count the
+// items before it.
+func TestNestedPagePastTheEndWithoutSize(t *testing.T) {
+	for _, request := range []string{`{"page":10,"size":2}`, `{"page":10}`} {
+		s := &server{answer: func(int) (*api.Response, error, bool) {
+			return answered(`{"page":{"content":[],"number":10,"size":0,"totalPages":3,"totalElements":5,"last":true}}`), nil, true
+		}}
+		body, _, err := All(context.Background(), s.send, post(request))
+		var got nested
+		if err != nil || json.Unmarshal(body, &got) != nil || got.Page.TotalElements != 5 {
+			t.Errorf("%s: %v %s", request, err, body)
+		}
 	}
 }

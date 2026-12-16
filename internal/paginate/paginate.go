@@ -29,9 +29,15 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 	}
 	var run collected
 	request := first
+	// probing is set when the request asks for the page after the last one the totals know of, only to
+	// see whether a full page was the end.
+	probing := false
 	for count := 1; ; count++ {
 		response, err := send(ctx, request)
 		if err != nil {
+			if probing && pastTheEnd(err) {
+				err = mayBeTheEnd(err)
+			}
 			return nil, 0, onPage(count, err)
 		}
 		current, err := run.add(response, asked, count, first.Method)
@@ -48,6 +54,7 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 		if request, err = asked.next(first, current.number+1, current.size); err != nil {
 			return nil, 0, err
 		}
+		probing = current.number+1 >= current.totalPages
 		asked = asked.following(current.number + 1)
 	}
 }
@@ -60,7 +67,7 @@ func (c *collected) add(response *api.Response, asked position, count int, metho
 	}
 	if count == 1 {
 		*c = collected{outer: current.outer, envelope: current.envelope, status: response.Status, items: []json.RawMessage{},
-			skipped: current.number * current.size}
+			start: current.number, skipped: current.number * current.size}
 	}
 	number, known := asked.number(current.size)
 	if !known || current.number != number {
@@ -88,6 +95,23 @@ func canGoOn(ctx context.Context, current page, count int, method string, status
 	return ctx.Err()
 }
 
+// pastTheEnd reports a refusal that a server may give for a page that does not exist.
+func pastTheEnd(err error) bool {
+	var typed *clierr.Error
+	return errors.As(err, &typed) && (typed.Status == http.StatusBadRequest || typed.Status == http.StatusNotFound)
+}
+
+// mayBeTheEnd adds to a refusal that the list may have ended before it. It stays a failure, as other
+// things are refused the same way. err must be a *clierr.Error, and is not changed.
+func mayBeTheEnd(err error) error {
+	var typed *clierr.Error
+	errors.As(err, &typed)
+	hinted := *typed
+	hinted.Cause = err
+	hinted.Detail = typed.Error() + " (the page before this one was full, so the list may end there)"
+	return &hinted
+}
+
 // collected is what has been gathered so far.
 type collected struct {
 	outer    map[string]json.RawMessage
@@ -95,6 +119,8 @@ type collected struct {
 	status   int
 	items    []json.RawMessage
 	total    int
+	// start is the number of the first page that was asked for.
+	start int
 	// skipped is how many items lie before the first page that was asked for.
 	skipped int
 }
@@ -104,7 +130,7 @@ func (c collected) merge() ([]byte, error) {
 	total := c.total
 	// An empty first page past the end does not show that the items before it exist: the server's
 	// total is left as it is then.
-	if c.outer != nil && (len(c.items) > 0 || c.skipped == 0) {
+	if c.outer != nil && (len(c.items) > 0 || c.start == 0) {
 		// The total of a nested page is only a lower bound. The walk has reached the end, so what lay
 		// before it and what it found is all.
 		total = c.skipped + len(c.items)

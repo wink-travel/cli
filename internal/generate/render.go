@@ -194,6 +194,9 @@ func bodyEntry(o operation.Operation) string {
 		}
 		out.WriteString("},\n")
 	}
+	if o.BodySchema != "" {
+		fmt.Fprintf(&out, "BodySchema: %s,\n", rawQuote(o.BodySchema))
+	}
 	if len(o.Required) > 0 {
 		fmt.Fprintf(&out, "Required: []string{%s},\n", quotedList(o.Required))
 	}

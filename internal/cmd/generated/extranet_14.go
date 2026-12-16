@@ -238,6 +238,7 @@ var extranet14 = []operation.Operation{
 		Body:       operation.RequiredBody,
 		Tools:      []string{"sales_channel_toggle_rate_modifier"},
 		Columns:    []string{"id", "blacklisted", "channelDisabled", "commission", "createdDate", "enabled", "lastUpdate", "ownerIdentifier"},
+		BodySchema: `{"items":{"properties":{"enabled":{"type":"boolean"},"identifier":{"format":"uuid","type":"string"}},"required":["enabled","identifier"],"type":"object"},"type":"array"}`,
 	},
 	{
 		Group:      "extranet",
@@ -254,6 +255,7 @@ var extranet14 = []operation.Operation{
 		Body:       operation.RequiredBody,
 		Tools:      []string{"sales_channel_toggle_rate_modifier_bundle"},
 		Columns:    []string{"id", "blacklisted", "channelDisabled", "commission", "createdDate", "enabled", "lastUpdate", "ownerIdentifier"},
+		BodySchema: `{"items":{"properties":{"enabled":{"type":"boolean"},"identifier":{"format":"uuid","type":"string"}},"required":["enabled","identifier"],"type":"object"},"type":"array"}`,
 	},
 	{
 		Group:      "extranet",

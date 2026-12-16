@@ -11,9 +11,11 @@ import (
 
 // body is what the generator reads of a JSON request body.
 type body struct {
-	fields   []operation.Field
-	others   []string
-	shapes   []operation.Shape
+	fields []operation.Field
+	others []string
+	shapes []operation.Shape
+	// schema is the shape of a body that is not an object.
+	schema   string
 	required []string
 	checked  bool
 }
@@ -24,8 +26,8 @@ var fieldKinds = map[string]operation.Kind{
 }
 
 // bodyFieldsOf reads the JSON body of an operation: its plain top-level fields, which get an option
-// unless their label is among taken, and the other names. A body that is not an object has none, and
-// a $ref that cannot be followed is an error.
+// unless their label is among taken, and the other names. A body that is not an object has none:
+// its whole shape is kept instead. A $ref that cannot be followed is an error.
 func bodyFieldsOf(schemas map[string]json.RawMessage, raw rawOperation, taken []string) (body, error) {
 	if raw.Body == nil {
 		return body{}, nil
@@ -39,7 +41,11 @@ func bodyFieldsOf(schemas map[string]json.RawMessage, raw rawOperation, taken []
 		return body{}, fmt.Errorf("the request body: %w", err)
 	}
 	if kind := top.kind(); kind != "object" && kind != "" {
-		return body{}, nil
+		whole, err := writtenShape(schemas, media.Schema)
+		if err != nil {
+			return body{}, fmt.Errorf("the request body: %w", err)
+		}
+		return body{schema: whole}, nil
 	}
 	properties, err := orderedProperties(top.Properties)
 	if err != nil || len(properties) == 0 {

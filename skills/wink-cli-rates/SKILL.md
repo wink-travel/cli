@@ -4,7 +4,7 @@ description: Use when the user wants to see or change prices and availability on
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # wink-cli-rates
@@ -54,7 +54,7 @@ wink extranet daily-rate bulk-update-rate <master-rate> --data @bulk.json --dry-
 wink extranet daily-rate bulk-update-rate <master-rate> --data @bulk.json
 ```
 
-4. Read the range again (Job 1) to confirm. For different values on different days use `wink extranet daily-rate update-list --data @file.json`: its body is not described by the schema, so read `wink extranet daily-rate update-list --help` and ask the user for an example before guessing, and preview it with `--dry-run` first. To stop selling a whole master rate, use `toggle`; it does not ask first, so get the user's approval yourself:
+4. Read the range again (Job 1) to confirm. For different values on different days use `wink extranet daily-rate update-list --data @file.json`: its body is a list, one item per day of a room and rate plan, whose shape `wink schema extranet daily-rate update-list` gives. Ask the user for any value you do not know, and preview it with `--dry-run` first. To stop selling a whole master rate, use `toggle`; it does not ask first, so get the user's approval yourself:
 
 ```bash
 wink extranet daily-rate update-list --data @days.json --dry-run

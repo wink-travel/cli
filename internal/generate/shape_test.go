@@ -1,6 +1,7 @@
 package generate
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/wink-travel/cli/internal/operation"
@@ -47,5 +48,42 @@ func TestBodyShapeWithAMissingRef(t *testing.T) {
 	body := `{"type":"object","properties":{"list":{"type":"array","items":{"$ref":"#/components/schemas/Gone"}}}}`
 	if _, err := Build(sending(body, ""), nil); err == nil {
 		t.Error("want an error")
+	}
+}
+
+// A body that is not an object has no fields, so its whole shape is kept, by the rules of a nested field.
+func TestBodySchemaOfAList(t *testing.T) {
+	components := `"Days":{"type":"array","items":{"$ref":"#/components/schemas/Day"}},
+"Day":{"type":"object","required":["id","on"],"properties":{"id":{"type":"string","readOnly":true},"on":{"type":"string","format":"date"},
+"kind":{"type":"string","enum":["A","B"]},"next":{"$ref":"#/components/schemas/Day"}}}`
+	days := `{"items":{"properties":{"kind":{"enum":["A","B"],"type":"string"},"next":{"type":"object"},"on":{"format":"date","type":"string"}},` +
+		`"required":["on"],"type":"object"},"type":"array"}`
+	for body, want := range map[string]string{
+		`{"type":"array","items":{"$ref":"#/components/schemas/Day"}}`: days,
+		`{"$ref":"#/components/schemas/Days"}`:                         days,
+		`{"type":["array","null"],"items":{"type":"string"}}`:          `{"items":{"type":"string"},"type":"array"}`,
+		`{"type":"string"}`:                              `{"type":"string"}`,
+		`{"$ref":"#/components/schemas/Day"}`:            "",
+		`{"type":"object"}`:                              "",
+		`{"oneOf":[{"type":"array"},{"type":"object"}]}`: "",
+	} {
+		if got := sentBy(t, sending(body, components)).BodySchema; got != want {
+			t.Errorf("%s:\n got %s\nwant %s", body, got, want)
+		}
+	}
+	if _, err := Build(sending(`{"type":"array","items":{"$ref":"#/components/schemas/Gone"}}`, ""), nil); err == nil {
+		t.Error("a $ref that cannot be followed: want an error")
+	}
+}
+
+func TestRenderBodySchema(t *testing.T) {
+	o := sentBy(t, sending(`{"type":"array","items":{"type":"string"}}`, ""))
+	want := "BodySchema: `{\"items\":{\"type\":\"string\"},\"type\":\"array\"}`,\n"
+	if got := entryOf(o); !strings.Contains(got, want) {
+		t.Errorf("missing %s in %s", want, got)
+	}
+	o.BodySchema = ""
+	if got := entryOf(o); strings.Contains(got, "BodySchema") {
+		t.Errorf("an empty one is left out: %s", got)
 	}
 }

@@ -23,15 +23,24 @@ type shape struct {
 // shapeFieldOf is the shape of the body field name as the table records it, or false when the spec
 // says nothing certain about it.
 func shapeFieldOf(schemas map[string]json.RawMessage, name string, raw json.RawMessage) (operation.Shape, bool, error) {
+	written, err := writtenShape(schemas, raw)
+	if err != nil || written == "" {
+		return operation.Shape{}, false, err
+	}
+	return operation.Shape{Name: name, Schema: written}, true, nil
+}
+
+// writtenShape is the shape of raw as JSON, or empty when the spec says nothing certain about it.
+func writtenShape(schemas map[string]json.RawMessage, raw json.RawMessage) (string, error) {
 	s, err := shapeOf(schemas, raw, nil)
 	if err != nil {
-		return operation.Shape{}, false, err
+		return "", err
 	}
 	written, err := json.Marshal(s)
 	if err != nil || string(written) == "{}" {
-		return operation.Shape{}, false, err
+		return "", err
 	}
-	return operation.Shape{Name: name, Schema: string(written)}, true, nil
+	return string(written), nil
 }
 
 // shapeOf reads raw, following $refs. seen are the $refs above it: one that comes round again is

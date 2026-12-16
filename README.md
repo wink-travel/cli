@@ -308,7 +308,7 @@ wink commands --search "cancel a booking"  # ranked on names and descriptions, b
 wink schema extranet activity create       # JSON Schema (2020-12) of its arguments, flags and body, and of its answer
 ```
 
-- `wink schema` writes `{"command", "input", "output"}`. `input` has up to three parts: `arguments`, `flags` (by option name, without the options every command takes, such as `--profile` and `-o`) and `body` (the fields of the body with their types and allowed values; a body the generator checks lists every name it may have). The options that set one field of the body are left to `body`.
+- `wink schema` writes `{"command", "input", "output"}`. `input` has up to three parts: `arguments`, `flags` (by option name, without the options every command takes, such as `--profile` and `-o`) and `body` (the fields of the body with their types and allowed values; a body the generator checks lists every name it may have, and a body that is a list is an array with the shape of its items). The options that set one field of the body are left to `body`.
 - `output` is there for a list answer only, and then only as far as the generator keeps it: the fields that a table shows by default (without their types), and the usual counts of a page (under `page` where the answer holds it there).
 - Hand-written commands (`api`, `auth`, `config` and so on) are listed too, with their options; they have no HTTP method, path or output schema, and are never marked destructive.
 

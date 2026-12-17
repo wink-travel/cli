@@ -30,6 +30,8 @@ func ExecuteContext(ctx context.Context, info version.Info, args []string, strea
 func execute(ctx context.Context, root *cobra.Command, args []string, streams output.IO) int {
 	// cobra adds "help" and "completion" only when it runs; add them now so that they are prepared too.
 	root.InitDefaultHelpCmd()
+	// The completion command keeps the writer it finds when it is added.
+	root.SetOut(streams.Out)
 	root.InitDefaultCompletionCmd()
 	rejectUnknownHelpTopics(root)
 	ran := false
@@ -37,7 +39,6 @@ func execute(ctx context.Context, root *cobra.Command, args []string, streams ou
 	var unknown error
 	rejectTopicArguments(root, &unknown)
 	root.SetArgs(args)
-	root.SetOut(streams.Out)
 	root.SetErr(streams.Err)
 
 	command, err := root.ExecuteContextC(ctx)

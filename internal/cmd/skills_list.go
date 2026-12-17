@@ -173,6 +173,8 @@ func newSkillsPathCommand(s *session) *cobra.Command {
 	}
 	command.Flags().StringVar(&f.client, "client", "", "only this agent client: claude or codex (default: all)")
 	command.Flags().StringVar(&f.scope, "scope", "", "only this scope: user or project (default: both)")
+	completeValues(command, "client", "claude", "codex")
+	completeValues(command, "scope", "user", "project")
 	return command
 }
 

@@ -41,6 +41,9 @@ func addQueryOptions(command *cobra.Command, queries []operation.Query) {
 		default:
 			flags.String(q.Label, "", usage)
 		}
+		if len(q.Values) > 0 {
+			completeValues(command, q.Label, q.Values...)
+		}
 	}
 }
 

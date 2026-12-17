@@ -133,6 +133,10 @@ func (l *logoutRun) run(ctx context.Context, all bool) error {
 			break
 		}
 		result, err := l.profile(ctx, name)
+		// After the login is gone, so that a completion during the sign-out cannot fill it again.
+		if err == nil {
+			forgetAccounts(l.session.streams, name)
+		}
 		if errors.Is(err, context.Canceled) {
 			stopped = err
 			break

@@ -65,6 +65,8 @@ func newSkillsInstallCommand(info version.Info, s *session) *cobra.Command {
 	command.Flags().StringVar(&f.client, "client", "all", "agent client: claude, codex or all")
 	command.Flags().StringVar(&f.scope, "scope", "user", "where to install: user or project")
 	command.Flags().BoolVar(&f.force, "force", false, "replace a skill that was edited locally")
+	completeValues(command, "client", "claude", "codex", "all")
+	completeValues(command, "scope", "user", "project")
 	return command
 }
 

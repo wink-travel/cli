@@ -34,6 +34,9 @@ func addFieldOptions(command *cobra.Command, o operation.Operation) {
 		default:
 			flags.String(f.Label, "", usage)
 		}
+		if len(f.Values) > 0 {
+			completeValues(command, f.Label, f.Values...)
+		}
 	}
 }
 

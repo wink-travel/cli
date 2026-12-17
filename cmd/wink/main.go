@@ -19,18 +19,26 @@ import (
 func silenceStandardLog() { log.SetOutput(io.Discard) }
 
 func main() {
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr, term.IsTerminal))
+}
+
+// run is all of wink but the exit: it runs the command in args on the given files and returns the exit code.
+func run(args []string, in, out, errOut *os.File, isTerminal func(fd int) bool) int {
 	silenceStandardLog()
-	streams := output.IO{
-		In:     os.Stdin,
-		InTTY:  term.IsTerminal(int(os.Stdin.Fd())),
-		Out:    os.Stdout,
-		Err:    os.Stderr,
-		TTY:    term.IsTerminal(int(os.Stdout.Fd())),
-		ErrTTY: term.IsTerminal(int(os.Stderr.Fd())),
+	ctx, stop := interruptible(context.Background(), die)
+	defer stop()
+	return cmd.ExecuteContext(ctx, version.Get(), args, standardStreams(in, out, errOut, isTerminal))
+}
+
+// standardStreams is where wink reads and writes, and which of those places are terminals.
+func standardStreams(in, out, errOut *os.File, isTerminal func(fd int) bool) output.IO {
+	return output.IO{
+		In:     in,
+		InTTY:  isTerminal(int(in.Fd())),
+		Out:    out,
+		Err:    errOut,
+		TTY:    isTerminal(int(out.Fd())),
+		ErrTTY: isTerminal(int(errOut.Fd())),
 		Getenv: os.Getenv,
 	}
-	ctx, stop := interruptible(context.Background(), die)
-	code := cmd.ExecuteContext(ctx, version.Get(), os.Args[1:], streams)
-	stop()
-	os.Exit(code)
 }

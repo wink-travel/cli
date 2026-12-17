@@ -5,6 +5,7 @@
 | Plan | Trigger | What it does | Deployment |
 |---|---|---|---|
 | `CLI-CLIE` | every night at 02:00, or by hand | three jobs: **Checks** (`make ci`, `make snapshot`); **Smoke**, the smoke suite against staging (`make e2e`), where a failure opens or updates the issue labelled `e2e-failure`; **Agent**, where Claude Code does three jobs with the CLI and skills against staging (`make e2e-agent`): a failed job (exit 1) opens or updates the issue labelled `agent-e2e-failure`, a run that could not happen (exit 2) only fails the build | none |
+| `CLI-CLIS` | every day at 03:00, or by hand | `make specs` and `make generate`, then opens or updates the one pull request `chore: update API specs to <version>` (branch `specs/refresh`, description: what changed), or closes it when `master` has caught up. Never merges | none |
 | `CLI-CLI` | every `master` commit (polling) | verifies the commit is on `master`, works out the next version and its notes, `make ci`, release archives and SBOMs, then the smoke suite against staging with the built binary. Publishes nothing | **CLI**, started by hand: releases that build (below) |
 
 ## Releasing
@@ -39,7 +40,21 @@ Every variable is a Bamboo **global** variable. **A secret's name must contain `
 | `HOMEBREW_TAP_SECRET` | the deployment, to publish the Homebrew formula |
 | `E2E_STAGING_CLIENT_ID`, `E2E_STAGING_CLIENT_SECRET` | the **Smoke** and **Agent** jobs of `CLI-CLIE`, and `CLI-CLI` |
 | `CLAUDE_CODE_OAUTH_SECRET` | the **Agent** job, optional |
+| `CLI_SPECS_SECRET` | the **Refresh** job of `CLI-CLIS`, to open the specs pull request from the bot's fork |
 | `GITHUB_PRIVATE_ACCESS_KEY_SECRET` | the **Smoke** and **Agent** jobs, to write issues. Shared with other repositories |
+
+## The specs refresh (before the first run of `CLI-CLIS`)
+
+`master` takes pull requests without approval, so a token with write access to this repository could merge them, and could replace the files of a release. The refresh therefore uses a **bot account that has no rights on `wink-travel/cli`**. It commits to its own fork and opens the pull request from there, like any outside contributor; the script refuses a token whose account can push to `wink-travel/cli`.
+
+One-time setup, by an administrator:
+
+1. Create a GitHub account for the bot (a machine user), and let it **fork** `wink-travel/cli` (the fork keeps the name `cli`).
+2. Create a **classic** token for it with the scope `public_repo` (a fine-grained token cannot open a pull request in a repository its owner does not belong to), and save it as the global variable `CLI_SPECS_SECRET`. Whoever creates the account also renews the token before it expires.
+3. Check that the organization lets outside accounts open pull requests (no "restrict to collaborators").
+4. Run `CLI-CLIS` by hand once the platform has published a change. **Not yet proven with the real account:** that the commits come out signed (the pull request shows "Verified"), that a request of about 6 MB is accepted, and that the organization accepts the pull request.
+
+The plan runs only reviewed code from `master`: Bamboo may show the variable to every step of the plan, so `internal/ci` tests keep the plan free of anything else. The script sends only `specs/`, `internal/cmd/generated/` and `docs/mcp-migration.md`, and stops when any other file changed. The pull request description ends in a hidden fingerprint of the files, so a second run with the same content does nothing. If a run stops halfway it leaves `specs/refresh-tmp` in the fork; the next run replaces it.
 
 ## The release token (before the first release)
 
@@ -107,3 +122,6 @@ Deploying the same Bamboo release again is safe: what is already there is left a
 - **A release was fixed forward before it was published:** its tag and draft stay, and the next release's notes list only what came after it. Copy the draft's notes into the new GitHub release and its changelog pull request, then delete the draft.
 - **Two changelog pull requests are open:** merge the older one first, then resolve the conflict in the newer one. If a release's pull request was never opened and a newer release exists, add its notes to `CHANGELOG.md` by hand.
 - **A bad release:** fix forward with a new patch version.
+- **`CLI-CLIS` fails at "has write access":** the token belongs to an account that can push to `wink-travel/cli`. Use the bot account, never a maintainer's.
+- **`CLI-CLIS` fails at "changed, and it is not a spec or generated code":** `make specs` or `make generate` wrote a file the script does not send. Fix the tool or add the path to the script through a pull request.
+- **The specs pull request is stale or wrong:** close it. The next run opens a new one.

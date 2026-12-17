@@ -33,7 +33,7 @@ func TestSpecsGrantNothingToAnonymousUsers(t *testing.T) {
 // Branch builds run on a shared agent, so nothing may start them automatically.
 func TestSpecsCreateBranchPlansOnlyByHand(t *testing.T) {
 	content := specs(t)
-	if got := strings.Count(content, "create: manually"); got != 2 {
+	if got := strings.Count(content, "create: manually"); got != 3 {
 		t.Errorf("every build plan needs \"create: manually\", found %d", got)
 	}
 	if strings.Contains(content, "for-pull-request") || strings.Contains(content, "for-new-branch") {

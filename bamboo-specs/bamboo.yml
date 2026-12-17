@@ -1,6 +1,6 @@
-# Bamboo YAML Specs for the wink CLI: the release plan CLI-CLI with its deployment, and the nightly
-# plan CLI-CLIE, both in the Bamboo project CLI. This repository is PUBLIC: never put a secret in this file, and read secret variables
-# from the environment ($bamboo_NAME), never inline.
+# Bamboo YAML Specs for the wink CLI: the release plan CLI-CLI with its deployment, the nightly plan
+# CLI-CLIE and the daily API specs refresh CLI-CLIS, all in the Bamboo project CLI. This repository is PUBLIC:
+# never put a secret in this file, and read secret variables from the environment ($bamboo_NAME), never inline.
 #
 # Bamboo only detects bamboo-specs/bamboo.yml. Read bamboo-specs/README.md before enabling
 # Repository Stored Specs.
@@ -251,6 +251,139 @@ other:
 version: 2
 plan:
   key: CLI-CLIE
+plan-permissions:
+  - users:
+      - admin
+    permissions:
+      - view
+      - edit
+      - build
+      - clone
+      - admin
+      - view-configuration
+      - create-plan-branch
+  - roles:
+      - logged-in
+    permissions:
+      - view
+
+# ======================== SPECS (CLI-CLIS) ========================
+# Once a day, from master: fetches the platform's published API specs, regenerates the commands and, when
+# something changed, opens or updates ONE pull request (branch specs/refresh) with what changed as its description.
+# It closes that pull request when master has caught up. It never merges and never approves.
+#
+# It has a plan of its own because it holds a token the others must not see. The token (CLI_SPECS_SECRET) belongs
+# to a bot account with no rights on this repository: the bot commits to its own fork and opens the pull request
+# from there. Bamboo may show a plan variable to every step of the plan, so this plan runs nothing but reviewed
+# code from master, and internal/ci tests hold it to that. One-time setup: bamboo-specs/README.md.
+---
+version: 2
+plan:
+  project-key: CLI
+  key: CLIS
+  name: CLI specs
+  enabled: true
+  rerunnable: true
+  description: Opens a pull request when the platform's API specs change
+stages:
+  - Default Stage:
+      manual: false
+      final: false
+      jobs:
+        - Refresh
+Refresh:
+  key: JOB1
+  other:
+    clean-working-dir: true
+  tasks:
+    - checkout:
+        force-clean-build: true
+        description: Checkout Default Repository
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+
+            # >>> master only
+            # Unmerged code (a run by hand of a pull request) must not act on staging or use the Claude
+            # subscription. Nothing from the checkout runs before this. Fixed URL: not the checkout's origin.
+            url=https://github.com/wink-travel/cli.git
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --quiet --unshallow "$url" master
+            fi
+            git fetch --quiet "$url" master
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "SKIPPED: this commit is not on master"
+              exit 0
+            fi
+            # <<< master only
+
+            . scripts/ci-env.sh staging
+
+            make specs SPECS_SUMMARY="$PWD/specs-summary.md"
+            make generate
+        description: Fetch the specs and regenerate the commands
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+
+            # >>> master only
+            # Unmerged code (a run by hand of a pull request) must not act on staging or use the Claude
+            # subscription. Nothing from the checkout runs before this. Fixed URL: not the checkout's origin.
+            url=https://github.com/wink-travel/cli.git
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --quiet --unshallow "$url" master
+            fi
+            git fetch --quiet "$url" master
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "SKIPPED: this commit is not on master"
+              exit 0
+            fi
+            # <<< master only
+
+            # Every day, also when nothing changed: that is how a pull request that is no longer needed is closed.
+            GH_TOKEN="${bamboo_CLI_SPECS_SECRET:?CLI_SPECS_SECRET is not set}" \
+              scripts/refresh-specs-pr.sh specs-summary.md
+        description: Open, update or close the pull request
+  artifacts:
+    - name: specs summary
+      location: .
+      pattern: specs-summary.md
+      shared: false
+      required: false
+repositories:
+  - cli:
+      scope: global
+triggers:
+  - cron:
+      expression: 0 0 3 ? * *
+branches:
+  create: manually
+  delete: never
+  link-to-jira: false
+notifications:
+  - events:
+      - plan-failed
+    recipients:
+      - emails:
+          - bjorn+bamboo@wink.travel
+labels: []
+dependencies:
+  require-all-stages-passing: false
+  enabled-for-branches: false
+  block-strategy: none
+  plans: []
+other:
+  concurrent-build-plugin:
+    number-of-concurrent-builds: system-default
+    execution-strategy: block-triggering
+---
+version: 2
+plan:
+  key: CLI-CLIS
 plan-permissions:
   - users:
       - admin

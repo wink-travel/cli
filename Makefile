@@ -60,6 +60,7 @@ generate:
 docs:
 	go run ./internal/docgen/docsctl -out docs/commands
 
-## The published API specs, into specs/. Nothing is touched unless something changed.
+## The published API specs, into specs/. Nothing is touched unless something changed. SPECS_SUMMARY=file writes
+## what changed to that file.
 specs:
-	go run ./internal/specs/specsctl fetch -dir specs
+	go run ./internal/specs/specsctl fetch -dir specs $(if $(SPECS_SUMMARY),-summary $(SPECS_SUMMARY))

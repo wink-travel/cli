@@ -158,6 +158,27 @@ func TestE2ESmokeActsOnTheE2EProperty(t *testing.T) {
 	}
 }
 
+// The channel-manager endpoints only take a rate provider (channel-manager, PMS or CRS account), so the
+// suite asks them with its own account and leaves the property for everything else.
+func TestE2ESmokePingsWithTheRateProvider(t *testing.T) {
+	s := runSmoke(t)
+	if !strings.Contains(s.calls, "channel-manager ping --account 01a282e3-f7b2-746e-8f63-36af6512e44b") {
+		t.Errorf("the ping did not go to the rate provider:\n%s", s.calls)
+	}
+	if s.err != nil || !strings.Contains(s.report, "ok    channel-manager ping") {
+		t.Errorf("the ping step did not pass:\n%s", s.report)
+	}
+	for _, call := range strings.Split(s.calls, "\n") {
+		if strings.Contains(call, "--account") && !strings.Contains(call, "] channel-manager ") {
+			t.Errorf("the rate provider leaked to another step: %s", call)
+		}
+	}
+	s = runSmoke(t, "WINK_E2E_RATE_PROVIDER=bbbbbbbb-0000-4000-8000-000000000002")
+	if !strings.Contains(s.calls, "channel-manager ping --account bbbbbbbb-0000-4000-8000-000000000002") {
+		t.Errorf("WINK_E2E_RATE_PROVIDER was ignored:\n%s", s.calls)
+	}
+}
+
 // The first token request can time out on a cold sign-in server: that night is not a failed one.
 func TestE2ESmokeSurvivesAColdSignInServer(t *testing.T) {
 	s := runSmoke(t, "FLAKY=1")

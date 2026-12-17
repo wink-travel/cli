@@ -70,6 +70,7 @@ It uses `E2E_STAGING_CLIENT_ID` and `E2E_STAGING_CLIENT_SECRET`, the same stagin
 Never put these in a file: the repository is public.
 
 - `E2E_STAGING_CLIENT_ID` and `E2E_STAGING_CLIENT_SECRET`: a machine client made on **staging** (My Account → Applications) by the same review account that `monorepo-typescript` uses (`E2E_STAGING_EMAIL`; its password cannot be reused, as wink has no password login). The suite acts on staging's "B TEST", the e2e property of that repository (`E2E_MANAGING_ENTITY_ID`); set `WINK_E2E_ACCOUNT` to change it.
+- `WINK_E2E_RATE_PROVIDER` (optional Bamboo variable, passed on by the nightly smoke task; the release smoke test always uses the default): the account of the `channel-manager` step. Those endpoints take only a rate provider (a channel-manager, PMS or CRS account) and answer 403 to a property such as B TEST, since monorepo-java#2009 applied the class-level type guard to every method. It defaults to staging's "Wink CLI E2E Rate Provider", a CHANNEL_MANAGER account owned by the same review account, so nothing needs setting unless that account is replaced.
 
 The issue is written with the existing Bamboo **global** variable `GITHUB_PRIVATE_ACCESS_KEY_SECRET`; nothing to add for it. It must be able to write issues on `wink-travel/cli`.
 

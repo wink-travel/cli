@@ -7,6 +7,9 @@
 # test (default: wink on PATH). WINK_E2E_ACCOUNT is the account to act on (default: "B TEST", the e2e
 # property of the web e2e suite). WINK_E2E_REPORT is where the report goes (default: e2e-report.txt).
 # WINK_E2E_RETRY_WAIT is the seconds to wait between warm-up attempts (default 15).
+# WINK_E2E_RATE_PROVIDER is the account of the channel-manager steps (default: staging's "Wink CLI E2E
+# Rate Provider"). Those endpoints take only a rate provider (a channel-manager, PMS or CRS account), and
+# answer 403 to a property such as B TEST. It must be managed by the user of the machine client.
 # The secret is read from the environment only and is never echoed.
 set -uo pipefail
 
@@ -62,10 +65,14 @@ run "account list" "$wink" account list
 # Never point this at a real property: the write below creates a webhook on it.
 export WINK_ACCOUNT=${WINK_E2E_ACCOUNT:-019f690e-b268-75e9-8a3c-f6bc37ccbb41}
 
+rate_provider=${WINK_E2E_RATE_PROVIDER:-01a282e3-f7b2-746e-8f63-36af6512e44b}
+
 # One get per group. Keep this list the same as internal/cmd/testdata/fixtures.
 while IFS= read -r line; do
+  scope=()
+  case "$line" in "channel-manager "*) scope=(--account "$rate_provider") ;; esac
   # shellcheck disable=SC2086 # the words of one command
-  run "$line" "$wink" $line -o json
+  run "$line" "$wink" $line ${scope[@]+"${scope[@]}"} -o json
 done << 'GETS'
 booking-engine lookup list-searchable-cities
 channel-manager ping

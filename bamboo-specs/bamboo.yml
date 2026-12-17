@@ -272,10 +272,9 @@ plan-permissions:
 # something changed, opens or updates ONE pull request (branch specs/refresh) with what changed as its description.
 # It closes that pull request when master has caught up. It never merges and never approves.
 #
-# It has a plan of its own because it holds a token the others must not see. The token (CLI_SPECS_SECRET) belongs
-# to a bot account with no rights on this repository: the bot commits to its own fork and opens the pull request
-# from there. Bamboo may show a plan variable to every step of the plan, so this plan runs nothing but reviewed
-# code from master, and internal/ci tests hold it to that. One-time setup: bamboo-specs/README.md.
+# It has a plan of its own because it holds the release token (CLI_RELEASE_SECRET), which the nightly plan must
+# not see. Bamboo may show a plan variable to every step of the plan, so this plan runs nothing but reviewed code
+# from master, and internal/ci tests hold it to that. The token reaches only the last command.
 ---
 version: 2
 plan:
@@ -345,7 +344,7 @@ Refresh:
             # <<< master only
 
             # Every day, also when nothing changed: that is how a pull request that is no longer needed is closed.
-            GH_TOKEN="${bamboo_CLI_SPECS_SECRET:?CLI_SPECS_SECRET is not set}" \
+            GH_TOKEN="${bamboo_CLI_RELEASE_SECRET:?CLI_RELEASE_SECRET is not set}" \
               scripts/refresh-specs-pr.sh specs-summary.md
         description: Open, update or close the pull request
   artifacts:

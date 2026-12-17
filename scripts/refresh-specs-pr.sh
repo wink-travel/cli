@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # Keeps one pull request in step with the platform's API specs. Run last by the Bamboo plan "CLI specs" after
-# "make specs" and "make generate", with GH_TOKEN set to the token of a bot account that has NO write access
-# to this repository: it commits to its own fork and opens the pull request from there, like any outside
-# contributor, so a leaked token can do no more here than a stranger can. Merging is left to the owner.
+# "make specs" and "make generate", with GH_TOKEN set. master only takes signed commits through a pull request, so
+# this commits to a branch through the API (GitHub signs that commit). Merging is left to the owner.
 #
-#   - Nothing changed in the working tree: an open pull request of the bot is closed (master caught up).
-#   - Something changed: the files are committed to the fork, through the API so that GitHub signs the
-#     commits, on a temporary branch; only when they are complete is specs/refresh moved onto them, in one
-#     step. The pull request is opened, or its title and description replaced.
+#   - Nothing changed in the working tree: an open pull request from specs/refresh is closed (master caught up).
+#   - Something changed: the files are committed through the API on a temporary branch; only when they are
+#     complete is specs/refresh moved onto them, in one step. The pull request is opened, or its title and
+#     description replaced.
 #   - The pull request already holds exactly these files (the fingerprint in its description): nothing happens.
 #
 #   refresh-specs-pr.sh <file with the summary of the changes>
@@ -49,28 +48,19 @@ while IFS= read -r -d '' entry; do
   if [[ "$code" == *D* ]]; then echo "D $path"; else echo "A $path"; fi
 done < <(git status --porcelain=v1 -z --no-renames --untracked-files=all) > "$changes"
 
-bot=$(gh api user --jq .login)
-[[ "$bot" =~ ^[A-Za-z0-9-]+$ ]] || die "cannot tell who the token belongs to"
-fork="$bot/${repo#*/}"
-[[ "$(gh api "repos/$repo" --jq .permissions.push)" != true ]] \
-  || die "$bot has write access to $repo: use a bot account with none, or a leaked token could change master"
-parent=$(gh api "repos/$fork" --jq .parent.full_name 2> /dev/null) \
-  || die "$bot has no fork $fork: fork $repo as $bot once (bamboo-specs/README.md)"
-[[ "$parent" == "$repo" ]] || die "$fork is not a fork of $repo"
-
-# The open pull request from the bot's branch, if any. Anyone can open one from a fork branch of the same name.
-mine="[.[] | select(.headRepositoryOwner.login == \"$bot\")]"
+# The open pull request from this repository's branch, if any. Only a branch of this repository counts: anyone
+# can open a pull request from a fork branch of the same name.
 pr_field() {
-  gh pr list --repo "$repo" --head "$branch" --state open --limit 100 --json number,body,headRepositoryOwner \
-    --jq "$mine | .[0] | $1 // empty"
+  gh pr list --repo "$repo" --head "$branch" --state open --limit 100 --json number,body,isCrossRepository \
+    --jq "[.[] | select(.isCrossRepository == false)] | .[0] | $1 // empty"
 }
 number=$(pr_field .number)
 
 if [[ ! -s "$changes" ]]; then
   if [[ -n "$number" ]]; then
     gh pr close "$number" --repo "$repo" --comment "$base already has the platform's current specs."
-    if gh api "repos/$fork/git/ref/heads/$branch" > /dev/null 2>&1; then
-      gh api -X DELETE "repos/$fork/git/refs/heads/$branch" > /dev/null
+    if gh api "repos/$repo/git/ref/heads/$branch" > /dev/null 2>&1; then
+      gh api -X DELETE "repos/$repo/git/refs/heads/$branch" > /dev/null
     fi
     echo "Closed #$number: $base is up to date."
   else
@@ -109,10 +99,10 @@ body="$scratch/body.md"
 head=$(git rev-parse HEAD)
 # A temporary branch from the commit that was built: a run that stops halfway leaves it, and the next run
 # starts it again, while specs/refresh never holds a partial copy.
-if gh api "repos/$fork/git/ref/heads/$temporary" > /dev/null 2>&1; then
-  gh api -X DELETE "repos/$fork/git/refs/heads/$temporary" > /dev/null
+if gh api "repos/$repo/git/ref/heads/$temporary" > /dev/null 2>&1; then
+  gh api -X DELETE "repos/$repo/git/refs/heads/$temporary" > /dev/null
 fi
-gh api -X POST "repos/$fork/git/refs" -f "ref=refs/heads/$temporary" -f "sha=$head" > /dev/null
+gh api -X POST "repos/$repo/git/refs" -f "ref=refs/heads/$temporary" -f "sha=$head" > /dev/null
 
 # shellcheck disable=SC2016 # the $names belong to GraphQL
 add='mutation($repo: String!, $branch: String!, $head: GitObjectID!, $headline: String!, $path: String!, $content: Base64String!) { createCommitOnBranch(input: {branch: {repositoryNameWithOwner: $repo, branchName: $branch}, expectedHeadOid: $head, message: {headline: $headline}, fileChanges: {additions: [{path: $path, contents: $content}]}}) { commit { oid } } }'
@@ -124,7 +114,7 @@ tip=$head
 while read -r kind path; do
   request="$scratch/request.json"
   variables=$(printf '"repo":"%s","branch":"%s","head":"%s","headline":"chore(specs): update %s","path":"%s"' \
-    "$fork" "$temporary" "$tip" "$path" "$path")
+    "$repo" "$temporary" "$tip" "$path" "$path")
   if [[ "$kind" == D ]]; then
     printf '{"query":"%s","variables":{%s}}' "$delete" "$variables" > "$request"
   else
@@ -136,15 +126,15 @@ while read -r kind path; do
 done < "$changes"
 
 # Complete: now, and only now, the branch of the pull request moves.
-if gh api "repos/$fork/git/ref/heads/$branch" > /dev/null 2>&1; then
-  gh api -X PATCH "repos/$fork/git/refs/heads/$branch" -f "sha=$tip" -F force=true > /dev/null
+if gh api "repos/$repo/git/ref/heads/$branch" > /dev/null 2>&1; then
+  gh api -X PATCH "repos/$repo/git/refs/heads/$branch" -f "sha=$tip" -F force=true > /dev/null
 else
-  gh api -X POST "repos/$fork/git/refs" -f "ref=refs/heads/$branch" -f "sha=$tip" > /dev/null
+  gh api -X POST "repos/$repo/git/refs" -f "ref=refs/heads/$branch" -f "sha=$tip" > /dev/null
 fi
-gh api -X DELETE "repos/$fork/git/refs/heads/$temporary" > /dev/null
+gh api -X DELETE "repos/$repo/git/refs/heads/$temporary" > /dev/null
 
 if [[ -n "$number" ]]; then
   gh pr edit "$number" --repo "$repo" --title "$title" --body-file "$body"
 else
-  gh pr create --repo "$repo" --base "$base" --head "$bot:$branch" --title "$title" --body-file "$body"
+  gh pr create --repo "$repo" --base "$base" --head "$branch" --title "$title" --body-file "$body"
 fi

@@ -13,13 +13,8 @@ import (
 const refreshGH = `#!/bin/bash
 args=$(tr '\n' ' ' <<< "$*")
 case "$1 $2" in
-  "api user") echo "${FAKE_BOT-spec-bot}" ;;
-  "api repos/spec-bot/cli")
-    [[ -z "${FAKE_NO_FORK:-}" ]] || exit 1
-    echo "${FAKE_PARENT-wink-travel/cli}" ;;
-  "api repos/wink-travel/cli") echo "${FAKE_PUSH-false}" ;;
-  "api repos/spec-bot/cli/git/ref/heads/specs/refresh") [[ -n "${FAKE_BRANCH:-}" ]] || exit 1 ;;
-  "api repos/spec-bot/cli/git/ref/heads/specs/refresh-tmp") [[ -n "${FAKE_TMP:-}" ]] || exit 1 ;;
+  "api repos/wink-travel/cli/git/ref/heads/specs/refresh") [[ -n "${FAKE_BRANCH:-}" ]] || exit 1 ;;
+  "api repos/wink-travel/cli/git/ref/heads/specs/refresh-tmp") [[ -n "${FAKE_TMP:-}" ]] || exit 1 ;;
   "api -X") echo "api $args" >> "$FAKE_LOG" ;;
   "api graphql")
     input=${args#*--input }; input=${input%% *}
@@ -36,7 +31,7 @@ esac
 `
 
 const (
-	refreshPRs     = `[{"number":9,"headRepositoryOwner":{"login":"spec-bot"},"body":"old\n\n<!-- specs-refresh: FP -->"},{"number":4,"headRepositoryOwner":{"login":"somebody"},"body":"other"}]`
+	refreshPRs     = `[{"number":9,"isCrossRepository":false,"body":"old\n\n<!-- specs-refresh: FP -->"},{"number":4,"isCrossRepository":true,"body":"other"}]`
 	refreshSummary = "## Platform API 41.0.0\n\n- added: GET /thing\n"
 )
 
@@ -152,7 +147,7 @@ func TestRefreshSpecsClosesItsPullRequestWhenMasterCaughtUp(t *testing.T) {
 	}
 	requireAll(t, logged,
 		"close pr close 9 --repo wink-travel/cli",
-		"api -X DELETE repos/spec-bot/cli/git/refs/heads/specs/refresh",
+		"api -X DELETE repos/wink-travel/cli/git/refs/heads/specs/refresh",
 	)
 	requireNone(t, logged, "pr close 4", "graphql")
 }
@@ -176,20 +171,20 @@ func TestRefreshSpecsOpensOnePullRequestFromTheFork(t *testing.T) {
 	}
 	head := strings.TrimSpace(r.git("rev-parse", "HEAD"))
 	requireAll(t, logged,
-		"api -X POST repos/spec-bot/cli/git/refs -f ref=refs/heads/specs/refresh-tmp -f sha="+head,
-		"api -X POST repos/spec-bot/cli/git/refs -f ref=refs/heads/specs/refresh -f sha=oid4",
-		"api -X DELETE repos/spec-bot/cli/git/refs/heads/specs/refresh-tmp",
-		"pr create --repo wink-travel/cli --base master --head spec-bot:specs/refresh --title chore: update API specs to 41.0.0 --body-file",
+		"api -X POST repos/wink-travel/cli/git/refs -f ref=refs/heads/specs/refresh-tmp -f sha="+head,
+		"api -X POST repos/wink-travel/cli/git/refs -f ref=refs/heads/specs/refresh -f sha=oid4",
+		"api -X DELETE repos/wink-travel/cli/git/refs/heads/specs/refresh-tmp",
+		"pr create --repo wink-travel/cli --base master --head specs/refresh --title chore: update API specs to 41.0.0 --body-file",
 		"body: ## Platform API 41.0.0",
 		"<!-- specs-refresh: ",
 	)
-	// One commit per file, each on top of the last, each on the bot's own fork.
+	// One commit per file, each on top of the last.
 	if got := strings.Count(logged, "graphql "); got != 4 {
 		t.Errorf("want four commits (SOURCE.json, user.json, user_2.go, old.json removed), got %d:\n%s", got, logged)
 	}
 	requireAll(t, logged,
 		`"head":"`+head+`"`, `"head":"oid1"`, `"head":"oid3"`,
-		`"repo":"spec-bot/cli"`, `"path":"specs/old.json"`, "deletions: [{path: $path}]",
+		`"repo":"wink-travel/cli"`, `"path":"specs/old.json"`, "deletions: [{path: $path}]",
 		`"path":"internal/cmd/generated/user_2.go","content":"cGFja2FnZSBnZW5lcmF0ZWQKLy8gbmV3Cg=="`,
 	)
 	requireNone(t, logged, "pr edit", "pr close", "-X PATCH")
@@ -203,8 +198,8 @@ func TestRefreshSpecsMovesItsBranchAndEditsItsPullRequest(t *testing.T) {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	requireAll(t, logged,
-		"api -X DELETE repos/spec-bot/cli/git/refs/heads/specs/refresh-tmp", // a leftover is removed first
-		"api -X PATCH repos/spec-bot/cli/git/refs/heads/specs/refresh -f sha=oid4 -F force=true",
+		"api -X DELETE repos/wink-travel/cli/git/refs/heads/specs/refresh-tmp", // a leftover is removed first
+		"api -X PATCH repos/wink-travel/cli/git/refs/heads/specs/refresh -f sha=oid4 -F force=true",
 		"pr edit 9 --repo wink-travel/cli --title chore: update API specs to 41.0.0 --body-file",
 	)
 	requireNone(t, logged, "pr create", "pr close")
@@ -266,10 +261,7 @@ func TestRefreshSpecsRefusesWhatItMustNot(t *testing.T) {
 		env     []string
 		want    string
 	}{
-		"a token with write access to the repository": {env: []string{"FAKE_PUSH=true"}, want: "write access"},
-		"a fork of another repository":                {env: []string{"FAKE_PARENT=someone/else"}, want: "not a fork of wink-travel/cli"},
-		"no fork":                                     {env: []string{"FAKE_NO_FORK=1"}, want: "fork"},
-		"no token":                                    {env: []string{"GH_TOKEN="}, want: "GH_TOKEN"},
+		"no token": {env: []string{"GH_TOKEN="}, want: "GH_TOKEN"},
 		"a change to an unrelated file": {prepare: func(r refreshRun) {
 			r.write("README.md", "changed\n")
 		}, want: "README.md"},

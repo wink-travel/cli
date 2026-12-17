@@ -55,7 +55,7 @@ It names the old and new version, and says so when no operation changed (descrip
 **Unproven, to be tried first with the real account:** that the commits come out signed, that requests of this size are accepted, and that the organisation lets the token open a pull request.
 
 ## Whose token publishes
-**Decided: A.** The choice was between these.
+**Decided: A, then changed to C on 2026-12-17:** the release token (`CLI_RELEASE_SECRET`) is used, with no bot account and no fork, as `changelog-pr.sh` already does. The plan is kept apart from the nightly plan and the token reaches only the last command. The choice was between these.
 
 Zero approvals are needed on `master` (an organisation ruleset with no bypass, which `release.bash` relies on to merge its own pull request). A token with write access to `wink-travel/cli` could therefore merge open pull requests and also replace the files of published releases.
 - **A. A bot account with no rights on `cli` (chosen).** It pushes to its own fork and opens the pull request from there, like any outside contributor. If the token leaks, it can do no more to `cli` than a stranger can. It needs a new GitHub account and a classic token with `public_repo`.

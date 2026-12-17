@@ -34,27 +34,21 @@ Every variable is a Bamboo **global** variable. **A secret's name must contain `
 
 | Variable | Used by |
 |---|---|
-| `CLI_RELEASE_SECRET` | the **CLI** deployment, to tag, publish the release and open the changelog pull request |
+| `CLI_RELEASE_SECRET` | the **CLI** deployment, to tag, publish the release and open the changelog pull request; the **Refresh** job of `CLI-CLIS`, to open the specs pull request |
 | `COSIGN_PRIVATE_SECRET`, `COSIGN_PASSWORD` | the deployment, to sign |
 | `GHCR_SECRET` | the deployment, to push the image |
 | `HOMEBREW_TAP_SECRET` | the deployment, to publish the Homebrew formula |
 | `E2E_STAGING_CLIENT_ID`, `E2E_STAGING_CLIENT_SECRET` | the **Smoke** and **Agent** jobs of `CLI-CLIE`, and `CLI-CLI` |
 | `CLAUDE_CODE_OAUTH_SECRET` | the **Agent** job, optional |
-| `CLI_SPECS_SECRET` | the **Refresh** job of `CLI-CLIS`, to open the specs pull request from the bot's fork |
 | `GITHUB_PRIVATE_ACCESS_KEY_SECRET` | the **Smoke** and **Agent** jobs, to write issues. Shared with other repositories |
 
-## The specs refresh (before the first run of `CLI-CLIS`)
+## The specs refresh (`CLI-CLIS`)
 
-`master` takes pull requests without approval, so a token with write access to this repository could merge them, and could replace the files of a release. The refresh therefore uses a **bot account that has no rights on `wink-travel/cli`**. It commits to its own fork and opens the pull request from there, like any outside contributor; the script refuses a token whose account can push to `wink-travel/cli`.
+It needs no setup beyond the release token (`CLI_RELEASE_SECRET`, below), which it shares with the deployment. That token can write to this repository, and Bamboo may show a variable to every step of a plan, so `CLI-CLIS` is a plan of its own that runs only reviewed code from `master` (`internal/ci` tests keep it so), and only its last command sees the token.
 
-One-time setup, by an administrator:
+The script commits to the branch `specs/refresh` through the API, so that GitHub signs the commits, and opens or updates the one pull request. It never merges or approves. It sends only `specs/`, `internal/cmd/generated/` and `docs/mcp-migration.md`, and stops when any other file changed. The description ends in a hidden fingerprint of the files, so a second run with the same content does nothing. If a run stops halfway it leaves `specs/refresh-tmp`; the next run replaces it.
 
-1. Create a GitHub account for the bot (a machine user), and let it **fork** `wink-travel/cli` (the fork keeps the name `cli`).
-2. Create a **classic** token for it with the scope `public_repo` (a fine-grained token cannot open a pull request in a repository its owner does not belong to), and save it as the global variable `CLI_SPECS_SECRET`. Whoever creates the account also renews the token before it expires.
-3. Check that the organization lets outside accounts open pull requests (no "restrict to collaborators").
-4. Run `CLI-CLIS` by hand once the platform has published a change. **Not yet proven with the real account:** that the commits come out signed (the pull request shows "Verified"), that a request of about 6 MB is accepted, and that the organization accepts the pull request.
-
-The plan runs only reviewed code from `master`: Bamboo may show the variable to every step of the plan, so `internal/ci` tests keep the plan free of anything else. The script sends only `specs/`, `internal/cmd/generated/` and `docs/mcp-migration.md`, and stops when any other file changed. The pull request description ends in a hidden fingerprint of the files, so a second run with the same content does nothing. If a run stops halfway it leaves `specs/refresh-tmp` in the fork; the next run replaces it.
+**Not yet seen with the real repository:** that a request of about 6 MB is accepted. Run `CLI-CLIS` by hand once the platform has published a change, and check that the pull request opens and its commits are Verified.
 
 ## The release token (before the first release)
 
@@ -122,6 +116,5 @@ Deploying the same Bamboo release again is safe: what is already there is left a
 - **A release was fixed forward before it was published:** its tag and draft stay, and the next release's notes list only what came after it. Copy the draft's notes into the new GitHub release and its changelog pull request, then delete the draft.
 - **Two changelog pull requests are open:** merge the older one first, then resolve the conflict in the newer one. If a release's pull request was never opened and a newer release exists, add its notes to `CHANGELOG.md` by hand.
 - **A bad release:** fix forward with a new patch version.
-- **`CLI-CLIS` fails at "has write access":** the token belongs to an account that can push to `wink-travel/cli`. Use the bot account, never a maintainer's.
 - **`CLI-CLIS` fails at "changed, and it is not a spec or generated code":** `make specs` or `make generate` wrote a file the script does not send. Fix the tool or add the path to the script through a pull request.
 - **The specs pull request is stale or wrong:** close it. The next run opens a new one.

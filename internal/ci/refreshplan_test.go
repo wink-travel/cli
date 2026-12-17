@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// The daily refresh holds the token of a bot account, which Bamboo may show to every step of its plan. The plan
+// The daily refresh holds the release token, which Bamboo may show to every step of its plan. The plan
 // therefore runs only reviewed code from master, and the token reaches one command.
 func TestSpecsRefreshPlanRunsDailyFromMasterOnly(t *testing.T) {
 	plan := planSection(t, "CLIS")
@@ -16,7 +16,7 @@ func TestSpecsRefreshPlanRunsDailyFromMasterOnly(t *testing.T) {
 			t.Errorf("the specs plan lacks %q", want)
 		}
 	}
-	for _, banned := range []string{"polling:", "- tag:", "shared: true", "ANTHROPIC", "API_KEY", "GITHUB_PRIVATE_ACCESS_KEY", "git push", "bamboo_CLI_RELEASE"} {
+	for _, banned := range []string{"polling:", "- tag:", "shared: true", "ANTHROPIC", "API_KEY", "GITHUB_PRIVATE_ACCESS_KEY", "git push"} {
 		if strings.Contains(plan, banned) {
 			t.Errorf("the specs plan must not contain %q", banned)
 		}
@@ -43,12 +43,12 @@ func TestSpecsRefreshFetchesThenPublishes(t *testing.T) {
 // Only the publishing command sees the token, and it is not exported.
 func TestSpecsRefreshTokenReachesOnlyThePublishingCommand(t *testing.T) {
 	plan := planSection(t, "CLIS")
-	if got := strings.Count(plan, "bamboo_CLI_SPECS_SECRET"); got != 1 {
+	if got := strings.Count(plan, "bamboo_CLI_RELEASE_SECRET"); got != 1 {
 		t.Fatalf("the token must be read in one place, found %d", got)
 	}
 	requireOrder(t, plan,
 		"make generate",
-		`GH_TOKEN="${bamboo_CLI_SPECS_SECRET:?`,
+		`GH_TOKEN="${bamboo_CLI_RELEASE_SECRET:?`,
 		"scripts/refresh-specs-pr.sh specs-summary.md",
 	)
 	if strings.Contains(plan, "export GH_TOKEN") {

@@ -91,6 +91,8 @@ Smoke:
             export WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?E2E_STAGING_CLIENT_ID is not set}"
             export WINK_CLIENT_SECRET="${bamboo_E2E_STAGING_CLIENT_SECRET:?E2E_STAGING_CLIENT_SECRET is not set}"
             export WINK_E2E_REPORT="$PWD/e2e-report.txt"
+            # Optional: the rate provider of the channel-manager step, when it is not the default one.
+            export WINK_E2E_RATE_PROVIDER="${bamboo_WINK_E2E_RATE_PROVIDER:-}"
 
             make e2e
         description: Smoke test staging

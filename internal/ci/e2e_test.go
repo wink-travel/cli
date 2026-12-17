@@ -165,8 +165,13 @@ func TestE2ESmokePingsWithTheRateProvider(t *testing.T) {
 	if !strings.Contains(s.calls, "channel-manager ping --account 01a282e3-f7b2-746e-8f63-36af6512e44b") {
 		t.Errorf("the ping did not go to the rate provider:\n%s", s.calls)
 	}
-	if strings.Contains(s.calls, "ping --account 019f690e") || strings.Contains(s.calls, "booking-engine lookup list-searchable-cities --account") {
-		t.Errorf("the account leaked to the wrong steps:\n%s", s.calls)
+	if s.err != nil || !strings.Contains(s.report, "ok    channel-manager ping") {
+		t.Errorf("the ping step did not pass:\n%s", s.report)
+	}
+	for _, call := range strings.Split(s.calls, "\n") {
+		if strings.Contains(call, "--account") && !strings.Contains(call, "] channel-manager ") {
+			t.Errorf("the rate provider leaked to another step: %s", call)
+		}
 	}
 	s = runSmoke(t, "WINK_E2E_RATE_PROVIDER=bbbbbbbb-0000-4000-8000-000000000002")
 	if !strings.Contains(s.calls, "channel-manager ping --account bbbbbbbb-0000-4000-8000-000000000002") {

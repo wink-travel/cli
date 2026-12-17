@@ -100,6 +100,17 @@ Besides commands and flags, Tab completes profiles, the keys of `wink config set
 - Completion never asks you to sign in and never renews a login. Once the access token has expired and the kept list is older than 5 minutes, no accounts are offered until another command has renewed the login.
 - No accounts are offered when you are signed out, or with `WINK_TOKEN`, `WINK_CLIENT_ID` or `WINK_CLIENT_SECRET` set.
 
+### Update notices
+
+On a terminal, `wink` says when a newer release is out and how to upgrade the way you installed it (Homebrew, `go install` or a download). It also says when the [agent skills](#agent-skills) you installed are older than the ones in the binary, so that you can run `wink skills update`. Each is one line on stderr, after the command's own output, at most once a day.
+
+- The command never waits for this. At most once every 24 hours `wink` starts itself in the background to ask GitHub for the latest release, and a later command reads the answer. A lookup that fails says nothing and changes no exit code.
+- The request carries no token, account or other data about you, not even the version you have. GitHub sees your IP address, as with any request.
+- Nothing is looked up or shown when stdout or stderr is not a terminal, when `CI` is set, with `--dry-run`, or in a build that is not a release.
+- Set `WINK_NO_UPDATE_NOTIFIER=1` to switch it off. Any value that is not empty does.
+
+The times and the answer are kept in `update` beside [`config.yaml`](#accounts-profiles-and-environments).
+
 ## Command model
 
 | Kind | Commands | Source |

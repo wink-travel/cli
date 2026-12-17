@@ -37,6 +37,8 @@ type Body struct {
 	Others, Required []string
 	// Shapes are the structures of those of Others that are known.
 	Shapes []operation.Shape
+	// Whole is the JSON Schema of a body that is not an object, which has none of the above.
+	Whole string
 	// Closed says that Fields and Others are all the names the body may have.
 	Closed bool
 	// Must says that the body cannot be left out.
@@ -118,6 +120,9 @@ func group(properties Schema, required []string, closed bool) Schema {
 }
 
 func bodySchema(b Body) Schema {
+	if b.Whole != "" {
+		return shapeSchema(b.Whole)
+	}
 	properties := Schema{}
 	for _, f := range b.Fields {
 		properties[f.Name] = valueSchema(f.Kind, f.Values)

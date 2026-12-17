@@ -117,6 +117,9 @@ type Operation struct {
 	Others []string
 	// Shapes are the structures of those of Others that the spec describes, for "wink schema".
 	Shapes []Shape
+	// BodySchema is the JSON Schema of a body that is not an object, such as a list, for "wink schema".
+	// Such a body has no Fields, Others or Shapes.
+	BodySchema string
 	// Required are the names the schema requires.
 	Required []string
 	// Checked marks a body that is checked against its schema before it is sent: an object schema that

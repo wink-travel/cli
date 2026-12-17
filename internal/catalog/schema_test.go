@@ -101,6 +101,20 @@ func TestAnOpenBodyAllowsOtherNames(t *testing.T) {
 	}
 }
 
+func TestABodyThatIsNotAnObjectIsItsOwnSchema(t *testing.T) {
+	in := Input{Command: "widgets widget sort", Body: &Body{Must: true, Whole: `{"items":{"type":"string"},"type":"array"}`}}
+	schema := InputSchema(in)
+	if err := Conforms(schema); err != nil {
+		t.Fatal(err)
+	}
+	got := asJSON(t, schema)
+	for _, want := range []string{`"body":{"items":{"type":"string"},"type":"array"}`, `"required":["body"]`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %s in %s", want, got)
+		}
+	}
+}
+
 func TestOutputSchemaOfAPage(t *testing.T) {
 	schema := OutputSchema(operation.Operation{Paged: true, Columns: []string{"id", "name"}})
 	if err := Conforms(schema); err != nil {

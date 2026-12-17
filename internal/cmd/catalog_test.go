@@ -263,6 +263,51 @@ func TestSchemaShowsTheShapeOfNestedBodyFields(t *testing.T) {
 	}
 }
 
+// These operations take a list as their whole body. A spec update that adds or drops one shows here.
+func TestSchemaShowsAListBodyAsAList(t *testing.T) {
+	// The value is a member that an item has.
+	lists := map[string]string{
+		"create-cart": "roomConfiguration", "update-media-list": "multimediaIdentifier",
+		"toggle-sales-channel-promo-availability": "enabled", "toggle-sales-channel-promo-bundle-availability": "enabled",
+		"update-rate-list": "key", "sort-syndication-entry-list": "index",
+	}
+	for _, o := range generated.Operations() {
+		member, listed := lists[o.ID]
+		if listed != (o.BodySchema != "") {
+			t.Errorf("%s: listed here %v, body schema %q", o.ID, listed, o.BodySchema)
+		}
+		if !listed {
+			continue
+		}
+		delete(lists, o.ID)
+		got := invoke(false, append([]string{"schema"}, words(o)...)...)
+		var doc struct {
+			Input struct {
+				Properties struct {
+					Body struct {
+						Type       string         `json:"type"`
+						Properties map[string]any `json:"properties"`
+						Items      struct {
+							Type       string         `json:"type"`
+							Properties map[string]any `json:"properties"`
+						} `json:"items"`
+					} `json:"body"`
+				} `json:"properties"`
+			} `json:"input"`
+		}
+		if err := json.Unmarshal([]byte(got.stdout), &doc); err != nil {
+			t.Fatal(o.ID, err, got.stdout)
+		}
+		body := doc.Input.Properties.Body
+		if body.Type != "array" || body.Properties != nil || body.Items.Type != "object" || body.Items.Properties[member] == nil {
+			t.Errorf("%s: %s", o.ID, got.stdout)
+		}
+	}
+	if len(lists) > 0 {
+		t.Errorf("no command for %v", lists)
+	}
+}
+
 func TestSchemaTakesTheCommandAsOneQuotedArgument(t *testing.T) {
 	if got := invoke(false, "schema", "auth login"); got.code != 0 || !strings.Contains(got.stdout, `"command": "auth login"`) {
 		t.Errorf("%+v", got)

@@ -23,8 +23,8 @@ func inputOf(name string, c *cobra.Command, o *operation.Operation) catalog.Inpu
 			skip = append(skip, f.Label)
 		}
 		if o.Body != operation.NoBody {
-			in.Body = &catalog.Body{Fields: o.Fields, Others: o.Others, Shapes: o.Shapes, Required: o.Required,
-				Closed: o.Checked, Must: o.Body == operation.RequiredBody}
+			in.Body = &catalog.Body{Fields: o.Fields, Others: o.Others, Shapes: o.Shapes, Whole: o.BodySchema,
+				Required: o.Required, Closed: o.Checked, Must: o.Body == operation.RequiredBody}
 		}
 	}
 	c.LocalFlags().VisitAll(func(f *pflag.Flag) {

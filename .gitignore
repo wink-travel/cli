@@ -13,3 +13,6 @@ desktop.ini
 # A signing key must never be committed.
 cosign.key
 *.key
+
+# The summary of the daily specs refresh (bamboo-specs/bamboo.yml, CLI-CLIS).
+specs-summary.md

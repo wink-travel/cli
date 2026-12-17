@@ -24,8 +24,10 @@ func TestPipedBinaryPrintsPlainJSON(t *testing.T) {
 		t.Fatalf("build: %v: %s", err, out)
 	}
 
+	env := append(os.Environ(), "CLICOLOR_FORCE=1", "WINK_CONFIG_DIR="+t.TempDir(), "WINK_OUTPUT=", "WINK_PROFILE=", "WINK_ENV=",
+		"WINK_TOKEN=", "WINK_ACCOUNT=", "WINK_API_HOST=", "WINK_IAM_HOST=", "WINK_INTEGRATIONS_HOST=")
 	command := exec.CommandContext(t.Context(), binary, "version") //nolint:gosec // the binary built above
-	command.Env = append(os.Environ(), "CLICOLOR_FORCE=1", "WINK_CONFIG_DIR="+t.TempDir(), "WINK_OUTPUT=", "WINK_PROFILE=", "WINK_ENV=")
+	command.Env = env
 	out, err := command.Output()
 	if err != nil {
 		t.Fatalf("version: %v", err)
@@ -36,7 +38,7 @@ func TestPipedBinaryPrintsPlainJSON(t *testing.T) {
 
 	// The real standard input gets as far as a command that reads it.
 	command = exec.CommandContext(t.Context(), binary, "api", "/api/x", "--input", "-", "--dry-run") //nolint:gosec // the binary built above
-	command.Env = append(os.Environ(), "WINK_CONFIG_DIR="+t.TempDir(), "WINK_OUTPUT=", "WINK_PROFILE=", "WINK_ENV=", "WINK_TOKEN=", "WINK_ACCOUNT=")
+	command.Env = env
 	command.Stdin = strings.NewReader(`{"note":"from standard input"}`)
 	if out, err := command.Output(); err != nil || !strings.Contains(string(out), "from standard input") {
 		t.Errorf("standard input was not read: %v: %s", err, out)

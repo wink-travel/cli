@@ -212,10 +212,11 @@ Examples:
 Options:
 
 ```text
-      --data string            the JSON request body: @file, - for standard input, or the JSON itself
-      --dry-run[=true|false]   show the request that would be sent, and send nothing
-  -h, --help[=true|false]      help for search-bookings
-      --skip number            field skip of the body: a whole number
-      --state text             query parameter state: text; one of UPCOMING, ACTIVE, COMPLETED, REQUESTING_REFUND, FUNDS_AVAILABLE
-      --take number            field take of the body: a whole number
+      --data string             the JSON request body: @file, - for standard input, or the JSON itself
+      --dry-run[=true|false]    show the request that would be sent, and send nothing
+  -h, --help[=true|false]       help for search-bookings
+      --paginate[=true|false]   fetch every page of the list and merge them into one
+      --skip number             field skip of the body: a whole number
+      --state text              query parameter state: text; one of UPCOMING, ACTIVE, COMPLETED, REQUESTING_REFUND, FUNDS_AVAILABLE
+      --take number             field take of the body: a whole number
 ```

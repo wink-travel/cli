@@ -111,6 +111,7 @@ Options:
       --geo-name-id text                field geoNameId of the body: text
   -h, --help[=true|false]               help for search-grid-by-city
       --page number                     field page of the body: a whole number (required)
+      --paginate[=true|false]           fetch every page of the list and merge them into one
       --size number                     field size of the body: a whole number (required)
       --url-name text                   field urlName of the body: text
 ```
@@ -144,6 +145,7 @@ Options:
       --dry-run[=true|false]            show the request that would be sent, and send nothing
   -h, --help[=true|false]               help for search-grid-by-filters
       --page number                     field page of the body: a whole number (required)
+      --paginate[=true|false]           fetch every page of the list and merge them into one
       --size number                     field size of the body: a whole number (required)
 ```
 
@@ -176,6 +178,7 @@ Options:
       --dry-run[=true|false]            show the request that would be sent, and send nothing
   -h, --help[=true|false]               help for search-grid-by-geo-location
       --page number                     field page of the body: a whole number
+      --paginate[=true|false]           fetch every page of the list and merge them into one
       --size number                     field size of the body: a whole number
 ```
 
@@ -208,6 +211,7 @@ Options:
       --dry-run[=true|false]            show the request that would be sent, and send nothing
   -h, --help[=true|false]               help for search-grid-by-saved-list
       --page number                     field page of the body: a whole number (required)
+      --paginate[=true|false]           fetch every page of the list and merge them into one
       --size number                     field size of the body: a whole number (required)
 ```
 
@@ -240,6 +244,7 @@ Options:
       --dry-run[=true|false]            show the request that would be sent, and send nothing
   -h, --help[=true|false]               help for search-grid-latest
       --page number                     field page of the body: a whole number (required)
+      --paginate[=true|false]           fetch every page of the list and merge them into one
       --size number                     field size of the body: a whole number (required)
 ```
 
@@ -275,6 +280,7 @@ Options:
       --dry-run[=true|false]            show the request that would be sent, and send nothing
   -h, --help[=true|false]               help for search-ranked-by-agency
       --page number                     field page of the body: a whole number (required)
+      --paginate[=true|false]           fetch every page of the list and merge them into one
       --size number                     field size of the body: a whole number (required)
       --sort text                       field sort of the body: text; one of RECOMMENDED, PRICE_LOW_TO_HIGH, PRICE_HIGH_TO_LOW, ECO, STAR_RATING_LOW_TO_HIGH, STAR_RATING_HIGH_TO_LOW (required)
 ```
@@ -309,6 +315,7 @@ Options:
       --geo-name-id text                field geoNameId of the body: text
   -h, --help[=true|false]               help for search-ranked-by-city
       --page number                     field page of the body: a whole number (required)
+      --paginate[=true|false]           fetch every page of the list and merge them into one
       --size number                     field size of the body: a whole number (required)
       --sort text                       field sort of the body: text; one of RECOMMENDED, PRICE_LOW_TO_HIGH, PRICE_HIGH_TO_LOW, ECO, STAR_RATING_LOW_TO_HIGH, STAR_RATING_HIGH_TO_LOW (required)
       --url-name text                   field urlName of the body: text
@@ -344,6 +351,7 @@ Options:
       --dry-run[=true|false]            show the request that would be sent, and send nothing
   -h, --help[=true|false]               help for search-ranked-by-country
       --page number                     field page of the body: a whole number (required)
+      --paginate[=true|false]           fetch every page of the list and merge them into one
       --size number                     field size of the body: a whole number (required)
       --sort text                       field sort of the body: text; one of RECOMMENDED, PRICE_LOW_TO_HIGH, PRICE_HIGH_TO_LOW, ECO, STAR_RATING_LOW_TO_HIGH, STAR_RATING_HIGH_TO_LOW (required)
 ```
@@ -377,6 +385,7 @@ Options:
       --dry-run[=true|false]            show the request that would be sent, and send nothing
   -h, --help[=true|false]               help for search-ranked-global
       --page number                     field page of the body: a whole number (required)
+      --paginate[=true|false]           fetch every page of the list and merge them into one
       --size number                     field size of the body: a whole number (required)
       --sort text                       field sort of the body: text; one of RECOMMENDED, PRICE_LOW_TO_HIGH, PRICE_HIGH_TO_LOW, ECO, STAR_RATING_LOW_TO_HIGH, STAR_RATING_HIGH_TO_LOW (required)
 ```
@@ -412,6 +421,7 @@ Options:
       --identifier text                 field identifier of the body: text (required)
       --locale text                     field locale of the body: text
       --page number                     field page of the body: a whole number (required)
+      --paginate[=true|false]           fetch every page of the list and merge them into one
       --size number                     field size of the body: a whole number (required)
 ```
 
@@ -446,6 +456,7 @@ Options:
       --identifier text                 field identifier of the body: text (required)
       --locale text                     field locale of the body: text
       --page number                     field page of the body: a whole number (required)
+      --paginate[=true|false]           fetch every page of the list and merge them into one
       --size number                     field size of the body: a whole number (required)
 ```
 
@@ -480,6 +491,7 @@ Options:
       --identifier text                 field identifier of the body: text (required)
       --locale text                     field locale of the body: text
       --page number                     field page of the body: a whole number (required)
+      --paginate[=true|false]           fetch every page of the list and merge them into one
       --size number                     field size of the body: a whole number (required)
 ```
 

@@ -252,7 +252,7 @@ func TestProductionBuildVetsTheCommitAndNamesTheVersion(t *testing.T) {
 		`git fetch --quiet --tags "$url" master`,
 		"if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then",
 		"exit 1",
-		". scripts/ci-env.sh production",
+		"CI_CHANNEL=production . scripts/ci-env.sh",
 		"make ci",
 		"scripts/release-version.sh out",
 		`git -c tag.gpgsign=false tag "$tag"`,

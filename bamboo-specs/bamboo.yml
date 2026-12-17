@@ -52,7 +52,7 @@ Checks:
         scripts:
           - |-
             set -euo pipefail
-            . scripts/ci-env.sh staging
+            CI_CHANNEL=staging . scripts/ci-env.sh
 
             make ci
             make snapshot
@@ -85,7 +85,7 @@ Smoke:
             fi
             # <<< master only
 
-            . scripts/ci-env.sh staging
+            CI_CHANNEL=staging . scripts/ci-env.sh
 
             # The variables are read from the environment, so they stay out of the build log.
             export WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?E2E_STAGING_CLIENT_ID is not set}"
@@ -117,7 +117,7 @@ Smoke:
             fi
             # <<< master only
 
-            . scripts/ci-env.sh staging
+            CI_CHANNEL=staging . scripts/ci-env.sh
 
             if [ "${bamboo_buildFailed:-false}" = "true" ]; then
               export GH_TOKEN="${bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET:?GITHUB_PRIVATE_ACCESS_KEY_SECRET is not set}"
@@ -158,7 +158,7 @@ Agent:
             fi
             # <<< master only
 
-            . scripts/ci-env.sh staging
+            CI_CHANNEL=staging . scripts/ci-env.sh
 
             # The variables are read from the environment, so they stay out of the build log.
             export WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?E2E_STAGING_CLIENT_ID is not set}"
@@ -197,7 +197,7 @@ Agent:
             fi
             # <<< master only
 
-            . scripts/ci-env.sh staging
+            CI_CHANNEL=staging . scripts/ci-env.sh
 
             # Exit 1 is a failed task, a regression of the skills or the CLI. Exit 2 is a run that could
             # not happen (no login, staging down), and is not worth an issue.
@@ -318,7 +318,7 @@ Refresh:
             fi
             # <<< master only
 
-            . scripts/ci-env.sh staging
+            CI_CHANNEL=staging . scripts/ci-env.sh
 
             make specs SPECS_SUMMARY="$PWD/specs-summary.md"
             make generate
@@ -449,7 +449,7 @@ Default Job:
         scripts:
           - |-
             set -euo pipefail
-            . scripts/ci-env.sh production
+            CI_CHANNEL=production . scripts/ci-env.sh
 
             make ci
 

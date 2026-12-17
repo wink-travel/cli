@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	updater "github.com/wink-travel/cli/internal/update"
@@ -146,7 +147,9 @@ func TestSkillsThatUpdateWouldNotRefreshAreNotMentioned(t *testing.T) {
 func TestTheLookupFillsTheCache(t *testing.T) {
 	n := newNotified(t)
 	status := http.StatusOK
+	var requests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		requests.Add(1)
 		w.WriteHeader(status)
 		_, _ = w.Write([]byte(`{"tag_name":"v1.4.0"}`))
 	}))
@@ -164,5 +167,14 @@ func TestTheLookupFillsTheCache(t *testing.T) {
 	status = http.StatusForbidden
 	if got := n.run(updater.Argument); got != (outcome{code: 1}) {
 		t.Errorf("failed: %+v", got)
+	}
+	status = http.StatusOK
+	asked := requests.Load()
+	for _, name := range []string{"CI", "WINK_NO_UPDATE_NOTIFIER"} {
+		n.env[name] = "1"
+		if got := n.run(updater.Argument); got != (outcome{code: 1}) || requests.Load() != asked {
+			t.Errorf("%s: %+v, %d requests", name, got, requests.Load()-asked)
+		}
+		delete(n.env, name)
 	}
 }

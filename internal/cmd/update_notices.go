@@ -61,8 +61,12 @@ func showUpdateNotices(ctx context.Context, info version.Info, command *cobra.Co
 	}
 }
 
-// lookUpRelease is what the wink that updater.Start starts does. Nobody sees its output.
+// lookUpRelease is what the wink that updater.Start starts does. Nobody sees its output. The wink that
+// started it was allowed to, so what is refused here is only someone running it by hand.
 func lookUpRelease(ctx context.Context, streams output.IO) int {
+	if updater.SwitchedOff(streams.Getenv) {
+		return clierr.General
+	}
 	path := configPath(streams)
 	if path == "" || updater.LookUp(ctx, releaseURL, updateDir(path)) != nil {
 		return clierr.General

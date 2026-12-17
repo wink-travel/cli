@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/wink-travel/cli/internal/fsutil"
 	"github.com/wink-travel/cli/internal/procgroup"
 )
 
@@ -86,5 +87,14 @@ func LookUp(ctx context.Context, url, dir string) error {
 	if !releaseVersion.MatchString(version) {
 		return fmt.Errorf("the latest release has the tag %q, which is not a version", answer.TagName)
 	}
-	return write(filepath.Join(dir, releaseFile), release{Version: version})
+	return keep(dir, version)
+}
+
+// keep replaces the version of the last lookup, which a command may be reading.
+func keep(dir, version string) error {
+	content, err := json.Marshal(release{Version: version})
+	if err != nil {
+		return err
+	}
+	return fsutil.ReplaceFile(filepath.Join(dir, releaseFile), append(content, '\n'))
 }

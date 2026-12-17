@@ -36,8 +36,12 @@ var releaseVersion = regexp.MustCompile(`^[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}$`)
 
 // Allowed reports whether a wink of this version may look for updates and speak of them here.
 func Allowed(version string, outTTY, errTTY bool, getenv func(string) string) bool {
-	return outTTY && errTTY && getenv("CI") == "" && getenv("WINK_NO_UPDATE_NOTIFIER") == "" &&
-		releaseVersion.MatchString(version)
+	return outTTY && errTTY && !SwitchedOff(getenv) && releaseVersion.MatchString(version)
+}
+
+// SwitchedOff reports whether the environment asks for no lookups and no notices.
+func SwitchedOff(getenv func(string) string) bool {
+	return getenv("CI") != "" || getenv("WINK_NO_UPDATE_NOTIFIER") != ""
 }
 
 // Notifier decides what is due after a command.
@@ -104,7 +108,7 @@ func (n Notifier) Notices(ctx context.Context) []string {
 	if todo.checkSkills {
 		now.SkillsCheckedAt, now.SkillsCheckedBy = n.Now, n.Version
 	}
-	if todo == (duties{}) || write(filepath.Join(n.Dir, stateFile), now) != nil {
+	if todo == (duties{}) || n.save(now) != nil {
 		return nil
 	}
 
@@ -150,6 +154,17 @@ func (n Notifier) load() (s state, ok bool) {
 	return s, true
 }
 
+// save records the state. The lock must be held. It writes over the file instead of replacing it as
+// fsutil.ReplaceFile does, which on Windows can wait for another program that has the file open.
+// Whoever reads half a state reads it again under the lock before acting on it.
+func (n Notifier) save(s state) error {
+	content, err := json.Marshal(s)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(n.Dir, stateFile), append(content, '\n'), 0o600)
+}
+
 // latest is the version that the last lookup found, or "".
 func (n Notifier) latest() string {
 	content, err := os.ReadFile(filepath.Join(n.Dir, releaseFile))
@@ -161,14 +176,6 @@ func (n Notifier) latest() string {
 		return ""
 	}
 	return found.Version
-}
-
-func write(path string, value any) error {
-	content, err := json.Marshal(value)
-	if err != nil {
-		return err
-	}
-	return fsutil.ReplaceFile(path, append(content, '\n'))
 }
 
 // newer reports whether release a comes after release b.

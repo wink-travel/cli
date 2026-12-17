@@ -25,6 +25,8 @@ func TestMain(m *testing.M) {
 func helper() {
 	time.Sleep(time.Second)
 	dir, _ := os.Getwd()
+	// Windows cannot remove the directory of the test while a process is in it.
+	_ = os.Chdir(os.TempDir())
 	report := filepath.Join(os.Getenv("WINK_CONFIG_DIR"), "report")
 	_ = os.WriteFile(report+".tmp", []byte(dir+"\n"+strings.Join(os.Environ(), "\n")), 0o600) //nolint:gosec // the test's directory
 	_ = os.Rename(report+".tmp", report)                                                      //nolint:gosec // the test's directory
@@ -129,7 +131,7 @@ func TestAFailedLookUpKeepsTheLastAnswer(t *testing.T) {
 	}
 	for name, answer := range answers {
 		dir := t.TempDir()
-		if err := write(filepath.Join(dir, releaseFile), release{Version: "1.3.0"}); err != nil {
+		if err := keep(dir, "1.3.0"); err != nil {
 			t.Fatal(err)
 		}
 		if LookUp(context.Background(), releases(t, answer), dir) == nil {

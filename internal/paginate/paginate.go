@@ -36,42 +36,20 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 		response, err := send(ctx, request)
 		if err != nil {
 			if probing && pastTheEnd(err) {
-				body, mergeErr := run.merge()
-				return body, run.status, mergeErr
+				err = mayBeTheEnd(err)
 			}
 			return nil, 0, onPage(count, err)
 		}
-		current, ok := readPage(response.Body)
-		if !ok || count > 1 && (current.outer != nil) != (run.outer != nil) {
-			return nil, 0, onPage(count, notAPage(first.Method, response.Status))
+		current, err := run.add(response, asked, count, first.Method)
+		if err != nil {
+			return nil, 0, onPage(count, err)
 		}
-		if count == 1 {
-			run = collected{outer: current.outer, envelope: current.envelope, status: response.Status, items: []json.RawMessage{},
-				skipped: current.number * current.size}
-		}
-		number, known := asked.number(current.size)
-		if !known || current.number != number {
-			return nil, 0, onPage(count, stopped(first.Method, response.Status, "the server did not answer with the page that was asked for"))
-		}
-		// The first answer already tells that this could not be finished.
-		if left := current.totalPages - current.number; count == 1 && left > MaxPages {
-			return nil, 0, onPage(count, stopped(first.Method, response.Status,
-				fmt.Sprintf("there are %d pages to fetch, more than the %d wink follows: narrow the search", left, MaxPages)))
-		}
-		run.items = append(run.items, current.items...)
-		run.total = current.totalElements
 		if current.number+1 >= current.totalPages && !current.mayGoOn(asked.size) {
 			body, err := run.merge()
 			return body, run.status, err
 		}
-		switch {
-		case current.size < 1:
-			return nil, 0, onPage(count, notAPage(first.Method, response.Status))
-		case count == MaxPages:
-			return nil, 0, stopped(first.Method, response.Status,
-				fmt.Sprintf("there are still more after %d pages: narrow the search", MaxPages))
-		case ctx.Err() != nil:
-			return nil, 0, ctx.Err()
+		if err := canGoOn(ctx, current, count, first.Method, response.Status); err != nil {
+			return nil, 0, err
 		}
 		if request, err = asked.next(first, current.number+1, current.size); err != nil {
 			return nil, 0, err
@@ -81,11 +59,57 @@ func All(ctx context.Context, send Send, first api.Request) ([]byte, int, error)
 	}
 }
 
-// pastTheEnd reports an answer that says a page does not exist, as a server may say of the page after
-// a full last one. It is how the walk learns that the list has ended, not a failure of it.
+// add reads answer count, checks that it is the page that was asked for, and gathers its items.
+func (c *collected) add(response *api.Response, asked position, count int, method string) (page, error) {
+	current, ok := readPage(response.Body)
+	if !ok || count > 1 && (current.outer != nil) != (c.outer != nil) {
+		return page{}, notAPage(method, response.Status)
+	}
+	if count == 1 {
+		*c = collected{outer: current.outer, envelope: current.envelope, status: response.Status, items: []json.RawMessage{},
+			start: current.number, skipped: current.number * current.size}
+	}
+	number, known := asked.number(current.size)
+	if !known || current.number != number {
+		return page{}, stopped(method, response.Status, "the server did not answer with the page that was asked for")
+	}
+	// The first answer already tells that this could not be finished.
+	if left := current.totalPages - current.number; count == 1 && left > MaxPages {
+		return page{}, stopped(method, response.Status,
+			fmt.Sprintf("there are %d pages to fetch, more than the %d wink follows: narrow the search", left, MaxPages))
+	}
+	c.items = append(c.items, current.items...)
+	c.total = current.totalElements
+	return current, nil
+}
+
+// canGoOn reports why the page after answer count cannot be asked for.
+func canGoOn(ctx context.Context, current page, count int, method string, status int) error {
+	switch {
+	case current.size < 1:
+		return onPage(count, notAPage(method, status))
+	case count == MaxPages:
+		return stopped(method, status,
+			fmt.Sprintf("there are still more after %d pages: narrow the search", MaxPages))
+	}
+	return ctx.Err()
+}
+
+// pastTheEnd reports a refusal that a server may give for a page that does not exist.
 func pastTheEnd(err error) bool {
 	var typed *clierr.Error
 	return errors.As(err, &typed) && (typed.Status == http.StatusBadRequest || typed.Status == http.StatusNotFound)
+}
+
+// mayBeTheEnd adds to a refusal that the list may have ended before it. It stays a failure, as other
+// things are refused the same way. err must be a *clierr.Error, and is not changed.
+func mayBeTheEnd(err error) error {
+	var typed *clierr.Error
+	errors.As(err, &typed)
+	hinted := *typed
+	hinted.Cause = err
+	hinted.Detail = typed.Error() + " (the page before this one was full, so the list may end there)"
+	return &hinted
 }
 
 // collected is what has been gathered so far.
@@ -95,6 +119,8 @@ type collected struct {
 	status   int
 	items    []json.RawMessage
 	total    int
+	// start is the number of the first page that was asked for.
+	start int
 	// skipped is how many items lie before the first page that was asked for.
 	skipped int
 }
@@ -102,9 +128,11 @@ type collected struct {
 // merge returns the first answer's object, describing every item as one page.
 func (c collected) merge() ([]byte, error) {
 	total := c.total
-	if c.outer != nil {
-		// The total of a nested page is only a lower bound, and an empty page past the end can give
-		// more than there is. The walk has reached the end, so what lay before it and what it found is all.
+	// An empty first page past the end does not show that the items before it exist: the server's
+	// total is left as it is then.
+	if c.outer != nil && (len(c.items) > 0 || c.start == 0) {
+		// The total of a nested page is only a lower bound. The walk has reached the end, so what lay
+		// before it and what it found is all.
 		total = c.skipped + len(c.items)
 	}
 	items, err := encode(c.items)

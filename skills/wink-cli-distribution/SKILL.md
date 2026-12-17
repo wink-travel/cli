@@ -93,7 +93,7 @@ The add-on pair takes the same `salesChannelIds` body (see its dry-run above).
 
 ## Job 6: switch a promotion on or off for channels
 
-Per their help, `toggle-promo-availability <rate-modifier>` and `toggle-promo-bundle-availability <rate-modifier-bundle>` enable or disable one promotion (or promotion bundle) across a batch of the property's sales channels in one call, "based on the supplied update requests". The body is a list of `identifier` and `enabled` pairs (`wink schema` shows it). The schema does not say what `identifier` names: expect the sales channel's id, and confirm it with the user before sending. Creating or pricing the promotion is wink-cli-rates.
+Per their help, `toggle-promo-availability <rate-modifier>` and `toggle-promo-bundle-availability <rate-modifier-bundle>` enable or disable one promotion (or promotion bundle) across a batch of the property's sales channels in one call, "based on the supplied update requests". The body is a list of `identifier` and `enabled` pairs (`wink schema` shows it). The schema does not say what `identifier` names, so do not guess: ask the user, or read the id from `show` or `list` output, before sending. `--dry-run` cannot catch a wrong id. Creating or pricing the promotion is wink-cli-rates.
 
 ```bash
 wink extranet sales-channel toggle-promo-availability <rate-modifier> --data @toggle.json --dry-run

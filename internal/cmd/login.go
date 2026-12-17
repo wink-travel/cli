@@ -234,6 +234,8 @@ func (l *loginRun) commit(ctx context.Context, tokens auth.Tokens) (string, erro
 		l.remove(ctx, id)
 		return "", err
 	}
+	// Whoever signed in before is not offered to the one who signed in now.
+	forgetAccounts(l.session.streams, l.plan.name)
 	if l.plan.stored.ID != "" {
 		l.remove(ctx, l.plan.stored.ID)
 	}

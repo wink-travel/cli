@@ -111,6 +111,27 @@ func TestAnAccountCacheThatWillNotDoIsFilledAgain(t *testing.T) {
 	}
 }
 
+func TestAFailedFetchIsNotRepeatedByEveryCompletion(t *testing.T) {
+	a := newAccounts(t)
+	env := a.loggedIn(t, "")
+	path := account.CachePath(env["WINK_CONFIG_DIR"], "default")
+	hosts := stored(t, env).Profiles["default"]
+	backoff := account.NewBackoff(loginID, config.Hosts{API: hosts.APIHost, Integrations: hosts.IntegrationsHost, IAM: hosts.IAMHost}, time.Now())
+	if err := backoff.Write(path); err != nil {
+		t.Fatal(err)
+	}
+	if got := completion(t, env, "--account", ""); len(got) != 0 || len(a.requests) != 0 {
+		t.Errorf("offered %q after asking %v", got, a.requests)
+	}
+	backoff.Fetched = time.Now().Add(-account.CacheLife - time.Second)
+	if err := backoff.Write(path); err != nil {
+		t.Fatal(err)
+	}
+	if got := completion(t, env, "--account", ""); !slices.Equal(got, everyAccount) {
+		t.Errorf("after the backoff: %q", got)
+	}
+}
+
 func TestAccountsAreOfferedByWhatAShellTakes(t *testing.T) {
 	a := newAccounts(t)
 	a.byID = map[string]string{

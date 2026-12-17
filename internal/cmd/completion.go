@@ -127,7 +127,7 @@ func (s *session) completeAccounts(cmd *cobra.Command, info version.Info, toComp
 var shellWord = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 
 func hasPrefixFold(s, prefix string) bool {
-	return len(s) >= len(prefix) && strings.EqualFold(s[:len(prefix)], prefix)
+	return strings.HasPrefix(strings.ToLower(s), strings.ToLower(prefix))
 }
 
 // description makes a name safe to show beside a completion. The bash script of cobra cuts all it
@@ -176,6 +176,9 @@ func (s *session) cachedAccounts(cmd *cobra.Command, info version.Info) []accoun
 	})
 	accounts, err := account.List(ctx, client, "")
 	if err != nil {
+		if path != "" {
+			_ = account.NewBackoff(settings.LoginID, settings.Hosts, time.Now()).Write(path)
+		}
 		return nil
 	}
 	fresh := account.NewCache(settings.LoginID, settings.Hosts, time.Now(), accounts)

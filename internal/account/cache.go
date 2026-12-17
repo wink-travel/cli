@@ -30,6 +30,15 @@ type CachedEntry struct {
 	Name     string `json:"name"`
 }
 
+// BackoffLife is how long a failed fetch is remembered, so that a slow or refusing platform is not
+// asked again by every keystroke of Tab.
+const BackoffLife = 30 * time.Second
+
+// NewBackoff is a cache with no accounts that is used for BackoffLife only.
+func NewBackoff(loginID string, hosts config.Hosts, now time.Time) Cache {
+	return Cache{LoginID: loginID, Hosts: hosts, Fetched: now.Add(BackoffLife - CacheLife), List: []CachedEntry{}}
+}
+
 // NewCache keeps what completion needs of accounts. One without a usable id cannot be meant.
 func NewCache(loginID string, hosts config.Hosts, now time.Time, accounts []Account) Cache {
 	entries := []CachedEntry{}
@@ -61,6 +70,14 @@ func ReadCache(path, loginID string, hosts config.Hosts, now time.Time) (Cache, 
 	if age := now.Sub(c.Fetched); age < 0 || age >= CacheLife {
 		return Cache{}, false
 	}
+	// The file may have been edited or damaged: what is not an id is not offered.
+	kept := make([]CachedEntry, 0, len(c.List))
+	for _, e := range c.List {
+		if IsID(e.ID) {
+			kept = append(kept, e)
+		}
+	}
+	c.List = kept
 	return c, true
 }
 

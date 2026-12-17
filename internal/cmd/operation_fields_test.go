@@ -152,6 +152,52 @@ func TestFieldOptionsRefuse(t *testing.T) {
 	}
 }
 
+// Encoding would silently replace a bad byte with U+FFFD, so nothing is sent and the option is named.
+func TestFieldOptionsRefuseWhatIsNotUTF8(t *testing.T) {
+	for name, tt := range map[string]struct {
+		option string
+		args   []string
+	}{
+		"text":                  {"--name", []string{"--name", "fake-secret\xffb"}},
+		"cut short":             {"--name", []string{"--name", "fake-secret\xc3"}},
+		"one of several":        {"--name", []string{"--on", "--name", "fake-secret\xff"}},
+		"over data":             {"--name", []string{"--data", `{"name":"Old"}`, "--name", "fake-secret\xff"}},
+		"enum":                  {"--kind", []string{"--kind", "Alpha\xff"}},
+		"date":                  {"--since", []string{"--since", "2026-01-31\xff"}},
+		"date and time":         {"--at", []string{"--at", "2026-01-31T09:30:00Z\xff"}},
+		"integer":               {"--room-count", []string{"--room-count", "1\xff"}},
+		"number":                {"--price", []string{"--price", "1\xff"}},
+		"key of merged data":    {"--data", []string{"--data", "{\"fake-secret\xff\":1}", "--name", "x"}},
+		"value of merged data":  {"--data", []string{"--data", "{\"other\":\"fake-secret\xff\"}", "--name", "x"}},
+		"nested in merged data": {"--data", []string{"--data", "{\"other\":{\"fake-secret\xff\":1}}", "--name", "x"}},
+	} {
+		for _, dry := range []bool{false, true} {
+			e, env := fieldsEnv(t)
+			args := append([]string{"bodies", "save"}, tt.args...)
+			if dry {
+				args = append(args, "--dry-run")
+			}
+			got := runFields(env, args...)
+			if got.code != clierr.Usage || len(e.seen) != 0 || got.stdout != "" || !strings.Contains(got.stderr, tt.option+" ") ||
+				strings.Contains(got.stderr, "fake-secret") {
+				t.Errorf("%s (dry run %v): %+v, %d sent", name, dry, got, len(e.seen))
+			}
+		}
+	}
+}
+
+// Text beyond ASCII is sent as typed, and so is a replacement character that was really typed.
+func TestFieldOptionsKeepUTF8(t *testing.T) {
+	const typed = "Hôtel 東京 🏨 \ufffd"
+	e, env := fieldsEnv(t)
+	if got := runFields(env, "bodies", "save", "--name", typed); got.code != 0 {
+		t.Fatalf("%+v", got)
+	}
+	if body := sentBody(t, e); body["name"] != typed {
+		t.Errorf("%v", body)
+	}
+}
+
 // An integer or number option reads plain decimals only, as the query options and the check of --data do.
 func TestFieldOptionNumbersAreDecimal(t *testing.T) {
 	e, env := fieldsEnv(t)

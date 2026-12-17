@@ -337,10 +337,11 @@ func TestProductionBuildSmokeTestsTheReleaseBinary(t *testing.T) {
 // with the build results, so a secret must never be read under such a name.
 func TestSpecsReadSecretsUnderNamesBambooHides(t *testing.T) {
 	notSecret := map[string]bool{
-		"E2E_STAGING_CLIENT_ID": true,
-		"NAME":                  true, // the placeholder in a comment
-		"inject":                true, // the version the build reports
-		"buildFailed":           true, "buildNumber": true, "resultsUrl": true,
+		"E2E_STAGING_CLIENT_ID":  true,
+		"WINK_E2E_RATE_PROVIDER": true, // an account id, which is no secret
+		"NAME":                   true, // the placeholder in a comment
+		"inject":                 true, // the version the build reports
+		"buildFailed":            true, "buildNumber": true, "resultsUrl": true,
 	}
 	for _, match := range regexp.MustCompile(`\$\{?bamboo[_.]([A-Za-z0-9_]+)`).FindAllStringSubmatch(specs(t), -1) {
 		name := match[1]

@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
@@ -57,6 +58,10 @@ func mergedBody(cmd *cobra.Command, o operation.Operation, data []byte) ([]byte,
 	}
 	body := map[string]json.RawMessage{}
 	if data != nil {
+		// Merging writes the object again, which would silently replace what is not text in its keys.
+		if !utf8.Valid(data) {
+			return nil, clierr.Usagef("--%s is not UTF-8 text: it must be when it is given with options for the fields", dataOption)
+		}
 		if trimmed := bytes.TrimSpace(data); trimmed[0] != '{' || json.Unmarshal(trimmed, &body) != nil {
 			return nil, clierr.Usagef("--%s must be a JSON object when it is given with options for the fields", dataOption)
 		}
@@ -95,6 +100,10 @@ func fieldValue(cmd *cobra.Command, f operation.Field) (json.RawMessage, error) 
 		value, _ = flags.GetBool(f.Label)
 	default:
 		text, _ := flags.GetString(f.Label)
+		// Encoding would silently replace what is not text.
+		if !utf8.ValidString(text) {
+			return nil, clierr.Usagef("--%s is not UTF-8 text", f.Label)
+		}
 		// An empty text is a value too: it can clear a field, unlike an empty query parameter.
 		if text == "" && f.Kind == operation.Text && len(f.Values) == 0 {
 			value = text

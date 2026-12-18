@@ -24,8 +24,7 @@ func TestPipedBinaryPrintsPlainJSON(t *testing.T) {
 		t.Fatalf("build: %v: %s", err, out)
 	}
 
-	env := append(os.Environ(), "CLICOLOR_FORCE=1", "WINK_CONFIG_DIR="+t.TempDir(), "WINK_OUTPUT=", "WINK_PROFILE=", "WINK_ENV=",
-		"WINK_TOKEN=", "WINK_ACCOUNT=", "WINK_API_HOST=", "WINK_IAM_HOST=", "WINK_INTEGRATIONS_HOST=")
+	env := append(append(os.Environ(), isolation(t)...), "CLICOLOR_FORCE=1")
 	command := exec.CommandContext(t.Context(), binary, "version") //nolint:gosec // the binary built above
 	command.Env = env
 	out, err := command.Output()
@@ -44,10 +43,31 @@ func TestPipedBinaryPrintsPlainJSON(t *testing.T) {
 		t.Errorf("standard input was not read: %v: %s", err, out)
 	}
 
+	command = exec.CommandContext(t.Context(), binary, "bogus") //nolint:gosec // the binary built above
+	command.Env = env
 	var failed *exec.ExitError
-	if err := exec.CommandContext(t.Context(), binary, "bogus").Run(); !errors.As(err, &failed) || failed.ExitCode() != 2 { //nolint:gosec // the binary built above
+	if err := command.Run(); !errors.As(err, &failed) || failed.ExitCode() != 2 {
 		t.Errorf("bogus: %v, want exit 2", err)
 	}
+}
+
+// isolation is the environment that keeps wink away from the machine it is tested on: no login,
+// host or setting of the person running the tests, nothing in their home directory or keychain, and no
+// update notice or release lookup. Each entry is NAME=value, for a process or for t.Setenv.
+func isolation(t *testing.T) []string {
+	t.Helper()
+	entries := []string{
+		"CI=1", "WINK_NO_UPDATE_NOTIFIER=1", "WINK_INSECURE_STORAGE=1",
+		"HOME=" + t.TempDir(), "USERPROFILE=" + t.TempDir(), "WINK_CONFIG_DIR=" + t.TempDir(),
+	}
+	for _, name := range []string{
+		"WINK_ACCOUNT", "WINK_ALLOW_CUSTOM_HOSTS", "WINK_ASSUME_YES", "WINK_CLIENT_ID", "WINK_CLIENT_SECRET",
+		"WINK_ENV", "WINK_OUTPUT", "WINK_PROFILE", "WINK_TOKEN",
+		"WINK_API_HOST", "WINK_IAM_HOST", "WINK_INTEGRATIONS_HOST",
+	} {
+		entries = append(entries, name+"=")
+	}
+	return entries
 }
 
 // temporary is an open file that holds text.
@@ -87,13 +107,13 @@ func TestStandardStreams(t *testing.T) {
 // It returns the exit code, the output and the errors.
 func runIn(t *testing.T, input string, terminal bool, args ...string) (int, string, string) {
 	t.Helper()
-	for _, name := range []string{"WINK_ACCOUNT", "WINK_ASSUME_YES", "WINK_CLIENT_ID", "WINK_CLIENT_SECRET", "WINK_ENV", "WINK_OUTPUT", "WINK_PROFILE", "WINK_TOKEN"} {
-		t.Setenv(name, "")
+	for _, entry := range isolation(t) {
+		name, value, _ := strings.Cut(entry, "=")
+		t.Setenv(name, value)
 	}
 	for _, name := range []string{"WINK_API_HOST", "WINK_IAM_HOST", "WINK_INTEGRATIONS_HOST"} {
 		t.Setenv(name, "http://127.0.0.1:1")
 	}
-	t.Setenv("WINK_CONFIG_DIR", t.TempDir())
 	previous := log.Writer()
 	defer log.SetOutput(previous)
 	out, errOut := temporary(t, ""), temporary(t, "")

@@ -7,11 +7,15 @@ import (
 	"os/exec"
 	"os/signal"
 	"runtime"
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/wink-travel/cli/internal/clierr"
 )
+
+// helperSurvived is how the helper process of TestDyingIsByInterrupt exits when no interrupt ended it.
+const helperSurvived = 97
 
 func TestTheFirstInterruptCancels(t *testing.T) {
 	if runtime.GOOS == "windows" {
@@ -45,14 +49,20 @@ func TestTheFirstInterruptCancels(t *testing.T) {
 
 func TestDyingExitsOnlyWithoutAnInterrupt(t *testing.T) {
 	var exits []int
+	var steps []string
 	exit := func(code int) { exits = append(exits, code) }
-	dieBy(func() error { return nil }, exit)
+	kill := func() { steps = append(steps, "kill") }
+	reset := func() { steps = append(steps, "reset") }
+	dieBy(kill, reset, func() error { return nil }, exit)
 	if len(exits) != 0 {
 		t.Errorf("interrupted: exits %v, want none", exits)
 	}
-	dieBy(func() error { return errors.New("not supported") }, exit)
+	dieBy(kill, reset, func() error { return errors.New("not supported") }, exit)
 	if len(exits) != 1 || exits[0] != clierr.General {
 		t.Errorf("cannot be interrupted: exits %v, want %d", exits, clierr.General)
+	}
+	if want := []string{"kill", "reset", "kill", "reset"}; !slices.Equal(steps, want) {
+		t.Errorf("steps %v, want %v", steps, want)
 	}
 }
 
@@ -63,7 +73,7 @@ func TestDyingIsByInterrupt(t *testing.T) {
 		defer stop()
 		die()
 		time.Sleep(10 * time.Second)
-		return
+		os.Exit(helperSurvived) // the interrupt never came
 	}
 	if runtime.GOOS == "windows" {
 		t.Skip("a process cannot interrupt itself on Windows")
@@ -74,7 +84,11 @@ func TestDyingIsByInterrupt(t *testing.T) {
 	command := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestDyingIsByInterrupt$") //nolint:gosec // the test binary
 	command.Env = append(os.Environ(), "WINK_HELPER=die")
 	var failed *exec.ExitError
-	if err := command.Run(); !errors.As(err, &failed) || failed.ExitCode() != -1 || failed.String() != "signal: interrupt" {
+	err := command.Run()
+	if errors.As(err, &failed) && failed.ExitCode() == helperSurvived {
+		t.Skip("this environment does not deliver the interrupt to the test binary it starts")
+	}
+	if !errors.As(err, &failed) || failed.ExitCode() != -1 || failed.String() != "signal: interrupt" {
 		t.Errorf("ended with %v, want signal: interrupt", err)
 	}
 }

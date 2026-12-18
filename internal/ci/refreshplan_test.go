@@ -56,6 +56,17 @@ func TestSpecsRefreshTokenReachesOnlyThePublishingCommand(t *testing.T) {
 	}
 }
 
+// Bamboo refuses to import specs whose names or descriptions hold one of  " & ' < > \ , which leaves every plan
+// of the project as it was, or disabled. It cannot be seen before a scan, so it is checked here.
+func TestSpecsNamesAndDescriptionsHoldNoCharacterBambooRefuses(t *testing.T) {
+	line := regexp.MustCompile(`(?m)^\s*(?:- )?(?:name|description): (.*)$`)
+	for _, match := range line.FindAllStringSubmatch(specs(t), -1) {
+		if strings.ContainsAny(match[1], "\"&'<>\\") {
+			t.Errorf("Bamboo refuses one of \" & ' < > \\ in %q", match[0])
+		}
+	}
+}
+
 // The summary is written into the checkout, where Bamboo keeps it as an artifact. The script sends only files
 // that differ from the commit, so an untracked summary would stop it.
 func TestSpecsSummaryIsIgnoredByGit(t *testing.T) {

@@ -283,7 +283,7 @@ plan:
   name: CLI specs
   enabled: true
   rerunnable: true
-  description: Opens a pull request when the platform's API specs change
+  description: Opens a pull request when the API specs of the platform change
 stages:
   - Default Stage:
       manual: false

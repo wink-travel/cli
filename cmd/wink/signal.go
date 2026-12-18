@@ -39,11 +39,25 @@ func interruptible(parent context.Context, atOnce func()) (context.Context, cont
 
 // die stops the helpers wink started and ends the process as an interrupt would have.
 func die() {
-	procgroup.KillHelpers()
-	signal.Reset(os.Interrupt)
-	if self, err := os.FindProcess(os.Getpid()); err == nil && self.Signal(os.Interrupt) == nil {
+	dieBy(procgroup.KillHelpers, func() { signal.Reset(os.Interrupt) }, interruptSelf, os.Exit)
+}
+
+// dieBy is die with every effect on the process given, so that a test outlives it.
+func dieBy(killHelpers, resetInterrupts func(), interrupt func() error, exit func(code int)) {
+	killHelpers()
+	resetInterrupts()
+	if interrupt() == nil {
 		return
 	}
 	// Where a process cannot interrupt itself.
-	os.Exit(clierr.General)
+	exit(clierr.General)
+}
+
+// interruptSelf sends this process an interrupt.
+func interruptSelf() error {
+	self, err := os.FindProcess(os.Getpid())
+	if err != nil {
+		return err
+	}
+	return self.Signal(os.Interrupt)
 }

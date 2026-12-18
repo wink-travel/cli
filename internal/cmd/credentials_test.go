@@ -13,6 +13,8 @@ import (
 
 	"github.com/wink-travel/cli/internal/credential"
 	"github.com/wink-travel/cli/internal/fsutil"
+	"github.com/wink-travel/cli/internal/output"
+	"github.com/wink-travel/cli/internal/version"
 )
 
 // fakeKeyring stands in for the system keychain in every test of this package.
@@ -64,8 +66,11 @@ func (f *fakeKeyring) Delete(ctx context.Context, account string) error {
 
 var testKeyring = &fakeKeyring{items: map[string]string{}}
 
-// No test may reach the real keychain of whoever runs it, or open a real browser.
+// No test may reach the real keychain of whoever runs it, open a real browser, or start the test binary
+// to look for updates.
 func TestMain(m *testing.M) {
+	afterCommand = func(context.Context, version.Info, *cobra.Command, []string, output.IO) {}
+	startLookup = func(string, string) error { return errors.New("a test did not replace the lookup") }
 	systemKeyring = func(string, func(string) string) credential.Keyring { return testKeyring }
 	openBrowser = func(string, ...string) error { return errors.New("a test did not replace the browser") }
 	os.Exit(m.Run())

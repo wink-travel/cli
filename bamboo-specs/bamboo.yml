@@ -1,6 +1,6 @@
-# Bamboo YAML Specs for the wink CLI: the release plan CLI-CLI with its deployment, and the nightly
-# plan CLI-CLIE, both in the Bamboo project CLI. This repository is PUBLIC: never put a secret in this file, and read secret variables
-# from the environment ($bamboo_NAME), never inline.
+# Bamboo YAML Specs for the wink CLI: the release plan CLI-CLI with its deployment, the nightly plan
+# CLI-CLIE and the daily API specs refresh CLI-CLIS, all in the Bamboo project CLI. This repository is PUBLIC:
+# never put a secret in this file, and read secret variables from the environment ($bamboo_NAME), never inline.
 #
 # Bamboo only detects bamboo-specs/bamboo.yml. Read bamboo-specs/README.md before enabling
 # Repository Stored Specs.
@@ -52,7 +52,7 @@ Checks:
         scripts:
           - |-
             set -euo pipefail
-            . scripts/ci-env.sh staging
+            CI_CHANNEL=staging . scripts/ci-env.sh
 
             make ci
             make snapshot
@@ -85,12 +85,14 @@ Smoke:
             fi
             # <<< master only
 
-            . scripts/ci-env.sh staging
+            CI_CHANNEL=staging . scripts/ci-env.sh
 
             # The variables are read from the environment, so they stay out of the build log.
             export WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?E2E_STAGING_CLIENT_ID is not set}"
             export WINK_CLIENT_SECRET="${bamboo_E2E_STAGING_CLIENT_SECRET:?E2E_STAGING_CLIENT_SECRET is not set}"
             export WINK_E2E_REPORT="$PWD/e2e-report.txt"
+            # Optional: the rate provider of the channel-manager step, when it is not the default one.
+            export WINK_E2E_RATE_PROVIDER="${bamboo_WINK_E2E_RATE_PROVIDER:-}"
 
             make e2e
         description: Smoke test staging
@@ -115,7 +117,7 @@ Smoke:
             fi
             # <<< master only
 
-            . scripts/ci-env.sh staging
+            CI_CHANNEL=staging . scripts/ci-env.sh
 
             if [ "${bamboo_buildFailed:-false}" = "true" ]; then
               export GH_TOKEN="${bamboo_GITHUB_PRIVATE_ACCESS_KEY_SECRET:?GITHUB_PRIVATE_ACCESS_KEY_SECRET is not set}"
@@ -156,7 +158,7 @@ Agent:
             fi
             # <<< master only
 
-            . scripts/ci-env.sh staging
+            CI_CHANNEL=staging . scripts/ci-env.sh
 
             # The variables are read from the environment, so they stay out of the build log.
             export WINK_CLIENT_ID="${bamboo_E2E_STAGING_CLIENT_ID:?E2E_STAGING_CLIENT_ID is not set}"
@@ -195,7 +197,7 @@ Agent:
             fi
             # <<< master only
 
-            . scripts/ci-env.sh staging
+            CI_CHANNEL=staging . scripts/ci-env.sh
 
             # Exit 1 is a failed task, a regression of the skills or the CLI. Exit 2 is a run that could
             # not happen (no login, staging down), and is not worth an issue.
@@ -265,6 +267,138 @@ plan-permissions:
     permissions:
       - view
 
+# ======================== SPECS (CLI-CLIS) ========================
+# Once a day, from master: fetches the platform's published API specs, regenerates the commands and, when
+# something changed, opens or updates ONE pull request (branch specs/refresh) with what changed as its description.
+# It closes that pull request when master has caught up. It never merges and never approves.
+#
+# It has a plan of its own because it holds the release token (CLI_RELEASE_SECRET), which the nightly plan must
+# not see. Bamboo may show a plan variable to every step of the plan, so this plan runs nothing but reviewed code
+# from master, and internal/ci tests hold it to that. The token reaches only the last command.
+---
+version: 2
+plan:
+  project-key: CLI
+  key: CLIS
+  name: CLI specs
+  enabled: true
+  rerunnable: true
+  description: Opens a pull request when the API specs of the platform change
+stages:
+  - Default Stage:
+      manual: false
+      final: false
+      jobs:
+        - Refresh
+Refresh:
+  key: JOB1
+  other:
+    clean-working-dir: true
+  tasks:
+    - checkout:
+        force-clean-build: true
+        description: Checkout Default Repository
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+
+            # >>> master only
+            # Unmerged code (a run by hand of a pull request) must not act on staging or use the Claude
+            # subscription. Nothing from the checkout runs before this. Fixed URL: not the checkout's origin.
+            url=https://github.com/wink-travel/cli.git
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --quiet --unshallow "$url" master
+            fi
+            git fetch --quiet "$url" master
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "SKIPPED: this commit is not on master"
+              exit 0
+            fi
+            # <<< master only
+
+            CI_CHANNEL=staging . scripts/ci-env.sh
+
+            make specs SPECS_SUMMARY="$PWD/specs-summary.md"
+            make generate
+        description: Fetch the specs and regenerate the commands
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+
+            # >>> master only
+            # Unmerged code (a run by hand of a pull request) must not act on staging or use the Claude
+            # subscription. Nothing from the checkout runs before this. Fixed URL: not the checkout's origin.
+            url=https://github.com/wink-travel/cli.git
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --quiet --unshallow "$url" master
+            fi
+            git fetch --quiet "$url" master
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "SKIPPED: this commit is not on master"
+              exit 0
+            fi
+            # <<< master only
+
+            # Every day, also when nothing changed: that is how a pull request that is no longer needed is closed.
+            GH_TOKEN="${bamboo_CLI_RELEASE_SECRET:?CLI_RELEASE_SECRET is not set}" \
+              scripts/refresh-specs-pr.sh specs-summary.md
+        description: Open, update or close the pull request
+  artifacts:
+    - name: specs summary
+      location: .
+      pattern: specs-summary.md
+      shared: false
+      required: false
+repositories:
+  - cli:
+      scope: global
+triggers:
+  - cron:
+      expression: 0 0 3 ? * *
+branches:
+  create: manually
+  delete: never
+  link-to-jira: false
+notifications:
+  - events:
+      - plan-failed
+    recipients:
+      - emails:
+          - bjorn+bamboo@wink.travel
+labels: []
+dependencies:
+  require-all-stages-passing: false
+  enabled-for-branches: false
+  block-strategy: none
+  plans: []
+other:
+  concurrent-build-plugin:
+    number-of-concurrent-builds: system-default
+    execution-strategy: block-triggering
+---
+version: 2
+plan:
+  key: CLI-CLIS
+plan-permissions:
+  - users:
+      - admin
+    permissions:
+      - view
+      - edit
+      - build
+      - clone
+      - admin
+      - view-configuration
+      - create-plan-branch
+  - roles:
+      - logged-in
+    permissions:
+      - view
+
 # ======================== RELEASE (CLI-CLI) ========================
 # Builds every master commit as the next version and publishes nothing. Releasing is a person deploying one of
 # these builds to Production (deployment "CLI"), which creates the tag, the GitHub release and its notes.
@@ -315,7 +449,7 @@ Default Job:
         scripts:
           - |-
             set -euo pipefail
-            . scripts/ci-env.sh production
+            CI_CHANNEL=production . scripts/ci-env.sh
 
             make ci
 
@@ -325,7 +459,11 @@ Default Job:
 
             # The version and release notes of this commit. The tag is local: only a promotion creates it.
             scripts/release-version.sh out
-            tag=$(<out/TAG)
+            tag=$(cat out/TAG)
+            if [ -z "$tag" ]; then
+              echo "ERROR: scripts/release-version.sh wrote no tag to out/TAG" >&2
+              exit 1
+            fi
             git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null || git -c tag.gpgsign=false tag "$tag"
             GORELEASER_CURRENT_TAG="$tag" go tool -modfile=tools/go.mod goreleaser release --clean --skip=publish,sign
 

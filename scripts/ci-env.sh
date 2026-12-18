@@ -1,7 +1,10 @@
-# Sourced by the Bamboo build scripts: ". scripts/ci-env.sh <staging|production>".
+# Sourced by the Bamboo build scripts: "CI_CHANNEL=<staging|production> . scripts/ci-env.sh". The channel is a
+# variable, not an argument: the agent's sh is dash, which does not pass arguments to a sourced file. An argument
+# still works under bash.
 # The agent runs non-login shells, and its own Go settings must not leak into the build. Caches
 # live outside the checkout, apart from other projects and apart between staging and production.
-channel=${1:?usage: . scripts/ci-env.sh <staging|production>}
+channel=${1:-${CI_CHANNEL:-}}
+channel=${channel:?usage: CI_CHANNEL=<staging|production> . scripts/ci-env.sh}
 cache="$HOME/.cache/wink-cli/$channel"
 
 export PATH="/opt/homebrew/bin:/usr/local/go/bin:$PATH"

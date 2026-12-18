@@ -14,6 +14,7 @@ import (
 
 	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/output"
+	updater "github.com/wink-travel/cli/internal/update"
 	"github.com/wink-travel/cli/internal/version"
 )
 
@@ -24,10 +25,21 @@ func Execute(info version.Info, args []string, streams output.IO) int {
 
 // ExecuteContext runs wink until it is done or ctx is cancelled.
 func ExecuteContext(ctx context.Context, info version.Info, args []string, streams output.IO) int {
-	return execute(ctx, NewRootCommand(info, streams), args, streams)
+	if len(args) == 1 && args[0] == updater.Argument {
+		return lookUpRelease(ctx, streams)
+	}
+	command, code := runCommand(ctx, NewRootCommand(info, streams), args, streams)
+	afterCommand(ctx, info, command, args, streams)
+	return code
 }
 
 func execute(ctx context.Context, root *cobra.Command, args []string, streams output.IO) int {
+	_, code := runCommand(ctx, root, args, streams)
+	return code
+}
+
+// runCommand runs the command that args name, reports its error, and returns it with the exit code.
+func runCommand(ctx context.Context, root *cobra.Command, args []string, streams output.IO) (*cobra.Command, int) {
 	// cobra adds "help" and "completion" only when it runs; add them now so that they are prepared too.
 	root.InitDefaultHelpCmd()
 	// The completion command keeps the writer it finds when it is added.
@@ -46,7 +58,7 @@ func execute(ctx context.Context, root *cobra.Command, args []string, streams ou
 		err = unknown
 	}
 	if err == nil {
-		return clierr.OK
+		return command, clierr.OK
 	}
 	if errors.Is(err, context.Canceled) {
 		err = &clierr.Error{Code: clierr.General, Title: "Cancelled", Detail: "cancelled"}
@@ -58,7 +70,7 @@ func execute(ctx context.Context, root *cobra.Command, args []string, streams ou
 	}
 	// Only cobra's own messages, from before a command ran, are meant to span lines.
 	report(streams, errorFormat(args, streams), command.CommandPath(), err, !ran)
-	return clierr.CodeOf(err)
+	return command, clierr.CodeOf(err)
 }
 
 // prepare records when a command starts, and makes command groups reject unknown subcommands

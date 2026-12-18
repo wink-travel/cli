@@ -5,6 +5,7 @@
 | Plan | Trigger | What it does | Deployment |
 |---|---|---|---|
 | `CLI-CLIE` | every night at 02:00, or by hand | three jobs: **Checks** (`make ci`, `make snapshot`); **Smoke**, the smoke suite against staging (`make e2e`), where a failure opens or updates the issue labelled `e2e-failure`; **Agent**, where Claude Code does three jobs with the CLI and skills against staging (`make e2e-agent`): a failed job (exit 1) opens or updates the issue labelled `agent-e2e-failure`, a run that could not happen (exit 2) only fails the build | none |
+| `CLI-CLIS` | every day at 03:00, or by hand | `make specs` and `make generate`, then opens or updates the one pull request `chore: update API specs to <version>` (branch `specs/refresh`, description: what changed), or closes it when `master` has caught up. Never merges | none |
 | `CLI-CLI` | every `master` commit (polling) | verifies the commit is on `master`, works out the next version and its notes, `make ci`, release archives and SBOMs, then the smoke suite against staging with the built binary. Publishes nothing | **CLI**, started by hand: releases that build (below) |
 
 ## Releasing
@@ -33,13 +34,21 @@ Every variable is a Bamboo **global** variable. **A secret's name must contain `
 
 | Variable | Used by |
 |---|---|
-| `CLI_RELEASE_SECRET` | the **CLI** deployment, to tag, publish the release and open the changelog pull request |
+| `CLI_RELEASE_SECRET` | the **CLI** deployment, to tag, publish the release and open the changelog pull request; the **Refresh** job of `CLI-CLIS`, to open the specs pull request |
 | `COSIGN_PRIVATE_SECRET`, `COSIGN_PASSWORD` | the deployment, to sign |
 | `GHCR_SECRET` | the deployment, to push the image |
 | `HOMEBREW_TAP_SECRET` | the deployment, to publish the Homebrew formula |
 | `E2E_STAGING_CLIENT_ID`, `E2E_STAGING_CLIENT_SECRET` | the **Smoke** and **Agent** jobs of `CLI-CLIE`, and `CLI-CLI` |
 | `CLAUDE_CODE_OAUTH_SECRET` | the **Agent** job, optional |
 | `GITHUB_PRIVATE_ACCESS_KEY_SECRET` | the **Smoke** and **Agent** jobs, to write issues. Shared with other repositories |
+
+## The specs refresh (`CLI-CLIS`)
+
+It needs no setup beyond the release token (`CLI_RELEASE_SECRET`, below), which it shares with the deployment. That token can write to this repository, and Bamboo may show a variable to every step of a plan, so `CLI-CLIS` is a plan of its own that runs only reviewed code from `master` (`internal/ci` tests keep it so), and only its last command sees the token.
+
+The script commits to the branch `specs/refresh` through the API, so that GitHub signs the commits, and opens or updates the one pull request. It never merges or approves. It sends only `specs/`, `internal/cmd/generated/` and `docs/mcp-migration.md`, and stops when any other file changed. The description ends in a hidden fingerprint of the files, so a second run with the same content does nothing. If a run stops halfway it leaves `specs/refresh-tmp`; the next run replaces it.
+
+**Not yet seen with the real repository:** that a request of about 6 MB is accepted. Run `CLI-CLIS` by hand once the platform has published a change, and check that the pull request opens and its commits are Verified.
 
 ## The release token (before the first release)
 
@@ -70,6 +79,7 @@ It uses `E2E_STAGING_CLIENT_ID` and `E2E_STAGING_CLIENT_SECRET`, the same stagin
 Never put these in a file: the repository is public.
 
 - `E2E_STAGING_CLIENT_ID` and `E2E_STAGING_CLIENT_SECRET`: a machine client made on **staging** (My Account → Applications) by the same review account that `monorepo-typescript` uses (`E2E_STAGING_EMAIL`; its password cannot be reused, as wink has no password login). The suite acts on staging's "B TEST", the e2e property of that repository (`E2E_MANAGING_ENTITY_ID`); set `WINK_E2E_ACCOUNT` to change it.
+- `WINK_E2E_RATE_PROVIDER` (optional Bamboo variable, passed on by the nightly smoke task; the release smoke test always uses the default): the account of the `channel-manager` step. Those endpoints take only a rate provider (a channel-manager, PMS or CRS account) and answer 403 to a property such as B TEST, since monorepo-java#2009 applied the class-level type guard to every method. It defaults to staging's "Wink CLI E2E Rate Provider", a CHANNEL_MANAGER account owned by the same review account, so nothing needs setting unless that account is replaced.
 
 The issue is written with the existing Bamboo **global** variable `GITHUB_PRIVATE_ACCESS_KEY_SECRET`; nothing to add for it. It must be able to write issues on `wink-travel/cli`.
 
@@ -106,3 +116,5 @@ Deploying the same Bamboo release again is safe: what is already there is left a
 - **A release was fixed forward before it was published:** its tag and draft stay, and the next release's notes list only what came after it. Copy the draft's notes into the new GitHub release and its changelog pull request, then delete the draft.
 - **Two changelog pull requests are open:** merge the older one first, then resolve the conflict in the newer one. If a release's pull request was never opened and a newer release exists, add its notes to `CHANGELOG.md` by hand.
 - **A bad release:** fix forward with a new patch version.
+- **`CLI-CLIS` fails at "changed, and it is not a spec or generated code":** `make specs` or `make generate` wrote a file the script does not send. Fix the tool or add the path to the script through a pull request.
+- **The specs pull request is stale or wrong:** close it. The next run opens a new one.

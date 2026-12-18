@@ -148,6 +148,26 @@ func TestAFailedLookUpKeepsTheLastAnswer(t *testing.T) {
 	}
 }
 
+func TestAFailedLookUpShortensTheWaitForTheNext(t *testing.T) {
+	dir := t.TempDir()
+	if LookUp(context.Background(), "http://127.0.0.1:1", dir) == nil {
+		t.Fatal("no error")
+	}
+	n := Notifier{Dir: dir}
+	s, ok := n.load()
+	if !ok {
+		t.Fatal("no state")
+	}
+	n.Now = time.Now().Add(retryInterval + time.Minute)
+	if !n.elapsed(s.LookedUpAt) {
+		t.Errorf("not due an hour later: %v", s.LookedUpAt)
+	}
+	n.Now = time.Now().Add(retryInterval - time.Minute)
+	if n.elapsed(s.LookedUpAt) {
+		t.Errorf("due too early: %v", s.LookedUpAt)
+	}
+}
+
 func TestLookUpGivesUp(t *testing.T) {
 	release := make(chan struct{})
 	url := releases(t, func(http.ResponseWriter, *http.Request) { <-release })

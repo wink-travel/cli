@@ -132,6 +132,18 @@ func TestAFailedLookupIsNotTriedAgainTheSameDay(t *testing.T) {
 	w.expect(t, "second", 1, 1)
 }
 
+func TestAFailedLookupIsTriedAgainAfterAnHour(t *testing.T) {
+	w := newWorld(t)
+	w.expect(t, "first", 1, 1)
+	RecordFailure(w.Dir, noon)
+	w.Now = noon.Add(retryInterval - time.Second)
+	w.expect(t, "a second early", 1, 1)
+	w.Now = noon.Add(retryInterval)
+	w.expect(t, "an hour later", 2, 1)
+	w.Now = noon.Add(retryInterval + interval - time.Second)
+	w.expect(t, "a lookup that did not fail waits the day", 2, 2)
+}
+
 func TestADamagedStateAndAWrongClockHeal(t *testing.T) {
 	for _, content := range []string{`{`, `{"lookedUpAt":"2099-01-01T00:00:00Z","skillsCheckedAt":"2099-01-01T00:00:00Z","skillsCheckedBy":"1.2.3"}`} {
 		w := newWorld(t)

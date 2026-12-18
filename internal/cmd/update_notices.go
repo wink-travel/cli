@@ -28,7 +28,7 @@ var (
 
 // showUpdateNotices tells the user, once command is done, about a newer wink or newer skills. It
 // says nothing to scripts and agents, and nothing of its own failures.
-func showUpdateNotices(ctx context.Context, info version.Info, command *cobra.Command, streams output.IO) {
+func showUpdateNotices(ctx context.Context, info version.Info, command *cobra.Command, args []string, streams output.IO) {
 	if !updater.Allowed(info.Version, streams.TTY, streams.ErrTTY, streams.Getenv) {
 		return
 	}
@@ -37,8 +37,17 @@ func showUpdateNotices(ctx context.Context, info version.Info, command *cobra.Co
 	if ctx.Err() != nil || dryRunOn(command) || command.Name() == cobra.ShellCompRequestCmd {
 		return
 	}
+	// A caller that asked for JSON, YAML or a table reads stderr as part of that output.
+	if errorFormat(args, streams) != output.Text {
+		return
+	}
 	path := configPath(streams)
 	if path == "" {
+		return
+	}
+	// A command that only shows a version or help must not be the one that creates the directory
+	// of a user who has no configuration.
+	if info, err := os.Stat(filepath.Dir(path)); err != nil || !info.IsDir() {
 		return
 	}
 	executable, err := os.Executable()

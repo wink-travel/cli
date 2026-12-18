@@ -61,6 +61,14 @@ func withoutWink(environ []string) []string {
 // LookUp asks url for the latest release and keeps its version in dir for the commands that follow.
 // The request says nothing about the user or the installed version.
 func LookUp(ctx context.Context, url, dir string) error {
+	err := lookUp(ctx, url, dir)
+	if err != nil {
+		RecordFailure(dir, time.Now())
+	}
+	return err
+}
+
+func lookUp(ctx context.Context, url, dir string) error {
 	ctx, cancel := context.WithTimeout(ctx, lookupLimit)
 	defer cancel()
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)

@@ -106,10 +106,12 @@ On a terminal, `wink` says when a newer release is out and how to upgrade the wa
 
 - The command never waits for this. At most once every 24 hours `wink` starts itself in the background to ask GitHub for the latest release, and a later command reads the answer. A lookup that fails says nothing and changes no exit code.
 - The request carries no token, account or other data about you, not even the version you have. GitHub sees your IP address, as with any request.
-- Nothing is looked up or shown when stdout or stderr is not a terminal, when `CI` is set, with `--dry-run`, or in a build that is not a release.
+- Nothing is looked up or shown when stdout or stderr is not a terminal, when `CI` is set, with `--dry-run`, in a build that is not a release, when you asked for JSON, YAML or a table (`-o`, `--jq`, `--template`, or a configured format), or before the directory of [`config.yaml`](#accounts-profiles-and-environments) exists.
+- A lookup that fails is tried again after an hour, not a day. A release can reach GitHub before Homebrew or the Go module proxy, so the upgrade may not see it at first.
+- On Windows the background copy of `wink` keeps `wink.exe` open for up to 5 seconds. An upgrade started in that time can fail with "file in use"; run it again.
 - Set `WINK_NO_UPDATE_NOTIFIER=1` to switch it off. Any value that is not empty does.
 
-The times and the answer are kept in `update` beside [`config.yaml`](#accounts-profiles-and-environments).
+The times and the answer are kept in `update`, which is created the first time a notice is due, beside [`config.yaml`](#accounts-profiles-and-environments).
 
 ## Command model
 

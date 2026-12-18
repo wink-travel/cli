@@ -100,6 +100,12 @@ func TestUpdatesAreSuppressed(t *testing.T) {
 			cancel()
 			n.ctx = ctx
 		}},
+		"json output": {args: []string{"version", "-o", "json"}},
+		"yaml output": {args: []string{"version", "--output", "yaml"}},
+		"jq filter":   {args: []string{"version", "--jq", "."}},
+		"no config directory": {change: func(n *notified) {
+			n.env["WINK_CONFIG_DIR"] = filepath.Join(n.env["WINK_CONFIG_DIR"], "missing")
+		}},
 		"dry run":    {args: []string{"api", "/api/x", "--dry-run", "--env", "staging"}},
 		"completion": {args: []string{"__complete", "ver"}},
 	}
@@ -118,6 +124,16 @@ func TestUpdatesAreSuppressed(t *testing.T) {
 				t.Errorf("%q, lookups %q", got.stderr, n.lookups)
 			}
 		})
+	}
+}
+
+func TestNoConfigDirectoryIsCreated(t *testing.T) {
+	n := newNotified(t)
+	missing := filepath.Join(n.env["WINK_CONFIG_DIR"], "missing")
+	n.env["WINK_CONFIG_DIR"] = missing
+	n.run("version")
+	if _, err := os.Stat(missing); !os.IsNotExist(err) {
+		t.Errorf("created %s: %v", missing, err)
 	}
 }
 

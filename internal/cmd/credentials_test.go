@@ -69,7 +69,7 @@ var testKeyring = &fakeKeyring{items: map[string]string{}}
 // No test may reach the real keychain of whoever runs it, open a real browser, or start the test binary
 // to look for updates.
 func TestMain(m *testing.M) {
-	afterCommand = func(context.Context, version.Info, *cobra.Command, output.IO) {}
+	afterCommand = func(context.Context, version.Info, *cobra.Command, []string, output.IO) {}
 	startLookup = func(string, string) error { return errors.New("a test did not replace the lookup") }
 	systemKeyring = func(string, func(string) string) credential.Keyring { return testKeyring }
 	openBrowser = func(string, ...string) error { return errors.New("a test did not replace the browser") }

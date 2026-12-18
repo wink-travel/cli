@@ -29,7 +29,7 @@ func ExecuteContext(ctx context.Context, info version.Info, args []string, strea
 		return lookUpRelease(ctx, streams)
 	}
 	command, code := runCommand(ctx, NewRootCommand(info, streams), args, streams)
-	afterCommand(ctx, info, command, streams)
+	afterCommand(ctx, info, command, args, streams)
 	return code
 }
 

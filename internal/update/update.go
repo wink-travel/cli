@@ -21,6 +21,9 @@ const (
 	// interval is the least time between two lookups, and between two showings of one notice.
 	interval = 24 * time.Hour
 
+	// retryInterval is the least time before a lookup that failed is tried again.
+	retryInterval = time.Hour
+
 	// stateFile is written by the command the user runs, and releaseFile by the lookup, so that
 	// neither can undo what the other wrote.
 	stateFile   = "state.json"
@@ -80,38 +83,11 @@ type duties struct{ lookUp, announce, checkSkills bool }
 // or it would be done after every command.
 func (n Notifier) Notices(ctx context.Context) []string {
 	latest := n.latest()
-	before, ok := n.load()
-	if !ok || n.due(before, latest) == (duties{}) {
+	todo := n.claim(ctx, latest)
+	if todo == (duties{}) {
 		return nil
 	}
-	if os.MkdirAll(n.Dir, 0o700) != nil {
-		return nil
-	}
-	// Another wink that has the lock is doing the same, so there is no waiting for it.
-	unlock, err := fsutil.Lock(ctx, filepath.Join(n.Dir, lockFile), 0)
-	if err != nil {
-		return nil
-	}
-	defer unlock()
-	// It may also have just finished.
-	now, ok := n.load()
-	if !ok {
-		return nil
-	}
-	todo := n.due(now, latest)
-	if todo.lookUp {
-		now.LookedUpAt = n.Now
-	}
-	if todo.announce {
-		now.AnnouncedAt = n.Now
-	}
-	if todo.checkSkills {
-		now.SkillsCheckedAt, now.SkillsCheckedBy = n.Now, n.Version
-	}
-	if todo == (duties{}) || n.save(now) != nil {
-		return nil
-	}
-
+	// The lock is let go by now: the skills check reads the disk, and other winks need not wait for it.
 	var lines []string
 	if todo.lookUp {
 		// One that does not start is tried again when the next is due.
@@ -124,6 +100,60 @@ func (n Notifier) Notices(ctx context.Context) []string {
 		lines = append(lines, skillsNotice)
 	}
 	return lines
+}
+
+// claim records what is due and returns it, or returns nothing when nothing is due or nothing can be
+// recorded.
+func (n Notifier) claim(ctx context.Context, latest string) duties {
+	before, ok := n.load()
+	if !ok || n.due(before, latest) == (duties{}) {
+		return duties{}
+	}
+	if os.MkdirAll(n.Dir, 0o700) != nil {
+		return duties{}
+	}
+	// Another wink that has the lock is doing the same, so there is no waiting for it.
+	unlock, err := fsutil.Lock(ctx, filepath.Join(n.Dir, lockFile), 0)
+	if err != nil {
+		return duties{}
+	}
+	defer unlock()
+	// It may also have just finished.
+	now, ok := n.load()
+	if !ok {
+		return duties{}
+	}
+	todo := n.due(now, latest)
+	if todo.lookUp {
+		now.LookedUpAt = n.Now
+	}
+	if todo.announce {
+		now.AnnouncedAt = n.Now
+	}
+	if todo.checkSkills {
+		now.SkillsCheckedAt, now.SkillsCheckedBy = n.Now, n.Version
+	}
+	if todo == (duties{}) || n.save(now) != nil {
+		return duties{}
+	}
+	return todo
+}
+
+// RecordFailure lets the next lookup come after retryInterval instead of interval, for a lookup that
+// ended at now without an answer. Whatever goes wrong here is left as it is: the day's wait remains.
+func RecordFailure(dir string, now time.Time) {
+	n := Notifier{Dir: dir}
+	unlock, err := fsutil.Lock(context.Background(), filepath.Join(dir, lockFile), time.Second)
+	if err != nil {
+		return
+	}
+	defer unlock()
+	s, ok := n.load()
+	if !ok {
+		return
+	}
+	s.LookedUpAt = now.Add(retryInterval - interval)
+	_ = n.save(s)
 }
 
 func (n Notifier) due(s state, latest string) duties {

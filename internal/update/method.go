@@ -7,8 +7,8 @@ import (
 )
 
 const (
-	homebrewUpgrade = "run: brew update && brew upgrade wink-cli"
-	goUpgrade       = "run: go install github.com/wink-travel/cli/cmd/wink@latest"
+	homebrewUpgrade = "run: brew update && brew upgrade wink-cli (a new release can take a while to reach Homebrew)"
+	goUpgrade       = "run: go install github.com/wink-travel/cli/cmd/wink@latest (a new release can take a while to reach the Go module proxy)"
 	downloadUpgrade = "download it from https://github.com/wink-travel/cli/releases/latest"
 )
 

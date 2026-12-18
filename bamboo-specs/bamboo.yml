@@ -459,7 +459,11 @@ Default Job:
 
             # The version and release notes of this commit. The tag is local: only a promotion creates it.
             scripts/release-version.sh out
-            tag=$(<out/TAG)
+            tag=$(cat out/TAG)
+            if [ -z "$tag" ]; then
+              echo "ERROR: scripts/release-version.sh wrote no tag to out/TAG" >&2
+              exit 1
+            fi
             git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null || git -c tag.gpgsign=false tag "$tag"
             GORELEASER_CURRENT_TAG="$tag" go tool -modfile=tools/go.mod goreleaser release --clean --skip=publish,sign
 

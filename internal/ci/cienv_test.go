@@ -26,6 +26,13 @@ func TestCIEnvReadsTheChannelFromAVariableInDash(t *testing.T) {
 	}
 }
 
+// The agent's sh is dash, where $(<file) expands to nothing: the release step then ran "git tag ”" (CLI-CLI-31).
+func TestSpecsNeverReadAFileWithRedirectSubstitution(t *testing.T) {
+	if found := regexp.MustCompile(`\$\(<`).FindAllString(specs(t), -1); found != nil {
+		t.Errorf("dash expands $(<file) to nothing: use $(cat file) (%d found)", len(found))
+	}
+}
+
 func TestSpecsNeverPassTheChannelAsAnArgument(t *testing.T) {
 	if found := regexp.MustCompile(`\. scripts/ci-env\.sh \S`).FindAllString(specs(t), -1); found != nil {
 		t.Errorf("dash drops the argument of a sourced file: use CI_CHANNEL=<channel> . scripts/ci-env.sh (%v)", found)

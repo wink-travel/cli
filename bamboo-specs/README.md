@@ -46,7 +46,7 @@ Every variable is a Bamboo **global** variable. **A secret's name must contain `
 
 It needs no setup beyond the release token (`CLI_RELEASE_SECRET`, below), which it shares with the deployment. That token can write to this repository, and Bamboo may show a variable to every step of a plan, so `CLI-CLIS` is a plan of its own that runs only reviewed code from `master` (`internal/ci` tests keep it so), and only its last command sees the token.
 
-The script commits to the branch `specs/refresh` through the API, so that GitHub signs the commits, and opens or updates the one pull request. It never merges or approves. It sends only `specs/`, `internal/cmd/generated/` and `docs/mcp-migration.md`, and stops when any other file changed. The description ends in a hidden fingerprint of the files, so a second run with the same content does nothing. If a run stops halfway it leaves `specs/refresh-tmp`; the next run replaces it.
+The script commits to the branch `specs/refresh` through the API, so that GitHub signs the commits, and opens or updates the one pull request. It never merges or approves. It sends only `specs/`, `internal/cmd/generated/`, `docs/mcp-migration.md` and `skills/wink-cli/references/mcp-migration.md`, and stops when any other file changed. The description ends in a hidden fingerprint of the files, so a second run with the same content does nothing. If a run stops halfway it leaves `specs/refresh-tmp`; the next run replaces it.
 
 **Not yet seen with the real repository:** that a request of about 6 MB is accepted. Run `CLI-CLIS` by hand once the platform has published a change, and check that the pull request opens and its commits are Verified.
 

@@ -226,3 +226,31 @@ func TestCoreSkillOffersHomebrew(t *testing.T) {
 		t.Errorf("Homebrew should come before go install: brew at %d, go install at %d", brew, goInstall)
 	}
 }
+
+// Each install bullet names its own command, so that the order of the lines in the block below cannot mislead.
+func TestCoreSkillInstallBulletsNameTheirCommands(t *testing.T) {
+	md, ok := fileOf(coreSkill(t), "SKILL.md")
+	if !ok {
+		t.Fatal("SKILL.md is not bundled")
+	}
+	var brewBullet, goBullet string
+	for _, line := range strings.Split(string(md), "\n") {
+		if !strings.HasPrefix(line, "- ") {
+			continue
+		}
+		if strings.Contains(line, "brew") {
+			brewBullet = line
+		}
+		if strings.Contains(line, "With Go") {
+			goBullet = line
+		}
+	}
+	for _, want := range []string{"`brew install wink-travel/tap/wink-cli`", "`brew update && brew upgrade wink-cli`", "on the PATH"} {
+		if !strings.Contains(brewBullet, want) {
+			t.Errorf("the Homebrew bullet does not contain %q: %q", want, brewBullet)
+		}
+	}
+	if !strings.Contains(goBullet, "`go install` line") || strings.Contains(goBullet, "the command below") {
+		t.Errorf("the Go bullet must name its line, not say \"the command below\": %q", goBullet)
+	}
+}

@@ -19,9 +19,9 @@ wink version
 
 If the command is missing, tell the user and offer one of these (do not install without asking):
 
-- If `brew` is on the PATH (macOS and Linux), use Homebrew; it also installs tab completion. The second command below upgrades later.
+- If `brew` is on the PATH (macOS and Linux), use Homebrew: run `brew install wink-travel/tap/wink-cli`. It also installs tab completion. Upgrade later with `brew update && brew upgrade wink-cli`.
 - Download the archive for their system from https://github.com/wink-travel/cli/releases/latest and put `wink` on the PATH.
-- With Go, run the command below. It puts `wink` in `$(go env GOPATH)/bin` (or `$GOBIN`), which must be on the PATH.
+- With Go, run the `go install` line below. It puts `wink` in `$(go env GOPATH)/bin` (or `$GOBIN`), which must be on the PATH.
 - Where only containers run, use the image `ghcr.io/wink-travel/cli`, whose entry point is `wink`.
 
 ```text

@@ -1,0 +1,29 @@
+{
+  "skill": "wink-cli-studio",
+  "positive": [
+    "look for hotels in Lisbon an affiliate could resell",
+    "show me the newest suppliers on the platform",
+    "search the available suppliers by city and country",
+    "ask this hotel to let me sell their rooms",
+    "what became of my connection request to that supplier",
+    "apply again now that my request was rejected",
+    "make a shareable link for this hotel",
+    "build a curated list of my favourite hotels",
+    "change the order of the hotels in my list"
+  ],
+  "nearMiss": [
+    {
+      "prompt": "what commission do my affiliates earn on my rooms",
+      "expect": "wink-cli-distribution"
+    },
+    {
+      "prompt": "count the bookings that came from my affiliate links last month",
+      "expect": "wink-cli-analytics"
+    }
+  ],
+  "negative": [
+    "post my hotel link to Instagram on a schedule",
+    "book me a flight to Lisbon",
+    "write a poem about the sea"
+  ]
+}

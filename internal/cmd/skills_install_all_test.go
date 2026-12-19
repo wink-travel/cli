@@ -7,21 +7,21 @@ import (
 )
 
 // These tests use the real bundle (no onlyCoreSkill): one install writes every bundled skill.
-func TestInstallAllSevenIntoOneDestination(t *testing.T) {
+func TestInstallAllEightIntoOneDestination(t *testing.T) {
 	home, cwd := t.TempDir(), t.TempDir()
 	mustMkdir(t, home, ".claude")
 	o := runSkills(t, home, cwd, "skills", "install", "--client", "claude")
 	rows := rowsOf(t, o)
-	if o.code != 0 || len(rows) != 7 {
+	if o.code != 0 || len(rows) != 8 {
 		t.Fatalf("%d rows, code %d: %s", len(rows), o.code, o.stderr)
 	}
 	manifests, err := filepath.Glob(filepath.Join(home, ".claude", "skills", "wink-cli*", ".wink-skill.json"))
-	if err != nil || len(manifests) != 7 {
+	if err != nil || len(manifests) != 8 {
 		t.Errorf("manifests = %v, %v", manifests, err)
 	}
 }
 
-func TestInstallAllSevenRefusesOnlyTheEditedSkill(t *testing.T) {
+func TestInstallAllEightRefusesOnlyTheEditedSkill(t *testing.T) {
 	home, cwd := t.TempDir(), t.TempDir()
 	mustMkdir(t, home, ".claude")
 	if o := runSkills(t, home, cwd, "skills", "install", "--client", "claude"); o.code != 0 {
@@ -33,7 +33,7 @@ func TestInstallAllSevenRefusesOnlyTheEditedSkill(t *testing.T) {
 	}
 	o := runSkills(t, home, cwd, "skills", "install", "--client", "claude")
 	rows := rowsOf(t, o)
-	if o.code != 2 || len(rows) != 7 {
+	if o.code != 2 || len(rows) != 8 {
 		t.Fatalf("code %d, %d rows: %s", o.code, len(rows), o.stderr)
 	}
 	for _, r := range rows {

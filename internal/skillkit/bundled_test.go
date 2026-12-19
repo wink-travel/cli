@@ -35,7 +35,7 @@ func TestBundledReadsTheEmbeddedSkills(t *testing.T) {
 	}
 }
 
-func TestBundledSetIsExactlyTheSevenSkills(t *testing.T) {
+func TestBundledSetIsExactlyTheEightSkills(t *testing.T) {
 	got, err := Bundled(skills.FS)
 	if err != nil {
 		t.Fatalf("Bundled: %v", err)
@@ -45,7 +45,7 @@ func TestBundledSetIsExactlyTheSevenSkills(t *testing.T) {
 		names = append(names, k.Name)
 	}
 	slices.Sort(names)
-	want := []string{"wink-cli", "wink-cli-analytics", "wink-cli-distribution", "wink-cli-property", "wink-cli-rates", "wink-cli-reservations", "wink-cli-settings"}
+	want := []string{"wink-cli", "wink-cli-analytics", "wink-cli-distribution", "wink-cli-property", "wink-cli-rates", "wink-cli-reservations", "wink-cli-settings", "wink-cli-studio"}
 	if !slices.Equal(names, want) {
 		t.Errorf("bundled skills = %v, want %v", names, want)
 	}
@@ -257,5 +257,39 @@ func TestCoreSkillOffersHomebrewFirst(t *testing.T) {
 	}
 	if strings.Contains(text, "upgrade") {
 		t.Errorf("the install block holds an upgrade command: %q", text)
+	}
+}
+
+func TestStudioSkillCarriesItsTraps(t *testing.T) {
+	studio := skillNamed(t, "wink-cli-studio")
+	md, ok := fileOf(studio, "SKILL.md")
+	if !ok {
+		t.Fatal("SKILL.md is not bundled")
+	}
+	for _, want := range []string{"itinerary", "adults", "90-day", "CURATED", "--dry-run", `.group == "studio"`, "introductoryMessage"} {
+		if !strings.Contains(string(md), want) {
+			t.Errorf("SKILL.md lacks %q", want)
+		}
+	}
+	ex, ok := fileOf(studio, "references/worked-examples.md")
+	if !ok {
+		t.Fatal("references/worked-examples.md is not bundled")
+	}
+	for _, want := range []string{"## 1.", "## 2.", "## 3."} {
+		if !strings.Contains(string(ex), want) {
+			t.Errorf("worked-examples.md lacks %q", want)
+		}
+	}
+	notFor := ""
+	for _, sentence := range strings.Split(studio.Description, ". ") {
+		if strings.HasPrefix(sentence, "Not for") {
+			notFor = sentence
+		}
+	}
+	if !strings.Contains(notFor, "WinkLinks") {
+		t.Errorf("the Not for sentence must mention WinkLinks, got %q", notFor)
+	}
+	if strings.Contains(studio.Description, "wink-cli-publish") {
+		t.Error("the description must not name wink-cli-publish until it exists")
 	}
 }

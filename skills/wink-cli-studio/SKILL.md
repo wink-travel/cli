@@ -1,6 +1,6 @@
 ---
 name: wink-cli-studio
-description: Use when the user is an affiliate who resells hotels of other companies and wants the newest suppliers, to search the available suppliers by city or country, to make a shareable link for a supplier, or to keep hotels in a curated list, for example "I am an affiliate looking for suppliers", "I resell for other companies", "browse recent suppliers", "ask a supplier to sell for them", "request a partnership with a supplier", "has the connection been answered", "apply again after a rejection", "a link for my clients", "arrange items in a list", "put suppliers in a different order". Covers studio available-supplier, property-search, connect-with-supplier, sales-channel, link-transactional, transactional-list and catalog. Not for the property's own side of sales channels and affiliates (wink-cli-distribution), reports and numbers (wink-cli-analytics), bookings (wink-cli-reservations), account administration (wink-cli-settings), or WinkLinks pages, shortened URLs and social posts (no skill covers them yet).
+description: Use when the user is an affiliate who resells hotels of other companies and wants the newest suppliers, to search the available suppliers by city or country, to make a shareable link for a supplier, or to keep hotels in a curated list, for example "I am an affiliate looking for suppliers", "I resell for other companies", "browse recent suppliers", "ask a supplier to sell for them", "request a partnership with a supplier", "has the connection been answered", "apply again after a rejection", "a link for my clients", "arrange items in a list", "put suppliers in a different order". Covers studio available-supplier, property-search, connect-with-supplier, sales-channel, link-transactional and transactional-list. Not for the property's own side of sales channels and affiliates (wink-cli-distribution), reports and numbers (wink-cli-analytics), bookings (wink-cli-reservations), account administration (wink-cli-settings), or WinkLinks pages, shortened URLs and social posts (no skill covers them yet).
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
@@ -80,5 +80,11 @@ wink commands --json | jq -r '.[] | select(.destructive and .group == "studio") 
 ```
 
 Destructive: `connect-with-supplier remove-request`, `link-transactional remove-supplier-url`, `transactional-list remove-seller-inventory-list` (the auto-created FAVORITE list returns 409) and `remove-item-from-seller-inventory-list`. Not marked destructive, so nothing asks first: `create-request`, `re-apply-supplier-request`, `create-supplier-url`, `update-supplier-url` (a `PUT` whose body requires `name`, `supplierIdentifier`, `keywords` and `descriptions` again), every `patch-*`, and the list `add`, `move`, `sort` and `update` commands. Before any of them say what changes and on which account (`wink account current`).
+
+Preview each destructive command with `--dry-run` first (the preview shows the method, the URL and `destructive: true`) and run it only after the user approves:
+
+```bash
+wink studio connect-with-supplier remove-request <sales-channel-request> --dry-run
+```
 
 More: [references/worked-examples.md](references/worked-examples.md).

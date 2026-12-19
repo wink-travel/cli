@@ -289,6 +289,28 @@ func TestStudioSkillCarriesItsTraps(t *testing.T) {
 	if !strings.Contains(notFor, "WinkLinks") {
 		t.Errorf("the Not for sentence must mention WinkLinks, got %q", notFor)
 	}
+	if strings.Contains(studio.Description, "catalog") {
+		t.Error("the description must not name catalog, the skill does not teach it")
+	}
+	text := string(md)
+	safety := text[strings.Index(text, "## Safety"):]
+	previewed, example := false, false
+	for _, line := range strings.Split(safety, "\n") {
+		if strings.Contains(line, "destructive") && strings.Contains(line, "--dry-run") {
+			previewed = true
+		}
+	}
+	for _, line := range strings.Split(text, "\n") {
+		if strings.Contains(line, "remove-request") && strings.Contains(line, "--dry-run") {
+			example = true
+		}
+	}
+	if !previewed {
+		t.Error("the Safety section must say destructive commands are previewed with --dry-run")
+	}
+	if !example {
+		t.Error("SKILL.md needs an example of remove-request with --dry-run")
+	}
 	if strings.Contains(studio.Description, "wink-cli-publish") {
 		t.Error("the description must not name wink-cli-publish until it exists")
 	}
@@ -304,6 +326,9 @@ func TestNeighboursPointToStudio(t *testing.T) {
 			start := strings.Index(d, "Not for")
 			if start < 0 {
 				t.Fatal("no sentence starts with Not for")
+			}
+			if name == "wink-cli-distribution" && !strings.Contains(d, "promotions as such") && !strings.Contains(d, "promotions themselves") {
+				t.Error("the description lost the line between switching a promotion per channel and the promotion itself")
 			}
 			sentence := d[start:]
 			if end := strings.Index(sentence, ". "); end >= 0 {

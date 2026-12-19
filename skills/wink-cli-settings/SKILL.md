@@ -1,6 +1,6 @@
 ---
 name: wink-cli-settings
-description: Use when the user wants to set up or debug webhooks or administer an account on the Wink Platform, for example "tell my server when a booking arrives", "ping my webhook with a sample event", "why did this delivery fail", "redeliver the failed events", "rotate the webhook secret", "invite a colleague as manager", "change what a manager can do", "remove a manager", "change the account name or description" or "change the font and card layout of our booking pages" or "show my unread notifications" or "delete stale notifications". Covers webhooks, settings manager, settings managing-entity (profile), settings customization (branding) and notifications (settings notification of an account, user notification of the signed-in user). Not for hotel content such as rooms, photos or policies (wink-cli-property), prices or availability (wink-cli-rates), bookings or reviews (wink-cli-reservations), sales channels (wink-cli-distribution), or reports (wink-cli-analytics).
+description: Use when the user wants to set up or debug webhooks or administer an account on the Wink Platform, for example "tell my server when a booking arrives", "ping my webhook with a sample event", "why did this delivery fail", "redeliver the failed events", "rotate the webhook secret", "invite a colleague as manager", "change what a manager can do", "remove a manager", "change the account name or description", "change the font and card layout of our booking pages", "show my unread notifications" or "delete stale notifications". Covers webhooks, settings manager, settings managing-entity (profile), settings customization (branding) and notifications (settings notification of an account, user notification of the signed-in user). Not for hotel content such as rooms, photos or policies (wink-cli-property), prices or availability (wink-cli-rates), bookings or reviews (wink-cli-reservations), sales channels (wink-cli-distribution), or reports (wink-cli-analytics).
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
@@ -9,7 +9,7 @@ metadata:
 
 # wink-cli-settings
 
-The `wink-cli` skill applies first: sign-in, the account in force, discovery, `--dry-run`, `--yes` and exit codes. This skill adds only what is particular to webhooks and account administration. Almost every command here is account-scoped; the exceptions are named below.
+The `wink-cli` skill applies first: sign-in, the account in force, discovery, `--dry-run`, `--yes` and exit codes. This skill adds only what is particular to webhooks, account administration and the notifications of the signed-in user and of an account. Almost every command here is account-scoped; the exceptions are named below.
 
 ```bash
 wink commands --group webhooks
@@ -110,7 +110,7 @@ wink settings customization patch-branding <customization> --font-id LORA --card
 
 ## Job 4: notifications
 
-Two inboxes, two groups. `wink settings notification` acts on the account in force (`list`, `show <message>`, `show-unread-message-count`, `remove <message>`). `wink user notification list-all-notifications` (and the same `show`, `show-unread-message-count`, `remove`) acts on the signed-in person's own inbox and takes no account (`--account` is refused). Ask which inbox is meant if it is not clear. Both list newest first, with `id`, `name`, `body`, `ctaUrl`, `createdDate`, `lastUpdate` and `markedAsRemoved`; the count only counts, and no command marks a notification as read. `remove` is destructive and permanent: preview it, ask, and never remove in bulk unless the user names which.
+Two inboxes, two groups. `wink settings notification` acts on the account in force (`list`, `show <message>`, `show-unread-message-count`, `remove <message>`). `wink user notification list-all-notifications` (and the same `show`, `show-unread-message-count`, `remove`) acts on the signed-in person's own inbox and takes no account (`--account` is refused). Ask which inbox is meant if it is not clear. Both list newest first, with `id`, `name`, `body`, `ctaUrl`, `createdDate`, `lastUpdate` and `markedAsRemoved`; the count only counts, and no command marks a notification as read. `remove` is destructive and permanent: preview either one with `--dry-run`, ask, and never remove in bulk unless the user names which. What `markedAsRemoved` means is not documented: show it, do not filter on it.
 
 ```bash
 wink settings notification list --jq '.[] | {id, name, createdDate}'
@@ -119,10 +119,10 @@ wink settings notification remove <message> --dry-run
 
 ## Safety
 
-List the destructive commands of both groups:
+List the destructive commands of these groups (`wink user notification remove` is one too):
 
 ```bash
-wink commands --json | jq -r '.[] | select(.destructive and (.group == "settings" or .group == "webhooks")) | .command'
+wink commands --json | jq -r '.[] | select(.destructive and (.group == "settings" or .group == "webhooks" or .group == "user")) | .command'
 ```
 
 Surprises: `webhooks update` and `settings manager invite` are destructive although they feel like routine edits, and so are `accept-invite`, `reject-invite`, `update-grants`, `update-owner`, `update-status`, the `bank-account` and `revolut` payout commands and `agency` changes. Not marked destructive, so nothing asks first: `send-test-event`, `redeliver`, `create` and every customization `patch-*`. Before any of them say what changes, on which account and environment (`wink account current`; `wink auth status` shows only the environment and login).

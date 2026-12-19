@@ -1,6 +1,6 @@
 # Worked examples
 
-All commands need an account in force: see the `wink-cli` skill. Ids below are placeholders.
+Account-scoped commands need an account in force, and `wink user ...` commands take none: see the `wink-cli` skill. Ids below are placeholders.
 
 ## 1. A webhook endpoint failed: find out why and redeliver
 
@@ -58,7 +58,7 @@ Ask which inbox is meant: the account's (`settings notification`, needs the acco
 ```bash
 wink settings notification list --jq '.[] | {id, name, createdDate, markedAsRemoved}'
 wink settings notification show <message>
-wink user notification list-all-notifications --jq '.[] | {id, name, createdDate}'
+wink user notification list-all-notifications --jq '.[] | {id, name, createdDate, markedAsRemoved}'
 wink user notification show-unread-message-count
 ```
 

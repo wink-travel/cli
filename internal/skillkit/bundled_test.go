@@ -293,7 +293,19 @@ func TestStudioSkillCarriesItsTraps(t *testing.T) {
 		t.Error("the description must not name catalog, the skill does not teach it")
 	}
 	text := string(md)
-	safety := text[strings.Index(text, "## Safety"):]
+	at := strings.Index(text, "## Safety")
+	if at < 0 {
+		t.Fatal("SKILL.md has no ## Safety section")
+	}
+	safety := text[at:]
+	for _, want := range []string{"copy-item-to-seller-inventory-list", "create-seller-inventory-list-with-supplier"} {
+		if !strings.Contains(safety, want) {
+			t.Errorf("the Safety list of commands that are not marked destructive must name %q", want)
+		}
+	}
+	if strings.Contains(text, `"adults": "`) {
+		t.Error("the search body example must not quote adults, the schema types it as an integer")
+	}
 	previewed, example := false, false
 	for _, line := range strings.Split(safety, "\n") {
 		if strings.Contains(line, "destructive") && strings.Contains(line, "--dry-run") {

@@ -22,7 +22,7 @@ Ask the user for every value: messages, dates, adults, names. Never invent them.
 ## Job 1: find suppliers or properties to sell
 
 1. Browse: `available-supplier list-latest-suppliers` (newest, at most 100 per request), `list-unique-cities`, `list-unique-countries`. `available-supplier search` takes a grid body (`filter`, `sort`, `skip`, `take`); `show` returns one supplier.
-2. Price: `property-search` (`search-latest`, `search-by-filters`, `search-by-saved-list`) prices each property for an itinerary. The body needs `userSession.itinerary` with a `startDate` and the adults (in `room` or `items`): ask for the dates and the adults. A property that cannot be priced is still in the page with `available` false and no price: say so, do not treat it as missing.
+2. Price: `property-search` (`search-latest`, `search-by-filters`, `search-by-saved-list`) prices each property for an itinerary. The body needs `userSession.itinerary` with a `startDate` and the adults (in `room` or `items`): ask for the dates and the adults (a whole number, unquoted in the body). A property that cannot be priced is still in the page with `available` false and no price: say so, do not treat it as missing.
 3. `list-searchable-cities`, `-countries`, `-continents` and `-categories` list what you can sell, to build `criteria`.
 
 ```bash
@@ -32,7 +32,7 @@ wink studio property-search search-latest --data @search.json --dry-run
 ```
 
 ```json
-{ "userSession": { "itinerary": { "startDate": "<date>", "endDate": "<date>", "room": { "adults": "<adults>" } } } }
+{ "userSession": { "itinerary": { "startDate": "<date>", "endDate": "<date>", "room": { "adults": <adults> } } } }
 ```
 
 ## Job 2: ask a supplier to connect, and follow the request
@@ -79,7 +79,7 @@ wink studio transactional-list sort-seller-inventory-list-items <list> --data @o
 wink commands --json | jq -r '.[] | select(.destructive and .group == "studio") | .command'
 ```
 
-Destructive: `connect-with-supplier remove-request`, `link-transactional remove-supplier-url`, `transactional-list remove-seller-inventory-list` (the auto-created FAVORITE list returns 409) and `remove-item-from-seller-inventory-list`. Not marked destructive, so nothing asks first: `create-request`, `re-apply-supplier-request`, `create-supplier-url`, `update-supplier-url` (a `PUT` whose body requires `name`, `supplierIdentifier`, `keywords` and `descriptions` again), every `patch-*`, and the list `add`, `move`, `sort` and `update` commands. Before any of them say what changes and on which account (`wink account current`).
+Destructive: `connect-with-supplier remove-request`, `link-transactional remove-supplier-url`, `transactional-list remove-seller-inventory-list` (the auto-created FAVORITE list returns 409) and `remove-item-from-seller-inventory-list`. Not marked destructive, so nothing asks first: `create-request`, `re-apply-supplier-request`, `create-supplier-url`, `update-supplier-url` (a `PUT` whose body requires `name`, `supplierIdentifier`, `keywords` and `descriptions` again), every `patch-*`, and the list `add`, `copy-item-to-seller-inventory-list`, `create-seller-inventory-list-with-supplier`, `move`, `sort` and `update` commands. Before any of them say what changes and on which account (`wink account current`).
 
 Preview each destructive command with `--dry-run` first (the preview shows the method, the URL and `destructive: true`) and run it only after the user approves:
 

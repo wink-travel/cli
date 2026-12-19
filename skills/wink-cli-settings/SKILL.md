@@ -108,13 +108,21 @@ wink settings customization list-application-configurations-by-owner --jq '.[] |
 wink settings customization patch-branding <customization> --font-id LORA --card-layout VERTICAL --if-match <version> --dry-run
 ```
 
+## Job 4: notifications
+
+Two inboxes, two groups. `wink settings notification` acts on the account in force (`list`, `show <message>`, `show-unread-message-count`, `remove <message>`). `wink user notification list-all-notifications` (and the same `show`, `show-unread-message-count`, `remove`) acts on the signed-in person's own inbox and takes no account (`--account` is refused). Ask which inbox is meant if it is not clear. Both list newest first, with `id`, `name`, `body`, `ctaUrl`, `createdDate`, `lastUpdate` and `markedAsRemoved`; the count only counts, and no command marks a notification as read. `remove` is destructive and permanent: preview it, ask, and never remove in bulk unless the user names which.
+
+```bash
+wink settings notification list --jq '.[] | {id, name, createdDate}'
+wink settings notification remove <message> --dry-run
+```
+
 ## Safety
 
 List the destructive commands of both groups:
 
 ```bash
-wink commands --group settings --json | jq -r '.[] | select(.destructive) | .command'
-wink commands --group webhooks --json | jq -r '.[] | select(.destructive) | .command'
+wink commands --json | jq -r '.[] | select(.destructive and (.group == "settings" or .group == "webhooks")) | .command'
 ```
 
 Surprises: `webhooks update` and `settings manager invite` are destructive although they feel like routine edits, and so are `accept-invite`, `reject-invite`, `update-grants`, `update-owner`, `update-status`, the `bank-account` and `revolut` payout commands and `agency` changes. Not marked destructive, so nothing asks first: `send-test-event`, `redeliver`, `create` and every customization `patch-*`. Before any of them say what changes, on which account and environment (`wink account current`; `wink auth status` shows only the environment and login).

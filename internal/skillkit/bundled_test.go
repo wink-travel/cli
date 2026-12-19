@@ -95,13 +95,19 @@ func TestHashesAreStable(t *testing.T) {
 // coreSkill returns the bundled wink-cli skill.
 func coreSkill(t *testing.T) Skill {
 	t.Helper()
+	return skillNamed(t, "wink-cli")
+}
+
+// skillNamed returns a bundled skill.
+func skillNamed(t *testing.T, name string) Skill {
+	t.Helper()
 	got, err := Bundled(skills.FS)
 	if err != nil {
 		t.Fatalf("Bundled: %v", err)
 	}
-	i := slices.IndexFunc(got, func(k Skill) bool { return k.Name == "wink-cli" })
+	i := slices.IndexFunc(got, func(k Skill) bool { return k.Name == name })
 	if i < 0 {
-		t.Fatal("wink-cli is not bundled")
+		t.Fatalf("%s is not bundled", name)
 	}
 	return got[i]
 }
@@ -138,5 +144,36 @@ func TestMigrationReferenceMatchesTheDocument(t *testing.T) {
 	}
 	if string(ref) != string(doc) {
 		t.Error("the skill's mcp-migration.md differs from docs/mcp-migration.md: run make generate")
+	}
+}
+
+// A request about notifications must find its commands in the settings skill, with the removal previewed.
+func TestSettingsSkillCoversNotifications(t *testing.T) {
+	settings := skillNamed(t, "wink-cli-settings")
+	md, _ := fileOf(settings, "SKILL.md")
+	text := string(md)
+	for _, want := range []string{"wink settings notification list", "wink user notification list-all-notifications", "notification remove", "--dry-run"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("wink-cli-settings SKILL.md does not contain %q", want)
+		}
+	}
+	previewed := false
+	for _, line := range strings.Split(text, "\n") {
+		if strings.Contains(line, "notification remove") && strings.Contains(line, "--dry-run") {
+			previewed = true
+		}
+		if strings.Contains(line, "user notification") && strings.Contains(line, "--account") && !strings.Contains(line, "no account") && !strings.Contains(line, "not ") {
+			t.Errorf("a line suggests --account for user notification: %q", line)
+		}
+	}
+	if !previewed {
+		t.Error("no line previews notification remove with --dry-run")
+	}
+	if n := strings.Count(text, "\n"); n > 130 {
+		t.Errorf("SKILL.md has %d lines, want at most 130", n)
+	}
+	examples, _ := fileOf(settings, "references/worked-examples.md")
+	if !strings.Contains(string(examples), "## 4.") {
+		t.Error("worked-examples.md has no example 4")
 	}
 }

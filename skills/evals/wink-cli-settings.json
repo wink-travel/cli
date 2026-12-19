@@ -8,7 +8,10 @@
     "change the shared secret of my endpoint",
     "give a colleague access as manager",
     "take away a manager from the account",
-    "rename the account and update its description"
+    "rename the account and update its description",
+    "show me the notifications on my account",
+    "how many unread notifications are waiting for me",
+    "delete the old notifications in my inbox"
   ],
   "nearMiss": [
     {
@@ -23,6 +26,7 @@
   "negative": [
     "configure nginx to proxy my app",
     "set up two factor authentication on my github",
-    "suggest a name for my dog"
+    "suggest a name for my dog",
+    "turn on desktop notifications in my browser"
   ]
 }

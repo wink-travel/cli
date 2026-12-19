@@ -52,7 +52,8 @@ ci: build vet lint cover vuln
 snapshot:
 	$(TOOL) goreleaser release --snapshot --clean --skip=sign
 
-## The resource commands into internal/cmd/generated/, and docs/mcp-migration.md, from specs/.
+## The resource commands into internal/cmd/generated/, and the table of MCP tools into docs/mcp-migration.md and
+## skills/wink-cli/references/mcp-migration.md, from specs/.
 generate:
 	go run ./internal/generate/genctl -specs specs -out internal/cmd/generated
 

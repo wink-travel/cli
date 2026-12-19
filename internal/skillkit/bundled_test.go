@@ -35,7 +35,7 @@ func TestBundledReadsTheEmbeddedSkills(t *testing.T) {
 	}
 }
 
-func TestBundledSetIsExactlyTheSevenSkills(t *testing.T) {
+func TestBundledSetIsExactlyTheEightSkills(t *testing.T) {
 	got, err := Bundled(skills.FS)
 	if err != nil {
 		t.Fatalf("Bundled: %v", err)
@@ -45,7 +45,7 @@ func TestBundledSetIsExactlyTheSevenSkills(t *testing.T) {
 		names = append(names, k.Name)
 	}
 	slices.Sort(names)
-	want := []string{"wink-cli", "wink-cli-analytics", "wink-cli-distribution", "wink-cli-property", "wink-cli-rates", "wink-cli-reservations", "wink-cli-settings"}
+	want := []string{"wink-cli", "wink-cli-analytics", "wink-cli-distribution", "wink-cli-property", "wink-cli-rates", "wink-cli-reservations", "wink-cli-settings", "wink-cli-studio"}
 	if !slices.Equal(names, want) {
 		t.Errorf("bundled skills = %v, want %v", names, want)
 	}
@@ -257,5 +257,98 @@ func TestCoreSkillOffersHomebrewFirst(t *testing.T) {
 	}
 	if strings.Contains(text, "upgrade") {
 		t.Errorf("the install block holds an upgrade command: %q", text)
+	}
+}
+
+func TestStudioSkillCarriesItsTraps(t *testing.T) {
+	studio := skillNamed(t, "wink-cli-studio")
+	md, ok := fileOf(studio, "SKILL.md")
+	if !ok {
+		t.Fatal("SKILL.md is not bundled")
+	}
+	for _, want := range []string{"itinerary", "adults", "90-day", "CURATED", "--dry-run", `.group == "studio"`, "introductoryMessage"} {
+		if !strings.Contains(string(md), want) {
+			t.Errorf("SKILL.md lacks %q", want)
+		}
+	}
+	ex, ok := fileOf(studio, "references/worked-examples.md")
+	if !ok {
+		t.Fatal("references/worked-examples.md is not bundled")
+	}
+	for _, want := range []string{"## 1.", "## 2.", "## 3."} {
+		if !strings.Contains(string(ex), want) {
+			t.Errorf("worked-examples.md lacks %q", want)
+		}
+	}
+	notFor := ""
+	for _, sentence := range strings.Split(studio.Description, ". ") {
+		if strings.HasPrefix(sentence, "Not for") {
+			notFor = sentence
+		}
+	}
+	if !strings.Contains(notFor, "WinkLinks") {
+		t.Errorf("the Not for sentence must mention WinkLinks, got %q", notFor)
+	}
+	if strings.Contains(studio.Description, "catalog") {
+		t.Error("the description must not name catalog, the skill does not teach it")
+	}
+	text := string(md)
+	at := strings.Index(text, "## Safety")
+	if at < 0 {
+		t.Fatal("SKILL.md has no ## Safety section")
+	}
+	safety := text[at:]
+	for _, want := range []string{"copy-item-to-seller-inventory-list", "create-seller-inventory-list-with-supplier"} {
+		if !strings.Contains(safety, want) {
+			t.Errorf("the Safety list of commands that are not marked destructive must name %q", want)
+		}
+	}
+	if strings.Contains(text, `"adults": "`) {
+		t.Error("the search body example must not quote adults, the schema types it as an integer")
+	}
+	previewed, example := false, false
+	for _, line := range strings.Split(safety, "\n") {
+		if strings.Contains(line, "destructive") && strings.Contains(line, "--dry-run") {
+			previewed = true
+		}
+	}
+	for _, line := range strings.Split(text, "\n") {
+		if strings.Contains(line, "remove-request") && strings.Contains(line, "--dry-run") {
+			example = true
+		}
+	}
+	if !previewed {
+		t.Error("the Safety section must say destructive commands are previewed with --dry-run")
+	}
+	if !example {
+		t.Error("SKILL.md needs an example of remove-request with --dry-run")
+	}
+	if strings.Contains(studio.Description, "wink-cli-publish") {
+		t.Error("the description must not name wink-cli-publish until it exists")
+	}
+}
+
+func TestNeighboursPointToStudio(t *testing.T) {
+	for _, name := range []string{"wink-cli-distribution", "wink-cli-analytics"} {
+		t.Run(name, func(t *testing.T) {
+			d := skillNamed(t, name).Description
+			if n := len([]rune(d)); n > 1024 {
+				t.Errorf("description is %d characters, the cap is 1024", n)
+			}
+			start := strings.Index(d, "Not for")
+			if start < 0 {
+				t.Fatal("no sentence starts with Not for")
+			}
+			if name == "wink-cli-distribution" && !strings.Contains(d, "promotions as such") && !strings.Contains(d, "promotions themselves") {
+				t.Error("the description lost the line between switching a promotion per channel and the promotion itself")
+			}
+			sentence := d[start:]
+			if end := strings.Index(sentence, ". "); end >= 0 {
+				sentence = sentence[:end]
+			}
+			if !strings.Contains(sentence, "wink-cli-studio") {
+				t.Errorf("the Not for sentence does not point to wink-cli-studio: %q", sentence)
+			}
+		})
 	}
 }

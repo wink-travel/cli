@@ -1,10 +1,10 @@
 ---
 name: wink-cli-analytics
-description: Use when the user wants numbers about their bookings or sales on the Wink Platform, for example "how many bookings did we get this month", "show the booking overview", "where do my bookings come from", "how do we rank against other affiliates", "export a bookings report as CSV" or "show my saved charts". The commands are scattered over several groups (extranet analytics, extranet booking show-overview, extranet report, studio analytics, user analytics), so this skill teaches how to find them. Not for handling an individual booking, looking one up, confirming or cancelling it (wink-cli-reservations), rates, availability or promotions (wink-cli-rates), channels and affiliates as relationships, which stay with wink-cli-distribution, property content (wink-cli-property), or webhooks and account administration (wink-cli-settings).
+description: Use when the user wants numbers about their bookings or sales on the Wink Platform, for example "how many bookings did we get this month", "show the booking overview", "where do my bookings come from", "how do we rank against other affiliates", "export a bookings report as CSV" or "show my saved charts". The commands are scattered over several groups (extranet analytics, extranet booking show-overview, extranet report, studio analytics, user analytics), so this skill teaches how to find them. Not for handling an individual booking, looking one up, confirming or cancelling it (wink-cli-reservations), rates, availability or promotions (wink-cli-rates), channels and affiliates as relationships, which stay with wink-cli-distribution, property content (wink-cli-property), finding suppliers, connection requests and shareable links (wink-cli-studio), or webhooks and account administration (wink-cli-settings).
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # wink-cli-analytics

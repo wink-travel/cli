@@ -42,7 +42,7 @@ Never edit `internal/cmd/generated/` by hand either: `make generate` writes it f
 ## Skills
 
 The core agent skill lives in `skills/wink-cli/` and routes to the domain skills in `skills/wink-cli-<area>/`.
-All are embedded in the binary (`skills/embed.go`), and a test pins the bundled set to those seven.
+All are embedded in the binary (`skills/embed.go`), and a test pins the bundled set to those eight.
 
 - A domain skill starts its description with "Use when" and has a "Not for" sentence naming the neighbouring skills.
 - It points to `wink-cli` for sign-in and safety instead of repeating them.

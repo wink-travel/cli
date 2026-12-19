@@ -203,54 +203,59 @@ func TestSettingsSkillCoversNotifications(t *testing.T) {
 	}
 }
 
-// An agent that finds wink missing should offer Homebrew first, where brew exists, and still ask before installing.
-func TestCoreSkillOffersHomebrew(t *testing.T) {
+// An agent that finds wink missing is offered Homebrew first, where brew exists, and is still asked to ask before installing.
+// Each install bullet names its own command, so that the order of the lines in the block cannot mislead.
+func TestCoreSkillOffersHomebrewFirst(t *testing.T) {
 	md, ok := fileOf(coreSkill(t), "SKILL.md")
 	if !ok {
 		t.Fatal("SKILL.md is not bundled")
 	}
-	text := string(md)
-	for _, want := range []string{"brew install wink-travel/tap/wink-cli", "brew update && brew upgrade wink-cli", "do not install without asking"} {
-		if !strings.Contains(text, want) {
-			t.Errorf("wink-cli SKILL.md does not contain %q", want)
-		}
-	}
-	conditional := false
-	for _, line := range strings.Split(text, "\n") {
-		conditional = conditional || strings.Contains(line, "brew") && strings.Contains(line, "on the PATH")
-	}
-	if !conditional {
-		t.Error("no line offers brew only when it is on the PATH")
-	}
-	if brew, goInstall := strings.Index(text, "brew install"), strings.Index(text, "go install"); brew < 0 || goInstall < 0 || brew > goInstall {
-		t.Errorf("Homebrew should come before go install: brew at %d, go install at %d", brew, goInstall)
-	}
-}
-
-// Each install bullet names its own command, so that the order of the lines in the block below cannot mislead.
-func TestCoreSkillInstallBulletsNameTheirCommands(t *testing.T) {
-	md, ok := fileOf(coreSkill(t), "SKILL.md")
-	if !ok {
-		t.Fatal("SKILL.md is not bundled")
-	}
-	var brewBullet, goBullet string
+	var bullets []string
+	var block []string
+	intro, inList, inBlock := false, false, false
 	for _, line := range strings.Split(string(md), "\n") {
-		if !strings.HasPrefix(line, "- ") {
-			continue
-		}
-		if strings.Contains(line, "brew") {
-			brewBullet = line
-		}
-		if strings.Contains(line, "With Go") {
-			goBullet = line
+		switch {
+		case strings.Contains(line, "If the command is missing"):
+			intro, inList = strings.Contains(line, "do not install without asking"), true
+		case inBlock && strings.HasPrefix(line, "```"):
+			inBlock, inList = false, false
+		case inList && strings.HasPrefix(line, "```text"):
+			inBlock = true
+		case inBlock:
+			block = append(block, line)
+		case inList && strings.HasPrefix(line, "- "):
+			bullets = append(bullets, line)
 		}
 	}
-	for _, want := range []string{"`brew install wink-travel/tap/wink-cli`", "`brew update && brew upgrade wink-cli`", "on the PATH"} {
-		if !strings.Contains(brewBullet, want) {
-			t.Errorf("the Homebrew bullet does not contain %q: %q", want, brewBullet)
+	if !intro {
+		t.Error("the install list does not say \"do not install without asking\"")
+	}
+	if len(bullets) < 4 {
+		t.Fatalf("want at least four install bullets (Homebrew, download, Go, container), got %d", len(bullets))
+	}
+	brew := bullets[0]
+	for _, want := range []string{"If `brew` is on the PATH", "`command -v brew`", "offer Homebrew", "`brew install wink-travel/tap/wink-cli`", "`brew update && brew upgrade wink-cli`"} {
+		if !strings.Contains(brew, want) {
+			t.Errorf("the first bullet does not contain %q: %q", want, brew)
+		}
+	}
+	if strings.Contains(brew, "macOS and Linux") {
+		t.Errorf("the Homebrew bullet names platforms that are not all verified (#28): %q", brew)
+	}
+	var goBullet string
+	for _, b := range bullets[1:] {
+		if strings.Contains(b, "With Go") {
+			goBullet = b
 		}
 	}
 	if !strings.Contains(goBullet, "`go install` line") || strings.Contains(goBullet, "the command below") {
 		t.Errorf("the Go bullet must name its line, not say \"the command below\": %q", goBullet)
+	}
+	text := strings.Join(block, "\n")
+	if brewAt, goAt := strings.Index(text, "brew install"), strings.Index(text, "go install"); brewAt < 0 || goAt < 0 || brewAt > goAt {
+		t.Errorf("in the install block, Homebrew should come before go install: %q", text)
+	}
+	if strings.Contains(text, "upgrade") {
+		t.Errorf("the install block holds an upgrade command: %q", text)
 	}
 }

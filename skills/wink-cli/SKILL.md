@@ -4,7 +4,7 @@ description: Use when you need to call the Wink Platform (wink.travel) from a sh
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.1.3"
+  version: "1.1.4"
 ---
 
 # wink-cli
@@ -72,6 +72,8 @@ wink webhooks --help
 4. Run it. Ids before the last one are required flags; the last id is an argument. A request body is `--data @file.json`, `--data -` (stdin) or inline JSON. Fields of one value are also options (`--name "x"`). Give secrets by file or stdin, not on the command line.
 
 Prefer these generated commands. Fall back to `wink api <path>` only when no command covers the operation; it calls any path (`{account}` in the path is the selected account) but checks nothing before sending and never asks for confirmation.
+
+Coming from the Wink MCP tools (`shopping_cart_get` and the like)? [references/mcp-migration.md](references/mcp-migration.md) maps each tool to its command and lists the ones that have none, and `wink commands --mcp-tool <name>` prints one with an example.
 
 ## 5. Keep output small and structured
 

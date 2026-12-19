@@ -20,8 +20,9 @@ func TestRun(t *testing.T) {
 		{[]string{"-nonsense"}, usage, "nonsense"},
 		{[]string{"-specs", "x", "extra"}, usage, "extra"},
 		{[]string{"-specs", t.TempDir(), "-out", out}, failed, "booking-engine"},
-		{[]string{"-specs", "../../../specs", "-out", out, "-docs", t.TempDir()}, failed, "directory"},
-		{[]string{"-specs", "../../../specs", "-out", out, "-docs", filepath.Join(t.TempDir(), "table.md")}, 0, ""},
+		{[]string{"-specs", "../../../specs", "-out", out, "-docs", t.TempDir(), "-skill-ref", filepath.Join(t.TempDir(), "ref.md")}, failed, "directory"},
+		{[]string{"-specs", "../../../specs", "-out", out, "-docs", filepath.Join(t.TempDir(), "table.md"), "-skill-ref", t.TempDir()}, failed, "directory"},
+		{[]string{"-specs", "../../../specs", "-out", out, "-docs", filepath.Join(t.TempDir(), "table.md"), "-skill-ref", filepath.Join(t.TempDir(), "ref.md")}, 0, ""},
 	} {
 		var stdout, stderr bytes.Buffer
 		code := run(c.args, &stdout, &stderr)
@@ -42,11 +43,40 @@ func TestRunWritesNothingWhenTheDocumentIsRefused(t *testing.T) {
 	unmappedTools = func() ([]string, error) { return []string{"shopping_cart_get"}, nil }
 	out := filepath.Join(t.TempDir(), "generated")
 	var stdout, stderr bytes.Buffer
-	code := run([]string{"-specs", "../../../specs", "-out", out, "-docs", filepath.Join(t.TempDir(), "table.md")}, &stdout, &stderr)
+	ref := filepath.Join(t.TempDir(), "ref.md")
+	docs := filepath.Join(t.TempDir(), "table.md")
+	code := run([]string{"-specs", "../../../specs", "-out", out, "-docs", docs, "-skill-ref", ref}, &stdout, &stderr)
 	if code != failed || !strings.Contains(stderr.String(), "shopping_cart_get") {
 		t.Fatalf("%d, %q", code, stderr.String())
 	}
+	for _, path := range []string{docs, ref} {
+		if _, err := os.Stat(path); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("%s was written: %v", path, err)
+		}
+	}
 	if _, err := os.Stat(out); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("the Go table was written: %v", err)
+	}
+}
+
+// The skill carries the same table as the document, so that the two cannot differ.
+func TestRunWritesTheSameDocumentTwice(t *testing.T) {
+	docs := filepath.Join(t.TempDir(), "table.md")
+	ref := filepath.Join(t.TempDir(), "ref.md")
+	var stdout, stderr bytes.Buffer
+	args := []string{"-specs", "../../../specs", "-out", filepath.Join(t.TempDir(), "generated"), "-docs", docs, "-skill-ref", ref}
+	if code := run(args, &stdout, &stderr); code != 0 {
+		t.Fatalf("%d, %q", code, stderr.String())
+	}
+	want, err := os.ReadFile(docs)
+	if err != nil || len(want) == 0 {
+		t.Fatalf("the document: %v, %d bytes", err, len(want))
+	}
+	got, err := os.ReadFile(ref)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Error("the skill's copy differs from the document")
 	}
 }

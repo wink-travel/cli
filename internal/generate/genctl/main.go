@@ -49,6 +49,7 @@ func run(args []string, out, errOut io.Writer) int {
 	specDir := flags.String("specs", "specs", "directory of the committed specs")
 	outDir := flags.String("out", "internal/cmd/generated", "directory of the generated table")
 	docFile := flags.String("docs", "docs/mcp-migration.md", "the table of MCP tools and their commands")
+	skillRef := flags.String("skill-ref", "skills/wink-cli/references/mcp-migration.md", "the same table, shipped inside the wink-cli skill")
 	if err := flags.Parse(args); err != nil {
 		return usage
 	}
@@ -67,6 +68,9 @@ func run(args []string, out, errOut io.Writer) int {
 	}
 	if err == nil {
 		err = os.WriteFile(*docFile, doc, 0o644) //nolint:gosec // A document.
+	}
+	if err == nil {
+		err = os.WriteFile(*skillRef, doc, 0o644) //nolint:gosec // A document.
 	}
 	if err != nil {
 		say(errOut, "generate: %v", err)

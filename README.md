@@ -409,7 +409,7 @@ make vuln       # govulncheck
 make ci         # everything a change must pass
 make snapshot   # cross-compiled archives in dist/
 make specs      # refresh the vendored OpenAPI specs in specs/
-make generate   # rewrite internal/cmd/generated/ and docs/mcp-migration.md from specs/
+make generate   # rewrite internal/cmd/generated/, docs/mcp-migration.md and its copy in the wink-cli skill from specs/
 make docs       # rewrite the command reference in docs/commands/
 ```
 

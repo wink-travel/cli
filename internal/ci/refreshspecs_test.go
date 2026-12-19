@@ -283,3 +283,16 @@ func TestRefreshSpecsRefusesWhatItMustNot(t *testing.T) {
 		})
 	}
 }
+
+// make generate writes the table of MCP tools twice: into docs/ and into the wink-cli skill. Both are ours to send.
+func TestRefreshSpecsSendsBothCopiesOfTheMigrationTable(t *testing.T) {
+	r := newRefresh(t)
+	r.platformMoves()
+	r.write("docs/mcp-migration.md", "table\n")
+	r.write("skills/wink-cli/references/mcp-migration.md", "table\n")
+	out, logged, err := r.run(refreshSummary)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	requireAll(t, logged, `"path":"docs/mcp-migration.md"`, `"path":"skills/wink-cli/references/mcp-migration.md"`)
+}

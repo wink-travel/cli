@@ -18,7 +18,7 @@ branch=specs/refresh
 temporary=specs/refresh-tmp
 summary=${1:?usage: refresh-specs-pr.sh <summary file>}
 # The only files "make specs" and "make generate" write. Anything else changing is not ours to send.
-allowed='^(specs/|internal/cmd/generated/|docs/mcp-migration\.md$)'
+allowed='^(specs/|internal/cmd/generated/|docs/mcp-migration\.md$|skills/wink-cli/references/mcp-migration\.md$)'
 # What can be sent in a request without escaping, and what a pull request description may hold (65536).
 safe='^[A-Za-z0-9._/-]+$'
 limit=60000

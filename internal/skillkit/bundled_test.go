@@ -95,13 +95,19 @@ func TestHashesAreStable(t *testing.T) {
 // coreSkill returns the bundled wink-cli skill.
 func coreSkill(t *testing.T) Skill {
 	t.Helper()
+	return skillNamed(t, "wink-cli")
+}
+
+// skillNamed returns a bundled skill.
+func skillNamed(t *testing.T, name string) Skill {
+	t.Helper()
 	got, err := Bundled(skills.FS)
 	if err != nil {
 		t.Fatalf("Bundled: %v", err)
 	}
-	i := slices.IndexFunc(got, func(k Skill) bool { return k.Name == "wink-cli" })
+	i := slices.IndexFunc(got, func(k Skill) bool { return k.Name == name })
 	if i < 0 {
-		t.Fatal("wink-cli is not bundled")
+		t.Fatalf("%s is not bundled", name)
 	}
 	return got[i]
 }
@@ -138,5 +144,61 @@ func TestMigrationReferenceMatchesTheDocument(t *testing.T) {
 	}
 	if string(ref) != string(doc) {
 		t.Error("the skill's mcp-migration.md differs from docs/mcp-migration.md: run make generate")
+	}
+}
+
+// A request about notifications must find its commands in the settings skill, with every removal previewed.
+func TestSettingsSkillCoversNotifications(t *testing.T) {
+	settings := skillNamed(t, "wink-cli-settings")
+	md, ok := fileOf(settings, "SKILL.md")
+	if !ok {
+		t.Fatal("SKILL.md is not bundled")
+	}
+	text := string(md)
+	for _, want := range []string{
+		"wink settings notification list", "wink user notification list-all-notifications", "notification remove",
+		`.group == "user"`, // the destructive commands the skill lists include the user group
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("wink-cli-settings SKILL.md does not contain %q", want)
+		}
+	}
+	var settingsPreview, userPreview, caveat bool
+	for _, line := range strings.Split(text, "\n") {
+		settingsPreview = settingsPreview || strings.Contains(line, "settings notification remove") && strings.Contains(line, "--dry-run")
+		userPreview = userPreview || strings.Contains(line, "user notification") && strings.Contains(line, "--dry-run")
+		caveat = caveat || strings.Contains(line, "markedAsRemoved") && strings.Contains(line, "not documented")
+		if strings.Contains(line, "user notification") && strings.Contains(line, "--account") &&
+			!strings.Contains(line, "takes no account") && !strings.Contains(line, "is refused") {
+			t.Errorf("a line suggests --account for user notification: %q", line)
+		}
+	}
+	if !settingsPreview || !userPreview {
+		t.Errorf("both removals need a --dry-run preview in SKILL.md: settings %v, user %v", settingsPreview, userPreview)
+	}
+	if !caveat {
+		t.Error("SKILL.md does not say that the meaning of markedAsRemoved is not documented")
+	}
+	if n := strings.Count(text, "\n"); n > 130 {
+		t.Errorf("SKILL.md has %d lines, want at most 130", n)
+	}
+	if !strings.Contains(text, "and the notifications of the signed-in user") {
+		t.Error("the introduction does not say that the skill covers the signed-in user's notifications")
+	}
+	description := settings.Description
+	if n := strings.Count(description, `" or "`); n > 1 {
+		t.Errorf("the description chains quoted phrases with %d bare \"or\": use commas and one \"or\"", n)
+	}
+	examples, ok := fileOf(settings, "references/worked-examples.md")
+	if !ok {
+		t.Fatal("worked-examples.md is not bundled")
+	}
+	if strings.Contains(string(examples), "All commands need an account in force") {
+		t.Error("worked-examples.md says every command needs an account, but user notification takes none")
+	}
+	for _, want := range []string{"## 4.", "wink user notification remove <message> --dry-run", "wink user notification list-all-notifications --jq '.[] | {id, name, createdDate, markedAsRemoved}'"} {
+		if !strings.Contains(string(examples), want) {
+			t.Errorf("worked-examples.md does not contain %q", want)
+		}
 	}
 }

@@ -1,6 +1,6 @@
 # Worked examples
 
-All commands need an account in force: see the `wink-cli` skill. Ids below are placeholders.
+Account-scoped commands need an account in force, and `wink user ...` commands take none: see the `wink-cli` skill. Ids below are placeholders.
 
 ## 1. A webhook endpoint failed: find out why and redeliver
 
@@ -49,4 +49,22 @@ If the manager must lose access completely, that is another command and another 
 
 ```bash
 wink settings manager remove-company-user person@example.com --dry-run
+```
+
+## 4. Find and clear old notifications
+
+Ask which inbox is meant: the account's (`settings notification`, needs the account in force) or the person's own (`user notification`, takes no account: `--account` is refused). Read first; the schema does not say what `markedAsRemoved` means, so show it to the user instead of filtering on it.
+
+```bash
+wink settings notification list --jq '.[] | {id, name, createdDate, markedAsRemoved}'
+wink settings notification show <message>
+wink user notification list-all-notifications --jq '.[] | {id, name, createdDate, markedAsRemoved}'
+wink user notification show-unread-message-count
+```
+
+The user names which notifications go. `remove` is permanent and one at a time. Preview and confirm the url ends in `/message/<message>` and `destructive` is `true`, then send only after the user agrees:
+
+```bash
+wink settings notification remove <message> --dry-run
+wink user notification remove <message> --dry-run
 ```

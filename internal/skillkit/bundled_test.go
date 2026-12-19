@@ -293,3 +293,25 @@ func TestStudioSkillCarriesItsTraps(t *testing.T) {
 		t.Error("the description must not name wink-cli-publish until it exists")
 	}
 }
+
+func TestNeighboursPointToStudio(t *testing.T) {
+	for _, name := range []string{"wink-cli-distribution", "wink-cli-analytics"} {
+		t.Run(name, func(t *testing.T) {
+			d := skillNamed(t, name).Description
+			if n := len([]rune(d)); n > 1024 {
+				t.Errorf("description is %d characters, the cap is 1024", n)
+			}
+			start := strings.Index(d, "Not for")
+			if start < 0 {
+				t.Fatal("no sentence starts with Not for")
+			}
+			sentence := d[start:]
+			if end := strings.Index(sentence, ". "); end >= 0 {
+				sentence = sentence[:end]
+			}
+			if !strings.Contains(sentence, "wink-cli-studio") {
+				t.Errorf("the Not for sentence does not point to wink-cli-studio: %q", sentence)
+			}
+		})
+	}
+}

@@ -1,6 +1,6 @@
 # MCP migration reference in the wink-cli skill (design)
 
-Status: proposed. Item 3 of #29. Size: a small change.
+Status: approved and implemented (#124). Item 3 of #29. Size: a small change.
 
 ## Why
 

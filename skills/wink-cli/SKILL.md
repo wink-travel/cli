@@ -73,7 +73,7 @@ wink webhooks --help
 
 Prefer these generated commands. Fall back to `wink api <path>` only when no command covers the operation; it calls any path (`{account}` in the path is the selected account) but checks nothing before sending and never asks for confirmation.
 
-Coming from the Wink MCP tools (`shopping_cart_get` and the like)? [references/mcp-migration.md](references/mcp-migration.md) maps every tool to its command, and `wink commands --mcp-tool <name>` prints one with an example.
+Coming from the Wink MCP tools (`shopping_cart_get` and the like)? [references/mcp-migration.md](references/mcp-migration.md) maps each tool to its command and lists the ones that have none, and `wink commands --mcp-tool <name>` prints one with an example.
 
 ## 5. Keep output small and structured
 

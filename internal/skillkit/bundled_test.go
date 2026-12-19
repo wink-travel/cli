@@ -1,6 +1,7 @@
 package skillkit
 
 import (
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -88,5 +89,54 @@ func TestHashesAreStable(t *testing.T) {
 	const want = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 	if len(h) != 1 || h["SKILL.md"] != want {
 		t.Fatalf("got %v", h)
+	}
+}
+
+// coreSkill returns the bundled wink-cli skill.
+func coreSkill(t *testing.T) Skill {
+	t.Helper()
+	got, err := Bundled(skills.FS)
+	if err != nil {
+		t.Fatalf("Bundled: %v", err)
+	}
+	i := slices.IndexFunc(got, func(k Skill) bool { return k.Name == "wink-cli" })
+	if i < 0 {
+		t.Fatal("wink-cli is not bundled")
+	}
+	return got[i]
+}
+
+func fileOf(s Skill, path string) ([]byte, bool) {
+	i := slices.IndexFunc(s.Files, func(f File) bool { return f.Path == path })
+	if i < 0 {
+		return nil, false
+	}
+	return s.Files[i].Data, true
+}
+
+func TestCoreSkillBundlesTheMigrationReference(t *testing.T) {
+	core := coreSkill(t)
+	if _, ok := fileOf(core, "references/mcp-migration.md"); !ok {
+		t.Fatal("references/mcp-migration.md is not bundled; run make generate")
+	}
+	md, _ := fileOf(core, "SKILL.md")
+	for _, want := range []string{"](references/mcp-migration.md)", "--mcp-tool"} {
+		if !strings.Contains(string(md), want) {
+			t.Errorf("wink-cli SKILL.md does not contain %q", want)
+		}
+	}
+}
+
+func TestMigrationReferenceMatchesTheDocument(t *testing.T) {
+	ref, ok := fileOf(coreSkill(t), "references/mcp-migration.md")
+	if !ok {
+		t.Fatal("references/mcp-migration.md is not bundled; run make generate")
+	}
+	doc, err := os.ReadFile("../../docs/mcp-migration.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(ref) != string(doc) {
+		t.Error("the skill's mcp-migration.md differs from docs/mcp-migration.md: run make generate")
 	}
 }

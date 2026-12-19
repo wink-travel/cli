@@ -70,9 +70,9 @@ func TestDyingExitsOnlyWithoutAnInterrupt(t *testing.T) {
 func TestDyingIsByInterrupt(t *testing.T) {
 	if os.Getenv("WINK_HELPER") == "die" {
 		_, stop := interruptible(context.Background(), func() {})
-		defer stop()
 		die()
 		time.Sleep(10 * time.Second)
+		stop()
 		os.Exit(helperSurvived) // the interrupt never came
 	}
 	if runtime.GOOS == "windows" {

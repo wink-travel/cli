@@ -13,6 +13,10 @@
   ],
   "nearMiss": [
     {
+      "prompt": "which of the affiliates are selling my hotel and what commission do they get",
+      "expect": "wink-cli-distribution"
+    },
+    {
       "prompt": "what commission do my affiliates earn on my rooms",
       "expect": "wink-cli-distribution"
     },

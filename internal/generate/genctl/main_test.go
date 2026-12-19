@@ -68,11 +68,11 @@ func TestRunWritesTheSameDocumentTwice(t *testing.T) {
 	if code := run(args, &stdout, &stderr); code != 0 {
 		t.Fatalf("%d, %q", code, stderr.String())
 	}
-	want, err := os.ReadFile(docs)
+	want, err := os.ReadFile(docs) //nolint:gosec // the path is in a test temp dir
 	if err != nil || len(want) == 0 {
 		t.Fatalf("the document: %v, %d bytes", err, len(want))
 	}
-	got, err := os.ReadFile(ref)
+	got, err := os.ReadFile(ref) //nolint:gosec // the path is in a test temp dir
 	if err != nil {
 		t.Fatal(err)
 	}

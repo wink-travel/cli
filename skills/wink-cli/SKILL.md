@@ -4,7 +4,7 @@ description: Use when you need to call the Wink Platform (wink.travel) from a sh
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.1.4"
+  version: "1.1.5"
 ---
 
 # wink-cli
@@ -19,11 +19,13 @@ wink version
 
 If the command is missing, tell the user and offer one of these (do not install without asking):
 
+- If `brew` is on the PATH (check with `command -v brew`), offer Homebrew: `brew install wink-travel/tap/wink-cli`. It also installs tab completion. Upgrade later with `brew update && brew upgrade wink-cli`.
 - Download the archive for their system from https://github.com/wink-travel/cli/releases/latest and put `wink` on the PATH.
-- With Go, run the command below. It puts `wink` in `$(go env GOPATH)/bin` (or `$GOBIN`), which must be on the PATH.
+- With Go, run the `go install` line below. It puts `wink` in `$(go env GOPATH)/bin` (or `$GOBIN`), which must be on the PATH.
 - Where only containers run, use the image `ghcr.io/wink-travel/cli`, whose entry point is `wink`.
 
 ```text
+brew install wink-travel/tap/wink-cli
 go install github.com/wink-travel/cli/cmd/wink@latest
 docker run --rm ghcr.io/wink-travel/cli:latest version
 ```

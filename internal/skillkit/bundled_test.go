@@ -202,3 +202,27 @@ func TestSettingsSkillCoversNotifications(t *testing.T) {
 		}
 	}
 }
+
+// An agent that finds wink missing should offer Homebrew first, where brew exists, and still ask before installing.
+func TestCoreSkillOffersHomebrew(t *testing.T) {
+	md, ok := fileOf(coreSkill(t), "SKILL.md")
+	if !ok {
+		t.Fatal("SKILL.md is not bundled")
+	}
+	text := string(md)
+	for _, want := range []string{"brew install wink-travel/tap/wink-cli", "brew update && brew upgrade wink-cli", "do not install without asking"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("wink-cli SKILL.md does not contain %q", want)
+		}
+	}
+	conditional := false
+	for _, line := range strings.Split(text, "\n") {
+		conditional = conditional || strings.Contains(line, "brew") && strings.Contains(line, "on the PATH")
+	}
+	if !conditional {
+		t.Error("no line offers brew only when it is on the PATH")
+	}
+	if brew, goInstall := strings.Index(text, "brew install"), strings.Index(text, "go install"); brew < 0 || goInstall < 0 || brew > goInstall {
+		t.Errorf("Homebrew should come before go install: brew at %d, go install at %d", brew, goInstall)
+	}
+}

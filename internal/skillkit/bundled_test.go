@@ -323,8 +323,14 @@ func TestStudioSkillCarriesItsTraps(t *testing.T) {
 	if !example {
 		t.Error("SKILL.md needs an example of remove-request with --dry-run")
 	}
-	if strings.Contains(studio.Description, "wink-cli-publish") {
-		t.Error("the description must not name wink-cli-publish until it exists")
+	if !strings.Contains(notFor, "wink-cli-publish") {
+		t.Errorf("the Not for sentence must name wink-cli-publish, got %q", notFor)
+	}
+	if len(studio.Description) > 1024 {
+		t.Errorf("the description is %d characters, the limit is 1024", len(studio.Description))
+	}
+	if strings.Contains(studio.Description, "no skill covers them yet") {
+		t.Error("the description must not say no skill covers WinkLinks pages any more")
 	}
 }
 

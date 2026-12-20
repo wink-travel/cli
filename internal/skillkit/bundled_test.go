@@ -361,7 +361,7 @@ func TestPublishSkillCarriesItsTraps(t *testing.T) {
 	}
 	text := string(md)
 	for _, want := range []string{
-		"is-slug-unique", "--dry-run", "customizationIdentifier", `"link-manager"`, `"social"`, "mode", "web app", "PUT",
+		"is-slug-unique", "--dry-run", "customizationIdentifier", `"link-manager"`, `"social"`, "mode", "No command connects a platform", "PUT",
 		"remove-syndication-entry", "shortened-url remove", "remove-syndication-category", "remove-managed-social-settings-connection",
 	} {
 		if !strings.Contains(text, want) {

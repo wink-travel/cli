@@ -27,7 +27,7 @@
 - "post my hotel link to Instagram on Friday" routes to `wink-cli-publish`; it was a studio negative and must move (Task 1 fixtures).
 - A bulk status change over a filter changes every match: the skill tells the agent to list the matches first and say how many will change (Task 1 content test).
 - A short link's slug is checked with `is-slug-unique` before a create or an update (Task 1 content test).
-- The CLI cannot connect a social platform: the skill says so and sends the user to the web app instead of guessing a command (Task 1 content test).
+- The CLI cannot connect a social platform: the skill says no command connects a platform and the CLI cannot do it, without naming another place or guessing a command (Task 1 content test).
 
 ---
 
@@ -44,7 +44,7 @@
 - [ ] **Step 1: Write the failing tests.**
   - `bundled_test.go`: rename `TestBundledSetIsExactlyTheEightSkills` to `...TheNineSkills` and add `"wink-cli-publish"` to `want` (sorted, between `wink-cli-property` and `wink-cli-rates`).
   - `skills_install_all_test.go`: rename the two `TestInstallAllEight…` tests to `TestInstallAllNine…` and every `8` to `9`.
-  - `TestPublishSkillCarriesItsTraps` in `bundled_test.go`: `skillNamed(t, "wink-cli-publish")`, `SKILL.md` (check `ok`) contains `is-slug-unique`, `--dry-run`, `customizationIdentifier`, `"link-manager"`, `"social"`, `mode`, `web app`, `PUT`, and each of the four destructive command names: `remove-syndication-entry`, `shortened-url remove`, `remove-syndication-category`, `remove-managed-social-settings-connection`; a Safety section (check the index of `## Safety` and `t.Fatal` when it is missing) that has a line with both `destructive` and `--dry-run`; `references/worked-examples.md` contains `## 1.`, `## 2.` and `## 3.`; the description does not contain `affiliate`.
+  - `TestPublishSkillCarriesItsTraps` in `bundled_test.go`: `skillNamed(t, "wink-cli-publish")`, `SKILL.md` (check `ok`) contains `is-slug-unique`, `--dry-run`, `customizationIdentifier`, `"link-manager"`, `"social"`, `mode`, `No command connects a platform`, `PUT`, and each of the four destructive command names: `remove-syndication-entry`, `shortened-url remove`, `remove-syndication-category`, `remove-managed-social-settings-connection`; a Safety section (check the index of `## Safety` and `t.Fatal` when it is missing) that has a line with both `destructive` and `--dry-run`; `references/worked-examples.md` contains `## 1.`, `## 2.` and `## 3.`; the description does not contain `affiliate`.
   - `skills/evals/wink-cli-publish.json`: positives (proposed, tune the skill's description before the prompts): "put my hotel link on my WinkLinks page", "move this entry to the top of my page", "shorten this URL and pick the slug", "is this short link name still free", "change the colours of my WinkLinks page", "tag my page entries with a category", "schedule an Instagram post for Friday", "pause my scheduled Facebook posts", "show my social posts for next month", "set who gets the social notification emails". Near-misses: "make a shareable link for this hotel" expects `wink-cli-studio`; "how many people clicked my links last month" expects `wink-cli-analytics`. Negatives: "book me a flight to Lisbon", "write a poem about the sea". Prompts must paraphrase, not quote, the description.
   - `skills/evals/wink-cli-studio.json`: remove the negative "post my hotel link to Instagram on a schedule" and add it as a near-miss with expect `wink-cli-publish`; add the negative "tell me the weather in Lisbon".
 

@@ -65,7 +65,7 @@ wink social post update-managed-social-post-status --data @status.json --dry-run
 ## Job 5: social settings and platform connection
 
 1. `settings create` and `update` of the managed social settings need `customizationIdentifier`, `notificationEmail`, `notificationName`, `creators`, `postTypes` and `tones`. `show-managed-social-settings` first; report `autoApprove` before posts are scheduled.
-2. `connection remove-managed-social-settings-connection` takes a `platform` and disconnects it. No command connects a platform: tell the user to connect it in the Wink web app.
+2. `connection remove-managed-social-settings-connection` takes a `platform` and disconnects it. No command connects a platform: tell the user the CLI cannot do it.
 
 ## Safety
 

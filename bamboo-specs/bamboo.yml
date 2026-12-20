@@ -482,7 +482,7 @@ Default Job:
             # The deployment has no checkout: everything it runs travels with the build.
             cp scripts/record-release.sh scripts/sign-release.sh scripts/upload-release.sh out/
             cp scripts/push-image.sh Dockerfile cosign.pub out/
-            cp scripts/publish-formula.sh scripts/check-formula.sh scripts/changelog-pr.sh out/
+            cp scripts/publish-formula.sh scripts/check-formula.sh scripts/changelog-pr.sh scripts/mirror-skills-pr.sh out/
 
             # A formula that cannot be made stops the release here, before anything is published.
             scripts/render-formula.sh out > out/wink-cli.rb
@@ -693,6 +693,18 @@ Production:
             # Last: everything is released. Merging the pull request is the owner's.
             GH_TOKEN="${bamboo_CLI_RELEASE_SECRET:?CLI_RELEASE_SECRET is not set}" bash ./changelog-pr.sh .
         description: Open the changelog pull request
+    - script:
+        interpreter: SHELL
+        scripts:
+          - |-
+            set -euo pipefail
+            export PATH="/opt/homebrew/bin:$PATH"
+
+            # Very last: the release is out, and this only offers its skills to another repository. The token is
+            # limited to wink-skills. The script clones the tag from its fixed address and runs it without the
+            # token. Only stable releases get here: the tag has to be vX.Y.Z. Merging is for its maintainers.
+            GH_TOKEN="${bamboo_WINK_SKILLS_SECRET:?WINK_SKILLS_SECRET is not set}" bash ./mirror-skills-pr.sh .
+        description: Open the pull request that mirrors the skills
   final-tasks: []
   variables: {}
   requirements: []

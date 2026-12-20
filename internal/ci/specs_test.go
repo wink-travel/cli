@@ -264,7 +264,7 @@ func TestProductionBuildVetsTheCommitAndNamesTheVersion(t *testing.T) {
 	)
 	for _, name := range []string{
 		"scripts/record-release.sh", "scripts/sign-release.sh", "scripts/upload-release.sh", "scripts/changelog-pr.sh",
-		"scripts/push-image.sh", "scripts/publish-formula.sh", "scripts/check-formula.sh", "Dockerfile", "cosign.pub",
+		"scripts/mirror-skills-pr.sh", "scripts/push-image.sh", "scripts/publish-formula.sh", "scripts/check-formula.sh", "Dockerfile", "cosign.pub",
 	} {
 		if !regexp.MustCompile(`(?m)^ *cp (\S+ )*` + regexp.QuoteMeta(name) + ` (\S+ )*out/$`).MatchString(build) {
 			t.Errorf("%s must be copied to out/: the deployment has no checkout", name)
@@ -283,6 +283,29 @@ func TestPromotionRecordsSignsPublishesAndThenWritesTheChangelog(t *testing.T) {
 	}
 	if strings.Contains(deployment, "- checkout") || strings.Contains(deployment, "GITHUB_PRIVATE_ACCESS_KEY_SECRET") {
 		t.Error("the deployment has no checkout and no issue token")
+	}
+}
+
+// The skills are offered to wink-skills last: a release that is out is never held back by it, and the token
+// limited to that repository reaches this one command only.
+func TestPromotionMirrorsTheSkillsLastWithItsOwnToken(t *testing.T) {
+	build, deployment := releaseParts(t)
+	requireOrder(t, deployment,
+		"bash ./changelog-pr.sh .",
+		`GH_TOKEN="${bamboo_WINK_SKILLS_SECRET:?`,
+		"bash ./mirror-skills-pr.sh .",
+		"description: Open the pull request that mirrors the skills",
+		"final-tasks: []",
+	)
+	whole := specs(t)
+	if got := strings.Count(whole, "bamboo_WINK_SKILLS_SECRET"); got != 1 {
+		t.Errorf("the wink-skills token must be read in one place, found %d", got)
+	}
+	if strings.Contains(whole, "export GH_TOKEN=\"${bamboo_WINK_SKILLS_SECRET") || strings.Contains(build, "WINK_SKILLS") {
+		t.Error("the wink-skills token is for the deployment's last command only, and is not exported")
+	}
+	if strings.Contains(strings.SplitN(deployment, "mirror-skills-pr.sh", 2)[1], "bash ./") {
+		t.Error("nothing may follow the mirror: a failure there must not hide an earlier step")
 	}
 }
 

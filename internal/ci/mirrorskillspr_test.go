@@ -14,11 +14,12 @@ import (
 const mirrorGH = `#!/bin/bash
 args=$(tr '\n' ' ' <<< "$*")
 case "$1 $2" in
-  "api repos/wink-travel/wink-skills/git/ref/heads/master") echo abc123 ;;
   "pr list")
     [[ -z "${FAKE_LIST_FAIL:-}" ]] || exit 1
     while [[ $# -gt 0 ]]; do [[ "$1" != --jq ]] || jq -r "$2" <<< "${FAKE_PRS:-[]}"; shift; done ;;
-  "api repos/wink-travel/wink-skills/git/ref/heads/mirror/"*) [[ -n "${FAKE_BRANCH:-}" ]] || exit 1 ;;
+  "api repos/wink-travel/wink-skills/git/ref/heads/mirror/"*)
+    [[ -z "${FAKE_PROBE_FAIL:-}" ]] || { echo "gh: HTTP 403" >&2; exit 1; }
+    [[ -n "${FAKE_BRANCH:-}" ]] || { echo "gh: Not Found (HTTP 404)" >&2; exit 1; } ;;
   "api -X") echo "api $args" >> "$FAKE_LOG" ;;
   "api graphql")
     echo "graphql $args" >> "$FAKE_LOG"
@@ -122,8 +123,13 @@ func TestMirrorSkillsPROpensOneWithOnlyTheMirroredFiles(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
+	head, headErr := command(p.skills, isolatedGit, "git", "rev-parse", "HEAD")
+	if headErr != nil {
+		t.Fatal(headErr)
+	}
+	head = strings.TrimSpace(head)
 	for _, want := range []string{
-		"ref=refs/heads/mirror/1.2.3", "sha=abc123", "graphql", "create pr create",
+		"ref=refs/heads/mirror/1.2.3", "sha=" + head, "graphql", "create pr create",
 		"--repo wink-travel/wink-skills", "--base master", "--head mirror/1.2.3",
 		"--title chore: mirror the wink CLI skills of v1.2.3",
 	} {
@@ -139,7 +145,7 @@ func TestMirrorSkillsPROpensOneWithOnlyTheMirroredFiles(t *testing.T) {
 	if err := json.Unmarshal([]byte(p.state("request.json")), &request); err != nil {
 		t.Fatal(err)
 	}
-	if request.Variables.Repo != "wink-travel/wink-skills" || request.Variables.Branch != "mirror/1.2.3" || request.Variables.Head != "abc123" {
+	if request.Variables.Repo != "wink-travel/wink-skills" || request.Variables.Branch != "mirror/1.2.3" || request.Variables.Head != head {
 		t.Errorf("wrong target: %+v", request.Variables)
 	}
 	raw := p.state("request.json")
@@ -262,16 +268,58 @@ func TestMirrorSkillsPRStopsWhenItCannotTell(t *testing.T) {
 	}
 }
 
-// The mirror script is code of the tag, but it has no need of the token: it only writes files.
-func TestMirrorSkillsPRKeepsTheTokenFromTheMirrorScript(t *testing.T) {
+// The mirror script is code of the tag. Bamboo hands every secret of the deployment over as bamboo_NAME, and none
+// of them is its business: it runs in an empty environment.
+func TestMirrorSkillsPRRunsTheMirrorScriptInAnEmptyEnvironment(t *testing.T) {
+	p := newMirrorPR(t)
+	real := readRepoFile(t, "scripts", "mirror-skills.sh")
+	probe := "#!/usr/bin/env bash\nenv >&2\n" + strings.Replace(real, "#!/usr/bin/env bash\n", "", 1)
+	mustWrite(t, filepath.Join(p.cli, "scripts", "mirror-skills.sh"), probe, 0o700)
+	cli := gitRepo{t: t, dir: p.cli}
+	cli.git("add", "-A")
+	cli.git("commit", "-q", "-m", "probe")
+	cli.git("tag", "-f", "v1.2.3")
+	out, _, err := p.run("bamboo_WINK_SKILLS_SECRET=topsecret", "bamboo_CLI_RELEASE_SECRET=othersecret", "GH_TOKEN=tokenvalue")
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if !strings.Contains(out, "PATH=") {
+		t.Fatalf("the probe did not run:\n%s", out)
+	}
+	for _, leaked := range []string{"topsecret", "othersecret", "tokenvalue", "bamboo_", "GH_TOKEN"} {
+		if strings.Contains(out, leaked) {
+			t.Errorf("the mirror script saw %q:\n%s", leaked, out)
+		}
+	}
+}
+
+// A rerun of an old deployment, or a hotfix on an old line, must not take wink-skills back.
+func TestMirrorSkillsPRDoesNotMirrorAnOlderReleaseOverANewerOne(t *testing.T) {
+	p := newMirrorPR(t)
+	if out, err := command(p.cli, isolatedGit, repoPath(t, "scripts", "mirror-skills.sh"), p.skills, "v1.3.0"); err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	gitRepo{t: t, dir: p.skills}.git("add", "-A")
+	gitRepo{t: t, dir: p.skills}.git("commit", "-q", "-m", "mirror v1.3.0")
+	if out, logged, err := p.run(); err != nil || logged != "" {
+		t.Errorf("an older release must write nothing: err=%v\n%s\n%s", err, logged, out)
+	}
+}
+
+// Only "not found" means the branch is not there. A refusal or a fault is not a reason to go on.
+func TestMirrorSkillsPRStopsWhenTheBranchCannotBeLookedUp(t *testing.T) {
+	p := newMirrorPR(t)
+	if out, logged, err := p.run("FAKE_PROBE_FAIL=1"); err == nil || strings.Contains(logged, "graphql") {
+		t.Errorf("expected failure before any commit, got err=%v\n%s\n%s", err, logged, out)
+	}
+}
+
+func TestMirrorSkillsPRNeverMergesOrPushes(t *testing.T) {
 	content, err := os.ReadFile(repoPath(t, "scripts", "mirror-skills-pr.sh"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	text := string(content)
-	if !strings.Contains(text, "env -u GH_TOKEN") {
-		t.Error("the mirror script must run without GH_TOKEN")
-	}
 	for _, banned := range []string{"gh pr merge", "gh pr review", "--admin", "--auto", "git push"} {
 		if strings.Contains(text, banned) {
 			t.Errorf("the script must never %q", banned)

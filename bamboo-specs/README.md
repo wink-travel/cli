@@ -71,12 +71,12 @@ To rotate the key: `COSIGN_PASSWORD=… cosign generate-key-pair`, replace `cosi
 
 The production build makes `Formula/wink-cli.rb` from its checksums. The deployment commits it to a branch of the tap, opens a pull request and squash-merges it (the organization's rules allow nothing more direct), then installs it on the agent, runs `brew test` and `brew audit`, and removes it again. It never replaces a newer formula with an older one. Don't edit the formula by hand: the next release overwrites it.
 
-
 ## The skills mirror (before the next release)
 
 `WINK_SKILLS_SECRET`: a fine-grained token with `contents: write` and `pull requests: write` on `wink-travel/wink-skills` **only**, so that a leak reaches nothing else. It is a Bamboo global variable; a name with `secret` is hidden.
 
-The last step of the deployment runs [`scripts/mirror-skills-pr.sh`](../scripts/mirror-skills-pr.sh). It clones the release tag (only a stable `vX.Y.Z` is accepted) and wink-skills from their fixed addresses, runs `scripts/mirror-skills.sh` of the tag without the token, and opens one pull request, `mirror/<version>`, with a signed commit. A hand edit in wink-skills is left as it is and named in the description. Merging is for the maintainers of wink-skills. It is the last step, so a failure there never holds back a release that is out; run the deployment step again, which is safe: a release that has a pull request, or is already mirrored, is left as it is.
+The last step of the deployment runs [`scripts/mirror-skills-pr.sh`](../scripts/mirror-skills-pr.sh). It clones the release tag (only a stable `vX.Y.Z` is accepted) and wink-skills from their fixed addresses, runs `scripts/mirror-skills.sh` of the tag in an empty environment (no token, no other secret), and opens one pull request, `mirror/<version>`, with a signed commit. A hand edit in wink-skills is left as it is and named in the description. Merging is for the maintainers of wink-skills. It is the last step, so by then the release is out: if it fails, the deployment turns red but nothing is undone. Run the step again, which is safe: a release that has a pull request, or is already mirrored, is left as it is. It never mirrors an older release over a newer one.
+
 ## The release smoke test (before the first release)
 
 It uses `E2E_STAGING_CLIENT_ID` and `E2E_STAGING_CLIENT_SECRET`, the same staging client as the nightly e2e. The plan runs [`scripts/smoke-release.sh`](../scripts/smoke-release.sh) on the binary inside the archive it just built. If it fails, the build fails and cannot be deployed.

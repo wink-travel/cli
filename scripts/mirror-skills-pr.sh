@@ -48,15 +48,30 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 
 git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$tag" "$source_url" "$scratch/cli"
-git clone --quiet --depth 1 "$target_url" "$scratch/wink-skills"
+git clone --quiet --depth 1 --branch "$base" "$target_url" "$scratch/wink-skills"
 
-# Code of the tag, which needs no token: it only writes files. Exit 3 is "something was reported".
+# Never mirror an older release over a newer one (a hotfix on an old line, a rerun of an old deployment). The
+# release that wink-skills holds is named in the header of the mirrored skill.
+held=$(sed -n 's/^<!-- GENERATED from [^ ]* at [0-9a-f]* (\(v[0-9][0-9.]*\)).*$/\1/p' \
+  "$scratch/wink-skills/skills/wink-cli/SKILL.md" 2> /dev/null | head -n 1 || true)
+if [[ "$held" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$held" != "$tag" ]] &&
+  [[ "$(printf '%s\n%s\n' "$held" "$tag" | sort -V | tail -n 1)" == "$held" ]]; then
+  echo "wink-skills holds $held, which is newer than $tag: nothing to mirror."
+  exit 0
+fi
+
+# Code of the tag. It has no need of the token, nor of any other variable of the deployment (Bamboo hands every
+# secret over as bamboo_NAME): it gets an empty environment. Exit 3 is "something was reported".
 status=0
-(cd "$scratch/cli" && env -u GH_TOKEN scripts/mirror-skills.sh "$scratch/wink-skills" "$tag") > "$scratch/mirror.log" 2>&1 || status=$?
+(cd "$scratch/cli" && env -i PATH="$PATH" HOME="${HOME:-/}" LC_ALL=C scripts/mirror-skills.sh "$scratch/wink-skills" "$tag") \
+  > "$scratch/mirror.log" 2>&1 || status=$?
 cat "$scratch/mirror.log"
 [[ $status -eq 0 || $status -eq 3 ]] || die "scripts/mirror-skills.sh failed with status $status"
 
-# The files that differ from wink-skills: "A path" (new or changed) or "D path".
+# The files that differ from wink-skills: "A path" (new or changed) or "D path". Read from a file, so that a
+# failure of git is seen.
+git -C "$scratch/wink-skills" status --porcelain=v1 -z --no-renames --untracked-files=all > "$scratch/status" ||
+  die "git could not tell what the mirror changed"
 changes="$scratch/changes"
 while IFS= read -r -d '' entry; do
   code=${entry:0:2}
@@ -64,7 +79,7 @@ while IFS= read -r -d '' entry; do
   [[ "$path" =~ $allowed ]] || die "$path changed, and it is not a mirrored skill file"
   [[ "$path" =~ $safe ]] || die "cannot send $path: its name has more than letters, digits and . _ / -"
   if [[ "$code" == *D* ]]; then echo "D $path"; else echo "A $path"; fi
-done < <(git -C "$scratch/wink-skills" status --porcelain=v1 -z --no-renames --untracked-files=all) > "$changes"
+done < "$scratch/status" > "$changes"
 
 if [[ ! -s "$changes" ]]; then
   echo "wink-skills already holds the skills of $tag."
@@ -87,10 +102,14 @@ body="$scratch/body.md"
   fi
 } > "$body"
 
-head=$(gh api "repos/$repo/git/ref/heads/$base" --jq .object.sha)
-# A branch left by a run that stopped before the pull request is made again.
-if gh api "repos/$repo/git/ref/heads/$branch" > /dev/null 2>&1; then
+# The commit that was cloned: the changes were worked out against it, so the branch starts there.
+head=$(git -C "$scratch/wink-skills" rev-parse HEAD)
+[[ "$head" =~ ^[0-9a-f]{40}$ ]] || die "cannot tell which commit of $repo was cloned"
+# A branch left by a run that stopped before the pull request is made again. Only "not found" means there is none.
+if gh api "repos/$repo/git/ref/heads/$branch" > /dev/null 2> "$scratch/probe"; then
   gh api -X DELETE "repos/$repo/git/refs/heads/$branch" > /dev/null
+elif ! grep -qi 'not found\|404' "$scratch/probe"; then
+  die "cannot tell whether $branch exists: $(head -c 300 "$scratch/probe")"
 fi
 gh api -X POST "repos/$repo/git/refs" -f "ref=refs/heads/$branch" -f "sha=$head" > /dev/null
 

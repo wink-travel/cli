@@ -25,7 +25,7 @@
 
 - "make a shareable link for this hotel" routes to `wink-cli-studio`, not publish (a near-miss in the publish fixture; the studio fixtures still pass).
 - "post my hotel link to Instagram on Friday" routes to `wink-cli-publish`; it was a studio negative and must move (Task 1 fixtures).
-- A bulk status change over a filter changes every match: the skill tells the agent to list the matches first and say how many will change (Task 1 content test).
+- A bulk status change with a filter may reach more posts than the identifiers: the skill tells the agent to list the matches first and say how many will change (Task 1 content test).
 - A short link's slug is checked with `is-slug-unique` before a create or an update (Task 1 content test).
 - The CLI cannot connect a social platform: the skill says no command connects a platform and the CLI cannot do it, without naming another place or guessing a command (Task 1 content test).
 

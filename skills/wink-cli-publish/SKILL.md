@@ -37,7 +37,7 @@ wink link-manager entry sort-syndication-entry-list --data @order.json --dry-run
 1. Check the slug first: `shortened-url is-slug-unique` takes `uniqueId` (and `entityId`). It is a `POST` that only reads.
 2. `consume-external-url` needs `url`: it reads the page and creates the short link from it. `createPost` is a flag on it: ask before setting it.
 3. `update` is a `PUT` and needs `descriptions`, `title`, `type` and `uniqueId`: `show` first and send the whole body.
-4. `shortened-url remove` is permanent and breaks links people already hold.
+4. `shortened-url remove` is permanent.
 
 ```bash
 wink link-manager shortened-url is-slug-unique --unique-id <slug> --dry-run
@@ -54,8 +54,8 @@ wink link-manager shortened-url consume-external-url --url <url> --dry-run
 
 1. `create-managed-social-post` needs `customizationIdentifier`, `platform` (WINK_LINKS, FACEBOOK or INSTAGRAM), `postType`, `type`, `scheduledDate`, `timezone`, `toneOfVoice` and `descriptions` (each with `name`, `language`, `description`). The link goes in `link.url`. Ask the user for the platform, text, date, time zone and tone.
 2. `update-managed-social-post` is a `PATCH` but needs the same required fields again: `show-managed-social-post` first.
-3. `update-managed-social-post-status` is a bulk change. `postIdentifiers` names posts, but `mode` ALL with a `filter` changes every match. List the matches with `search-managed-social-posts` (or `search-managed-social-post-calendar` for a date range) and say how many will change.
-4. The status APPROVED or PUBLISHED may make a post public: confirm it with the user.
+3. Before a bulk change, list the matches with `search-managed-social-posts` (or `search-managed-social-post-calendar` for a date range) and say how many will change. `update-managed-social-post-status` takes `postIdentifiers`, a `filter` and a `mode` (ALL or PAGE); with a filter it may reach more posts than `postIdentifiers`, so list first.
+4. `status` is required in its body: DRAFT, PENDING_APPROVAL, APPROVED, REJECTED, PAUSED, PUBLISHED or FAILED. Confirm with the user before setting APPROVED or PUBLISHED.
 
 ```bash
 wink social post search-managed-social-posts --data @filter.json --dry-run

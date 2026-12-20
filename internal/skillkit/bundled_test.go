@@ -393,4 +393,29 @@ func TestPublishSkillCarriesItsTraps(t *testing.T) {
 	if strings.Contains(publish.Description, "affiliate") {
 		t.Error("the description must not say affiliate, the commands act on any account")
 	}
+	job := func(from, to string) string {
+		i, j := strings.Index(text, from), strings.Index(text, to)
+		if i < 0 || j < i {
+			t.Fatalf("SKILL.md lacks %q before %q", from, to)
+		}
+		return text[i:j]
+	}
+	job4 := job("## Job 4", "## Job 5")
+	search, change := strings.Index(job4, "search-managed-social-posts"), strings.Index(job4, "update-managed-social-post-status")
+	if search < 0 || change < 0 || search > change {
+		t.Error("Job 4 must name search-managed-social-posts before update-managed-social-post-status")
+	}
+	if !strings.Contains(job4, "how many") || !strings.Contains(job4, "`status` is required") {
+		t.Error("Job 4 must say how many posts will change and that `status` is required")
+	}
+	job2 := job("## Job 2", "## Job 3")
+	slug := strings.Index(job2, "is-slug-unique")
+	if slug < 0 || slug > strings.Index(job2, "update") || slug > strings.Index(job2, "consume-external-url") {
+		t.Error("Job 2 must name is-slug-unique before update and consume-external-url")
+	}
+	for _, banned := range []string{"may make a post public", "breaks links"} {
+		if strings.Contains(text, banned) {
+			t.Errorf("SKILL.md claims %q, which no help states", banned)
+		}
+	}
 }

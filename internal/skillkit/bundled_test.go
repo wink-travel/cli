@@ -419,8 +419,18 @@ func TestPublishSkillCarriesItsTraps(t *testing.T) {
 	if slug < 0 || slug > strings.Index(job2, "update") || slug > strings.Index(job2, "consume-external-url") {
 		t.Error("Job 2 must name is-slug-unique before update and consume-external-url")
 	}
-	for _, banned := range []string{"may make a post public", "breaks links"} {
-		if strings.Contains(text, banned) {
+	intro := job("# wink-cli-publish", "## Job 1")
+	if !strings.Contains(intro, "is-slug-unique") {
+		t.Error("the first paragraph must name is-slug-unique as the command that is not account-scoped")
+	}
+	if !strings.Contains(job2, "no account") || !strings.Contains(job2, "--account") {
+		t.Error("Job 2 must say is-slug-unique takes no account and that --account must not be passed")
+	}
+	if !strings.Contains(job4, "page through") || !strings.Contains(job4, "take") || !strings.Contains(job4, "skip") {
+		t.Error("Job 4 must say the search is paged: page through with take and skip")
+	}
+	for _, banned := range []string{"may make a post public", "breaks links", "to hide an entry"} {
+		if strings.Contains(strings.ToLower(text), banned) {
 			t.Errorf("SKILL.md claims %q, which no help states", banned)
 		}
 	}

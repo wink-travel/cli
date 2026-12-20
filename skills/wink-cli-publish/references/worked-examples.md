@@ -1,6 +1,6 @@
 # Worked examples
 
-All commands need an account in force: see the `wink-cli` skill. Ids and values are placeholders: ask the user.
+All commands except `is-slug-unique` need an account in force: see the `wink-cli` skill. Ids and values are placeholders: ask the user.
 
 ## 1. Put a studio link on the page and order it
 

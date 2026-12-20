@@ -32,7 +32,7 @@ The split was settled for #29 (studio and publish, by the affiliate's journey). 
 
 ### The skill
 
-`skills/wink-cli-publish/SKILL.md`. Every command acts on the account in force.
+`skills/wink-cli-publish/SKILL.md`. Every command acts on the account in force, except `shortened-url is-slug-unique` (`POST /api/shortened-url/unique`), which takes no account: `--account` on it fails.
 
 | Job | Commands it leans on |
 |---|---|

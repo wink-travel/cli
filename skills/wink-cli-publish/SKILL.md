@@ -9,7 +9,7 @@ metadata:
 
 # wink-cli-publish
 
-The `wink-cli` skill applies first: sign-in, the account in force, discovery, `--dry-run`, `--yes` and exit codes. This skill adds what is particular to putting links and posts in front of people. Every command acts on the selected account.
+The `wink-cli` skill applies first: sign-in, the account in force, discovery, `--dry-run`, `--yes` and exit codes. This skill adds what is particular to putting links and posts in front of people. Every command acts on the selected account, except `is-slug-unique`, which takes no account.
 
 ```bash
 wink commands --group link-manager --search "entry"
@@ -25,7 +25,7 @@ Ask the user for every value: titles, slugs, post text, dates, time zone, tone. 
 2. `create-syndication-entry` needs `title`, `contentUrl`, `descriptions`, `sort` and `type` (WEB_LINK, MAP, GRID, CARD, FILE, QUOTE, POST or LOCKED).
 3. `update-syndication-entry` is a `PUT` that replaces the entry: `show-syndication-entry` first and send the whole body back.
 4. `sort-syndication-entry-list` takes a list of `{ "id", "index" }`. `list-syndication-entries --status PUBLISHED` (or ARCHIVED) reads the order.
-5. To hide an entry, set `publishStatus` to ARCHIVED instead of removing it; `remove-syndication-entry` is permanent.
+5. Set `publishStatus` to ARCHIVED rather than removing the entry; `remove-syndication-entry` is permanent.
 
 ```bash
 wink link-manager entry create-transactional-url-syndication-entry --identifier <transactional-url> --dry-run
@@ -34,7 +34,7 @@ wink link-manager entry sort-syndication-entry-list --data @order.json --dry-run
 
 ## Job 2: make or fix a short link
 
-1. Check the slug first: `shortened-url is-slug-unique` takes `uniqueId` (and `entityId`). It is a `POST` that only reads.
+1. Check the slug first: `shortened-url is-slug-unique` takes `uniqueId` (and `entityId`). It is a `POST` that only reads and takes no account: do not pass `--account`.
 2. `consume-external-url` needs `url`: it reads the page and creates the short link from it. `createPost` is a flag on it: ask before setting it.
 3. `update` is a `PUT` and needs `descriptions`, `title`, `type` and `uniqueId`: `show` first and send the whole body.
 4. `shortened-url remove` is permanent.
@@ -54,7 +54,7 @@ wink link-manager shortened-url consume-external-url --url <url> --dry-run
 
 1. `create-managed-social-post` needs `customizationIdentifier`, `platform` (WINK_LINKS, FACEBOOK or INSTAGRAM), `postType`, `type`, `scheduledDate`, `timezone`, `toneOfVoice` and `descriptions` (each with `name`, `language`, `description`). The link goes in `link.url`. Ask the user for the platform, text, date, time zone and tone.
 2. `update-managed-social-post` is a `PATCH` but needs the same required fields again: `show-managed-social-post` first.
-3. Before a bulk change, list the matches with `search-managed-social-posts` (or `search-managed-social-post-calendar` for a date range) and say how many will change. `update-managed-social-post-status` takes `postIdentifiers`, a `filter` and a `mode` (ALL or PAGE); with a filter it may reach more posts than `postIdentifiers`, so list first.
+3. Before a bulk change, list the matches with `search-managed-social-posts` (or `search-managed-social-post-calendar` for a date range) and say how many will change. The search is paged (`take`, `skip`): page through until a page comes back short, or tell the user the number counts only the first page. `update-managed-social-post-status` takes `postIdentifiers`, a `filter` and a `mode` (ALL or PAGE); with a filter it may reach more posts than `postIdentifiers`, so list first.
 4. `status` is required in its body: DRAFT, PENDING_APPROVAL, APPROVED, REJECTED, PAUSED, PUBLISHED or FAILED. Confirm with the user before setting APPROVED or PUBLISHED.
 
 ```bash

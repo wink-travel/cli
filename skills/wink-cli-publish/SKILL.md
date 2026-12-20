@@ -40,9 +40,11 @@ wink link-manager entry sort-syndication-entry-list --data @order.json --dry-run
 4. `shortened-url remove` is permanent.
 
 ```bash
-wink link-manager shortened-url is-slug-unique --unique-id <slug> --dry-run
+wink link-manager shortened-url is-slug-unique --unique-id <slug>
 wink link-manager shortened-url consume-external-url --url <url> --dry-run
 ```
+
+`is-slug-unique` and the searches below only read, so run them without `--dry-run`: a preview sends nothing and returns no answer.
 
 ## Job 3: change the page's look, and tag entries
 
@@ -54,11 +56,11 @@ wink link-manager shortened-url consume-external-url --url <url> --dry-run
 
 1. `create-managed-social-post` needs `customizationIdentifier`, `platform` (WINK_LINKS, FACEBOOK or INSTAGRAM), `postType`, `type`, `scheduledDate`, `timezone`, `toneOfVoice` and `descriptions` (each with `name`, `language`, `description`). The link goes in `link.url`. Ask the user for the platform, text, date, time zone and tone.
 2. `update-managed-social-post` is a `PATCH` but needs the same required fields again: `show-managed-social-post` first.
-3. Before a bulk change, list the matches with `search-managed-social-posts` (or `search-managed-social-post-calendar` for a date range) and say how many will change. The search is paged (`take`, `skip`): page through until a page comes back short, or tell the user the number counts only the first page. `update-managed-social-post-status` takes `postIdentifiers`, a `filter` and a `mode` (ALL or PAGE); with a filter it may reach more posts than `postIdentifiers`, so list first.
+3. Before a bulk change, list the matches with `search-managed-social-posts` (or `search-managed-social-post-calendar` for a date range) and say how many will change. The search is paged (`take`, `skip`): page through until a page comes back short, or tell the user the number counts only the first page. `update-managed-social-post-status` takes `postIdentifiers`, a `filter` and a `mode` (ALL or PAGE); with a filter it may reach more posts than `postIdentifiers`, so list first, ask the user which mode and say which one you set.
 4. `status` is required in its body: DRAFT, PENDING_APPROVAL, APPROVED, REJECTED, PAUSED, PUBLISHED or FAILED. Confirm with the user before setting APPROVED or PUBLISHED.
 
 ```bash
-wink social post search-managed-social-posts --data @filter.json --dry-run
+wink social post search-managed-social-posts --data @filter.json
 wink social post update-managed-social-post-status --data @status.json --dry-run
 ```
 
@@ -73,7 +75,7 @@ wink social post update-managed-social-post-status --data @status.json --dry-run
 wink commands --json | jq -r '.[] | select(.destructive and (.group == "link-manager" or .group == "social")) | .command'
 ```
 
-Destructive: `entry remove-syndication-entry`, `shortened-url remove`, `tag remove-syndication-category` and `social connection remove-managed-social-settings-connection`. Preview each destructive command with `--dry-run` first and run it only after the user approves, for example `wink link-manager shortened-url remove <shortened-url> --dry-run`.
+Destructive: `entry remove-syndication-entry`, `shortened-url remove`, `tag remove-syndication-category` and `social connection remove-managed-social-settings-connection` (the CLI has no command to connect it again, so say so before the user approves). Preview each destructive command with `--dry-run` first and run it only after the user approves, for example `wink link-manager shortened-url remove <shortened-url> --dry-run`.
 
 Not marked destructive, so nothing asks first: every `PUT` and `PATCH` (`update-syndication-entry`, `shortened-url update`, `upsert-syndication-settings`, `update-managed-social-post`), `update-managed-social-post-status`, `sort-syndication-entry-list` and `consume-external-url`. Before any of them say what changes and on which account (`wink account current`).
 

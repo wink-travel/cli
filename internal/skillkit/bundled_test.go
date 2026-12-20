@@ -434,4 +434,27 @@ func TestPublishSkillCarriesItsTraps(t *testing.T) {
 			t.Errorf("SKILL.md claims %q, which no help states", banned)
 		}
 	}
+	// A read-only POST sends nothing under --dry-run, so no answer would come back.
+	reads := []string{"is-slug-unique", "search-managed-social-posts", "search-managed-social-post-calendar"}
+	for name, doc := range map[string]string{"SKILL.md": text, "worked-examples.md": string(ex)} {
+		for _, line := range strings.Split(doc, "\n") {
+			if !strings.HasPrefix(strings.TrimSpace(line), "wink ") || !strings.Contains(line, "--dry-run") {
+				continue
+			}
+			for _, read := range reads {
+				if strings.Contains(line, read) {
+					t.Errorf("%s previews the read %q with --dry-run, which returns no answer: %s", name, read, line)
+				}
+			}
+		}
+	}
+	if !strings.Contains(string(ex), "<date-time>") {
+		t.Error("worked-examples.md must show the calendar range as <date-time>, the schema types it so")
+	}
+	if !strings.Contains(strings.ToLower(text[at:]), "no command to connect it again") {
+		t.Error("the Safety section must say the CLI has no command to connect a disconnected platform again")
+	}
+	if !strings.Contains(job4, "which mode") {
+		t.Error("Job 4 must tell the agent to ask the user which mode and say which one it set")
+	}
 }

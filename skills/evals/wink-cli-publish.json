@@ -1,0 +1,29 @@
+{
+  "skill": "wink-cli-publish",
+  "positive": [
+    "put my hotel link on my WinkLinks page",
+    "move this entry to the top of my page",
+    "shorten this URL and pick the slug",
+    "is this short link name still free",
+    "change the colours of my WinkLinks page",
+    "tag my page entries with a category",
+    "schedule an Instagram post for Friday",
+    "pause my scheduled Facebook posts",
+    "show my social posts for next month",
+    "set who gets the social notification emails"
+  ],
+  "nearMiss": [
+    {
+      "prompt": "make a shareable link for this hotel",
+      "expect": "wink-cli-studio"
+    },
+    {
+      "prompt": "how many people clicked my links last month",
+      "expect": "wink-cli-analytics"
+    }
+  ],
+  "negative": [
+    "book me a flight to Lisbon",
+    "write a poem about the sea"
+  ]
+}

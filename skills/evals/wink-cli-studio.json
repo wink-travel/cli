@@ -21,12 +21,16 @@
       "expect": "wink-cli-distribution"
     },
     {
+      "prompt": "post my hotel link to Instagram on a schedule",
+      "expect": "wink-cli-publish"
+    },
+    {
       "prompt": "count the bookings that came from my affiliate links last month",
       "expect": "wink-cli-analytics"
     }
   ],
   "negative": [
-    "post my hotel link to Instagram on a schedule",
+    "tell me the weather in Lisbon",
     "book me a flight to Lisbon",
     "write a poem about the sea"
   ]

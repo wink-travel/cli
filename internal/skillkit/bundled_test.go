@@ -35,7 +35,7 @@ func TestBundledReadsTheEmbeddedSkills(t *testing.T) {
 	}
 }
 
-func TestBundledSetIsExactlyTheEightSkills(t *testing.T) {
+func TestBundledSetIsExactlyTheNineSkills(t *testing.T) {
 	got, err := Bundled(skills.FS)
 	if err != nil {
 		t.Fatalf("Bundled: %v", err)
@@ -45,7 +45,7 @@ func TestBundledSetIsExactlyTheEightSkills(t *testing.T) {
 		names = append(names, k.Name)
 	}
 	slices.Sort(names)
-	want := []string{"wink-cli", "wink-cli-analytics", "wink-cli-distribution", "wink-cli-property", "wink-cli-rates", "wink-cli-reservations", "wink-cli-settings", "wink-cli-studio"}
+	want := []string{"wink-cli", "wink-cli-analytics", "wink-cli-distribution", "wink-cli-property", "wink-cli-publish", "wink-cli-rates", "wink-cli-reservations", "wink-cli-settings", "wink-cli-studio"}
 	if !slices.Equal(names, want) {
 		t.Errorf("bundled skills = %v, want %v", names, want)
 	}
@@ -350,5 +350,47 @@ func TestNeighboursPointToStudio(t *testing.T) {
 				t.Errorf("the Not for sentence does not point to wink-cli-studio: %q", sentence)
 			}
 		})
+	}
+}
+
+func TestPublishSkillCarriesItsTraps(t *testing.T) {
+	publish := skillNamed(t, "wink-cli-publish")
+	md, ok := fileOf(publish, "SKILL.md")
+	if !ok {
+		t.Fatal("SKILL.md is not bundled")
+	}
+	text := string(md)
+	for _, want := range []string{
+		"is-slug-unique", "--dry-run", "customizationIdentifier", `"link-manager"`, `"social"`, "mode", "web app", "PUT",
+		"remove-syndication-entry", "shortened-url remove", "remove-syndication-category", "remove-managed-social-settings-connection",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("SKILL.md lacks %q", want)
+		}
+	}
+	at := strings.Index(text, "## Safety")
+	if at < 0 {
+		t.Fatal("SKILL.md has no ## Safety section")
+	}
+	found := false
+	for _, line := range strings.Split(text[at:], "\n") {
+		if strings.Contains(line, "destructive") && strings.Contains(line, "--dry-run") {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("the Safety section needs a line that names destructive and --dry-run together")
+	}
+	ex, ok := fileOf(publish, "references/worked-examples.md")
+	if !ok {
+		t.Fatal("references/worked-examples.md is not bundled")
+	}
+	for _, want := range []string{"## 1.", "## 2.", "## 3."} {
+		if !strings.Contains(string(ex), want) {
+			t.Errorf("worked-examples.md lacks %q", want)
+		}
+	}
+	if strings.Contains(publish.Description, "affiliate") {
+		t.Error("the description must not say affiliate, the commands act on any account")
 	}
 }

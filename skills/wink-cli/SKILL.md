@@ -4,7 +4,7 @@ description: Use when you need to call the Wink Platform (wink.travel) from a sh
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.1.6"
+  version: "1.1.7"
 ---
 
 # wink-cli
@@ -137,6 +137,7 @@ When the task falls in one of these areas, load the matching skill next; it assu
 | Webhooks and account administration: managers, account profile, branding | `wink-cli-settings` |
 | Numbers: booking overview, reports, saved charts, analytics | `wink-cli-analytics` |
 | Selling other people's properties as an affiliate: find suppliers, ask to connect, shareable links, curated lists | `wink-cli-studio` |
+| Putting links on the WinkLinks page, short links, scheduled Facebook and Instagram posts | `wink-cli-publish` |
 
 Creating a new property from a lead (registration) is in none of them: use section 4. If the matching skill is not installed, run `wink skills install` or use the loop in section 4.
 

@@ -35,7 +35,7 @@ func TestBundledReadsTheEmbeddedSkills(t *testing.T) {
 	}
 }
 
-func TestBundledSetIsExactlyTheEightSkills(t *testing.T) {
+func TestBundledSetIsExactlyTheNineSkills(t *testing.T) {
 	got, err := Bundled(skills.FS)
 	if err != nil {
 		t.Fatalf("Bundled: %v", err)
@@ -45,7 +45,7 @@ func TestBundledSetIsExactlyTheEightSkills(t *testing.T) {
 		names = append(names, k.Name)
 	}
 	slices.Sort(names)
-	want := []string{"wink-cli", "wink-cli-analytics", "wink-cli-distribution", "wink-cli-property", "wink-cli-rates", "wink-cli-reservations", "wink-cli-settings", "wink-cli-studio"}
+	want := []string{"wink-cli", "wink-cli-analytics", "wink-cli-distribution", "wink-cli-property", "wink-cli-publish", "wink-cli-rates", "wink-cli-reservations", "wink-cli-settings", "wink-cli-studio"}
 	if !slices.Equal(names, want) {
 		t.Errorf("bundled skills = %v, want %v", names, want)
 	}
@@ -323,8 +323,14 @@ func TestStudioSkillCarriesItsTraps(t *testing.T) {
 	if !example {
 		t.Error("SKILL.md needs an example of remove-request with --dry-run")
 	}
-	if strings.Contains(studio.Description, "wink-cli-publish") {
-		t.Error("the description must not name wink-cli-publish until it exists")
+	if !strings.Contains(notFor, "wink-cli-publish") {
+		t.Errorf("the Not for sentence must name wink-cli-publish, got %q", notFor)
+	}
+	if len(studio.Description) > 1024 {
+		t.Errorf("the description is %d characters, the limit is 1024", len(studio.Description))
+	}
+	if strings.Contains(studio.Description, "no skill covers them yet") {
+		t.Error("the description must not say no skill covers WinkLinks pages any more")
 	}
 }
 
@@ -350,5 +356,105 @@ func TestNeighboursPointToStudio(t *testing.T) {
 				t.Errorf("the Not for sentence does not point to wink-cli-studio: %q", sentence)
 			}
 		})
+	}
+}
+
+func TestPublishSkillCarriesItsTraps(t *testing.T) {
+	publish := skillNamed(t, "wink-cli-publish")
+	md, ok := fileOf(publish, "SKILL.md")
+	if !ok {
+		t.Fatal("SKILL.md is not bundled")
+	}
+	text := string(md)
+	for _, want := range []string{
+		"is-slug-unique", "--dry-run", "customizationIdentifier", `"link-manager"`, `"social"`, "mode", "No command connects a platform", "PUT",
+		"remove-syndication-entry", "shortened-url remove", "remove-syndication-category", "remove-managed-social-settings-connection",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("SKILL.md lacks %q", want)
+		}
+	}
+	at := strings.Index(text, "## Safety")
+	if at < 0 {
+		t.Fatal("SKILL.md has no ## Safety section")
+	}
+	found := false
+	for _, line := range strings.Split(text[at:], "\n") {
+		if strings.Contains(line, "destructive") && strings.Contains(line, "--dry-run") {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("the Safety section needs a line that names destructive and --dry-run together")
+	}
+	ex, ok := fileOf(publish, "references/worked-examples.md")
+	if !ok {
+		t.Fatal("references/worked-examples.md is not bundled")
+	}
+	for _, want := range []string{"## 1.", "## 2.", "## 3."} {
+		if !strings.Contains(string(ex), want) {
+			t.Errorf("worked-examples.md lacks %q", want)
+		}
+	}
+	if strings.Contains(publish.Description, "affiliate") {
+		t.Error("the description must not say affiliate, the commands act on any account")
+	}
+	job := func(from, to string) string {
+		i, j := strings.Index(text, from), strings.Index(text, to)
+		if i < 0 || j < i {
+			t.Fatalf("SKILL.md lacks %q before %q", from, to)
+		}
+		return text[i:j]
+	}
+	job4 := job("## Job 4", "## Job 5")
+	search, change := strings.Index(job4, "search-managed-social-posts"), strings.Index(job4, "update-managed-social-post-status")
+	if search < 0 || change < 0 || search > change {
+		t.Error("Job 4 must name search-managed-social-posts before update-managed-social-post-status")
+	}
+	if !strings.Contains(job4, "how many") || !strings.Contains(job4, "`status` is required") {
+		t.Error("Job 4 must say how many posts will change and that `status` is required")
+	}
+	job2 := job("## Job 2", "## Job 3")
+	slug := strings.Index(job2, "is-slug-unique")
+	if slug < 0 || slug > strings.Index(job2, "update") || slug > strings.Index(job2, "consume-external-url") {
+		t.Error("Job 2 must name is-slug-unique before update and consume-external-url")
+	}
+	intro := job("# wink-cli-publish", "## Job 1")
+	if !strings.Contains(intro, "is-slug-unique") {
+		t.Error("the first paragraph must name is-slug-unique as the command that is not account-scoped")
+	}
+	if !strings.Contains(job2, "no account") || !strings.Contains(job2, "--account") {
+		t.Error("Job 2 must say is-slug-unique takes no account and that --account must not be passed")
+	}
+	if !strings.Contains(job4, "page through") || !strings.Contains(job4, "take") || !strings.Contains(job4, "skip") {
+		t.Error("Job 4 must say the search is paged: page through with take and skip")
+	}
+	for _, banned := range []string{"may make a post public", "breaks links", "to hide an entry"} {
+		if strings.Contains(strings.ToLower(text), banned) {
+			t.Errorf("SKILL.md claims %q, which no help states", banned)
+		}
+	}
+	// A read-only POST sends nothing under --dry-run, so no answer would come back.
+	reads := []string{"is-slug-unique", "search-managed-social-posts", "search-managed-social-post-calendar"}
+	for name, doc := range map[string]string{"SKILL.md": text, "worked-examples.md": string(ex)} {
+		for _, line := range strings.Split(doc, "\n") {
+			if !strings.HasPrefix(strings.TrimSpace(line), "wink ") || !strings.Contains(line, "--dry-run") {
+				continue
+			}
+			for _, read := range reads {
+				if strings.Contains(line, read) {
+					t.Errorf("%s previews the read %q with --dry-run, which returns no answer: %s", name, read, line)
+				}
+			}
+		}
+	}
+	if !strings.Contains(string(ex), "<date-time>") {
+		t.Error("worked-examples.md must show the calendar range as <date-time>, the schema types it so")
+	}
+	if !strings.Contains(strings.ToLower(text[at:]), "no command to connect it again") {
+		t.Error("the Safety section must say the CLI has no command to connect a disconnected platform again")
+	}
+	if !strings.Contains(job4, "which mode") {
+		t.Error("Job 4 must tell the agent to ask the user which mode and say which one it set")
 	}
 }

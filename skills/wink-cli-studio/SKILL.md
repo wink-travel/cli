@@ -1,10 +1,10 @@
 ---
 name: wink-cli-studio
-description: Use when the user is an affiliate who resells hotels of other companies and wants the newest suppliers, to search the available suppliers by city or country, to make a shareable link for a supplier, or to keep hotels in a curated list, for example "I am an affiliate looking for suppliers", "I resell for other companies", "browse recent suppliers", "ask a supplier to sell for them", "request a partnership with a supplier", "has the connection been answered", "apply again after a rejection", "a link for my clients", "arrange items in a list", "put suppliers in a different order". Covers studio available-supplier, property-search, connect-with-supplier, sales-channel, link-transactional and transactional-list. Not for the property's own side of sales channels and affiliates (wink-cli-distribution), reports and numbers (wink-cli-analytics), bookings (wink-cli-reservations), account administration (wink-cli-settings), or WinkLinks pages, shortened URLs and social posts (no skill covers them yet).
+description: Use when the user is an affiliate who resells hotels of other companies and wants the newest suppliers, to search the available suppliers by city or country, to make a shareable link for a supplier, or to keep hotels in a curated list, for example "I am an affiliate looking for suppliers", "I resell for other companies", "browse recent suppliers", "ask a supplier to sell for them", "request a partnership with a supplier", "has the connection been answered", "apply again after a rejection", "a link for my clients", "arrange items in a list", "put suppliers in a different order". Covers studio available-supplier, property-search, connect-with-supplier, sales-channel, link-transactional and transactional-list. Not for the property's own side of sales channels and affiliates (wink-cli-distribution), reports and numbers (wink-cli-analytics), bookings (wink-cli-reservations), account administration (wink-cli-settings), or WinkLinks pages, shortened URLs and social posts (wink-cli-publish).
 license: Apache-2.0
 compatibility: Requires the wink CLI on PATH and network access to the Wink Platform.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # wink-cli-studio

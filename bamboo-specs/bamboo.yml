@@ -322,9 +322,9 @@ Refresh:
 
             make specs SPECS_SUMMARY="$PWD/specs-summary.md"
             # make specs writes the summary only when something changed. Without a file, Bamboo logs an error
-            # for the artifact on every quiet day. A real summary is never replaced.
+            # for the artifact on every quiet day. A real summary is never replaced. Only runs on master get here.
             if [ ! -e specs-summary.md ]; then
-              echo "The specs did not change." > specs-summary.md
+              echo "make specs reported no change to the specs." > specs-summary.md
             fi
             make generate
         description: Fetch the specs and regenerate the commands

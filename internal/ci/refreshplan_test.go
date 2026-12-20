@@ -47,6 +47,8 @@ func TestSpecsRefreshAlwaysLeavesASummaryForTheArtifact(t *testing.T) {
 	requireOrder(t, planSection(t, "CLIS"),
 		"make specs SPECS_SUMMARY=\"$PWD/specs-summary.md\"",
 		"if [ ! -e specs-summary.md ]; then",
+		"echo \"make specs reported no change to the specs.\" > specs-summary.md",
+		"\n            fi\n",
 		"make generate",
 	)
 }

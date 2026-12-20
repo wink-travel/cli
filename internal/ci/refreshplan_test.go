@@ -40,6 +40,17 @@ func TestSpecsRefreshFetchesThenPublishes(t *testing.T) {
 	)
 }
 
+// "make specs" writes the summary only when something changed, and the artifact is not required, but Bamboo
+// still logs an error for a missing file on every quiet day. The plan makes sure the file exists, after
+// "make specs" so that a real summary is never replaced, and in dash syntax ([ ], not [[ ]]).
+func TestSpecsRefreshAlwaysLeavesASummaryForTheArtifact(t *testing.T) {
+	requireOrder(t, planSection(t, "CLIS"),
+		"make specs SPECS_SUMMARY=\"$PWD/specs-summary.md\"",
+		"if [ ! -e specs-summary.md ]; then",
+		"make generate",
+	)
+}
+
 // Only the publishing command sees the token, and it is not exported.
 func TestSpecsRefreshTokenReachesOnlyThePublishingCommand(t *testing.T) {
 	plan := planSection(t, "CLIS")

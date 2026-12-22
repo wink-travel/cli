@@ -23,10 +23,12 @@ var pageFields = []string{"number", "size", "totalPages", "totalElements"}
 
 // node is the part of a schema that the answer is read from.
 type node struct {
-	Ref        string `json:"$ref"`
-	Type       json.RawMessage
-	Format     string
-	ReadOnly   bool
+	Ref      string `json:"$ref"`
+	Type     json.RawMessage
+	Format   string
+	ReadOnly bool
+	// Nullable is the OpenAPI 3.0 way to say that a value may be null.
+	Nullable   bool
 	Enum       []json.RawMessage
 	Items      json.RawMessage
 	Properties json.RawMessage
@@ -56,10 +58,10 @@ func (n node) kind() string {
 	return several[0]
 }
 
-// nullable reports a type that is written as a list that has null in it.
+// nullable reports a value that may be null: a type written as a list that has null in it, or nullable.
 func (n node) nullable() bool {
 	var several []string
-	return json.Unmarshal(n.Type, &several) == nil && slices.Contains(several, "null")
+	return n.Nullable || json.Unmarshal(n.Type, &several) == nil && slices.Contains(several, "null")
 }
 
 // property is a member of a schema's properties, in the order of the document.

@@ -111,6 +111,11 @@ func itemsCheckable(schemas map[string]json.RawMessage, list node) (bool, error)
 		if err != nil || computed {
 			return false, err
 		}
+		// A required field that may be null is refused when it is null: the check cannot tell it is allowed.
+		member, err := resolve(schemas, p.schema)
+		if err != nil || member.nullable() && slices.Contains(item.Required, p.name) {
+			return false, err
+		}
 	}
 	return true, nil
 }

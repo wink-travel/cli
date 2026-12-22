@@ -25,6 +25,7 @@ type listSchema struct {
 // itemSchema is the schema of one item of a list body.
 type itemSchema struct {
 	Type       string                    `json:"type"`
+	Enum       []string                  `json:"enum"`
 	Properties map[string]propertySchema `json:"properties"`
 	Required   []string                  `json:"required"`
 }
@@ -68,7 +69,7 @@ func checkListBody(o operation.Operation, body []byte) error {
 // mistakesInItem lists what is wrong with one item of a list body, and whether a field is not known.
 func mistakesInItem(schema itemSchema, raw json.RawMessage) (failures []string, unknown bool) {
 	if schema.Type != "object" {
-		if wrong := mistakeInType(schema.Type, nil, raw); wrong != "" {
+		if wrong := mistakeInType(schema.Type, schema.Enum, raw); wrong != "" {
 			failures = append(failures, "must be "+wrong)
 		}
 		return failures, false

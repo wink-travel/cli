@@ -95,7 +95,9 @@ func itemsCheckable(schemas map[string]json.RawMessage, list node) (bool, error)
 		return false, err
 	}
 	if _, plain := fieldKinds[item.kind()]; plain {
-		return true, nil
+		// A type that may be null is written as its plain type, so the check could not tell a null that is
+		// allowed.
+		return !item.nullable(), nil
 	}
 	if item.kind() != "object" || len(item.AllOf)+len(item.OneOf)+len(item.AnyOf) > 0 || !closed(item) {
 		return false, nil

@@ -3,6 +3,7 @@ package cmd
 import (
 	"encoding/json"
 	"maps"
+	"math"
 	"regexp"
 	"slices"
 	"strconv"
@@ -17,7 +18,9 @@ const mostFailures = 5
 // checkBody refuses a body that the schema of the operation says the platform would not take, so that
 // nothing is sent: a required field that is missing or null, a plain field of another type, a text that
 // is not one of the allowed values, and a field the schema does not know. It looks at the top level only.
-// A body that is not an object is left to the platform. A message names the fields, never their values.
+// A body that has a BodySchema (a list) goes to checkListBody, which wants a JSON array and, where the
+// generator allows it, checks the items too. Any other body that is not an object is left to the platform.
+// A message names the fields, never their values.
 func checkBody(o operation.Operation, body []byte) error {
 	if body == nil {
 		return nil
@@ -83,11 +86,22 @@ func shownName(name string) string {
 }
 
 // mistakeIn says what a field must be when its value is not that, or is empty when it is fine.
+// isWholeNumber reports a JSON number with no fractional part, however it is written: 7, 2.0 and 1e3 are
+// whole, as the platform reads them, and 1.5 is not. A number beyond what a float holds exactly is not
+// taken for whole.
+func isWholeNumber(text string) bool {
+	if _, err := strconv.ParseInt(text, 10, 64); err == nil {
+		return true
+	}
+	f, err := strconv.ParseFloat(text, 64)
+	return err == nil && !math.IsInf(f, 0) && f == math.Trunc(f) && math.Abs(f) <= 1<<53
+}
+
 func mistakeIn(f operation.Field, value json.RawMessage) string {
 	text := string(value)
 	switch f.Kind {
 	case operation.Integer:
-		if _, err := strconv.ParseInt(text, 10, 64); err != nil {
+		if !isWholeNumber(text) {
 			return "a whole number"
 		}
 	case operation.Number:

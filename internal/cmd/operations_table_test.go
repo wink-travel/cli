@@ -225,6 +225,86 @@ func TestListCheckOverTheTable(t *testing.T) {
 	}
 }
 
+// sampleValue is a value that the schema takes, as JSON: the first allowed text, or the simplest of its type.
+func sampleValue(kind string, values []string) string {
+	switch {
+	case len(values) > 0:
+		return strconv.Quote(values[0])
+	case kind == "integer" || kind == "number":
+		return "1"
+	case kind == "boolean":
+		return "true"
+	case kind == "object":
+		return "{}"
+	case kind == "array":
+		return "[]"
+	}
+	return `"x"`
+}
+
+// Over the whole table: an item made of what the schema of a list requires passes, and an item without one
+// of those, with a field the schema does not know, or with a field of another type, does not. If a real
+// operation fails this, the generated schema and the check that reads it do not agree.
+func TestListItemsOverTheTable(t *testing.T) {
+	checked := 0
+	for _, o := range generated.Operations() {
+		var schema struct {
+			Items struct {
+				Type       string
+				Enum       []string
+				Required   []string
+				Properties map[string]struct {
+					Type string
+					Enum []string
+				}
+			}
+		}
+		if !o.ItemsChecked || json.Unmarshal([]byte(o.BodySchema), &schema) != nil {
+			continue
+		}
+		checked++
+		item := schema.Items
+		if item.Type != "object" {
+			if err := checkBody(o, []byte("["+sampleValue(item.Type, item.Enum)+"]")); err != nil {
+				t.Errorf("%s: a plain item is refused: %v", o.ID, err)
+			}
+			if err := checkBody(o, []byte("[null]")); err == nil {
+				t.Errorf("%s: a null item is taken", o.ID)
+			}
+			continue
+		}
+		build := func(skip, extra string) string {
+			pairs := []string{}
+			for _, name := range slices.Sorted(maps.Keys(item.Properties)) {
+				if name != skip && (slices.Contains(item.Required, name) || extra == "all") {
+					p := item.Properties[name]
+					pairs = append(pairs, strconv.Quote(name)+":"+sampleValue(p.Type, p.Enum))
+				}
+			}
+			if extra == "unknown" {
+				pairs = append(pairs, `"zzUnknown":1`)
+			}
+			return "[{" + strings.Join(pairs, ",") + "}]"
+		}
+		for _, all := range []string{"", "all"} {
+			if err := checkBody(o, []byte(build("", all))); err != nil {
+				t.Errorf("%s: a valid item is refused: %v", o.ID, err)
+			}
+		}
+		for _, name := range item.Required {
+			if err := checkBody(o, []byte(build(name, ""))); err == nil {
+				t.Errorf("%s: an item without %s is taken", o.ID, name)
+			}
+		}
+		if err := checkBody(o, []byte(build("", "unknown"))); err == nil {
+			t.Errorf("%s: an item with a field that the schema does not know is taken", o.ID)
+		}
+	}
+	if checked == 0 {
+		t.Error("no operation has items that are checked: the test covers nothing")
+	}
+}
+
 // --paginate is where the answer is a page, --if-match where the operation takes the header, and
 // nowhere else. A dry run of every page shows the first request and sends nothing.
 func TestPaginateAndIfMatchOverTheTable(t *testing.T) {

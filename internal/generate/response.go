@@ -56,6 +56,12 @@ func (n node) kind() string {
 	return several[0]
 }
 
+// nullable reports a type that is written as a list that has null in it.
+func (n node) nullable() bool {
+	var several []string
+	return json.Unmarshal(n.Type, &several) == nil && slices.Contains(several, "null")
+}
+
 // property is a member of a schema's properties, in the order of the document.
 type property struct {
 	name   string

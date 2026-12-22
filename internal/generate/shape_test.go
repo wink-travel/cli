@@ -101,6 +101,7 @@ func TestItemsChecked(t *testing.T) {
 "Empty":{"type":"object"}`
 	for items, want := range map[string]bool{
 		`{"type":"string"}`:                                true,
+		`{"type":["string","null"]}`:                       false,
 		`{"type":"integer"}`:                               true,
 		`{"$ref":"#/components/schemas/Closed"}`:           true,
 		`{"$ref":"#/components/schemas/Off"}`:              true,

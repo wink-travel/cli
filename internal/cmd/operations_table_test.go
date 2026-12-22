@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"encoding/json"
 	"maps"
 	"slices"
 	"strconv"
@@ -137,6 +138,10 @@ func TestCommittedCounts(t *testing.T) {
 // requiredBody is a body made of the fields the schema requires, and of the given pairs, each written
 // as name:value. A name in both is given once.
 func requiredBody(o operation.Operation, extra ...string) string {
+	// A list body has no fields: an empty list is what the schema takes.
+	if o.BodySchema != "" {
+		return "[]"
+	}
 	pairs := map[string]string{}
 	for _, name := range o.Required {
 		pairs[name] = "{}"
@@ -188,6 +193,115 @@ func TestCheckOverTheTable(t *testing.T) {
 		if err := checkBody(o, []byte("{}")); (err != nil) != (len(o.Required) > 0) {
 			t.Errorf("%s: {} gives %v with %d required", o.ID, err, len(o.Required))
 		}
+	}
+}
+
+// Over the whole table: the schema of every list body is read by the check, an empty list passes it and
+// an object does not. If a real operation fails this, the generator or the check is wrong.
+func TestListCheckOverTheTable(t *testing.T) {
+	lists := 0
+	for _, o := range generated.Operations() {
+		if o.BodySchema == "" {
+			continue
+		}
+		lists++
+		var kind listType
+		var schema listSchema
+		if err := json.Unmarshal([]byte(o.BodySchema), &kind); err != nil || kind.Type != "array" {
+			t.Errorf("%s: the schema of the list is not an array: %v", o.ID, err)
+		}
+		if err := json.Unmarshal([]byte(o.BodySchema), &schema); o.ItemsChecked && (err != nil || schema.Items == nil) {
+			t.Errorf("%s: the check cannot read the items of the list: %v", o.ID, err)
+		}
+		if err := checkBody(o, []byte("[]")); err != nil {
+			t.Errorf("%s: an empty list is refused: %v", o.ID, err)
+		}
+		if err := checkBody(o, []byte("{}")); err == nil {
+			t.Errorf("%s: an object is taken for a list", o.ID)
+		}
+	}
+	if lists == 0 {
+		t.Error("no operation has a list body: the check covers nothing")
+	}
+}
+
+// sampleValue is a value that the schema takes, as JSON: the first allowed text, or the simplest of its type.
+func sampleValue(kind string, values []string) string {
+	switch {
+	case len(values) > 0:
+		return strconv.Quote(values[0])
+	case kind == "integer" || kind == "number":
+		return "1"
+	case kind == "boolean":
+		return "true"
+	case kind == "object":
+		return "{}"
+	case kind == "array":
+		return "[]"
+	}
+	return `"x"`
+}
+
+// Over the whole table: an item made of what the schema of a list requires passes, and an item without one
+// of those, with a field the schema does not know, or with a field of another type, does not. If a real
+// operation fails this, the generated schema and the check that reads it do not agree.
+func TestListItemsOverTheTable(t *testing.T) {
+	checked := 0
+	for _, o := range generated.Operations() {
+		var schema struct {
+			Items struct {
+				Type       string
+				Enum       []string
+				Required   []string
+				Properties map[string]struct {
+					Type string
+					Enum []string
+				}
+			}
+		}
+		if !o.ItemsChecked || json.Unmarshal([]byte(o.BodySchema), &schema) != nil {
+			continue
+		}
+		checked++
+		item := schema.Items
+		if item.Type != "object" {
+			if err := checkBody(o, []byte("["+sampleValue(item.Type, item.Enum)+"]")); err != nil {
+				t.Errorf("%s: a plain item is refused: %v", o.ID, err)
+			}
+			if err := checkBody(o, []byte("[null]")); err == nil {
+				t.Errorf("%s: a null item is taken", o.ID)
+			}
+			continue
+		}
+		build := func(skip, extra string) string {
+			pairs := []string{}
+			for _, name := range slices.Sorted(maps.Keys(item.Properties)) {
+				if name != skip && (slices.Contains(item.Required, name) || extra == "all") {
+					p := item.Properties[name]
+					pairs = append(pairs, strconv.Quote(name)+":"+sampleValue(p.Type, p.Enum))
+				}
+			}
+			if extra == "unknown" {
+				pairs = append(pairs, `"zzUnknown":1`)
+			}
+			return "[{" + strings.Join(pairs, ",") + "}]"
+		}
+		for _, all := range []string{"", "all"} {
+			if err := checkBody(o, []byte(build("", all))); err != nil {
+				t.Errorf("%s: a valid item is refused: %v", o.ID, err)
+			}
+		}
+		for _, name := range item.Required {
+			if err := checkBody(o, []byte(build(name, ""))); err == nil {
+				t.Errorf("%s: an item without %s is taken", o.ID, name)
+			}
+		}
+		if err := checkBody(o, []byte(build("", "unknown"))); err == nil {
+			t.Errorf("%s: an item with a field that the schema does not know is taken", o.ID)
+		}
+	}
+	if checked == 0 {
+		t.Error("no operation has items that are checked: the test covers nothing")
 	}
 }
 

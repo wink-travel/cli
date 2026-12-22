@@ -43,18 +43,19 @@ func checkedEnv(t *testing.T) (*echo, map[string]string) {
 func TestCheckRefusesWithoutSending(t *testing.T) {
 	const secret = "fake-secret-value"
 	for name, c := range map[string]struct{ data, mentions string }{
-		"missing required":  {`{"name":"x"}`, "owner is required"},
-		"null required":     {`{"name":null,"owner":{}}`, "name is required (--name)"},
-		"wrong text":        {`{"name":1,"owner":{}}`, "name must be text (--name)"},
-		"text for integer":  {`{"name":"x","owner":{},"roomCount":"7"}`, "roomCount must be a whole number (--room-count)"},
-		"fraction":          {`{"name":"x","owner":{},"roomCount":1.5}`, "a whole number"},
-		"exponent":          {`{"name":"x","owner":{},"roomCount":1e3}`, "a whole number"},
-		"text for number":   {`{"name":"x","owner":{},"price":"1"}`, "price must be a number"},
-		"text for boolean":  {`{"name":"x","owner":{},"on":"true"}`, "on must be true or false"},
-		"bad enum":          {`{"name":"x","owner":{},"kind":"gamma"}`, "kind must be one of Alpha, Beta"},
-		"odd key":           {`{"name":"x","owner":{},"password=fake-secret-value":1}`, "a field with an unusual name is not a field of this body"},
-		"unknown field":     {`{"name":"x","owner":{},"nmme":"fake-secret-value"}`, "is not a field of this body"},
-		"secret in a value": {`{"name":{"a":"fake-secret-value"},"owner":{}}`, "name must be text"},
+		"missing required":     {`{"name":"x"}`, "owner is required"},
+		"null required":        {`{"name":null,"owner":{}}`, "name is required (--name)"},
+		"wrong text":           {`{"name":1,"owner":{}}`, "name must be text (--name)"},
+		"text for integer":     {`{"name":"x","owner":{},"roomCount":"7"}`, "roomCount must be a whole number (--room-count)"},
+		"fraction":             {`{"name":"x","owner":{},"roomCount":1.5}`, "a whole number"},
+		"huge":                 {`{"name":"x","owner":{},"roomCount":1e300}`, "a whole number"},
+		"fraction in exponent": {`{"name":"x","owner":{},"roomCount":1.5e0}`, "a whole number"},
+		"text for number":      {`{"name":"x","owner":{},"price":"1"}`, "price must be a number"},
+		"text for boolean":     {`{"name":"x","owner":{},"on":"true"}`, "on must be true or false"},
+		"bad enum":             {`{"name":"x","owner":{},"kind":"gamma"}`, "kind must be one of Alpha, Beta"},
+		"odd key":              {`{"name":"x","owner":{},"password=fake-secret-value":1}`, "a field with an unusual name is not a field of this body"},
+		"unknown field":        {`{"name":"x","owner":{},"nmme":"fake-secret-value"}`, "is not a field of this body"},
+		"secret in a value":    {`{"name":{"a":"fake-secret-value"},"owner":{}}`, "name must be text"},
 	} {
 		e, env := checkedEnv(t)
 		got := runChecked(env, "checks", "save", "--data", c.data)
@@ -85,6 +86,8 @@ func TestCheckAllows(t *testing.T) {
 		"not an object":      `[1]`,
 		"enum in other case": `{"name":"x","owner":{},"kind":"alpha"}`,
 		"a negative integer": `{"name":"x","owner":{},"roomCount":-3}`,
+		"a whole float":      `{"name":"x","owner":{},"roomCount":2.0}`,
+		"a whole exponent":   `{"name":"x","owner":{},"roomCount":1e3}`,
 	} {
 		e, env := checkedEnv(t)
 		if got := runChecked(env, "checks", "save", "--data", data); got.code != 0 || len(e.body) != 1 {

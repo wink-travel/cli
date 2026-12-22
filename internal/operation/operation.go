@@ -122,6 +122,10 @@ type Operation struct {
 	BodySchema string
 	// Required are the names the schema requires.
 	Required []string
+	// ItemsChecked marks a list body whose items are checked against BodySchema before they are sent: their
+	// schema is a plain type, or an object that lists its properties, is closed, is not composed of others
+	// and has no member that the platform fills in. A list body is always checked for being a list.
+	ItemsChecked bool
 	// Checked marks a body that is checked against its schema before it is sent: an object schema that
 	// lists its properties and is not composed of others.
 	Checked bool

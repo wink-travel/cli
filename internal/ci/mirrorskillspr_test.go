@@ -272,8 +272,8 @@ func TestMirrorSkillsPRStopsWhenItCannotTell(t *testing.T) {
 // of them is its business: it runs in an empty environment.
 func TestMirrorSkillsPRRunsTheMirrorScriptInAnEmptyEnvironment(t *testing.T) {
 	p := newMirrorPR(t)
-	real := readRepoFile(t, "scripts", "mirror-skills.sh")
-	probe := "#!/usr/bin/env bash\nenv >&2\n" + strings.Replace(real, "#!/usr/bin/env bash\n", "", 1)
+	script := readRepoFile(t, "scripts", "mirror-skills.sh")
+	probe := "#!/usr/bin/env bash\nenv >&2\n" + strings.Replace(script, "#!/usr/bin/env bash\n", "", 1)
 	mustWrite(t, filepath.Join(p.cli, "scripts", "mirror-skills.sh"), probe, 0o700)
 	cli := gitRepo{t: t, dir: p.cli}
 	cli.git("add", "-A")

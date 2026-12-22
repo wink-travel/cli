@@ -203,6 +203,9 @@ func bodyEntry(o operation.Operation) string {
 	if o.Checked {
 		out.WriteString("Checked: true,\n")
 	}
+	if o.ItemsChecked {
+		out.WriteString("ItemsChecked: true,\n")
+	}
 	return out.String()
 }
 

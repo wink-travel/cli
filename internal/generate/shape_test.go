@@ -87,3 +87,48 @@ func TestRenderBodySchema(t *testing.T) {
 		t.Errorf("an empty one is left out: %s", got)
 	}
 }
+
+// The items of a list are held to its schema only where the schema is the whole truth about them: a plain
+// type, or an object that lists its properties, is closed, is not composed and has none that the platform
+// fills in.
+func TestItemsChecked(t *testing.T) {
+	components := `"Closed":{"type":"object","properties":{"a":{"type":"string"}}},
+"Off":{"type":"object","additionalProperties":false,"properties":{"a":{"type":"string"}}},
+"Open":{"type":"object","additionalProperties":true,"properties":{"a":{"type":"string"}}},
+"Typed":{"type":"object","additionalProperties":{"type":"string"},"properties":{"a":{"type":"string"}}},
+"Filled":{"type":"object","properties":{"a":{"type":"string"},"id":{"type":"string","readOnly":true}}},
+"Composed":{"type":"object","allOf":[{"$ref":"#/components/schemas/Closed"}],"properties":{"b":{"type":"string"}}},
+"Empty":{"type":"object"}`
+	for items, want := range map[string]bool{
+		`{"type":"string"}`:                                true,
+		`{"type":"integer"}`:                               true,
+		`{"$ref":"#/components/schemas/Closed"}`:           true,
+		`{"$ref":"#/components/schemas/Off"}`:              true,
+		`{"$ref":"#/components/schemas/Open"}`:             false,
+		`{"$ref":"#/components/schemas/Typed"}`:            false,
+		`{"$ref":"#/components/schemas/Filled"}`:           false,
+		`{"$ref":"#/components/schemas/Composed"}`:         false,
+		`{"$ref":"#/components/schemas/Empty"}`:            false,
+		`{"type":"array","items":{"type":"string"}}`:       false,
+		`{"oneOf":[{"type":"string"},{"type":"integer"}]}`: false,
+	} {
+		got := sentBy(t, sending(`{"type":"array","items":`+items+`}`, components))
+		if got.ItemsChecked != want || got.BodySchema == "" || got.Checked {
+			t.Errorf("%s: items checked %v, want %v (schema %q, checked %v)", items, got.ItemsChecked, want, got.BodySchema, got.Checked)
+		}
+	}
+	if got := sentBy(t, sending(`{"type":"array"}`, components)); got.ItemsChecked {
+		t.Error("a list with no item schema has no items to check")
+	}
+	if got := sentBy(t, sending(`{"type":"object","properties":{"a":{"type":"string"}}}`, "")); got.ItemsChecked {
+		t.Error("an object is not a list")
+	}
+	o := sentBy(t, sending(`{"type":"array","items":{"type":"string"}}`, ""))
+	if got := entryOf(o); !strings.Contains(got, "ItemsChecked: true,") {
+		t.Errorf("not rendered: %s", got)
+	}
+	o.ItemsChecked = false
+	if got := entryOf(o); strings.Contains(got, "ItemsChecked") {
+		t.Errorf("a false one is left out: %s", got)
+	}
+}

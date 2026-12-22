@@ -13,15 +13,20 @@ const listItemSchema = `{"items":{"properties":{"enabled":{"type":"boolean"},"id
 
 // listTable has operations whose body is a list: of objects, of strings, and one with no schema.
 func listTable() []operation.Operation {
-	op := func(verb, schema string) operation.Operation {
+	op := func(verb, schema string, itemsChecked bool) operation.Operation {
 		return operation.Operation{Group: "lists", Verb: verb, Method: "PUT", Path: ofAccount + "/items", Short: "Does " + verb,
-			Long: "Does " + verb + ".", Host: operation.API, Account: "managingEntityIdentifier", Body: operation.RequiredBody, BodySchema: schema}
+			Long: "Does " + verb + ".", Host: operation.API, Account: "managingEntityIdentifier", Body: operation.RequiredBody,
+			BodySchema: schema, ItemsChecked: itemsChecked}
 	}
 	return []operation.Operation{
-		op("objects", listItemSchema),
-		op("strings", `{"items":{"type":"string"},"type":"array"}`),
-		op("composed", `{"items":{"oneOf":[{"type":"object"}]},"type":"array"}`),
-		op("bare", `{"type":"array"}`),
+		op("objects", listItemSchema, true),
+		op("strings", `{"items":{"type":"string"},"type":"array"}`, true),
+		// The generator does not hold the items of this one to the schema: the item is open, composed or has
+		// a member that the platform fills in.
+		op("loose", listItemSchema, false),
+		op("bare", `{"type":"array"}`, true),
+		// A schema that the check cannot read still gets the check that the body is a list.
+		op("unreadable", `{"items":{"properties":{"a":{"type":["string","null"]}},"type":"object"},"type":"array"}`, true),
 	}
 }
 
@@ -48,6 +53,9 @@ func TestListBodyRefusedWithoutSending(t *testing.T) {
 		"unknown field":      {"objects", `[{"identifier":"a","enabled":true,"nmme":"fake-secret-value"}]`, "\"nmme\" is not a field of this body"},
 		"item not object":    {"objects", `["fake-secret-value"]`, "item 0: must be an object"},
 		"item of wrong kind": {"strings", `["a",1]`, "item 1: must be text"},
+		"null item":          {"strings", `["a",null]`, "item 1: must be a value, not null"},
+		"unreadable object":  {"unreadable", `{}`, "must be a JSON array"},
+		"loose object":       {"loose", `{}`, "must be a JSON array"},
 		"secret in a value":  {"objects", `[{"identifier":{"a":"fake-secret-value"},"enabled":true}]`, "\"identifier\" must be text"},
 	} {
 		e := newEcho(t)
@@ -64,13 +72,14 @@ func TestListBodyRefusedWithoutSending(t *testing.T) {
 
 func TestListBodyAllowed(t *testing.T) {
 	for name, c := range map[string]struct{ verb, data string }{
-		"valid items":    {"objects", `[{"identifier":"a","enabled":true,"index":2,"kind":"beta"},{"identifier":"b","enabled":false}]`},
-		"empty list":     {"objects", `[]`},
-		"optional null":  {"objects", `[{"identifier":"a","enabled":true,"index":null}]`},
-		"strings":        {"strings", `["a","b"]`},
-		"composed item":  {"composed", `[{"anything":1}]`},
-		"no item schema": {"bare", `[1,"a",{}]`},
-		"padded array":   {"objects", " \n[{\"identifier\":\"a\",\"enabled\":true}]\n "},
+		"valid items":       {"objects", `[{"identifier":"a","enabled":true,"index":2,"kind":"beta"},{"identifier":"b","enabled":false}]`},
+		"empty list":        {"objects", `[]`},
+		"optional null":     {"objects", `[{"identifier":"a","enabled":true,"index":null}]`},
+		"strings":           {"strings", `["a","b"]`},
+		"items not checked": {"loose", `[{"anything":1},"x",null]`},
+		"unreadable items":  {"unreadable", `[{"a":1}]`},
+		"no item schema":    {"bare", `[1,"a",{}]`},
+		"padded array":      {"objects", " \n[{\"identifier\":\"a\",\"enabled\":true}]\n "},
 	} {
 		e := newEcho(t)
 		env := e.loggedIn(t, "    account: "+hotelID+"\n")

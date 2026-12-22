@@ -18,6 +18,8 @@ type body struct {
 	schema   string
 	required []string
 	checked  bool
+	// itemsChecked says that the items of a list body can be checked against its schema.
+	itemsChecked bool
 }
 
 // fieldKinds are the types of a field that an option can hold.
@@ -45,7 +47,11 @@ func bodyFieldsOf(schemas map[string]json.RawMessage, raw rawOperation, taken []
 		if err != nil {
 			return body{}, fmt.Errorf("the request body: %w", err)
 		}
-		return body{schema: whole}, nil
+		items, err := itemsCheckable(schemas, top)
+		if err != nil {
+			return body{}, fmt.Errorf("the request body: %w", err)
+		}
+		return body{schema: whole, itemsChecked: items}, nil
 	}
 	properties, err := orderedProperties(top.Properties)
 	if err != nil || len(properties) == 0 {
@@ -75,6 +81,36 @@ func bodyFieldsOf(schemas map[string]json.RawMessage, raw rawOperation, taken []
 		found.fields = append(found.fields, f)
 	}
 	return found, nil
+}
+
+// itemsCheckable reports a list whose items the check can hold to the schema: a plain type, or an object that
+// lists its properties, is closed, is not composed of others and has none that the platform fills in (the
+// schema of the list leaves those out, so a body edited from an answer would be refused for them).
+func itemsCheckable(schemas map[string]json.RawMessage, list node) (bool, error) {
+	if list.kind() != "array" || len(list.Items) == 0 {
+		return false, nil
+	}
+	item, err := resolve(schemas, list.Items)
+	if err != nil {
+		return false, err
+	}
+	if _, plain := fieldKinds[item.kind()]; plain {
+		return true, nil
+	}
+	if item.kind() != "object" || len(item.AllOf)+len(item.OneOf)+len(item.AnyOf) > 0 || !closed(item) {
+		return false, nil
+	}
+	properties, err := orderedProperties(item.Properties)
+	if err != nil || len(properties) == 0 {
+		return false, err
+	}
+	for _, p := range properties {
+		computed, err := readOnly(schemas, p.schema)
+		if err != nil || computed {
+			return false, err
+		}
+	}
+	return true, nil
 }
 
 // closed reports a schema that allows no key besides its properties.

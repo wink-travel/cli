@@ -12,9 +12,13 @@ import (
 	"github.com/wink-travel/cli/internal/operation"
 )
 
-// listSchema is the part of the JSON Schema of a list body that the check reads.
+// listType is the type of the schema of a list body.
+type listType struct {
+	Type string `json:"type"`
+}
+
+// listSchema is the part of the JSON Schema of a list body that the check of the items reads.
 type listSchema struct {
-	Type  string      `json:"type"`
 	Items *itemSchema `json:"items"`
 }
 
@@ -23,9 +27,6 @@ type itemSchema struct {
 	Type       string                    `json:"type"`
 	Properties map[string]propertySchema `json:"properties"`
 	Required   []string                  `json:"required"`
-	AllOf      []json.RawMessage         `json:"allOf"`
-	AnyOf      []json.RawMessage         `json:"anyOf"`
-	OneOf      []json.RawMessage         `json:"oneOf"`
 }
 
 // propertySchema is the schema of one field of an item.
@@ -34,23 +35,22 @@ type propertySchema struct {
 	Enum []string `json:"enum"`
 }
 
-// composed says that the item is built from other schemas, which the check does not follow.
-func (s itemSchema) composed() bool { return len(s.AllOf)+len(s.AnyOf)+len(s.OneOf) > 0 }
-
 // checkListBody refuses a list body that the schema of the operation says the platform would not take:
-// anything but a JSON array, and an item that has a required field missing or null, a plain field of
-// another type, a text outside the allowed values, or a field the schema does not know. It looks at
-// the top level of each item only. A message names the items and fields, never their values.
+// anything but a JSON array and, when the items can be held to their schema (ItemsChecked), an item that
+// has a required field missing or null, a plain field of another type, a text outside the allowed values,
+// or a field the schema does not know. It looks at the top level of each item only. A message names the
+// items and fields, never their values.
 func checkListBody(o operation.Operation, body []byte) error {
-	var schema listSchema
-	if json.Unmarshal([]byte(o.BodySchema), &schema) != nil || schema.Type != "array" {
+	var kind listType
+	if json.Unmarshal([]byte(o.BodySchema), &kind) != nil || kind.Type != "array" {
 		return nil
 	}
 	var items []json.RawMessage
 	if trimmed := bytes.TrimSpace(body); len(trimmed) == 0 || trimmed[0] != '[' || json.Unmarshal(trimmed, &items) != nil {
 		return clierr.Usagef("the body is not what the platform takes: it must be a JSON array (wink api sends a body as it is)")
 	}
-	if schema.Items == nil {
+	var schema listSchema
+	if !o.ItemsChecked || json.Unmarshal([]byte(o.BodySchema), &schema) != nil || schema.Items == nil {
 		return nil
 	}
 	var failures []string
@@ -67,16 +67,13 @@ func checkListBody(o operation.Operation, body []byte) error {
 
 // mistakesInItem lists what is wrong with one item of a list body, and whether a field is not known.
 func mistakesInItem(schema itemSchema, raw json.RawMessage) (failures []string, unknown bool) {
-	if schema.composed() {
-		return nil, false
-	}
-	var given map[string]json.RawMessage
-	if schema.Type != "" && schema.Type != "object" || len(schema.Properties) == 0 {
+	if schema.Type != "object" {
 		if wrong := mistakeInType(schema.Type, nil, raw); wrong != "" {
 			failures = append(failures, "must be "+wrong)
 		}
 		return failures, false
 	}
+	var given map[string]json.RawMessage
 	if json.Unmarshal(raw, &given) != nil || given == nil {
 		return []string{"must be an object"}, false
 	}
@@ -104,6 +101,9 @@ func mistakesInItem(schema itemSchema, raw json.RawMessage) (failures []string, 
 // mistakeInType says what a value must be when it is not that, or is empty when it is fine. A type that
 // is not plain (an object, a list) is left to the platform.
 func mistakeInType(kind string, values []string, value json.RawMessage) string {
+	if string(bytes.TrimSpace(value)) == "null" && kind != "" {
+		return "a value, not null"
+	}
 	field := operation.Field{Values: values}
 	switch kind {
 	case "integer":

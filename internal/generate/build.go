@@ -118,7 +118,7 @@ func describe(group string, host operation.Host, schemas map[string]json.RawMess
 	}
 	sent, err := bodyFieldsOf(schemas, raw, takenLabels(o))
 	o.Fields, o.Others, o.Shapes, o.BodySchema = sent.fields, sent.others, sent.shapes, sent.schema
-	o.Required, o.Checked = sent.required, sent.checked
+	o.Required, o.Checked, o.ItemsChecked = sent.required, sent.checked, sent.itemsChecked
 	if err == nil && o.Upload {
 		o.Part, o.Parts, err = uploadOf(schemas, raw)
 	}

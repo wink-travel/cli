@@ -205,9 +205,13 @@ func TestListCheckOverTheTable(t *testing.T) {
 			continue
 		}
 		lists++
+		var kind listType
 		var schema listSchema
-		if err := json.Unmarshal([]byte(o.BodySchema), &schema); err != nil || schema.Type != "array" || schema.Items == nil {
-			t.Errorf("%s: the check cannot read the schema of the list: %v", o.ID, err)
+		if err := json.Unmarshal([]byte(o.BodySchema), &kind); err != nil || kind.Type != "array" {
+			t.Errorf("%s: the schema of the list is not an array: %v", o.ID, err)
+		}
+		if err := json.Unmarshal([]byte(o.BodySchema), &schema); o.ItemsChecked && (err != nil || schema.Items == nil) {
+			t.Errorf("%s: the check cannot read the items of the list: %v", o.ID, err)
 		}
 		if err := checkBody(o, []byte("[]")); err != nil {
 			t.Errorf("%s: an empty list is refused: %v", o.ID, err)

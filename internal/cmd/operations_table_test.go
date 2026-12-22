@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"encoding/json"
 	"maps"
 	"slices"
 	"strconv"
@@ -137,6 +138,10 @@ func TestCommittedCounts(t *testing.T) {
 // requiredBody is a body made of the fields the schema requires, and of the given pairs, each written
 // as name:value. A name in both is given once.
 func requiredBody(o operation.Operation, extra ...string) string {
+	// A list body has no fields: an empty list is what the schema takes.
+	if o.BodySchema != "" {
+		return "[]"
+	}
 	pairs := map[string]string{}
 	for _, name := range o.Required {
 		pairs[name] = "{}"
@@ -188,6 +193,31 @@ func TestCheckOverTheTable(t *testing.T) {
 		if err := checkBody(o, []byte("{}")); (err != nil) != (len(o.Required) > 0) {
 			t.Errorf("%s: {} gives %v with %d required", o.ID, err, len(o.Required))
 		}
+	}
+}
+
+// Over the whole table: the schema of every list body is read by the check, an empty list passes it and
+// an object does not. If a real operation fails this, the generator or the check is wrong.
+func TestListCheckOverTheTable(t *testing.T) {
+	lists := 0
+	for _, o := range generated.Operations() {
+		if o.BodySchema == "" {
+			continue
+		}
+		lists++
+		var schema listSchema
+		if err := json.Unmarshal([]byte(o.BodySchema), &schema); err != nil || schema.Type != "array" || schema.Items == nil {
+			t.Errorf("%s: the check cannot read the schema of the list: %v", o.ID, err)
+		}
+		if err := checkBody(o, []byte("[]")); err != nil {
+			t.Errorf("%s: an empty list is refused: %v", o.ID, err)
+		}
+		if err := checkBody(o, []byte("{}")); err == nil {
+			t.Errorf("%s: an object is taken for a list", o.ID)
+		}
+	}
+	if lists == 0 {
+		t.Error("no operation has a list body: the check covers nothing")
 	}
 }
 

@@ -8,7 +8,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/wink-travel/cli/internal/clierr"
 	"github.com/wink-travel/cli/internal/operation"
 )
 
@@ -20,7 +19,13 @@ const mostFailures = 5
 // is not one of the allowed values, and a field the schema does not know. It looks at the top level only.
 // A body that is not an object is left to the platform. A message names the fields, never their values.
 func checkBody(o operation.Operation, body []byte) error {
-	if !o.Checked || body == nil {
+	if body == nil {
+		return nil
+	}
+	if o.BodySchema != "" {
+		return checkListBody(o, body)
+	}
+	if !o.Checked {
 		return nil
 	}
 	var given map[string]json.RawMessage
@@ -47,17 +52,7 @@ func checkBody(o operation.Operation, body []byte) error {
 			unknown = true
 		}
 	}
-	if len(failures) == 0 {
-		return nil
-	}
-	if more := len(failures) - mostFailures; more > 0 {
-		failures = append(failures[:mostFailures], "and "+strconv.Itoa(more)+" more")
-	}
-	message := "the body is not what the platform takes: " + strings.Join(failures, "; ")
-	if unknown {
-		message += " (wink api sends a body as it is)"
-	}
-	return clierr.Usagef("%s", message)
+	return refusal(failures, unknown)
 }
 
 // optionOf is the option that gives a field, as a suffix of a message, or nothing.

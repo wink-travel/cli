@@ -81,6 +81,12 @@ func (s *session) rendered(cmd *cobra.Command, body []byte, shape answerShape) (
 	var shown bytes.Buffer
 	streams := s.streams
 	streams.Out = &shown
+	if shape.rows != nil {
+		var err error
+		if body, err = shape.rows(body); err != nil {
+			return nil, err
+		}
+	}
 	body, options, note := tableAnswer(options, body, shape)
 	if err := output.Render(streams, options, output.Result{Data: json.RawMessage(body)}); err != nil {
 		return shown.Bytes(), err

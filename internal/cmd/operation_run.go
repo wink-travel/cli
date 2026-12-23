@@ -22,6 +22,11 @@ var operationHosts = map[operation.Host]api.Host{operation.API: api.APIHost, ope
 // sent; only looking up an account by name sends anything before the request itself. A destructive
 // command is asked about first.
 func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operation.Operation, args []string) error {
+	return s.runOperationShaped(cmd, info, o, args, answerShape{columns: o.Columns, paged: o.Paged})
+}
+
+// runOperationShaped is runOperation with the shape that the answer is shown in.
+func (s *session) runOperationShaped(cmd *cobra.Command, info version.Info, o operation.Operation, args []string, shape answerShape) error {
 	if err := output.Check(s.options(cmd)); err != nil {
 		return err
 	}
@@ -32,7 +37,7 @@ func (s *session) runOperation(cmd *cobra.Command, info version.Info, o operatio
 	if err != nil {
 		return err
 	}
-	call.shape = answerShape{columns: o.Columns, paged: o.Paged}
+	call.shape = shape
 	every := wantsEveryPage(cmd)
 	if every {
 		if err := paginate.Check(call.request); err != nil {

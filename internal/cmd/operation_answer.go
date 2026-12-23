@@ -18,6 +18,8 @@ type answerShape struct {
 	paged bool
 	// merged is set when the answer holds every page, so that no page is left to be told of.
 	merged bool
+	// rows, when set, reshapes a JSON answer before it is shown. A shortcut uses it.
+	rows func([]byte) ([]byte, error)
 }
 
 // asksForTable reports whether the options show the answer as a table.

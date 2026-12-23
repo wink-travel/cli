@@ -39,6 +39,9 @@ func TestCatalogCoversEveryCommand(t *testing.T) {
 		want = append(want, commandWords(o))
 	}
 	want = append(want, coreCommands...)
+	for _, s := range shortcuts {
+		want = append(want, strings.Join(s.path, " "))
+	}
 	for _, e := range entries {
 		got = append(got, e.Command)
 		if e.Description == "" || e.Group != strings.Fields(e.Command)[0] {

@@ -74,6 +74,10 @@ func TestReservedNames(t *testing.T) {
 	for _, c := range root.Commands() {
 		commands = append(commands, c.Name())
 	}
+	// The shortcuts are made from the operations, so they come with a table.
+	for _, c := range newShortcutCommands(testInfo, &session{streams: streams}, generated.Operations()) {
+		commands = append(commands, c.Name())
+	}
 	flags := []string{"help", "version"}
 	root.PersistentFlags().VisitAll(func(f *pflag.Flag) { flags = append(flags, f.Name) })
 	for _, c := range []struct{ got, want []string }{{generate.ReservedCommands(), commands}, {generate.ReservedFlags(), flags}} {

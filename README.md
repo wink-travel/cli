@@ -119,7 +119,29 @@ The times and the answer are kept in `update`, which is created the first time a
 |---|---|---|
 | Core | `auth`, `account`, `config`, `api`, `skills`, `commands`, `schema`, `completion`, `version` | hand-written |
 | Resource groups | `extranet`, `booking-engine`, `settings`, `studio`, `link-manager`, `social`, `payment`, `travel-agent`, `user`, `reference`, `webhooks`, `channel-manager` | generated from the platform's OpenAPI specs |
-| Shortcuts (*planned*, [#15](https://github.com/wink-travel/cli/issues/15)) | `booking`, `property`, `rate`, `webhook`, `analytics` | hand-written wrappers over the most common flows |
+| Shortcuts (see [Shortcuts](#shortcuts)) | `booking`, `property`, `rate`, `webhook`, `analytics` | hand-written wrappers over the most common flows |
+
+## Shortcuts
+
+A few workflows have shorter names. Each shortcut is the generated command it names in its `--help`, with the same request and the same question before anything that is hard to undo (`--yes`, `--dry-run`, `-o` and the rest work as they do there). They are listed by `wink commands` and described by `wink schema`.
+
+| Shortcut | Is |
+| --- | --- |
+| `wink booking list [--state S] [--search TEXT]` | `wink extranet booking list-hotel-bookings` |
+| `wink booking get <booking>` | `wink extranet booking show-hotel-booking` |
+| `wink booking cancel <booking> --cancellation-type … --reason …` | `wink extranet booking cancel-hotel-booking` |
+| `wink booking resend-confirmation <booking>` | `wink extranet booking resend-confirmation-email` (sends the empty body the platform asks for) |
+| `wink property get` | `wink extranet property show-hotel-by-manager` |
+| `wink property update profile\|services\|reservations-desk` | `update-profile`, `update-services`, `update-reservations-desk` of `wink extranet property` |
+| `wink rate grid --from D --to D [--room-type ID] [--rate-plan ID]` | `wink extranet daily-rate search-hotel-rates` |
+| `wink webhook list\|create\|test\|deliveries\|redeliver\|rotate-secret` | `wink webhooks list`, `create`, `delivery send-test-event`, `delivery search`, `delivery redeliver`, `rotate-secret` |
+| `wink analytics overview` | `wink extranet booking show-overview` |
+
+- **`rate grid`** asks the platform for every room type and rate plan of the days, then keeps the rows of the `--room-type` and `--rate-plan` ids you give (repeat an option for several). Every field of a row stays as the platform sent it, and each row gains `date` (`2027-01-31`); rows are in the order of date, room type and rate plan. `-o table` shows date, room type, rate plan, rate, currency, quantity and availability.
+- **`booking list`** filters by state and by traveler name or email, as the platform's list does. It has no date filter, because that list takes none; `wink extranet booking search-hotel-bookings` takes a filter payload.
+- **`property update`** has one command for each part of a property that the platform can change on its own: the profile, the services (amenities, accessibility, security) and the reservations desk.
+- **`webhook`** (one webhook) sits next to `webhooks` (all of the operations): every operation of the platform is under `wink webhooks`, the shortcut has the six that are used most.
+- **`analytics overview`** shows the sales metrics that the extranet dashboard shows. For a period in hours, days, months or years, use `wink extranet analytics show-property-booking-analytics --type DAY --units 30`.
 
 ## Resource commands
 

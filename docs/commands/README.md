@@ -40,12 +40,19 @@ Options of `wink` itself:
   - [`wink account get`](wink_account.md#wink-account-get): Show everything about an account
   - [`wink account list`](wink_account.md#wink-account-list): List your accounts
   - [`wink account select`](wink_account.md#wink-account-select): Select the account the profile acts on
+- [`wink analytics`](wink_analytics.md#wink-analytics): Analytics, in short
+  - [`wink analytics overview`](wink_analytics.md#wink-analytics-overview): Show the sales metrics of the property
 - [`wink api`](wink_api.md#wink-api): Call any platform operation
 - [`wink auth`](wink_auth.md#wink-auth): Sign in, check who you are, and sign out
   - [`wink auth login`](wink_auth.md#wink-auth-login): Log in with a code approved in a browser, or as a machine client
   - [`wink auth logout`](wink_auth.md#wink-auth-logout): Sign out and delete the stored login
   - [`wink auth status`](wink_auth.md#wink-auth-status): Show who is signed in, and check that the login works
   - [`wink auth token`](wink_auth.md#wink-auth-token): Print the access token, for another tool to use
+- [`wink booking`](wink_booking.md#wink-booking): Bookings of the property, in short
+  - [`wink booking cancel`](wink_booking.md#wink-booking-cancel): Cancel a booking on behalf of the property
+  - [`wink booking get`](wink_booking.md#wink-booking-get): Show one booking of the property
+  - [`wink booking list`](wink_booking.md#wink-booking-list): List the bookings of the property, by state or by traveler
+  - [`wink booking resend-confirmation`](wink_booking.md#wink-booking-resend-confirmation): Send the confirmation email of a booking to the traveler again
 - [`wink booking-engine`](wink_booking-engine.md#wink-booking-engine): Booking engine operations
   - [`wink booking-engine checkout`](wink_booking-engine_checkout.md#wink-booking-engine-checkout): Checkout operations
     - [`wink booking-engine checkout direct`](wink_booking-engine_checkout.md#wink-booking-engine-checkout-direct): Creates initialized bookings and a single Stripe PaymentIntent in one step, preparing the shopping cart for payment
@@ -487,6 +494,14 @@ Options of `wink` itself:
     - [`wink payment withdrawal initiate`](wink_payment_withdrawal.md#wink-payment-withdrawal-initiate): Initiates a full-balance withdrawal to the chosen payout destination on the given managing entity
     - [`wink payment withdrawal list-history`](wink_payment_withdrawal.md#wink-payment-withdrawal-list-history): Returns all withdrawal records for the given managing entity, ordered most recent first
     - [`wink payment withdrawal show`](wink_payment_withdrawal.md#wink-payment-withdrawal-show): Returns a single withdrawal record by identifier, including its full fee breakdown, current status, and timestamps
+- [`wink property`](wink_property.md#wink-property): The property of the account, in short
+  - [`wink property get`](wink_property.md#wink-property-get): Show the property of the account
+  - [`wink property update`](wink_property_update.md#wink-property-update): Change a part of the property
+    - [`wink property update profile`](wink_property_update.md#wink-property-update-profile): Change the profile of the property
+    - [`wink property update reservations-desk`](wink_property_update.md#wink-property-update-reservations-desk): Change the contact details and hours of the reservations desk
+    - [`wink property update services`](wink_property_update.md#wink-property-update-services): Change the amenities, accessibility and security features of the property
+- [`wink rate`](wink_rate.md#wink-rate): Daily rates, in short
+  - [`wink rate grid`](wink_rate.md#wink-rate-grid): Show the daily rates of the property between two dates
 - [`wink reference`](wink_reference.md#wink-reference): Reference operations
   - [`wink reference country`](wink_reference_country.md#wink-reference-country): Country operations
     - [`wink reference country list`](wink_reference_country.md#wink-reference-country-list): Returns all supported countries as lightweight records, sorted by country name
@@ -719,6 +734,13 @@ Options of `wink` itself:
     - [`wink user review populate`](wink_user_review.md#wink-user-review-populate): Returns the review questionnaire for the given booking, including the available questions and their answer options, scoped to the authenticated user
     - [`wink user review submit`](wink_user_review.md#wink-user-review-submit): Submits the authenticated guest's completed review for the given booking and returns the persisted review
 - [`wink version`](wink_version.md#wink-version): Print the version, commit and build date
+- [`wink webhook`](wink_webhook.md#wink-webhook): Webhooks, in short (all of them are under "wink webhooks")
+  - [`wink webhook create`](wink_webhook.md#wink-webhook-create): Register a webhook
+  - [`wink webhook deliveries`](wink_webhook.md#wink-webhook-deliveries): List the deliveries of the webhooks
+  - [`wink webhook list`](wink_webhook.md#wink-webhook-list): List the webhooks of the account
+  - [`wink webhook redeliver`](wink_webhook.md#wink-webhook-redeliver): Send a dead or cancelled delivery again
+  - [`wink webhook rotate-secret`](wink_webhook.md#wink-webhook-rotate-secret): Replace the signing secret of a webhook
+  - [`wink webhook test`](wink_webhook.md#wink-webhook-test): Send a test event to a webhook
 - [`wink webhooks`](wink_webhooks.md#wink-webhooks): Webhooks operations
   - [`wink webhooks create`](wink_webhooks.md#wink-webhooks-create): Registers a new webhook subscription for the managing entity and returns the persisted record
   - [`wink webhooks delete`](wink_webhooks.md#wink-webhooks-delete): Permanently removes the webhook identified by its id from the managing entity

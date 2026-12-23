@@ -24,6 +24,9 @@ func newCatalog(root *cobra.Command, table []operation.Operation) catalogView {
 	for _, o := range table {
 		operations[commandWords(o)] = o
 	}
+	for words, o := range shortcutOperations(table) {
+		operations[words] = o
+	}
 	return catalogView{root: root, operations: operations}
 }
 

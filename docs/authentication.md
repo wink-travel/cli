@@ -61,6 +61,6 @@ wink auth logout          # or --profile <name>, or --all
 
 Anyone who has the access token can act as you until it expires.
 
-`logout` deletes the stored login and asks the sign-in server to revoke the refresh token. **The platform does not support that for wink yet**, so signing out is local only and a copy of the token stays usable until it expires. `logout` does not end a credential of the environment; to end a machine client, delete its application.
+`logout` deletes the stored login and asks the sign-in server to revoke the refresh token, so that a copy of it can no longer be used. When the server does not confirm that, signing out is local only and a copy of the token stays usable until it expires. `logout` does not end a credential of the environment; to end a machine client, delete its application.
 
 All options: [`wink auth`](commands/wink_auth.md#wink-auth).

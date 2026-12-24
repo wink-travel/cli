@@ -1,7 +1,7 @@
 {
   "base": "https://wink.travel/api/downloads",
   "version": "40.0.1",
-  "lastModified": "2026-12-08T16:26:29Z",
+  "lastModified": "2026-12-24T06:33:33Z",
   "files": {
     "booking-engine": "3660b34597da26c313826affa0f1d7c54cf33cce1db3f4afb0b1f69403e12f2b",
     "channel-manager": "b81c1c2bbfd657448e4b31c8575198ea248e6b323058f4efb90833bb04ccdcac",
@@ -14,6 +14,6 @@
     "studio": "8833a5222dff39ca67508f9654775a9aedb22c5cf65868d3de3a01e28b0eef04",
     "travel-agent": "241021d56430704a27164864f1414ba969acc0e3d21053d4186716422c9bb7af",
     "user": "c5935976595ab5fd67524c1fd7c097e259b6b9bb7ccff5924c9bde797a8ae67f",
-    "webhooks": "b9c51a482f9f71ab960affb82ad9f7eb489784a5d7a2cf431cc8eebf865a4ea1"
+    "webhooks": "684f01cac7dbdad6d9416bacd200a1cb5db1f0e69f894d1b99c41364d60a3005"
   }
 }

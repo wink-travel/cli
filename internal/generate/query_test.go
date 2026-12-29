@@ -34,6 +34,7 @@ func TestQueryRefuses(t *testing.T) {
 		"list with values": {"/api/a", []string{query("p", `{"type":"array","items":{"type":"string","enum":["A"]}}`)}, "p"},
 		"enum of integers": {"/api/a", []string{query("p", `{"type":"integer","enum":[1]}`)}, "p"},
 		"enum with number": {"/api/a", []string{query("p", `{"type":"string","enum":["A",1]}`)}, "p"},
+		"enum with bool":   {"/api/a", []string{query("p", `{"type":"string","enum":["A",null,true]}`)}, "p"},
 		"enum by case":     {"/api/a", []string{query("p", `{"type":"string","enum":["A","a"]}`)}, "p"},
 		"dot":              {"/api/a", []string{query("a.b", text)}, "a.b"},
 		"bracket":          {"/api/a", []string{query("a[b]", text)}, "a[b]"},
@@ -75,7 +76,8 @@ func TestQueryKinds(t *testing.T) {
 		query("_gl", `{"type":"string"}`), query("hotelIdentifier", `{"type":"string"}`), query("ref", `{"type":"string","format":"uuid"}`),
 		required, query("d", `{"type":"string","format":"date"}`), query("t", `{"type":"string","format":"date-time"}`),
 		query("b", `{"type":"boolean","default":true}`), query("l", `{"type":"array","items":{"type":"string"}}`),
-		query("e", `{"type":"string","enum":["Up","DOWN"]}`)), nil)
+		query("e", `{"type":"string","enum":["Up","DOWN"]}`), query("z", `{"type":"string","nullable":true,"enum":["a",null]}`),
+		query("o", `{"type":"string","nullable":true,"enum":[null]}`)), nil)
 	if err != nil || len(got) != 1 {
 		t.Fatalf("%+v, %v", got, err)
 	}
@@ -89,6 +91,9 @@ func TestQueryKinds(t *testing.T) {
 		{Name: "b", Label: "b", Kind: operation.Boolean},
 		{Name: "l", Label: "l", Kind: operation.List},
 		{Name: "e", Label: "e", Kind: operation.Text, Values: []string{"Up", "DOWN"}},
+		// A JSON null among the allowed values says the value may be null: it is not an empty text.
+		{Name: "z", Label: "z", Kind: operation.Text, Values: []string{"a"}},
+		{Name: "o", Label: "o", Kind: operation.Text},
 	}
 	if len(got[0].Query) != len(want) {
 		t.Fatalf("%+v", got[0].Query)

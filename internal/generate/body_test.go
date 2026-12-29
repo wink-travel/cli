@@ -170,3 +170,19 @@ func TestBodyWithoutFields(t *testing.T) {
 		}
 	}
 }
+
+// A JSON null among the allowed values says the value may be null: the option and the shape offer only the text.
+func TestBodyEnumWithNull(t *testing.T) {
+	nullable := `{"type":["string","null"],"enum":["a",null]}`
+	o := sentBy(t, sending(`{"type":"object","properties":{"kind":`+nullable+`,"kinds":{"type":"array","items":`+nullable+`}}}`, ""))
+	if len(o.Fields) != 1 || o.Fields[0].Label != "kind" || !slices.Equal(o.Fields[0].Values, []string{"a"}) {
+		t.Errorf("fields %+v", o.Fields)
+	}
+	if got, want := shapes(o)["kinds"], `{"items":{"enum":["a"],"type":"string"},"type":"array"}`; got != want {
+		t.Errorf("shape:\n got %s\nwant %s", got, want)
+	}
+	list := sentBy(t, sending(`{"type":"array","items":`+nullable+`}`, ""))
+	if want := `{"items":{"enum":["a"],"type":"string"},"type":"array"}`; list.BodySchema != want {
+		t.Errorf("body schema:\n got %s\nwant %s", list.BodySchema, want)
+	}
+}

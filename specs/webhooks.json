@@ -24,7 +24,7 @@
   } ],
   "tags" : [ {
     "name" : "Webhook",
-    "description" : "Use the Webhook API to create webhooks to interface with the TripPay API.",
+    "description" : "Use the Webhook API to create and manage webhooks.",
     "externalDocs" : {
       "description" : "Try it in Scalar",
       "url" : "https://api.wink.travel/scalar#webhooks/tag/webhook"
@@ -3720,7 +3720,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Managers updated",
-        "description" : "The account's manager list changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The account's manager list changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "account.managers.update",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -3816,7 +3816,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Activity created",
-        "description" : "An activity was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "An activity was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "activity.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -3912,7 +3912,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Activity deleted",
-        "description" : "An activity was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "An activity was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "activity.deleted",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -4008,7 +4008,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Activity updated",
-        "description" : "An activity was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "An activity was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "activity.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -4104,7 +4104,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Add-on created",
-        "description" : "An add-on was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "An add-on was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "add_on.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -4200,7 +4200,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Add-on deleted",
-        "description" : "An add-on was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "An add-on was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "add_on.deleted",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -4296,7 +4296,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Add-on updated",
-        "description" : "An add-on was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "An add-on was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "add_on.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -4392,7 +4392,7 @@
       "post" : {
         "tags" : [ "booking" ],
         "summary" : "Booking cancelled",
-        "description" : "A booking was cancelled. `cancellation` carries who cancelled and why.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A booking was cancelled. `cancellation` carries who cancelled and why.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "booking.cancelled",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -4488,7 +4488,7 @@
       "post" : {
         "tags" : [ "booking" ],
         "summary" : "Booking created",
-        "description" : "A booking was confirmed. Sent to the hotel, and to the reseller / travel agent the booking was made through.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key. Also raised when: Each booking of a multi-room group booking is delivered as its own booking.create event; correlate with `groupIdentifier`.",
+        "description" : "A booking was confirmed. Sent to the hotel, and to the reseller / travel agent the booking was made through.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key. Also raised when: Each booking of a multi-room group booking is delivered as its own booking.create event; correlate with `groupIdentifier`.",
         "operationId" : "booking.create",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -4584,7 +4584,7 @@
       "post" : {
         "tags" : [ "booking" ],
         "summary" : "Booking failed",
-        "description" : "A booking attempt failed after checkout started.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A booking attempt failed after checkout started.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "booking.failed",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -4680,7 +4680,7 @@
       "post" : {
         "tags" : [ "booking" ],
         "summary" : "Booking funds available",
-        "description" : "The booking's funds became available for payout.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The booking's funds became available for payout.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "booking.funds.available",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -4776,7 +4776,7 @@
       "post" : {
         "tags" : [ "booking" ],
         "summary" : "Booking funds ledgered",
-        "description" : "The booking's funds were added to the ledger.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The booking's funds were added to the ledger.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "booking.funds.ledgered",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -4872,7 +4872,7 @@
       "post" : {
         "tags" : [ "booking" ],
         "summary" : "Booking fully refunded",
-        "description" : "The whole booking amount was refunded.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The whole booking amount was refunded.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "booking.refund.full",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -4968,7 +4968,7 @@
       "post" : {
         "tags" : [ "booking" ],
         "summary" : "Booking partially refunded",
-        "description" : "Part of the booking amount was refunded.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "Part of the booking amount was refunded.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "booking.refund.partial",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -5064,7 +5064,7 @@
       "post" : {
         "tags" : [ "booking" ],
         "summary" : "Refund requested",
-        "description" : "A refund was requested for a booking. `refund` carries the request.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A refund was requested for a booking. `refund` carries the request.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "booking.refund.request",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -5160,7 +5160,7 @@
       "post" : {
         "tags" : [ "booking" ],
         "summary" : "Review created",
-        "description" : "A guest submitted a review for a stay. Sent to the hotel.\n\n**Recipients:** SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A guest submitted a review for a stay. Sent to the hotel.\n\n**Recipients:** SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "booking.review.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -5256,7 +5256,7 @@
       "post" : {
         "tags" : [ "booking" ],
         "summary" : "Review responded",
-        "description" : "The hotel responded to a guest review. Sent to the booking's parties.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The hotel responded to a guest review. Sent to the booking's parties.\n\n**Recipients:** AFFILIATE, AGENT, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "booking.review.responded",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -5352,7 +5352,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Account address updated",
-        "description" : "The account's address changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key. Also raised when: The account's city changed (published as managing_entity.city.updated).",
+        "description" : "The account's address changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key. Also raised when: The account's city changed (published as managing_entity.city.updated).",
         "operationId" : "managing_entity.city.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -5448,7 +5448,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Account created",
-        "description" : "A managing entity (account) was created.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A managing entity (account) was created.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -5544,7 +5544,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Account deleted",
-        "description" : "The account was deleted; the payload is the last known state.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The account was deleted; the payload is the last known state.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.deleted",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -5640,7 +5640,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Account information updated",
-        "description" : "The account's general information changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The account's general information changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.information.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -5736,7 +5736,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Account logo updated",
-        "description" : "The account's logo changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The account's logo changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.logo.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -5832,7 +5832,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Account managed-by updated",
-        "description" : "The entity managing this account on its behalf changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The entity managing this account on its behalf changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.managed_by.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -5928,7 +5928,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Manager added",
-        "description" : "A manager was added to the account.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A manager was added to the account.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.manager.added",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -6024,7 +6024,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Manager invited",
-        "description" : "A manager was invited to the account.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A manager was invited to the account.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.manager.invited",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -6120,7 +6120,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Account owner set",
-        "description" : "The account owner was set.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The account owner was set.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.manager.owner.set",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -6216,7 +6216,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Manager removed",
-        "description" : "A manager was removed from the account.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A manager was removed from the account.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.manager.removed",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -6312,7 +6312,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Account place id updated",
-        "description" : "The account's Google Place ID changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The account's Google Place ID changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.place_id.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -6408,7 +6408,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Account profile picture updated",
-        "description" : "The account's profile picture changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The account's profile picture changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.profile_picture.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -6504,7 +6504,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Account status updated",
-        "description" : "The account's platform status changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The account's platform status changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.status.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -6600,7 +6600,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Subscription invoice changed",
-        "description" : "The status of a subscription invoice changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The status of a subscription invoice changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.subscription.invoice.changed",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -6696,7 +6696,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Subscription provisioned",
-        "description" : "A platform subscription was provisioned for the account.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A platform subscription was provisioned for the account.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.subscription.provisioned",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -6792,7 +6792,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Account unique id updated",
-        "description" : "The account's short unique id changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The account's short unique id changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.unique_id.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -6888,7 +6888,7 @@
       "post" : {
         "tags" : [ "managing-entity" ],
         "summary" : "Account URL name updated",
-        "description" : "The account's URL name (slug) changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The account's URL name (slug) changed.\n\n**Recipients:** SELF. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "managing_entity.url_name.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -6984,7 +6984,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Master rate created",
-        "description" : "A master rate was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A master rate was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "master_rate.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -7080,7 +7080,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Master rate deleted",
-        "description" : "A master rate was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A master rate was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "master_rate.deleted",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -7176,7 +7176,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Master rate updated",
-        "description" : "A master rate was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A master rate was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "master_rate.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -7272,7 +7272,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Meeting room created",
-        "description" : "A meeting room was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A meeting room was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "meeting_room.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -7368,7 +7368,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Meeting room deleted",
-        "description" : "A meeting room was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A meeting room was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "meeting_room.deleted",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -7464,7 +7464,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Meeting room updated",
-        "description" : "A meeting room was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A meeting room was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "meeting_room.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -7560,7 +7560,7 @@
       "post" : {
         "tags" : [ "property" ],
         "summary" : "Property address updated",
-        "description" : "The property's address changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The property's address changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "property.address.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -7656,7 +7656,7 @@
       "post" : {
         "tags" : [ "property" ],
         "summary" : "Property created",
-        "description" : "A property was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A property was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "property.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -7752,7 +7752,7 @@
       "post" : {
         "tags" : [ "property" ],
         "summary" : "Property deleted",
-        "description" : "A property was deleted; the payload is the last known state.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A property was deleted; the payload is the last known state.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "property.deleted",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -7848,7 +7848,7 @@
       "post" : {
         "tags" : [ "property" ],
         "summary" : "Property geolocation updated",
-        "description" : "The property's coordinates changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The property's coordinates changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "property.geolocation.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -7944,7 +7944,7 @@
       "post" : {
         "tags" : [ "property" ],
         "summary" : "Property name updated",
-        "description" : "The property's name changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The property's name changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "property.name.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -8040,7 +8040,7 @@
       "post" : {
         "tags" : [ "property" ],
         "summary" : "Property policy created",
-        "description" : "A property policy was created; fetch the property for the policy detail.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A property policy was created; fetch the property for the policy detail.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "property.policy.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -8136,7 +8136,7 @@
       "post" : {
         "tags" : [ "property" ],
         "summary" : "Property policy updated",
-        "description" : "A property policy changed; fetch the property for the policy detail.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A property policy changed; fetch the property for the policy detail.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "property.policy.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -8232,7 +8232,7 @@
       "post" : {
         "tags" : [ "property" ],
         "summary" : "Property profile updated",
-        "description" : "The property's profile changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The property's profile changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "property.profile.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -8328,7 +8328,7 @@
       "post" : {
         "tags" : [ "property" ],
         "summary" : "Property registered",
-        "description" : "The property completed registration.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The property completed registration.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "property.registered",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -8424,7 +8424,7 @@
       "post" : {
         "tags" : [ "property" ],
         "summary" : "Property services updated",
-        "description" : "The property's services/amenities changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The property's services/amenities changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "property.services.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -8520,7 +8520,7 @@
       "post" : {
         "tags" : [ "property" ],
         "summary" : "Property status updated",
-        "description" : "The property's platform status changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The property's platform status changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "property.status.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -8616,7 +8616,7 @@
       "post" : {
         "tags" : [ "property" ],
         "summary" : "Property welcome text updated",
-        "description" : "The property's welcome text changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "The property's welcome text changed.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "property.welcome_text.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -8712,7 +8712,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Rate plan created",
-        "description" : "A rate plan was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A rate plan was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "rate_plan.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -8808,7 +8808,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Rate plan deleted",
-        "description" : "A rate plan was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A rate plan was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "rate_plan.deleted",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -8904,7 +8904,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Rate plan updated",
-        "description" : "A rate plan was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A rate plan was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "rate_plan.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -9000,7 +9000,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Restaurant created",
-        "description" : "A restaurant was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A restaurant was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "restaurant.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -9096,7 +9096,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Restaurant deleted",
-        "description" : "A restaurant was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A restaurant was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "restaurant.deleted",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -9192,7 +9192,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Restaurant updated",
-        "description" : "A restaurant was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A restaurant was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "restaurant.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -9288,7 +9288,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Room type created",
-        "description" : "A room type was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A room type was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "room_type.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -9384,7 +9384,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Room type deleted",
-        "description" : "A room type was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A room type was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "room_type.deleted",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -9480,7 +9480,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Room type updated",
-        "description" : "A room type was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A room type was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "room_type.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -9576,7 +9576,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Sales channel created",
-        "description" : "A supplier ↔ reseller relationship was created. Sent to both parties.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A supplier ↔ reseller relationship was created. Sent to both parties.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "sales_channel.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -9672,7 +9672,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Sales channel deleted",
-        "description" : "A supplier ↔ reseller relationship was removed. Sent to both parties.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A supplier ↔ reseller relationship was removed. Sent to both parties.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "sales_channel.deleted",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -9768,7 +9768,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Sales channel updated",
-        "description" : "A supplier ↔ reseller relationship changed (enabled/disabled, terms). Sent to both parties.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A supplier ↔ reseller relationship changed (enabled/disabled, terms). Sent to both parties.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "sales_channel.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -9864,7 +9864,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Spa created",
-        "description" : "A spa was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A spa was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "spa.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -9960,7 +9960,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Spa deleted",
-        "description" : "A spa was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A spa was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "spa.deleted",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -10056,7 +10056,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Spa updated",
-        "description" : "A spa was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A spa was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "spa.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -10152,7 +10152,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Promotion created",
-        "description" : "A promotion (special rate) was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A promotion (special rate) was created.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "special_rate.created",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -10248,7 +10248,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Promotion deleted",
-        "description" : "A promotion was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A promotion was deleted.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "special_rate.deleted",
         "parameters" : [ {
           "name" : "Wink-Signature",
@@ -10344,7 +10344,7 @@
       "post" : {
         "tags" : [ "inventory" ],
         "summary" : "Promotion updated",
-        "description" : "A promotion was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried 10 times over ~3 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
+        "description" : "A promotion was updated.\n\n**Recipients:** AFFILIATE, SUPPLIER. **Delivery:** POST to your registered URL; respond 2xx within 10s. Non-2xx or timeout is retried, with up to 10 attempts in total over about 4 days (1m, 5m, 30m, 2h, 6h, 12h, then daily); 4xx other than 408/429 is terminal. `Wink-Event-Id` is your idempotency key.",
         "operationId" : "special_rate.updated",
         "parameters" : [ {
           "name" : "Wink-Signature",

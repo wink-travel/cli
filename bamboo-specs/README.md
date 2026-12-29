@@ -7,6 +7,7 @@
 | `CLI-CLIE` | every night at 02:00, or by hand | three jobs: **Checks** (`make ci`, `make snapshot`); **Smoke**, the smoke suite against staging (`make e2e`), where a failure opens or updates the issue labelled `e2e-failure`; **Agent**, where Claude Code does three jobs with the CLI and skills against staging (`make e2e-agent`): a failed job (exit 1) opens or updates the issue labelled `agent-e2e-failure`, a run that could not happen (exit 2) only fails the build | none |
 | `CLI-CLIS` | every day at 03:00, or by hand | `make specs` and `make generate`, then opens or updates the one pull request `chore: update API specs to <version>` (branch `specs/refresh`, description: what changed), or closes it when `master` has caught up. Never merges | none |
 | `CLI-CLI` | every `master` commit (polling) | verifies the commit is on `master`, works out the next version and its notes, `make ci`, release archives and SBOMs, then the smoke suite against staging with the built binary. Publishes nothing | **CLI**, started by hand: releases that build (below) |
+| `CLI-PR` | a pull request that is ready for review, queued from outside Bamboo | tests the branch, merged into `master`, in a container (`make ci`). Publishes nothing. See [`ci/pull-request`](../ci/pull-request/README.md) | none |
 
 ## Releasing
 

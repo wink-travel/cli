@@ -35,6 +35,7 @@ func TestQueryRefuses(t *testing.T) {
 		"enum of integers": {"/api/a", []string{query("p", `{"type":"integer","enum":[1]}`)}, "p"},
 		"enum with number": {"/api/a", []string{query("p", `{"type":"string","enum":["A",1]}`)}, "p"},
 		"enum with bool":   {"/api/a", []string{query("p", `{"type":"string","enum":["A",null,true]}`)}, "p"},
+		"two types":        {"/api/a", []string{query("p", `{"type":["string","integer"]}`)}, "p"},
 		"enum by case":     {"/api/a", []string{query("p", `{"type":"string","enum":["A","a"]}`)}, "p"},
 		"dot":              {"/api/a", []string{query("a.b", text)}, "a.b"},
 		"bracket":          {"/api/a", []string{query("a[b]", text)}, "a[b]"},
@@ -77,7 +78,9 @@ func TestQueryKinds(t *testing.T) {
 		required, query("d", `{"type":"string","format":"date"}`), query("t", `{"type":"string","format":"date-time"}`),
 		query("b", `{"type":"boolean","default":true}`), query("l", `{"type":"array","items":{"type":"string"}}`),
 		query("e", `{"type":"string","enum":["Up","DOWN"]}`), query("z", `{"type":"string","nullable":true,"enum":["a",null]}`),
-		query("o", `{"type":"string","nullable":true,"enum":[null]}`)), nil)
+		query("o", `{"type":"string","nullable":true,"enum":[null]}`),
+		query("ns", `{"type":["string","null"],"enum":["a",null]}`), query("ni", `{"type":["integer","null"]}`),
+		query("nl", `{"type":["array","null"],"items":{"type":["string","null"]}}`)), nil)
 	if err != nil || len(got) != 1 {
 		t.Fatalf("%+v, %v", got, err)
 	}
@@ -94,6 +97,10 @@ func TestQueryKinds(t *testing.T) {
 		// A JSON null among the allowed values says the value may be null: it is not an empty text.
 		{Name: "z", Label: "z", Kind: operation.Text, Values: []string{"a"}},
 		{Name: "o", Label: "o", Kind: operation.Text},
+		// OpenAPI 3.1 writes a nullable type as a list with null in it.
+		{Name: "ns", Label: "ns", Kind: operation.Text, Values: []string{"a"}},
+		{Name: "ni", Label: "ni", Kind: operation.Integer},
+		{Name: "nl", Label: "nl", Kind: operation.List},
 	}
 	if len(got[0].Query) != len(want) {
 		t.Fatalf("%+v", got[0].Query)

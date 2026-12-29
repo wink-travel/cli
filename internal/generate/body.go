@@ -17,6 +17,8 @@ type body struct {
 	// schema is the shape of a body that is not an object.
 	schema   string
 	required []string
+	// nullable are those of required that may be null.
+	nullable []string
 	checked  bool
 	// itemsChecked says that the items of a list body can be checked against its schema.
 	itemsChecked bool
@@ -64,6 +66,9 @@ func bodyFieldsOf(schemas map[string]json.RawMessage, raw rawOperation, taken []
 		field, err := resolve(schemas, p.schema)
 		if err != nil {
 			return body{}, fmt.Errorf("the field %q: %w", p.name, err)
+		}
+		if field.nullable() && slices.Contains(top.Required, p.name) {
+			found.nullable = append(found.nullable, p.name)
 		}
 		f, plain := fieldOf(p.name, field)
 		if !plain || slices.Contains(used, f.Label) {

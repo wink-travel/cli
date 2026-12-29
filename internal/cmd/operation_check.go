@@ -16,7 +16,7 @@ import (
 const mostFailures = 5
 
 // checkBody refuses a body that the schema of the operation says the platform would not take, so that
-// nothing is sent: a required field that is missing or null, a plain field of another type, a text that
+// nothing is sent: a required field that is missing, or null where it may not be, a plain field of another type, a text that
 // is not one of the allowed values, and a field the schema does not know. It looks at the top level only.
 // A body that has a BodySchema (a list) goes to checkListBody, which wants a JSON array and, where the
 // generator allows it, checks the items too. Any other body that is not an object is left to the platform.
@@ -38,7 +38,7 @@ func checkBody(o operation.Operation, body []byte) error {
 	var failures []string
 	unknown := false
 	for _, name := range o.Required {
-		if value, has := given[name]; !has || string(value) == "null" {
+		if value, has := given[name]; !has || string(value) == "null" && !slices.Contains(o.Nullable, name) {
 			failures = append(failures, name+" is required"+optionOf(o, name))
 		}
 	}

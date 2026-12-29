@@ -1,6 +1,7 @@
 package generate
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -89,10 +90,14 @@ func stringKind(s *schema) (operation.Kind, []string, error) {
 	return operation.Text, values, nil
 }
 
-// allowed reads the allowed values: text, none of two that differ only by case.
+// allowed reads the allowed values: text, none of two that differ only by case. A JSON null is
+// skipped: it says the value may be null (a nullable enum lists it), not that an empty text is allowed.
 func allowed(enum []json.RawMessage) ([]string, error) {
 	var values []string
 	for _, raw := range enum {
+		if string(bytes.TrimSpace(raw)) == "null" {
+			continue
+		}
 		var value string
 		if err := json.Unmarshal(raw, &value); err != nil {
 			return nil, errors.New("an allowed value is not text")

@@ -33,7 +33,7 @@ func TestSpecsGrantNothingToAnonymousUsers(t *testing.T) {
 // Branch builds run on a shared agent, so nothing may start them automatically.
 func TestSpecsCreateBranchPlansOnlyByHand(t *testing.T) {
 	content := specs(t)
-	if got := strings.Count(content, "create: manually"); got != 3 {
+	if got := strings.Count(content, "create: manually"); got != 4 {
 		t.Errorf("every build plan needs \"create: manually\", found %d", got)
 	}
 	if strings.Contains(content, "for-pull-request") || strings.Contains(content, "for-new-branch") {
@@ -154,7 +154,7 @@ func TestNightlyAgentJob(t *testing.T) {
 }
 
 // A scan takes over a plan of the same key, so this repository declares only the plans of the CLI project:
-// CLI-CLI, the release, and CLI-CLIE, the nightly run.
+// CLI-CLI, the release, CLI-CLIE, the nightly run, CLI-CLIS, the specs, and CLI-PR, the pull requests.
 func TestSpecsDeclareOnlyPlansOfTheCLI(t *testing.T) {
 	for _, key := range foreignPlanKeys(specs(t)) {
 		t.Errorf("plan key %q does not belong to the CLI", key)
@@ -163,11 +163,11 @@ func TestSpecsDeclareOnlyPlansOfTheCLI(t *testing.T) {
 
 // The job keys E2E and AGENT are inside the CLI's plan. The same words as a plan key are not.
 func TestForeignPlanKeysAreRefused(t *testing.T) {
-	jobs := "Checks:\n  key: CHECKS\nAgent:\n  key: AGENT\n"
+	jobs := "Checks:\n  key: CHECKS\nAgent:\n  key: AGENT\nTest:\n  key: TEST\n  project-key: CLI\n  key: PR\n"
 	if found := foreignPlanKeys(jobs); found != nil {
 		t.Errorf("job keys are not plan keys: %v", found)
 	}
-	for _, spec := range []string{"  source-plan: WS-E2E\n", "plan:\n  key: WS-E2E\n", "  project-key: WS\n", "  key: E2E\n", "  key: AGENT\n"} {
+	for _, spec := range []string{"  source-plan: WS-E2E\n", "plan:\n  key: WS-E2E\n", "  project-key: WS\n", "  key: E2E\n", "  key: AGENT\n", "  project-key: AP\n  key: PR\n"} {
 		if foreignPlanKeys(jobs+spec) == nil {
 			t.Errorf("%q must be refused", spec)
 		}
@@ -176,16 +176,34 @@ func TestForeignPlanKeysAreRefused(t *testing.T) {
 
 // foreignPlanKeys are the plan keys in the specs that are not the CLI's.
 func foreignPlanKeys(content string) []string {
-	// Only under the job's own name are these job keys.
-	content = regexp.MustCompile(`(?m)^(?:Checks:\n  key: CHECKS|Agent:\n  key: AGENT)$`).ReplaceAllString(content, "")
+	// Only under the job's own name are these job keys, and PR is a plan key of every project.
+	content = regexp.MustCompile(`(?m)^(?:Checks:\n  key: CHECKS|Agent:\n  key: AGENT|Test:\n  key: TEST|  project-key: CLI\n  key: PR)$`).ReplaceAllString(content, "")
 	var foreign []string
 	for _, match := range regexp.MustCompile(`(?m)^  (?:project-key|source-plan|key): (\S+)$`).FindAllStringSubmatch(content, -1) {
 		key := strings.TrimPrefix(match[1], "CLI-")
-		if !strings.HasPrefix(key, "CLI") && key != "JOB1" {
+		if !strings.HasPrefix(key, "CLI") && key != "JOB1" && match[1] != "CLI-PR" {
 			foreign = append(foreign, match[1])
 		}
 	}
 	return foreign
+}
+
+// A pull request's code runs in a container that gets nothing of the agent: no folder, no variable.
+func TestPullRequestPlanIsolatesTheBranch(t *testing.T) {
+	plan := planSection(t, "PR")
+	for _, want := range []string{"triggers: []\n", "--cap-drop ALL --security-opt no-new-privileges", `-v "$name-cache:/cache" "$name"`} {
+		if !strings.Contains(plan, want) {
+			t.Errorf("the pull request plan lacks %q", want)
+		}
+	}
+	if strings.Count(plan, " -v ") != 1 {
+		t.Error("the container may mount its download cache only")
+	}
+	for _, banned := range []string{"bamboo_", "--env", " -e ", "--privileged", "docker.sock", "artifacts:"} {
+		if strings.Contains(plan, banned) {
+			t.Errorf("the pull request plan must not contain %q", banned)
+		}
+	}
 }
 
 // The release signs its files and its image, and pushes it: the secrets come from the environment of the

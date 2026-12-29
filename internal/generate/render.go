@@ -200,6 +200,9 @@ func bodyEntry(o operation.Operation) string {
 	if len(o.Required) > 0 {
 		fmt.Fprintf(&out, "Required: []string{%s},\n", quotedList(o.Required))
 	}
+	if len(o.Nullable) > 0 {
+		fmt.Fprintf(&out, "Nullable: []string{%s},\n", quotedList(o.Nullable))
+	}
 	if o.Checked {
 		out.WriteString("Checked: true,\n")
 	}

@@ -40,15 +40,18 @@ type node struct {
 	AdditionalProperties json.RawMessage
 }
 
-// kind is the type of a schema: "" when it has none, or more than one besides null (OpenAPI 3.1
-// writes a nullable string as ["string", "null"]).
-func (n node) kind() string {
+// kind is the type of a schema, as typeName reads it.
+func (n node) kind() string { return typeName(n.Type) }
+
+// typeName is the one type that a "type" keyword names: "" when it names none, or more than one besides
+// null (OpenAPI 3.1 writes a nullable string as ["string", "null"]).
+func typeName(written json.RawMessage) string {
 	var one string
-	if json.Unmarshal(n.Type, &one) == nil {
+	if json.Unmarshal(written, &one) == nil {
 		return one
 	}
 	var several []string
-	if json.Unmarshal(n.Type, &several) != nil {
+	if json.Unmarshal(written, &several) != nil {
 		return ""
 	}
 	several = slices.DeleteFunc(several, func(t string) bool { return t == "null" })

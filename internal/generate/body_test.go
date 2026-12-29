@@ -186,3 +186,18 @@ func TestBodyEnumWithNull(t *testing.T) {
 		t.Errorf("body schema:\n got %s\nwant %s", list.BodySchema, want)
 	}
 }
+
+// A required field that may be null is recorded, so that the check does not take its null for a missing value.
+func TestBodyRequiredNullable(t *testing.T) {
+	properties := `{"a":{"type":["string","null"]},"b":{"type":"string","nullable":true},"c":{"$ref":"#/components/schemas/Maybe"},` +
+		`"d":{"type":"string"},"e":{"type":["string","null"]}}`
+	o := sentBy(t, sending(`{"type":"object","required":["a","b","c","d"],"properties":`+properties+`}`,
+		`"Maybe":{"type":["object","null"]}`))
+	if want := []string{"a", "b", "c"}; !slices.Equal(o.Nullable, want) {
+		t.Errorf("nullable %v, want %v", o.Nullable, want)
+	}
+	// The table says it, so that the command knows.
+	if got, want := entryOf(o), `Nullable: []string{"a", "b", "c"},`; !strings.Contains(got, want) {
+		t.Errorf("entry has no %s:\n%s", want, got)
+	}
+}

@@ -122,6 +122,8 @@ type Operation struct {
 	BodySchema string
 	// Required are the names the schema requires.
 	Required []string
+	// Nullable are those of Required that may be null: they must be given, and null is a value.
+	Nullable []string
 	// ItemsChecked marks a list body whose items are checked against BodySchema before they are sent: their
 	// schema is a plain type, or an object that lists its properties, is closed, is not composed of others
 	// and has no member that the platform fills in. A list body is always checked for being a list.

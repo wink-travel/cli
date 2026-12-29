@@ -21,11 +21,11 @@ var methods = []string{"delete", "get", "head", "options", "patch", "post", "put
 
 type schema struct {
 	Ref    string `json:"$ref"`
-	Type   string
+	Type   json.RawMessage
 	Format string
 	Enum   []json.RawMessage
 	Items  *struct {
-		Type string
+		Type json.RawMessage
 		Enum []json.RawMessage
 	}
 }

@@ -57,10 +57,11 @@ func kindOf(s *schema) (operation.Kind, []string, error) {
 	if s == nil || s.Ref != "" {
 		return "", nil, errors.New("it has no schema of its own, which the generator does not follow")
 	}
-	if s.Type != "string" && len(s.Enum) > 0 {
-		return "", nil, fmt.Errorf("allowed values of type %q are not supported", s.Type)
+	kind := typeName(s.Type)
+	if kind != "string" && len(s.Enum) > 0 {
+		return "", nil, fmt.Errorf("allowed values of type %q are not supported", kind)
 	}
-	switch s.Type {
+	switch kind {
 	case "string":
 		return stringKind(s)
 	case "integer":
@@ -68,12 +69,12 @@ func kindOf(s *schema) (operation.Kind, []string, error) {
 	case "boolean":
 		return operation.Boolean, nil, nil
 	case "array":
-		if s.Items == nil || s.Items.Type != "string" || len(s.Items.Enum) > 0 {
+		if s.Items == nil || typeName(s.Items.Type) != "string" || len(s.Items.Enum) > 0 {
 			return "", nil, errors.New("only a list of text without allowed values is supported")
 		}
 		return operation.List, nil, nil
 	}
-	return "", nil, fmt.Errorf("the type %q is not supported", s.Type)
+	return "", nil, fmt.Errorf("the type %q is not supported", kind)
 }
 
 func stringKind(s *schema) (operation.Kind, []string, error) {

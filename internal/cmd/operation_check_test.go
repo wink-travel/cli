@@ -105,6 +105,21 @@ func TestCheckAllows(t *testing.T) {
 	}
 }
 
+// A required field that may be null takes a null, but must still be given.
+func TestCheckRequiredNullable(t *testing.T) {
+	op := checkedTable()[0]
+	op.Nullable = []string{"name"}
+	if err := checkBody(op, []byte(`{"name":null,"owner":{}}`)); err != nil {
+		t.Errorf("a null that is allowed: %v", err)
+	}
+	if err := checkBody(op, []byte(`{"owner":{}}`)); err == nil || !strings.Contains(err.Error(), "name is required") {
+		t.Errorf("a missing field: %v", err)
+	}
+	if err := checkBody(op, []byte(`{"name":null,"owner":null}`)); err == nil || !strings.Contains(err.Error(), "owner is required") {
+		t.Errorf("a null that is not allowed: %v", err)
+	}
+}
+
 func TestCheckCutsTheList(t *testing.T) {
 	op := checkedTable()[0]
 	err := checkBody(op, []byte(`{"a":1,"b":1,"c":1,"d":1,"e":1,"f":1,"g":1,"h":1}`))

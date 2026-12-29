@@ -191,7 +191,9 @@ func foreignPlanKeys(content string) []string {
 // A pull request's code runs in a container that gets nothing of the agent: no folder, no variable.
 func TestPullRequestPlanIsolatesTheBranch(t *testing.T) {
 	plan := planSection(t, "PR")
-	for _, want := range []string{"triggers: []\n", "--cap-drop ALL --security-opt no-new-privileges", `-v "$name-cache:/cache" "$name"`} {
+	for _, want := range []string{"triggers: []\n", "--cap-drop ALL --security-opt no-new-privileges", `-v "$name-cache:/cache" "$name"`,
+		// Building an image runs outside the container, so the branch does not supply the Dockerfile.
+		`git archive "$master:ci/pull-request" | docker build`} {
 		if !strings.Contains(plan, want) {
 			t.Errorf("the pull request plan lacks %q", want)
 		}
@@ -199,7 +201,7 @@ func TestPullRequestPlanIsolatesTheBranch(t *testing.T) {
 	if strings.Count(plan, " -v ") != 1 {
 		t.Error("the container may mount its download cache only")
 	}
-	for _, banned := range []string{"bamboo_", "--env", " -e ", "--privileged", "docker.sock", "artifacts:"} {
+	for _, banned := range []string{"bamboo_", "--env", " -e ", "--volume", "--mount", "--privileged", "docker.sock", "artifacts:"} {
 		if strings.Contains(plan, banned) {
 			t.Errorf("the pull request plan must not contain %q", banned)
 		}

@@ -29,7 +29,7 @@ var (
 		"DELETE /api/manager/invite/{managingEntityIdentifier}/reject",
 	}
 	// accountIsInForce are the paths under which it is.
-	accountIsInForce = []string{"/api/managing-entity/", "/api/public/", "/api/cal/property/"}
+	accountIsInForce = []string{"/api/managing-entity/", "/supply/managing-entity/", "/api/public/", "/api/cal/property/"}
 )
 
 func parametersOf(path string) ([]string, error) {

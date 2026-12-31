@@ -176,6 +176,15 @@ func TestAccountExceptions(t *testing.T) {
 	}
 }
 
+// api.wink.travel publishes the channel manager under /supply, and the account there is the one in force too.
+func TestAccountInForceUnderSupply(t *testing.T) {
+	path := "/supply/managing-entity/{managingEntityIdentifier}/channel-manager/ping"
+	got, err := Build(map[string][]byte{"channel-manager": doc(get(path, "ping", ""))}, nil)
+	if err != nil || len(got) != 1 || got[0].Account != "managingEntityIdentifier" {
+		t.Errorf("%+v, %v", got, err)
+	}
+}
+
 // A spec that moves one of these operations must not quietly hand it the account in force.
 func TestAccountExceptionGone(t *testing.T) {
 	invite := "/api/manager/invite/{managingEntityIdentifier}"

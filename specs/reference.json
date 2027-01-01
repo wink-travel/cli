@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "40.0.1",
+    "version" : "40.5.0",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -1735,7 +1735,7 @@
       "get" : {
         "tags" : [ "Geo Data" ],
         "summary" : "List IANA time zones",
-        "description" : "Return the full list of 600+ supported IANA time-zone identifiers for use in location-aware scheduling and UI dropdowns.",
+        "description" : "Return the full list of supported IANA time-zone identifiers for use in location-aware scheduling and UI dropdowns.",
         "operationId" : "list-geo-ip-timezones",
         "parameters" : [ {
           "name" : "Wink-Version",
@@ -1868,7 +1868,7 @@
       "get" : {
         "tags" : [ "Geo Data" ],
         "summary" : "List countries",
-        "description" : "Return all 249 supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows.",
+        "description" : "Return all supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows.",
         "operationId" : "list-geo-ip-countries",
         "parameters" : [ {
           "name" : "Wink-Version",
@@ -3421,7 +3421,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },

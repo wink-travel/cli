@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "40.0.1",
+    "version" : "40.5.0",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -39,6 +39,13 @@
   }, {
     "name" : "Managing Entity",
     "description" : "Manage the top-level business entities (companies, hotels, applications, agencies, etc.) that own properties, handle payments, and control team access through managers."
+  }, {
+    "name" : "Meta",
+    "description" : "Endpoints to our Meta services.",
+    "externalDocs" : {
+      "description" : "Try it in Scalar",
+      "url" : "https://api.wink.travel/scalar#settings/tag/meta"
+    }
   }, {
     "name" : "Bank Account",
     "description" : "Manage bank accounts for payout on a managing entity.",
@@ -1609,7 +1616,7 @@
       "delete" : {
         "tags" : [ "Managing Entity" ],
         "summary" : "Delete Managing Entity",
-        "description" : "Delete a managing entity by identifier",
+        "description" : "Delete a managing entity by identifier. An account that is under review, suspended or rejected can only be deleted by a platform administrator.",
         "operationId" : "remove-managing-entity",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
@@ -2693,6 +2700,270 @@
           "oauth2ClientCredentials" : [ ]
         } ],
         "x-wink-mcp-tool" : [ "customization_search" ]
+      }
+    },
+    "/api/managing-entity/{managingEntityIdentifier}/social-network/instagram/connect-url" : {
+      "get" : {
+        "tags" : [ "Meta" ],
+        "summary" : "Show Instagram connect URL",
+        "description" : "Shows where the user allows Wink to use their pages on Instagram. Good for one hour.",
+        "operationId" : "show-instagram-connect-url",
+        "parameters" : [ {
+          "name" : "managingEntityIdentifier",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "Wink-Version",
+          "in" : "header",
+          "schema" : {
+            "type" : "string",
+            "default" : "2.0",
+            "enum" : [ "2.0" ]
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request — missing or invalid request parameter or body",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized — authentication is required or the session has expired",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden — authenticated but lacking the required permission or scope",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found — the requested resource does not exist",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "405" : {
+            "description" : "Method Not Allowed — the HTTP verb is not supported on this endpoint",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict — the resource was modified by someone else since you read it; re-read it and retry with the new version",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415" : {
+            "description" : "Unsupported Media Type — use application/json",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal Server Error — an unexpected failure occurred on the server",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable — a downstream dependency is unreachable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConnectUrl"
+                },
+                "example" : {
+                  "url" : "https://www.facebook.com/dialog/oauth"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "oauth2ClientCredentials" : [ ]
+        } ]
+      }
+    },
+    "/api/managing-entity/{managingEntityIdentifier}/social-network/facebook/connect-url" : {
+      "get" : {
+        "tags" : [ "Meta" ],
+        "summary" : "Show Facebook connect URL",
+        "description" : "Shows where the user allows Wink to use their pages on Facebook. Good for one hour.",
+        "operationId" : "show-facebook-connect-url",
+        "parameters" : [ {
+          "name" : "managingEntityIdentifier",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "Wink-Version",
+          "in" : "header",
+          "schema" : {
+            "type" : "string",
+            "default" : "2.0",
+            "enum" : [ "2.0" ]
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request — missing or invalid request parameter or body",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized — authentication is required or the session has expired",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden — authenticated but lacking the required permission or scope",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found — the requested resource does not exist",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "405" : {
+            "description" : "Method Not Allowed — the HTTP verb is not supported on this endpoint",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict — the resource was modified by someone else since you read it; re-read it and retry with the new version",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415" : {
+            "description" : "Unsupported Media Type — use application/json",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal Server Error — an unexpected failure occurred on the server",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable — a downstream dependency is unreachable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConnectUrl"
+                },
+                "example" : {
+                  "url" : "https://www.facebook.com/dialog/oauth"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "oauth2ClientCredentials" : [ ]
+        } ]
       }
     },
     "/api/managing-entity/name" : {
@@ -5852,7 +6123,7 @@
       "patch" : {
         "tags" : [ "Managing Entity" ],
         "summary" : "Status",
-        "description" : "Update the managing entity's lifecycle status (e.g. activate, deactivate, suspend). Returns the updated entity.",
+        "description" : "Update the managing entity's lifecycle status and return the updated entity. Requires full account access. Without platform administrator rights you can only switch between ACTIVE and INACTIVE, or set REMOVED on an account that is ACTIVE, INACTIVE or PENDING_APPROVAL; every other change is refused with 403.",
         "operationId" : "update-managing-entity-status",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
@@ -11919,7 +12190,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -11932,6 +12203,11 @@
             "type" : "string",
             "description" : "Use as title or short text description",
             "example" : "An example title"
+          },
+          "sourceHash" : {
+            "type" : "string",
+            "description" : "Fingerprint of the English text an automatic translation was made from. Empty for text a person wrote.",
+            "example" : "9e107d9d372bb6826bd81d3542a419d6"
           }
         },
         "required" : [ "description", "language", "name" ]
@@ -14519,7 +14795,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -15635,7 +15911,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -15648,6 +15924,11 @@
             "type" : "string",
             "description" : "Use as title or short text description",
             "example" : "An example title"
+          },
+          "sourceHash" : {
+            "type" : "string",
+            "description" : "Fingerprint of the English text an automatic translation was made from. Empty for text a person wrote.",
+            "example" : "9e107d9d372bb6826bd81d3542a419d6"
           }
         },
         "required" : [ "description", "language", "name" ]
@@ -16045,7 +16326,7 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SectionGrant_ManagingEntity",
-              "description" : "Per-section access the invitee will hold once they accept (account-scoped sections only). Empty defaults to ALL:WRITE."
+              "description" : "Per-section access the invitee will hold once they accept (account-scoped sections only). Empty defaults to WRITE on INVENTORY, BOOKING, MARKETING, CONTENT, ANALYTICS and INTEGRATIONS and READ on ACCOUNT, with no access to PAYMENT or ACCOUNTING."
             }
           }
         },
@@ -16066,7 +16347,9 @@
           "commissionInPercent" : {
             "type" : "number",
             "description" : "Agency commission",
-            "example" : 0.01
+            "example" : 0.01,
+            "maximum" : 1,
+            "minimum" : 0
           },
           "managingEntityIdentifier" : {
             "type" : "string",
@@ -16609,6 +16892,21 @@
           }
         },
         "required" : [ "count", "success" ]
+      },
+      "ConnectUrl" : {
+        "type" : "object",
+        "description" : "Where a user goes to connect a social network to an account.",
+        "example" : {
+          "url" : "https://www.facebook.com/dialog/oauth"
+        },
+        "properties" : {
+          "url" : {
+            "type" : "string",
+            "description" : "Address of the consent page of the social network.",
+            "example" : "https://www.facebook.com/dialog/oauth"
+          }
+        },
+        "required" : [ "url" ]
       },
       "ManagerInvite_ManagingEntity" : {
         "type" : "object",

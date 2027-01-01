@@ -17,6 +17,36 @@ Options:
 ```
 
 
+## wink link-manager entry consume-syndication-entry-url
+
+Reads the Open Graph data of a web page to prefill a new WinkLinks entry
+
+```text
+wink link-manager entry consume-syndication-entry-url [flags]
+```
+
+```text
+Reads the Open Graph data of a web page to prefill a new WinkLinks entry. Nothing is stored. A page that cannot be read answers with an empty object.
+
+POST /api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/entry/consume-url
+```
+
+Examples:
+
+```text
+  wink link-manager entry consume-syndication-entry-url --data @body.json
+```
+
+Options:
+
+```text
+      --data string            the JSON request body: @file, - for standard input, or the JSON itself
+      --dry-run[=true|false]   show the request that would be sent, and send nothing
+  -h, --help[=true|false]      help for consume-syndication-entry-url
+      --url text               field url of the body: text (required)
+```
+
+
 ## wink link-manager entry copy-shortened-url
 
 Creates a WinkLinks entry by cloning the target of an existing shortened URL

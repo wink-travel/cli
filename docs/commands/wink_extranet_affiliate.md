@@ -26,7 +26,7 @@ wink extranet affiliate invite [flags]
 ```
 
 ```text
-Email an invitation asking a user to become an affiliate of the given account.
+Email an invitation asking a user to become an affiliate of the given account. Requires MARKETING:WRITE.
 
 POST /api/managing-entity/{managingEntityIdentifier}/extranet/sales/affiliate/invite
 ```
@@ -51,14 +51,14 @@ Options:
 
 ## wink extranet affiliate search
 
-Return a page of affiliates with their sales metrics for the given account, filtered by the supplied grid criteria
+Return a page of accounts the property is not yet connected to, filtered by the supplied grid criteria
 
 ```text
 wink extranet affiliate search [flags]
 ```
 
 ```text
-Return a page of affiliates with their sales metrics for the given account, filtered by the supplied grid criteria. Filter only on name, urlName, type, city.geoNameId or city.country.geoNameId, and sort only on name or createdDate; any other field is a 400.
+Return a page of accounts the property is not yet connected to, filtered by the supplied grid criteria. The sales figures are each account's totals across all properties, not its sales for the given account. Filter only on name, urlName, type, city.geoNameId or city.country.geoNameId, and sort only on name or createdDate; any other field is a 400.
 
 POST /api/managing-entity/{managingEntityIdentifier}/extranet/sales/affiliate/grid
 ```
@@ -90,7 +90,7 @@ wink extranet affiliate show <affiliate-managing-entity> [flags]
 ```
 
 ```text
-Retrieve a single affiliate's company details and booking sales metrics by identifier.
+Retrieve a single affiliate's company details and booking sales metrics by identifier. The by-property breakdown covers only your own property.
 
 GET /api/managing-entity/{managingEntityIdentifier}/extranet/sales/affiliate/{affiliateManagingEntityIdentifier}
 ```

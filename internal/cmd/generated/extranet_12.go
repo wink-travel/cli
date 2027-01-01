@@ -178,6 +178,7 @@ var extranet12 = []operation.Operation{
 		Body:     operation.RequiredBody,
 		Tools:    []string{"recognition_create"},
 		Fields: []operation.Field{
+			{Name: "asOfDate", Label: "as-of-date", Kind: operation.Date},
 			{Name: "category", Label: "category", Kind: operation.Text, Values: []string{"THIRD_PARTY_REVIEW", "PUBLICATION", "AWARD"}},
 			{Name: "date", Label: "date", Kind: operation.Date},
 			{Name: "maxRating", Label: "max-rating", Kind: operation.Number},
@@ -185,6 +186,7 @@ var extranet12 = []operation.Operation{
 			{Name: "provider", Label: "provider", Kind: operation.Text},
 			{Name: "rating", Label: "rating", Kind: operation.Number},
 			{Name: "ratingSymbol", Label: "rating-symbol", Kind: operation.Text},
+			{Name: "sourceUrl", Label: "source-url", Kind: operation.Text},
 			{Name: "type", Label: "type", Kind: operation.Text, Values: []string{"STAR_RATING", "NUMERIC_RATING", "PERCENT_RATING"}},
 		},
 		Required: []string{"category", "provider", "rating", "type"},
@@ -262,6 +264,7 @@ var extranet12 = []operation.Operation{
 		Tools:      []string{"recognition_update"},
 		IfMatch:    true,
 		Fields: []operation.Field{
+			{Name: "asOfDate", Label: "as-of-date", Kind: operation.Date},
 			{Name: "category", Label: "category", Kind: operation.Text, Values: []string{"THIRD_PARTY_REVIEW", "PUBLICATION", "AWARD"}},
 			{Name: "date", Label: "date", Kind: operation.Date},
 			{Name: "maxRating", Label: "max-rating", Kind: operation.Number},
@@ -269,6 +272,7 @@ var extranet12 = []operation.Operation{
 			{Name: "provider", Label: "provider", Kind: operation.Text},
 			{Name: "rating", Label: "rating", Kind: operation.Number},
 			{Name: "ratingSymbol", Label: "rating-symbol", Kind: operation.Text},
+			{Name: "sourceUrl", Label: "source-url", Kind: operation.Text},
 			{Name: "type", Label: "type", Kind: operation.Text, Values: []string{"STAR_RATING", "NUMERIC_RATING", "PERCENT_RATING"}},
 		},
 		Required: []string{"category", "provider", "rating", "type"},
@@ -304,7 +308,7 @@ var extranet12 = []operation.Operation{
 		Shapes: []operation.Shape{
 			{Name: "address", Schema: `{"properties":{"address1":{"type":"string"},"address2":{"type":"string"},"cityGeoNameId":{"type":"string"},"county":{"type":"string"},"postalCode":{"type":"string"},"state":{"type":"string"}},"required":["address1","cityGeoNameId","postalCode"],"type":"object"}`},
 			{Name: "addressLocal", Schema: `{"properties":{"address1":{"type":"string"},"address2":{"type":"string"},"city":{"type":"string"},"countryCode":{"type":"string"},"county":{"type":"string"},"postalCode":{"type":"string"},"state":{"type":"string"}},"type":"object"}`},
-			{Name: "descriptions", Schema: `{"items":{"properties":{"description":{"type":"string"},"language":{"type":"string"},"name":{"type":"string"}},"required":["description","language","name"],"type":"object"},"type":"array"}`},
+			{Name: "descriptions", Schema: `{"items":{"properties":{"automatic":{"type":"boolean"},"description":{"type":"string"},"language":{"type":"string"},"md5ContentHash":{"type":"string"},"name":{"type":"string"}},"required":["description","language","name"],"type":"object"},"type":"array"}`},
 			{Name: "hotelAmenityCodes", Schema: `{"items":{"type":"string"},"type":"array"}`},
 			{Name: "location", Schema: `{"properties":{"coordinates":{"items":{"type":"number"},"type":"array"},"type":{"enum":["Point"],"type":"string"}},"required":["coordinates"],"type":"object"}`},
 			{Name: "marketing", Schema: `{"properties":{"email":{"format":"email","type":"string"},"firstName":{"type":"string"},"lastName":{"type":"string"},"phoneNumber":{"type":"string"},"secondaryEmail":{"format":"email","type":"string"}},"type":"object"}`},

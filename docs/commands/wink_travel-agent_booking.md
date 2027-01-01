@@ -28,7 +28,7 @@ wink travel-agent booking cancel <booking> [flags]
 ```text
 Deprecated by the platform.
 
-Cancels the agency's booking using the supplied cancellation reason and returns the updated booking once processing completes.
+Cancels the agency's booking using the supplied cancellation reason and returns the updated booking once processing completes. Only an agency that both acquired and disburses the payment may use a cancellation type other than CANCELLATION.
 
 **Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** Use the `wink.partner.v1.Booking/CancelBooking` gRPC rpc instead, which requires an idempotency key.
 
@@ -91,7 +91,7 @@ Options:
 
 ## wink travel-agent booking immediate-group-refund
 
-(deprecated) Issue an immediate full refund for all bookings in a group facilitated by the agency, within the configured time window
+(deprecated) Issue an immediate full refund for all bookings in a group facilitated by the agency, with no time limit
 
 ```text
 wink travel-agent booking immediate-group-refund <group> [flags]
@@ -100,7 +100,7 @@ wink travel-agent booking immediate-group-refund <group> [flags]
 ```text
 Deprecated by the platform.
 
-Issue an immediate full refund for all bookings in a group facilitated by the agency, within the configured time window.
+Issue an immediate full refund for all bookings in a group facilitated by the agency, with no time limit. The platform fee is refunded too, whatever the date. A booking the agency did not both acquire and disburse comes back with an error.
 
 **Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** Use the `wink.partner.v1.Booking/RefundBookings` gRPC rpc instead, which requires an idempotency key so a retry cannot refund the group twice.
 
@@ -125,7 +125,7 @@ Options:
 
 ## wink travel-agent booking immediate-refund
 
-(deprecated) Issue an immediate full refund for a single agency booking within the configured time window
+(deprecated) Issue an immediate full refund for a single agency booking, with no time limit
 
 ```text
 wink travel-agent booking immediate-refund <booking> [flags]
@@ -134,7 +134,7 @@ wink travel-agent booking immediate-refund <booking> [flags]
 ```text
 Deprecated by the platform.
 
-Issue an immediate full refund for a single agency booking within the configured time window.
+Issue an immediate full refund for a single agency booking, with no time limit. The platform fee is refunded too, whatever the date. Only for the booking's own agency, when it both acquired and disburses the payment.
 
 **Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** Use the `wink.partner.v1.Booking/RefundBooking` gRPC rpc instead, which requires an idempotency key so a retry cannot refund twice.
 

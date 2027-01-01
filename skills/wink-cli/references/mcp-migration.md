@@ -318,6 +318,7 @@ The tools that have no command are listed [below](#tools-without-a-command).
 | `scheduler_search_items` | `wink extranet scheduler list-schedule-items` |
 | `scheduler_update_item` | `wink extranet scheduler update-schedule-item` |
 | `shares_analytics_get_lifetime` | `wink studio analytics show-aggregate-share-analytics` |
+| `shares_analytics_get_link` | `wink studio analytics show-transactional-url-share-analytics` |
 | `shares_analytics_search_charts` | `wink studio analytics list-share-analytics` |
 | `shopping_cart_add_item` | `wink booking-engine shopping-cart add-item` |
 | `shopping_cart_create_multiple` | `wink booking-engine shopping-cart create` |

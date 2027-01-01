@@ -26,7 +26,7 @@ wink user review populate <booking> [flags]
 ```
 
 ```text
-Returns the review questionnaire for the given booking, including the available questions and their answer options, scoped to the authenticated user.
+Returns the review questionnaire for the given booking, including the available questions and their answer options, scoped to the authenticated user. A booking can be reviewed once, when it is not cancelled and after its check-out date on the property's calendar; otherwise responds 409.
 
 GET /api/booking/{bookingIdentifier}/review/questions
 ```
@@ -54,7 +54,7 @@ wink user review submit <booking> [flags]
 ```
 
 ```text
-Submits the authenticated guest's completed review for the given booking and returns the persisted review. Responds 201 on success.
+Submits the authenticated guest's completed review for the given booking and returns the persisted review. A booking can be reviewed once, when it is not cancelled and after its check-out date on the property's calendar; a review cannot be changed afterwards. Responds 201 on success and 409 when the booking cannot be reviewed.
 
 POST /api/booking/{bookingIdentifier}/review
 ```

@@ -78,6 +78,34 @@ Options:
 ```
 
 
+## wink extranet announcement pause
+
+Pauses an announcement of the given property
+
+```text
+wink extranet announcement pause <announcement> [flags]
+```
+
+```text
+Pauses an announcement of the given property. A paused announcement is kept and still listed to the property with paused=true, but it is not shown to travelers until it is unpaused. Pausing an announcement that is already paused changes nothing. Requires CONTENT:WRITE on the managing entity.
+
+PUT /api/managing-entity/{managingEntityIdentifier}/extranet/announcement/{announcementIdentifier}/pause
+```
+
+Examples:
+
+```text
+  wink extranet announcement pause <announcement>
+```
+
+Options:
+
+```text
+      --dry-run[=true|false]   show the request that would be sent, and send nothing
+  -h, --help[=true|false]      help for pause
+```
+
+
 ## wink extranet announcement remove
 
 Permanently removes an announcement by its identifier from the given property
@@ -131,6 +159,34 @@ Options:
 ```text
       --dry-run[=true|false]   show the request that would be sent, and send nothing
   -h, --help[=true|false]      help for show
+```
+
+
+## wink extranet announcement unpause
+
+Unpauses an announcement of the given property, so travelers see it again under its existing dates (or always, when showAlways is set)
+
+```text
+wink extranet announcement unpause <announcement> [flags]
+```
+
+```text
+Unpauses an announcement of the given property, so travelers see it again under its existing dates (or always, when showAlways is set). Unpausing an announcement that is not paused changes nothing. Requires CONTENT:WRITE on the managing entity.
+
+PUT /api/managing-entity/{managingEntityIdentifier}/extranet/announcement/{announcementIdentifier}/unpause
+```
+
+Examples:
+
+```text
+  wink extranet announcement unpause <announcement>
+```
+
+Options:
+
+```text
+      --dry-run[=true|false]   show the request that would be sent, and send nothing
+  -h, --help[=true|false]      help for unpause
 ```
 
 

@@ -40,6 +40,7 @@ Examples:
 Options:
 
 ```text
+      --as-of-date date                         field asOfDate of the body: a date, YYYY-MM-DD
       --category text                           field category of the body: text; one of THIRD_PARTY_REVIEW, PUBLICATION, AWARD (required)
       --data string                             the JSON request body: @file, - for standard input, or the JSON itself
       --date date                               field date of the body: a date, YYYY-MM-DD
@@ -50,6 +51,7 @@ Options:
       --provider text                           field provider of the body: text (required)
       --rating number                           field rating of the body: a number (required)
       --rating-symbol text                      field ratingSymbol of the body: text
+      --source-url text                         field sourceUrl of the body: text
       --type text                               field type of the body: text; one of STAR_RATING, NUMERIC_RATING, PERCENT_RATING (required)
 ```
 
@@ -189,6 +191,7 @@ Examples:
 Options:
 
 ```text
+      --as-of-date date                         field asOfDate of the body: a date, YYYY-MM-DD
       --category text                           field category of the body: text; one of THIRD_PARTY_REVIEW, PUBLICATION, AWARD (required)
       --data string                             the JSON request body: @file, - for standard input, or the JSON itself
       --date date                               field date of the body: a date, YYYY-MM-DD
@@ -200,5 +203,6 @@ Options:
       --provider text                           field provider of the body: text (required)
       --rating number                           field rating of the body: a number (required)
       --rating-symbol text                      field ratingSymbol of the body: text
+      --source-url text                         field sourceUrl of the body: text
       --type text                               field type of the body: text; one of STAR_RATING, NUMERIC_RATING, PERCENT_RATING (required)
 ```

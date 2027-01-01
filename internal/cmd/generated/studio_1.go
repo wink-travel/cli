@@ -17,7 +17,7 @@ var studio1 = []operation.Operation{
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Tools:    []string{"shares_analytics_search_charts"},
-		Columns:  []string{"identifier", "currencyCode"},
+		Columns:  []string{"identifier", "currencyCode", "key", "labelKey"},
 	},
 	{
 		Group:    "studio",
@@ -131,6 +131,7 @@ var studio1 = []operation.Operation{
 		Query: []operation.Query{
 			{Name: "period", Label: "period", Kind: operation.Text, Values: []string{"LAST_7_DAYS", "LAST_30_DAYS", "LAST_90_DAYS"}},
 		},
+		Tools: []string{"shares_analytics_get_link"},
 	},
 	{
 		Group:    "studio",
@@ -346,15 +347,16 @@ var studio1 = []operation.Operation{
 			{Name: "facebookAppId", Label: "facebook-app-id", Kind: operation.Text},
 			{Name: "name", Label: "name", Kind: operation.Text},
 			{Name: "supplierIdentifier", Label: "supplier-identifier", Kind: operation.Text},
+			{Name: "supply", Label: "supply", Kind: operation.Text, Values: []string{"WINK", "AGGREGATOR"}},
 			{Name: "templateId", Label: "template-id", Kind: operation.Text},
 			{Name: "theme", Label: "theme", Kind: operation.Text, Values: []string{"THEME_1"}},
 			{Name: "twitterAccount", Label: "twitter-account", Kind: operation.Text},
 		},
 		Others: []string{"descriptions", "keywords", "multimedias"},
 		Shapes: []operation.Shape{
-			{Name: "descriptions", Schema: `{"items":{"properties":{"creator":{"enum":["SYSTEM","USER"],"type":"string"},"description":{"type":"string"},"language":{"type":"string"},"md5ContentHash":{"type":"string"},"name":{"type":"string"}},"required":["description","language","name"],"type":"object"},"type":"array"}`},
+			{Name: "descriptions", Schema: `{"items":{"properties":{"creator":{"enum":["SYSTEM","USER"],"type":"string"},"description":{"type":"string"},"language":{"type":"string"},"md5ContentHash":{"type":"string"},"name":{"type":"string"},"sourceHash":{"type":"string"}},"required":["description","language","name"],"type":"object"},"type":"array"}`},
 			{Name: "keywords", Schema: `{"items":{"type":"string"},"type":"array"}`},
-			{Name: "multimedias", Schema: `{"items":{"properties":{"angle":{"type":"string"},"attribution":{"items":{"properties":{"name":{"type":"string"},"url":{"format":"uri","type":"string"}},"required":["name"],"type":"object"},"type":"array"},"category":{"type":"string"},"descriptions":{"items":{"properties":{"creator":{"enum":["SYSTEM","USER"],"type":"string"},"description":{"type":"string"},"language":{"type":"string"},"md5ContentHash":{"type":"string"},"name":{"type":"string"}},"required":["description","language","name"],"type":"object"},"type":"array"},"height":{"type":"integer"},"identifier":{"type":"string"},"isLandscape":{"type":"boolean"},"lifestyleType":{"enum":["LIFESTYLE_HEALTH_FITNESS","LIFESTYLE_RELAX","LIFESTYLE_ADULT_ONLY","LIFESTYLE_ADVENTURE","LIFESTYLE_BUSINESS","LIFESTYLE_LGBT","LIFESTYLE_SINGLE_PARENT","LIFESTYLE_SOLO_FEMALE","LIFESTYLE_BEAUTY","LIFESTYLE_FOODIE","LIFESTYLE_FAMILY","LIFESTYLE_ROMANCE","LIFESTYLE_COUPLE","LIFESTYLE_SOLO","LIFESTYLE_BACKPACKER","LIFESTYLE_SHOPPING","LIFESTYLE_SPORTS","LIFESTYLE_MOUNTAIN","LIFESTYLE_BEACH","LIFESTYLE_CITY","LIFESTYLE_COUNTRY","LIFESTYLE_CULTURE","LIFESTYLE_ECO"],"type":"string"},"multimediaIdentifier":{"format":"uuid","type":"string"},"published":{"type":"boolean"},"sort":{"type":"integer"},"source":{"enum":["YOUTUBE","CDN"],"type":"string"},"type":{"enum":["IMAGE","VIDEO","AUDIO","RAW"],"type":"string"},"width":{"type":"integer"}},"required":["height","identifier","multimediaIdentifier","sort","source","type","width"],"type":"object"},"type":"array"}`},
+			{Name: "multimedias", Schema: `{"items":{"properties":{"angle":{"type":"string"},"attribution":{"items":{"properties":{"name":{"type":"string"},"url":{"format":"uri","type":"string"}},"required":["name"],"type":"object"},"type":"array"},"category":{"type":"string"},"descriptions":{"items":{"properties":{"creator":{"enum":["SYSTEM","USER"],"type":"string"},"description":{"type":"string"},"language":{"type":"string"},"md5ContentHash":{"type":"string"},"name":{"type":"string"},"sourceHash":{"type":"string"}},"required":["description","language","name"],"type":"object"},"type":"array"},"height":{"type":"integer"},"identifier":{"type":"string"},"isLandscape":{"type":"boolean"},"lifestyleType":{"enum":["LIFESTYLE_HEALTH_FITNESS","LIFESTYLE_RELAX","LIFESTYLE_ADULT_ONLY","LIFESTYLE_ADVENTURE","LIFESTYLE_BUSINESS","LIFESTYLE_LGBT","LIFESTYLE_SINGLE_PARENT","LIFESTYLE_SOLO_FEMALE","LIFESTYLE_BEAUTY","LIFESTYLE_FOODIE","LIFESTYLE_FAMILY","LIFESTYLE_ROMANCE","LIFESTYLE_COUPLE","LIFESTYLE_SOLO","LIFESTYLE_BACKPACKER","LIFESTYLE_SHOPPING","LIFESTYLE_SPORTS","LIFESTYLE_MOUNTAIN","LIFESTYLE_BEACH","LIFESTYLE_CITY","LIFESTYLE_COUNTRY","LIFESTYLE_CULTURE","LIFESTYLE_ECO"],"type":"string"},"multimediaIdentifier":{"format":"uuid","type":"string"},"published":{"type":"boolean"},"sort":{"type":"integer"},"source":{"enum":["YOUTUBE","CDN"],"type":"string"},"type":{"enum":["IMAGE","VIDEO","AUDIO","RAW"],"type":"string"},"width":{"type":"integer"}},"required":["height","identifier","multimediaIdentifier","sort","source","type","width"],"type":"object"},"type":"array"}`},
 		},
 		Required: []string{"descriptions", "keywords", "name", "supplierIdentifier"},
 		Checked:  true,

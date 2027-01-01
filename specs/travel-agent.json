@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "40.0.1",
+    "version" : "40.5.0",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -1288,18 +1288,6 @@
                     "transactionIdentifier" : "pi_3abc123",
                     "vendor" : "STRIPE"
                   },
-                  "payoutList" : [ {
-                    "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-                    "accountName" : "Hotel Sunrise",
-                    "beneficiaryType" : "SALE",
-                    "displayAmount" : 12.75,
-                    "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-                    "internalAmount" : 12.75,
-                    "processedDate" : "2026-01-15T10:30:00Z",
-                    "sourceAmount" : 450.0,
-                    "status" : "COMPLETED",
-                    "withdrawalId" : "tr_abc123"
-                  } ],
                   "places" : [ {
                     "address" : {
                       "address1" : "234 Near da beach",
@@ -2278,6 +2266,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -2286,6 +2275,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -2637,7 +2627,7 @@
       "patch" : {
         "tags" : [ "Booking" ],
         "summary" : "Cancel (deprecated)",
-        "description" : "Cancels the agency's booking using the supplied cancellation reason and returns the updated booking once processing completes.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** Use the `wink.partner.v1.Booking/CancelBooking` gRPC rpc instead, which requires an idempotency key.",
+        "description" : "Cancels the agency's booking using the supplied cancellation reason and returns the updated booking once processing completes. Only an agency that both acquired and disburses the payment may use a cancellation type other than CANCELLATION.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** Use the `wink.partner.v1.Booking/CancelBooking` gRPC rpc instead, which requires an idempotency key.",
         "operationId" : "cancel-booking-as-travel-agent",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
@@ -3887,18 +3877,6 @@
                     "transactionIdentifier" : "pi_3abc123",
                     "vendor" : "STRIPE"
                   },
-                  "payoutList" : [ {
-                    "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-                    "accountName" : "Hotel Sunrise",
-                    "beneficiaryType" : "SALE",
-                    "displayAmount" : 12.75,
-                    "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-                    "internalAmount" : 12.75,
-                    "processedDate" : "2026-01-15T10:30:00Z",
-                    "sourceAmount" : 450.0,
-                    "status" : "COMPLETED",
-                    "withdrawalId" : "tr_abc123"
-                  } ],
                   "places" : [ {
                     "address" : {
                       "address1" : "234 Near da beach",
@@ -4877,6 +4855,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -4885,6 +4864,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -6624,18 +6604,6 @@
                       "transactionIdentifier" : "pi_3abc123",
                       "vendor" : "STRIPE"
                     },
-                    "payoutList" : [ {
-                      "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-                      "accountName" : "Hotel Sunrise",
-                      "beneficiaryType" : "SALE",
-                      "displayAmount" : 12.75,
-                      "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-                      "internalAmount" : 12.75,
-                      "processedDate" : "2026-01-15T10:30:00Z",
-                      "sourceAmount" : 450.0,
-                      "status" : "COMPLETED",
-                      "withdrawalId" : "tr_abc123"
-                    } ],
                     "places" : [ {
                       "address" : {
                         "address1" : "234 Near da beach",
@@ -7614,6 +7582,7 @@
                         "publishStatus" : "PUBLISHED",
                         "quantity" : 40,
                         "recognitionList" : [ {
+                          "asOfDate" : "2026-03-01",
                           "category" : "AWARD",
                           "date" : "2026-01-14",
                           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -7622,6 +7591,7 @@
                           "provider" : "Michelin",
                           "rating" : 8.5,
                           "ratingSymbol" : "*",
+                          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                           "type" : "PERCENT_RATING"
                         } ],
                         "roomArchitectureCode" : "1",
@@ -8284,7 +8254,7 @@
       "patch" : {
         "tags" : [ "Booking" ],
         "summary" : "Immediate refund (deprecated)",
-        "description" : "Issue an immediate full refund for a single agency booking within the configured time window.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** Use the `wink.partner.v1.Booking/RefundBooking` gRPC rpc instead, which requires an idempotency key so a retry cannot refund twice.",
+        "description" : "Issue an immediate full refund for a single agency booking, with no time limit. The platform fee is refunded too, whatever the date. Only for the booking's own agency, when it both acquired and disburses the payment.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** Use the `wink.partner.v1.Booking/RefundBooking` gRPC rpc instead, which requires an idempotency key so a retry cannot refund twice.",
         "operationId" : "immediate-refund",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
@@ -9534,18 +9504,6 @@
                     "transactionIdentifier" : "pi_3abc123",
                     "vendor" : "STRIPE"
                   },
-                  "payoutList" : [ {
-                    "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-                    "accountName" : "Hotel Sunrise",
-                    "beneficiaryType" : "SALE",
-                    "displayAmount" : 12.75,
-                    "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-                    "internalAmount" : 12.75,
-                    "processedDate" : "2026-01-15T10:30:00Z",
-                    "sourceAmount" : 450.0,
-                    "status" : "COMPLETED",
-                    "withdrawalId" : "tr_abc123"
-                  } ],
                   "places" : [ {
                     "address" : {
                       "address1" : "234 Near da beach",
@@ -10524,6 +10482,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -10532,6 +10491,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -10885,7 +10845,7 @@
       "patch" : {
         "tags" : [ "Booking" ],
         "summary" : "Immediate group refund (deprecated)",
-        "description" : "Issue an immediate full refund for all bookings in a group facilitated by the agency, within the configured time window.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** Use the `wink.partner.v1.Booking/RefundBookings` gRPC rpc instead, which requires an idempotency key so a retry cannot refund the group twice.",
+        "description" : "Issue an immediate full refund for all bookings in a group facilitated by the agency, with no time limit. The platform fee is refunded too, whatever the date. A booking the agency did not both acquire and disburse comes back with an error.\n\n**Deprecated — removed after Thu, 01 Oct 2026 00:00:00 GMT.** Use the `wink.partner.v1.Booking/RefundBookings` gRPC rpc instead, which requires an idempotency key so a retry cannot refund the group twice.",
         "operationId" : "immediate-group-refund",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
@@ -13429,18 +13389,6 @@
             "transactionIdentifier" : "pi_3abc123",
             "vendor" : "STRIPE"
           },
-          "payoutList" : [ {
-            "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-            "accountName" : "Hotel Sunrise",
-            "beneficiaryType" : "SALE",
-            "displayAmount" : 12.75,
-            "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-            "internalAmount" : 12.75,
-            "processedDate" : "2026-01-15T10:30:00Z",
-            "sourceAmount" : 450.0,
-            "status" : "COMPLETED",
-            "withdrawalId" : "tr_abc123"
-          } ],
           "places" : [ {
             "address" : {
               "address1" : "234 Near da beach",
@@ -14419,6 +14367,7 @@
               "publishStatus" : "PUBLISHED",
               "quantity" : 40,
               "recognitionList" : [ {
+                "asOfDate" : "2026-03-01",
                 "category" : "AWARD",
                 "date" : "2026-01-14",
                 "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -14427,6 +14376,7 @@
                 "provider" : "Michelin",
                 "rating" : 8.5,
                 "ratingSymbol" : "*",
+                "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                 "type" : "PERCENT_RATING"
               } ],
               "roomArchitectureCode" : "1",
@@ -15055,13 +15005,6 @@
             },
             "description" : "Vendor-specific payment metadata (payment method type, wallet type, etc.)."
           },
-          "payoutList" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/BookingPayout_Agent",
-              "description" : "List of payouts disbursed to beneficiaries."
-            }
-          },
           "places" : {
             "type" : "array",
             "items" : {
@@ -15077,7 +15020,7 @@
           },
           "refundFee" : {
             "$ref" : "#/components/schemas/BookingPassThroughFee_Agent",
-            "description" : "Stripe's fee for sending this booking's refund, passed through to the hotel. Present only under STRIPE_PASS_THROUGH and only once a refund exists; null otherwise. Stripe does not return the original acquiring cost on a refund, so a refunded booking bears both."
+            "description" : "Stripe's fee for sending this booking's refunds, passed through to the hotel, as the total across all settled refunds. Present only under STRIPE_PASS_THROUGH and only once a refund exists; null otherwise. Stripe does not return the original acquiring cost on a refund, so a refunded booking bears both."
           },
           "reportingAncillaryList" : {
             "type" : "array",
@@ -15410,83 +15353,6 @@
           }
         },
         "required" : [ "customerIdentifier", "sessionIdentifier", "transactionIdentifier", "vendor", "vendorSpecific" ]
-      },
-      "BookingPayout_Agent" : {
-        "type" : "object",
-        "description" : "Immutable payout record embedded in a booking, representing a funds disbursement to a beneficiary in source, internal, and display currencies.",
-        "example" : {
-          "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-          "accountName" : "Hotel Sunrise",
-          "beneficiaryType" : "SALE",
-          "displayAmount" : 12.75,
-          "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-          "internalAmount" : 12.75,
-          "processedDate" : "2026-01-15T10:30:00Z",
-          "sourceAmount" : 450.0,
-          "status" : "COMPLETED",
-          "withdrawalId" : "tr_abc123"
-        },
-        "properties" : {
-          "accountIdentifier" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "Account identifier of the beneficiary receiving funds.",
-            "example" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-            "minLength" : 1
-          },
-          "accountName" : {
-            "type" : "string",
-            "description" : "Account name of the beneficiary.",
-            "example" : "Hotel Sunrise",
-            "minLength" : 1
-          },
-          "beneficiaryType" : {
-            "type" : "string",
-            "description" : "Beneficiary type (SALE, COMMISSION, TRIP_PAY, etc.).",
-            "example" : "SALE",
-            "minLength" : 1
-          },
-          "displayAmount" : {
-            "type" : "number",
-            "description" : "Payout amount in display currency.",
-            "example" : 12.75
-          },
-          "identifier" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "Unique payout identifier.",
-            "example" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-            "minLength" : 1
-          },
-          "internalAmount" : {
-            "type" : "number",
-            "description" : "Payout amount in internal (USD) currency.",
-            "example" : 12.75
-          },
-          "processedDate" : {
-            "type" : "string",
-            "format" : "date-time",
-            "description" : "When the payout was processed.",
-            "example" : "2026-01-15T10:30:00Z"
-          },
-          "sourceAmount" : {
-            "type" : "number",
-            "description" : "Payout amount in source currency.",
-            "example" : 450.0
-          },
-          "status" : {
-            "type" : "string",
-            "description" : "Payout status (PENDING, COMPLETED, FAILED).",
-            "example" : "COMPLETED",
-            "minLength" : 1
-          },
-          "withdrawalId" : {
-            "type" : "string",
-            "description" : "External withdrawal/transfer ID from payment processor.",
-            "example" : "tr_abc123"
-          }
-        },
-        "required" : [ "accountIdentifier", "accountName", "beneficiaryType", "displayAmount", "identifier", "internalAmount", "sourceAmount", "status" ]
       },
       "BookingRefund_Agent" : {
         "type" : "object",
@@ -16237,6 +16103,7 @@
             "publishStatus" : "PUBLISHED",
             "quantity" : 40,
             "recognitionList" : [ {
+              "asOfDate" : "2026-03-01",
               "category" : "AWARD",
               "date" : "2026-01-14",
               "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -16245,6 +16112,7 @@
               "provider" : "Michelin",
               "rating" : 8.5,
               "ratingSymbol" : "*",
+              "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
               "type" : "PERCENT_RATING"
             } ],
             "roomArchitectureCode" : "1",
@@ -18468,6 +18336,7 @@
           "publishStatus" : "PUBLISHED",
           "quantity" : 40,
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -18476,6 +18345,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "roomArchitectureCode" : "1",
@@ -18990,7 +18860,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -20298,18 +20168,6 @@
               "transactionIdentifier" : "pi_3abc123",
               "vendor" : "STRIPE"
             },
-            "payoutList" : [ {
-              "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-              "accountName" : "Hotel Sunrise",
-              "beneficiaryType" : "SALE",
-              "displayAmount" : 12.75,
-              "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-              "internalAmount" : 12.75,
-              "processedDate" : "2026-01-15T10:30:00Z",
-              "sourceAmount" : 450.0,
-              "status" : "COMPLETED",
-              "withdrawalId" : "tr_abc123"
-            } ],
             "places" : [ {
               "address" : {
                 "address1" : "234 Near da beach",
@@ -21288,6 +21146,7 @@
                 "publishStatus" : "PUBLISHED",
                 "quantity" : 40,
                 "recognitionList" : [ {
+                  "asOfDate" : "2026-03-01",
                   "category" : "AWARD",
                   "date" : "2026-01-14",
                   "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -21296,6 +21155,7 @@
                   "provider" : "Michelin",
                   "rating" : 8.5,
                   "ratingSymbol" : "*",
+                  "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                   "type" : "PERCENT_RATING"
                 } ],
                 "roomArchitectureCode" : "1",
@@ -23393,7 +23253,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -23406,6 +23266,11 @@
             "type" : "string",
             "description" : "Use as title or short text description",
             "example" : "An example title"
+          },
+          "sourceHash" : {
+            "type" : "string",
+            "description" : "Fingerprint of the English text an automatic translation was made from. Empty for text a person wrote.",
+            "example" : "9e107d9d372bb6826bd81d3542a419d6"
           }
         },
         "required" : [ "description", "language", "name" ]
@@ -23752,6 +23617,7 @@
         "type" : "object",
         "description" : "Recognition for the ancillary blocking.",
         "example" : {
+          "asOfDate" : "2026-03-01",
           "category" : "AWARD",
           "date" : "2026-01-14",
           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -23760,9 +23626,16 @@
           "provider" : "Michelin",
           "rating" : 8.5,
           "ratingSymbol" : "*",
+          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
           "type" : "PERCENT_RATING"
         },
         "properties" : {
+          "asOfDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Self-reported by the property, not verified by Wink: the date the property says it last checked this recognition at its source. Optional and never filled in by default, so an absent value means the property did not say; it cannot be in the future. Unlike date (when the recognition was received), this is how current the claim is.",
+            "example" : "2026-03-01"
+          },
           "category" : {
             "type" : "string",
             "description" : "Recognition category.",
@@ -23810,6 +23683,13 @@
             "type" : "string",
             "description" : "Provides the symbol used in the rating. Used in conjunction with the Rating.",
             "example" : "*"
+          },
+          "sourceUrl" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "Self-reported by the property, not verified by Wink: a link to where the property says this recognition can be seen at its source. Optional; an absolute http or https link without a user name or password. Show it to guests as the property's own claim.",
+            "example" : "https://guide.michelin.com/en/hotels-stays",
+            "maxLength" : 2048
           },
           "type" : {
             "type" : "string",
@@ -25275,18 +25155,6 @@
               "transactionIdentifier" : "pi_3abc123",
               "vendor" : "STRIPE"
             },
-            "payoutList" : [ {
-              "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-              "accountName" : "Hotel Sunrise",
-              "beneficiaryType" : "SALE",
-              "displayAmount" : 12.75,
-              "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-              "internalAmount" : 12.75,
-              "processedDate" : "2026-01-15T10:30:00Z",
-              "sourceAmount" : 450.0,
-              "status" : "COMPLETED",
-              "withdrawalId" : "tr_abc123"
-            } ],
             "places" : [ {
               "address" : {
                 "address1" : "234 Near da beach",
@@ -26265,6 +26133,7 @@
                 "publishStatus" : "PUBLISHED",
                 "quantity" : 40,
                 "recognitionList" : [ {
+                  "asOfDate" : "2026-03-01",
                   "category" : "AWARD",
                   "date" : "2026-01-14",
                   "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -26273,6 +26142,7 @@
                   "provider" : "Michelin",
                   "rating" : 8.5,
                   "ratingSymbol" : "*",
+                  "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                   "type" : "PERCENT_RATING"
                 } ],
                 "roomArchitectureCode" : "1",

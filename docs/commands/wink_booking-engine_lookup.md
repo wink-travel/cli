@@ -281,7 +281,7 @@ wink booking-engine lookup search-inventory-by-city [flags]
 ```text
 Deprecated by the platform.
 
-Returns a page of available properties with best prices located in or around the requested city.
+Returns a page of available properties with best prices located in or around the requested city. With `supplySources` including AGGREGATOR, the first page also carries `supply`: the aggregator's hotels for the same city and stay, or the reason it was skipped. The city must then be given by geoNameId.
 
 POST /api/public/{managingEntityIdentifier}/search/city
 ```

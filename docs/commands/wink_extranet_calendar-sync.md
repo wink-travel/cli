@@ -26,7 +26,7 @@ wink extranet calendar-sync caldav [flags]
 ```
 
 ```text
-Returns the property's confirmed bookings rendered in iCalendar (iCal/ICS) format. Subscribe to this feed URL from your calendar application (Google Calendar, Apple Calendar, Outlook, etc.) to display bookings as calendar events. Requires valid CalDAV passkey authentication.
+Returns the property's confirmed bookings rendered in iCalendar (iCal/ICS) format. Subscribe to this feed URL from your calendar application (Google Calendar, Apple Calendar, Outlook, etc.) to display bookings as calendar events. Requires an access token with permission to read the property's bookings.
 
 GET /api/cal/property/{managingEntityIdentifier}/booking/list
 ```

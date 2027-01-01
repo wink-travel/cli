@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "40.0.1",
+    "version" : "40.5.0",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -38,6 +38,13 @@
     "externalDocs" : {
       "description" : "Try it in Scalar",
       "url" : "https://api.wink.travel/scalar#payment/tag/withdrawal"
+    }
+  }, {
+    "name" : "Admin Ledger",
+    "description" : "Admin endpoints for manual ledger entry management.",
+    "externalDocs" : {
+      "description" : "Try it in Scalar",
+      "url" : "https://api.wink.travel/scalar#payment/tag/admin-ledger"
     }
   } ],
   "paths" : {
@@ -179,6 +186,12 @@
                   "grossAmount" : 5250.5,
                   "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
                   "lastUpdate" : "2026-02-03T16:45:12",
+                  "offSystem" : {
+                    "destinationDescription" : "Kasikorn Bank ****1234",
+                    "externalTransactionId" : "FT26345XYZ",
+                    "paidAt" : "2026-12-01",
+                    "settledThrough" : "2026-11-30"
+                  },
                   "referenceCode" : "PAYP2026021401",
                   "requestedAt" : "2026-02-14T10:30:00",
                   "revolutPaymentId" : "1234567890abcdef",
@@ -350,6 +363,12 @@
                   "grossAmount" : 5250.5,
                   "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
                   "lastUpdate" : "2026-02-03T16:45:12",
+                  "offSystem" : {
+                    "destinationDescription" : "Kasikorn Bank ****1234",
+                    "externalTransactionId" : "FT26345XYZ",
+                    "paidAt" : "2026-12-01",
+                    "settledThrough" : "2026-11-30"
+                  },
                   "referenceCode" : "PAYP2026021401",
                   "requestedAt" : "2026-02-14T10:30:00",
                   "revolutPaymentId" : "1234567890abcdef",
@@ -512,6 +531,12 @@
                   "grossAmount" : 5250.5,
                   "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
                   "lastUpdate" : "2026-02-03T16:45:12",
+                  "offSystem" : {
+                    "destinationDescription" : "Kasikorn Bank ****1234",
+                    "externalTransactionId" : "FT26345XYZ",
+                    "paidAt" : "2026-12-01",
+                    "settledThrough" : "2026-11-30"
+                  },
                   "referenceCode" : "PAYP2026021401",
                   "requestedAt" : "2026-02-14T10:30:00",
                   "revolutPaymentId" : "1234567890abcdef",
@@ -2895,18 +2920,6 @@
                         "transactionIdentifier" : "pi_3abc123",
                         "vendor" : "STRIPE"
                       },
-                      "payoutList" : [ {
-                        "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-                        "accountName" : "Hotel Sunrise",
-                        "beneficiaryType" : "SALE",
-                        "displayAmount" : 12.75,
-                        "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-                        "internalAmount" : 12.75,
-                        "processedDate" : "2026-01-15T10:30:00Z",
-                        "sourceAmount" : 450.0,
-                        "status" : "COMPLETED",
-                        "withdrawalId" : "tr_abc123"
-                      } ],
                       "places" : [ {
                         "address" : {
                           "address1" : "234 Near da beach",
@@ -4083,6 +4096,7 @@
                           "publishStatus" : "PUBLISHED",
                           "quantity" : 40,
                           "recognitionList" : [ {
+                            "asOfDate" : "2026-03-01",
                             "category" : "AWARD",
                             "date" : "2026-01-14",
                             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -4091,6 +4105,7 @@
                             "provider" : "Michelin",
                             "rating" : 8.5,
                             "ratingSymbol" : "*",
+                            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                             "type" : "PERCENT_RATING"
                           } ],
                           "roomArchitectureCode" : "1",
@@ -4448,6 +4463,139 @@
         } ],
         "x-wink-mcp-tool" : [ "managing_entity_booking_data_search_grid" ]
       }
+    },
+    "/api/administration/ledger/manual-entry" : {
+      "post" : {
+        "tags" : [ "Admin Ledger" ],
+        "summary" : "Record a payout made outside the system",
+        "description" : "Records a completed payout sent by bank transfer or any other rail: a withdrawal, its ledger entries and a notification to the account. Repeating a request with the same account and externalTransactionId returns the recorded payout; a different amount or currency is a 409. An amount above the available balance is a 422 unless allowOverdraft is set and a note is given.",
+        "operationId" : "create-manual-ledger-entry",
+        "parameters" : [ {
+          "name" : "Wink-Version",
+          "in" : "header",
+          "schema" : {
+            "type" : "string",
+            "default" : "2.0",
+            "enum" : [ "2.0" ]
+          }
+        } ],
+        "requestBody" : {
+          "description" : "What was paid, to whom and how",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateManualLedgerEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request — missing or invalid request parameter or body",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized — authentication is required or the session has expired",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden — authenticated but lacking the required permission or scope",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found — the requested resource does not exist",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "405" : {
+            "description" : "Method Not Allowed — the HTTP verb is not supported on this endpoint",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict — the resource was modified by someone else since you read it; re-read it and retry with the new version",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415" : {
+            "description" : "Unsupported Media Type — use application/json",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal Server Error — an unexpected failure occurred on the server",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable — a downstream dependency is unreachable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "The recorded payout",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WithdrawalLightweight"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "oauth2ClientCredentials" : [ ]
+        } ]
+      }
     }
   },
   "components" : {
@@ -4479,6 +4627,63 @@
           }
         }
       },
+      "OffSystemPayout" : {
+        "type" : "object",
+        "description" : "Details of a payout that was made outside the system and recorded by an administrator",
+        "example" : {
+          "destinationDescription" : "Kasikorn Bank ****1234",
+          "externalTransactionId" : "FT26345XYZ",
+          "paidAt" : "2026-12-01",
+          "settledThrough" : "2026-11-30"
+        },
+        "properties" : {
+          "bookingContractIdentifiers" : {
+            "type" : [ "array", "null" ],
+            "description" : "Booking contracts the payout covers",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "destinationDescription" : {
+            "type" : [ "string", "null" ],
+            "description" : "Where the money went, in words",
+            "example" : "Kasikorn Bank ****1234"
+          },
+          "externalTransactionId" : {
+            "type" : "string",
+            "description" : "Transaction ID of the transfer on that rail",
+            "example" : "FT26345XYZ"
+          },
+          "fundsType" : {
+            "type" : "string",
+            "description" : "Economic category of the funds paid",
+            "enum" : [ "COMMISSION", "AFFILIATE_AGENCY_FEE", "SUPPLIER_AGENCY_FEE", "TRANSACTION_FEE", "FX_FEE", "PLATFORM_FEE", "SALE", "TRIP_PAY", "STRIPE_REFUND_FEE", "ACQUIRING_FEE" ]
+          },
+          "note" : {
+            "type" : [ "string", "null" ],
+            "description" : "Internal note; accepted but never returned",
+            "writeOnly" : true
+          },
+          "paidAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "Date the money left",
+            "example" : "2026-12-01"
+          },
+          "payoutMethod" : {
+            "type" : "string",
+            "description" : "Rail the payout was sent on",
+            "enum" : [ "BANK_TRANSFER", "REVOLUT", "WISE", "STRIPE", "ISSUING_CARD", "OTHER" ]
+          },
+          "settledThrough" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "Check-in date up to which the payout settles the account",
+            "example" : "2026-11-30"
+          }
+        },
+        "required" : [ "externalTransactionId", "fundsType", "payoutMethod" ]
+      },
       "WithdrawalLightweight" : {
         "type" : "object",
         "description" : "Lightweight projection of a TripPay beneficiary withdrawal (payout) to a bank account via Revolut.",
@@ -4494,6 +4699,12 @@
           "grossAmount" : 5250.5,
           "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
           "lastUpdate" : "2026-02-03T16:45:12",
+          "offSystem" : {
+            "destinationDescription" : "Kasikorn Bank ****1234",
+            "externalTransactionId" : "FT26345XYZ",
+            "paidAt" : "2026-12-01",
+            "settledThrough" : "2026-11-30"
+          },
           "referenceCode" : "PAYP2026021401",
           "requestedAt" : "2026-02-14T10:30:00",
           "revolutPaymentId" : "1234567890abcdef",
@@ -4565,6 +4776,10 @@
             "description" : "Datetime this record was last updated",
             "example" : "2026-02-03T16:45:12",
             "readOnly" : true
+          },
+          "offSystem" : {
+            "$ref" : "#/components/schemas/OffSystemPayout",
+            "description" : "Set only on a payout made outside the system"
           },
           "referenceCode" : {
             "type" : "string",
@@ -6907,18 +7122,6 @@
                 "transactionIdentifier" : "pi_3abc123",
                 "vendor" : "STRIPE"
               },
-              "payoutList" : [ {
-                "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-                "accountName" : "Hotel Sunrise",
-                "beneficiaryType" : "SALE",
-                "displayAmount" : 12.75,
-                "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-                "internalAmount" : 12.75,
-                "processedDate" : "2026-01-15T10:30:00Z",
-                "sourceAmount" : 450.0,
-                "status" : "COMPLETED",
-                "withdrawalId" : "tr_abc123"
-              } ],
               "places" : [ {
                 "address" : {
                   "address1" : "234 Near da beach",
@@ -8095,6 +8298,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -8103,6 +8307,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -9698,18 +9903,6 @@
             "transactionIdentifier" : "pi_3abc123",
             "vendor" : "STRIPE"
           },
-          "payoutList" : [ {
-            "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-            "accountName" : "Hotel Sunrise",
-            "beneficiaryType" : "SALE",
-            "displayAmount" : 12.75,
-            "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-            "internalAmount" : 12.75,
-            "processedDate" : "2026-01-15T10:30:00Z",
-            "sourceAmount" : 450.0,
-            "status" : "COMPLETED",
-            "withdrawalId" : "tr_abc123"
-          } ],
           "places" : [ {
             "address" : {
               "address1" : "234 Near da beach",
@@ -10886,6 +11079,7 @@
               "publishStatus" : "PUBLISHED",
               "quantity" : 40,
               "recognitionList" : [ {
+                "asOfDate" : "2026-03-01",
                 "category" : "AWARD",
                 "date" : "2026-01-14",
                 "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -10894,6 +11088,7 @@
                 "provider" : "Michelin",
                 "rating" : 8.5,
                 "ratingSymbol" : "*",
+                "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                 "type" : "PERCENT_RATING"
               } ],
               "roomArchitectureCode" : "1",
@@ -11528,13 +11723,6 @@
             },
             "description" : "Vendor-specific payment metadata (payment method type, wallet type, etc.)."
           },
-          "payoutList" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/BookingPayout",
-              "description" : "List of payouts disbursed to beneficiaries."
-            }
-          },
           "places" : {
             "type" : "array",
             "items" : {
@@ -11550,7 +11738,7 @@
           },
           "refundFee" : {
             "$ref" : "#/components/schemas/BookingPassThroughFee",
-            "description" : "Stripe's fee for sending this booking's refund, passed through to the hotel. Present only under STRIPE_PASS_THROUGH and only once a refund exists; null otherwise. Stripe does not return the original acquiring cost on a refund, so a refunded booking bears both."
+            "description" : "Stripe's fee for sending this booking's refunds, passed through to the hotel, as the total across all settled refunds. Present only under STRIPE_PASS_THROUGH and only once a refund exists; null otherwise. Stripe does not return the original acquiring cost on a refund, so a refunded booking bears both."
           },
           "reportingAncillaryList" : {
             "type" : "array",
@@ -11895,83 +12083,6 @@
           }
         },
         "required" : [ "customerIdentifier", "sessionIdentifier", "transactionIdentifier", "vendor", "vendorSpecific" ]
-      },
-      "BookingPayout" : {
-        "type" : "object",
-        "description" : "Immutable payout record embedded in a booking, representing a funds disbursement to a beneficiary in source, internal, and display currencies.",
-        "example" : {
-          "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-          "accountName" : "Hotel Sunrise",
-          "beneficiaryType" : "SALE",
-          "displayAmount" : 12.75,
-          "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-          "internalAmount" : 12.75,
-          "processedDate" : "2026-01-15T10:30:00Z",
-          "sourceAmount" : 450.0,
-          "status" : "COMPLETED",
-          "withdrawalId" : "tr_abc123"
-        },
-        "properties" : {
-          "accountIdentifier" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "Account identifier of the beneficiary receiving funds.",
-            "example" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-            "minLength" : 1
-          },
-          "accountName" : {
-            "type" : "string",
-            "description" : "Account name of the beneficiary.",
-            "example" : "Hotel Sunrise",
-            "minLength" : 1
-          },
-          "beneficiaryType" : {
-            "type" : "string",
-            "description" : "Beneficiary type (SALE, COMMISSION, TRIP_PAY, etc.).",
-            "example" : "SALE",
-            "minLength" : 1
-          },
-          "displayAmount" : {
-            "type" : "number",
-            "description" : "Payout amount in display currency.",
-            "example" : 12.75
-          },
-          "identifier" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "Unique payout identifier.",
-            "example" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-            "minLength" : 1
-          },
-          "internalAmount" : {
-            "type" : "number",
-            "description" : "Payout amount in internal (USD) currency.",
-            "example" : 12.75
-          },
-          "processedDate" : {
-            "type" : "string",
-            "format" : "date-time",
-            "description" : "When the payout was processed.",
-            "example" : "2026-01-15T10:30:00Z"
-          },
-          "sourceAmount" : {
-            "type" : "number",
-            "description" : "Payout amount in source currency.",
-            "example" : 450.0
-          },
-          "status" : {
-            "type" : "string",
-            "description" : "Payout status (PENDING, COMPLETED, FAILED).",
-            "example" : "COMPLETED",
-            "minLength" : 1
-          },
-          "withdrawalId" : {
-            "type" : "string",
-            "description" : "External withdrawal/transfer ID from payment processor.",
-            "example" : "tr_abc123"
-          }
-        },
-        "required" : [ "accountIdentifier", "accountName", "beneficiaryType", "displayAmount", "identifier", "internalAmount", "sourceAmount", "status" ]
       },
       "BookingRefund" : {
         "type" : "object",
@@ -12920,6 +13031,7 @@
             "publishStatus" : "PUBLISHED",
             "quantity" : 40,
             "recognitionList" : [ {
+              "asOfDate" : "2026-03-01",
               "category" : "AWARD",
               "date" : "2026-01-14",
               "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -12928,6 +13040,7 @@
               "provider" : "Michelin",
               "rating" : 8.5,
               "ratingSymbol" : "*",
+              "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
               "type" : "PERCENT_RATING"
             } ],
             "roomArchitectureCode" : "1",
@@ -15463,6 +15576,7 @@
           "publishStatus" : "PUBLISHED",
           "quantity" : 40,
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -15471,6 +15585,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "roomArchitectureCode" : "1",
@@ -15993,7 +16108,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -17303,18 +17418,6 @@
               "transactionIdentifier" : "pi_3abc123",
               "vendor" : "STRIPE"
             },
-            "payoutList" : [ {
-              "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-              "accountName" : "Hotel Sunrise",
-              "beneficiaryType" : "SALE",
-              "displayAmount" : 12.75,
-              "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-              "internalAmount" : 12.75,
-              "processedDate" : "2026-01-15T10:30:00Z",
-              "sourceAmount" : 450.0,
-              "status" : "COMPLETED",
-              "withdrawalId" : "tr_abc123"
-            } ],
             "places" : [ {
               "address" : {
                 "address1" : "234 Near da beach",
@@ -18491,6 +18594,7 @@
                 "publishStatus" : "PUBLISHED",
                 "quantity" : 40,
                 "recognitionList" : [ {
+                  "asOfDate" : "2026-03-01",
                   "category" : "AWARD",
                   "date" : "2026-01-14",
                   "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -18499,6 +18603,7 @@
                   "provider" : "Michelin",
                   "rating" : 8.5,
                   "ratingSymbol" : "*",
+                  "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                   "type" : "PERCENT_RATING"
                 } ],
                 "roomArchitectureCode" : "1",
@@ -20649,7 +20754,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -20662,6 +20767,11 @@
             "type" : "string",
             "description" : "Use as title or short text description",
             "example" : "An example title"
+          },
+          "sourceHash" : {
+            "type" : "string",
+            "description" : "Fingerprint of the English text an automatic translation was made from. Empty for text a person wrote.",
+            "example" : "9e107d9d372bb6826bd81d3542a419d6"
           }
         },
         "required" : [ "description", "language", "name" ]
@@ -21052,6 +21162,7 @@
         "type" : "object",
         "description" : "Recognition for the ancillary blocking.",
         "example" : {
+          "asOfDate" : "2026-03-01",
           "category" : "AWARD",
           "date" : "2026-01-14",
           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -21060,9 +21171,16 @@
           "provider" : "Michelin",
           "rating" : 8.5,
           "ratingSymbol" : "*",
+          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
           "type" : "PERCENT_RATING"
         },
         "properties" : {
+          "asOfDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Self-reported by the property, not verified by Wink: the date the property says it last checked this recognition at its source. Optional and never filled in by default, so an absent value means the property did not say; it cannot be in the future. Unlike date (when the recognition was received), this is how current the claim is.",
+            "example" : "2026-03-01"
+          },
           "category" : {
             "type" : "string",
             "description" : "Recognition category.",
@@ -21111,6 +21229,13 @@
             "description" : "Provides the symbol used in the rating. Used in conjunction with the Rating.",
             "example" : "*"
           },
+          "sourceUrl" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "Self-reported by the property, not verified by Wink: a link to where the property says this recognition can be seen at its source. Optional; an absolute http or https link without a user name or password. Show it to guests as the property's own claim.",
+            "example" : "https://guide.michelin.com/en/hotels-stays",
+            "maxLength" : 2048
+          },
           "type" : {
             "type" : "string",
             "description" : "Type of rating system the recognition operated on. This allows us to display the score properly.",
@@ -21151,6 +21276,115 @@
           }
         },
         "required" : [ "type" ]
+      },
+      "CreateManualLedgerEntryRequest" : {
+        "type" : "object",
+        "description" : "Records a payout that was made outside the system, on any rail",
+        "example" : {
+          "accountIdentifier" : "7f3b2c1d-9a84-4e56-b0f2-3c6d8e1a5b90",
+          "amount" : 5250.5,
+          "currencyCode" : "THB",
+          "destinationDescription" : "Kasikorn Bank ****1234",
+          "externalTransactionId" : "FT26345XYZ",
+          "fundsType" : "SALE",
+          "paidAt" : "2026-12-01",
+          "payoutMethod" : "BANK_TRANSFER",
+          "settledThrough" : "2026-11-30"
+        },
+        "properties" : {
+          "accountIdentifier" : {
+            "type" : "string",
+            "description" : "Account of the hotel or affiliate that was paid",
+            "example" : "7f3b2c1d-9a84-4e56-b0f2-3c6d8e1a5b90",
+            "minLength" : 1
+          },
+          "allowOverdraft" : {
+            "type" : "boolean",
+            "description" : "Record the payout although it exceeds the available balance; needs a note"
+          },
+          "amount" : {
+            "type" : "number",
+            "description" : "Net amount sent, in currencyCode",
+            "example" : 5250.5,
+            "minimum" : 0.01
+          },
+          "bankAccountIdentifier" : {
+            "type" : [ "string", "null" ],
+            "description" : "Bank account on file that received the funds, if any"
+          },
+          "bookingContractIdentifiers" : {
+            "type" : [ "array", "null" ],
+            "description" : "Booking contracts the payout covers",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "currencyCode" : {
+            "type" : "string",
+            "description" : "ISO 4217 currency of the payout",
+            "example" : "THB",
+            "minLength" : 1
+          },
+          "destinationDescription" : {
+            "type" : [ "string", "null" ],
+            "description" : "Where the money went, in words",
+            "example" : "Kasikorn Bank ****1234"
+          },
+          "externalTransactionId" : {
+            "type" : [ "string", "null" ],
+            "description" : "Transaction ID on that rail. Required unless revolutPaymentId is given. Repeating a request with the same ID returns the recorded payout",
+            "example" : "FT26345XYZ"
+          },
+          "fundsType" : {
+            "type" : "string",
+            "description" : "Economic category of the funds, e.g. SALE for hotel revenue",
+            "enum" : [ "COMMISSION", "AFFILIATE_AGENCY_FEE", "SUPPLIER_AGENCY_FEE", "TRANSACTION_FEE", "FX_FEE", "PLATFORM_FEE", "SALE", "TRIP_PAY", "STRIPE_REFUND_FEE", "ACQUIRING_FEE" ],
+            "example" : "SALE"
+          },
+          "fxFeeAmount" : {
+            "type" : [ "number", "null" ],
+            "description" : "FX fee charged to the account; needs transferFeeAmount"
+          },
+          "grossAmount" : {
+            "type" : [ "number", "null" ],
+            "description" : "Balance before fees"
+          },
+          "note" : {
+            "type" : [ "string", "null" ],
+            "description" : "Internal note, never shown to the account. Required with allowOverdraft"
+          },
+          "paidAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "Date the money left",
+            "example" : "2026-12-01"
+          },
+          "payoutMethod" : {
+            "type" : [ "string", "null" ],
+            "description" : "Rail the payout was sent on. Defaults to REVOLUT when only revolutPaymentId is given",
+            "enum" : [ "BANK_TRANSFER", "REVOLUT", "WISE", "STRIPE", "ISSUING_CARD", "OTHER", null ],
+            "example" : "BANK_TRANSFER"
+          },
+          "referenceCode" : {
+            "type" : [ "string", "null" ],
+            "description" : "Statement reference; defaults to the transaction ID"
+          },
+          "revolutPaymentId" : {
+            "type" : [ "string", "null" ],
+            "description" : "Alias of externalTransactionId for Revolut transfers"
+          },
+          "settledThrough" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "Check-in date up to which this payout settles the account",
+            "example" : "2026-11-30"
+          },
+          "transferFeeAmount" : {
+            "type" : [ "number", "null" ],
+            "description" : "Transfer fee charged to the account"
+          }
+        },
+        "required" : [ "accountIdentifier", "amount", "currencyCode", "fundsType" ]
       },
       "WithdrawalFeeEstimateResponse" : {
         "type" : "object",

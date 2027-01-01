@@ -89,7 +89,7 @@ var extranet5 = []operation.Operation{
 		Method:   "GET",
 		Path:     "/api/cal/property/{managingEntityIdentifier}/booking/list",
 		Short:    "Returns the property's confirmed bookings rendered in iCalendar (iCal/ICS) format",
-		Long:     "Returns the property's confirmed bookings rendered in iCalendar (iCal/ICS) format. Subscribe to this feed URL from your calendar application (Google Calendar, Apple Calendar, Outlook, etc.) to display bookings as calendar events. Requires valid CalDAV passkey authentication.",
+		Long:     "Returns the property's confirmed bookings rendered in iCalendar (iCal/ICS) format. Subscribe to this feed URL from your calendar application (Google Calendar, Apple Calendar, Outlook, etc.) to display bookings as calendar events. Requires an access token with permission to read the property's bookings.",
 		Host:     operation.API,
 		Account:  "managingEntityIdentifier",
 		Tools:    []string{"cal_dav_search_bookings"},

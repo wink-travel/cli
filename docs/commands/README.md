@@ -74,6 +74,7 @@ Options of `wink` itself:
     - [`wink booking-engine inventory search-seller-inventory`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-seller-inventory): Returns a paginated page of sellable inventory items resolved from a statically defined list
     - [`wink booking-engine inventory search-seller-inventory-ranked-list`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-seller-inventory-ranked-list): Returns a paginated page of sellable inventory items ordered by their computed ranking
     - [`wink booking-engine inventory search-transactional-list-items`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-search-transactional-list-items): Returns a paginated page of sellable inventory items resolved from a transactional list (curated, saved search, or ranked destination)
+    - [`wink booking-engine inventory show-aggregator-hotel`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-aggregator-hotel): Returns an aggregator hotel's content and live rates as the affiliate sells it: what the card of a link to it returns, without a link
     - [`wink booking-engine inventory show-card`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-card): Resolves a transactional URL by id or short code
     - [`wink booking-engine inventory show-consumable-url`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-consumable-url): Resolves a 5-character share code into its bookable inventory, merging the posted user session and the caller's geo-IP location, and records a view
     - [`wink booking-engine inventory show-grid-item`](wink_booking-engine_inventory.md#wink-booking-engine-inventory-show-grid-item): Returns a single hotel grid item, addressed by its item reference
@@ -104,6 +105,8 @@ Options of `wink` itself:
     - [`wink booking-engine network-grid search-by-city`](wink_booking-engine_network-grid.md#wink-booking-engine-network-grid-search-by-city): Returns a page of the properties in or around a city that are offered to the Wink Network, ordered by the requested sort
     - [`wink booking-engine network-grid search-by-country`](wink_booking-engine_network-grid.md#wink-booking-engine-network-grid-search-by-country): Returns a page of the properties within a country that are offered to the Wink Network, ordered by the requested sort
     - [`wink booking-engine network-grid search-global`](wink_booking-engine_network-grid.md#wink-booking-engine-network-grid-search-global): Returns a page of the best property of each country among those offered to the Wink Network, ordered by the requested sort; a default result set before any search term is entered
+  - [`wink booking-engine network-map`](wink_booking-engine_network-map.md#wink-booking-engine-network-map): Network map operations
+    - [`wink booking-engine network-map show`](wink_booking-engine_network-map.md#wink-booking-engine-network-map-show): Returns every property offered to the Wink Network that has a location, with the least a map needs to show it
   - [`wink booking-engine shopping-cart`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart): Shopping cart operations
     - [`wink booking-engine shopping-cart add-item`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart-add-item): Add a single room reservation item to the specified cart
     - [`wink booking-engine shopping-cart create`](wink_booking-engine_shopping-cart.md#wink-booking-engine-shopping-cart-create): Open a new shopping cart populated with the supplied list of room items
@@ -181,15 +184,17 @@ Options of `wink` itself:
     - [`wink extranet add-on upload-binary-media`](wink_extranet_add-on.md#wink-extranet-add-on-upload-binary-media): Uploads one or more multipart image or video files to the Wink CDN and attaches them to the add-on
   - [`wink extranet affiliate`](wink_extranet_affiliate.md#wink-extranet-affiliate): Affiliate operations
     - [`wink extranet affiliate invite`](wink_extranet_affiliate.md#wink-extranet-affiliate-invite): Email an invitation asking a user to become an affiliate of the given account
-    - [`wink extranet affiliate search`](wink_extranet_affiliate.md#wink-extranet-affiliate-search): Return a page of affiliates with their sales metrics for the given account, filtered by the supplied grid criteria
+    - [`wink extranet affiliate search`](wink_extranet_affiliate.md#wink-extranet-affiliate-search): Return a page of accounts the property is not yet connected to, filtered by the supplied grid criteria
     - [`wink extranet affiliate show`](wink_extranet_affiliate.md#wink-extranet-affiliate-show): Retrieve a single affiliate's company details and booking sales metrics by identifier
   - [`wink extranet analytics`](wink_extranet_analytics.md#wink-extranet-analytics): Analytics operations
     - [`wink extranet analytics show-property-booking-analytics`](wink_extranet_analytics.md#wink-extranet-analytics-show-property-booking-analytics): Computes comprehensive booking and revenue analytics for a single property over the specified time period, including booking counts, cancellations, and revenue by service type
   - [`wink extranet announcement`](wink_extranet_announcement.md#wink-extranet-announcement): Announcement operations
     - [`wink extranet announcement create`](wink_extranet_announcement.md#wink-extranet-announcement-create): Creates a new date-based announcement for the given property from the supplied request
     - [`wink extranet announcement list`](wink_extranet_announcement.md#wink-extranet-announcement-list): Returns all announcements configured for the given property
+    - [`wink extranet announcement pause`](wink_extranet_announcement.md#wink-extranet-announcement-pause): Pauses an announcement of the given property
     - [`wink extranet announcement remove`](wink_extranet_announcement.md#wink-extranet-announcement-remove): Permanently removes an announcement by its identifier from the given property
     - [`wink extranet announcement show`](wink_extranet_announcement.md#wink-extranet-announcement-show): Returns a single announcement by its identifier, including all configured dates, content in all languages, and visibility settings
+    - [`wink extranet announcement unpause`](wink_extranet_announcement.md#wink-extranet-announcement-unpause): Unpauses an announcement of the given property, so travelers see it again under its existing dates (or always, when showAlways is set)
     - [`wink extranet announcement update`](wink_extranet_announcement.md#wink-extranet-announcement-update): Updates an existing announcement identified by its identifier for the given property
   - [`wink extranet attraction`](wink_extranet_attraction.md#wink-extranet-attraction): Attraction operations
     - [`wink extranet attraction create`](wink_extranet_attraction.md#wink-extranet-attraction-create): Creates a new attraction under the given managing entity from the supplied request
@@ -458,6 +463,7 @@ Options of `wink` itself:
     - [`wink link-manager design show-syndication-settings`](wink_link-manager_design.md#wink-link-manager-design-show-syndication-settings): Load the account's WinkLinks syndication settings along with its resolved theme colors
     - [`wink link-manager design upsert-syndication-settings`](wink_link-manager_design.md#wink-link-manager-design-upsert-syndication-settings): Create or replace the account's WinkLinks syndication settings
   - [`wink link-manager entry`](wink_link-manager_entry.md#wink-link-manager-entry): Entry operations
+    - [`wink link-manager entry consume-syndication-entry-url`](wink_link-manager_entry.md#wink-link-manager-entry-consume-syndication-entry-url): Reads the Open Graph data of a web page to prefill a new WinkLinks entry
     - [`wink link-manager entry copy-shortened-url`](wink_link-manager_entry.md#wink-link-manager-entry-copy-shortened-url): Creates a WinkLinks entry by cloning the target of an existing shortened URL
     - [`wink link-manager entry create-syndication-entry`](wink_link-manager_entry.md#wink-link-manager-entry-create-syndication-entry): Creates a new WinkLinks entry from a fully specified upsert payload
     - [`wink link-manager entry create-transactional-list-syndication-entry`](wink_link-manager_entry.md#wink-link-manager-entry-create-transactional-list-syndication-entry): Syndicates a transactional list into a new WinkLinks grid entry
@@ -481,6 +487,8 @@ Options of `wink` itself:
     - [`wink link-manager tag show-syndication-category`](wink_link-manager_tag.md#wink-link-manager-tag-show-syndication-category): Returns a single syndication category by its identifier within the managing entity
     - [`wink link-manager tag update-syndication-category`](wink_link-manager_tag.md#wink-link-manager-tag-update-syndication-category): Updates an existing syndication category identified by its identifier and returns the updated record
 - [`wink payment`](wink_payment.md#wink-payment): Payment operations
+  - [`wink payment admin-ledger`](wink_payment_admin-ledger.md#wink-payment-admin-ledger): Admin ledger operations
+    - [`wink payment admin-ledger create-manual-ledger-entry`](wink_payment_admin-ledger.md#wink-payment-admin-ledger-create-manual-ledger-entry): Records a completed payout sent by bank transfer or any other rail: a withdrawal, its ledger entries and a notification to the account
   - [`wink payment ledger`](wink_payment_ledger.md#wink-payment-ledger): Ledger operations
     - [`wink payment ledger list-aggregate-cancellation-data`](wink_payment_ledger.md#wink-payment-ledger-list-aggregate-cancellation-data): Returns aggregated cancellation state counts across the managing entity's bookings
     - [`wink payment ledger list-aggregate-funds`](wink_payment_ledger.md#wink-payment-ledger-list-aggregate-funds): Returns total aggregate funds for the managing entity, optionally filtered by financial state; when accountFundsOnly is true only funds earned by this account as a beneficiary are summed, otherwise the full booking amounts it participated in
@@ -512,8 +520,8 @@ Options of `wink` itself:
   - [`wink reference geo-data`](wink_reference_geo-data.md#wink-reference-geo-data): Geo data operations
     - [`wink reference geo-data list-cities-by-name`](wink_reference_geo-data.md#wink-reference-geo-data-list-cities-by-name): Return all cities whose name matches the given search term, as lightweight geo records with coordinates, geoname identifiers, and timezone information
     - [`wink reference geo-data list-continents`](wink_reference_geo-data.md#wink-reference-geo-data-list-continents): Return the seven continents as ISO 3166-1 code / name pairs for use in location-selection dropdowns and filters
-    - [`wink reference geo-data list-geo-ip-countries`](wink_reference_geo-data.md#wink-reference-geo-data-list-geo-ip-countries): Return all 249 supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows
-    - [`wink reference geo-data list-geo-ip-timezones`](wink_reference_geo-data.md#wink-reference-geo-data-list-geo-ip-timezones): Return the full list of 600+ supported IANA time-zone identifiers for use in location-aware scheduling and UI dropdowns
+    - [`wink reference geo-data list-geo-ip-countries`](wink_reference_geo-data.md#wink-reference-geo-data-list-geo-ip-countries): Return all supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows
+    - [`wink reference geo-data list-geo-ip-timezones`](wink_reference_geo-data.md#wink-reference-geo-data-list-geo-ip-timezones): Return the full list of supported IANA time-zone identifiers for use in location-aware scheduling and UI dropdowns
     - [`wink reference geo-data list-matching-cities`](wink_reference_geo-data.md#wink-reference-geo-data-list-matching-cities): Returns cities and islands whose name phonetically matches the supplied term using a sounds-like search
     - [`wink reference geo-data show-geo-name-by-id`](wink_reference_geo-data.md#wink-reference-geo-data-show-geo-name-by-id): Returns a single geo-name by its GeoNames identifier, throwing 404 if none exists
   - [`wink reference geo-location`](wink_reference_geo-location.md#wink-reference-geo-location): Geo location operations
@@ -592,10 +600,13 @@ Options of `wink` itself:
     - [`wink settings managing-entity update-company-online-presence`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-company-online-presence): Updates affiliate account online presence
     - [`wink settings managing-entity update-owner`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-owner): Updates entity owner
     - [`wink settings managing-entity update-profile`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-profile): Update the managing entity's display name and description
-    - [`wink settings managing-entity update-status`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-status): Update the managing entity's lifecycle status (e.g. activate, deactivate, suspend)
+    - [`wink settings managing-entity update-status`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-status): Update the managing entity's lifecycle status and return the updated entity
     - [`wink settings managing-entity update-unique-id`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-unique-id): Updates managing entity unique ID
     - [`wink settings managing-entity update-url-name`](wink_settings_managing-entity.md#wink-settings-managing-entity-update-url-name): Updates managing entity url slug
     - [`wink settings managing-entity verify-name`](wink_settings_managing-entity.md#wink-settings-managing-entity-verify-name): Check whether a managing-entity display name is available (unique)
+  - [`wink settings meta`](wink_settings_meta.md#wink-settings-meta): Meta operations
+    - [`wink settings meta show-facebook-connect-url`](wink_settings_meta.md#wink-settings-meta-show-facebook-connect-url): Shows where the user allows Wink to use their pages on Facebook
+    - [`wink settings meta show-instagram-connect-url`](wink_settings_meta.md#wink-settings-meta-show-instagram-connect-url): Shows where the user allows Wink to use their pages on Instagram
   - [`wink settings notification`](wink_settings_notification.md#wink-settings-notification): Notification operations
     - [`wink settings notification list`](wink_settings_notification.md#wink-settings-notification-list): List the notifications addressed to a given managing entity, newest first
     - [`wink settings notification remove`](wink_settings_notification.md#wink-settings-notification-remove): Permanently remove a notification belonging to the given managing entity by its identifier
@@ -658,6 +669,7 @@ Options of `wink` itself:
     - [`wink studio link-transactional patch-filter`](wink_studio_link-transactional.md#wink-studio-link-transactional-patch-filter): Replaces only the room type / rate plan focus; sending neither makes the link hotel-level
     - [`wink studio link-transactional patch-multimedia-theme`](wink_studio_link-transactional.md#wink-studio-link-transactional-patch-multimedia-theme): Replaces only the selected images and the theme (null theme means no theme)
     - [`wink studio link-transactional remove-supplier-url`](wink_studio_link-transactional.md#wink-studio-link-transactional-remove-supplier-url): Permanently removes the transactional URL
+    - [`wink studio link-transactional remove-supplier-urls`](wink_studio_link-transactional.md#wink-studio-link-transactional-remove-supplier-urls): Permanently removes the given transactional URLs
     - [`wink studio link-transactional show-cards`](wink_studio_link-transactional.md#wink-studio-link-transactional-show-cards): One signed social card per live template, drawn with the link's photo, its current price as a crawler would see it, and the requested language
     - [`wink studio link-transactional show-supplier-url`](wink_studio_link-transactional.md#wink-studio-link-transactional-show-supplier-url): Retrieves a single transactional URL by its identifier, ensuring it belongs to the specified managing entity
     - [`wink studio link-transactional update-supplier-url`](wink_studio_link-transactional.md#wink-studio-link-transactional-update-supplier-url): Updates an existing transactional URL with the provided details
@@ -689,8 +701,8 @@ Options of `wink` itself:
   - [`wink travel-agent booking`](wink_travel-agent_booking.md#wink-travel-agent-booking): Booking operations
     - [`wink travel-agent booking cancel`](wink_travel-agent_booking.md#wink-travel-agent-booking-cancel): (deprecated) Cancels the agency's booking using the supplied cancellation reason and returns the updated booking once processing completes
     - [`wink travel-agent booking create-agent-booking`](wink_travel-agent_booking.md#wink-travel-agent-booking-create-agent-booking): (deprecated) Books inventory on behalf of the agent identified by the managing entity, debiting their TripPay balance for the booking amount and returning the resulting confirmations
-    - [`wink travel-agent booking immediate-group-refund`](wink_travel-agent_booking.md#wink-travel-agent-booking-immediate-group-refund): (deprecated) Issue an immediate full refund for all bookings in a group facilitated by the agency, within the configured time window
-    - [`wink travel-agent booking immediate-refund`](wink_travel-agent_booking.md#wink-travel-agent-booking-immediate-refund): (deprecated) Issue an immediate full refund for a single agency booking within the configured time window
+    - [`wink travel-agent booking immediate-group-refund`](wink_travel-agent_booking.md#wink-travel-agent-booking-immediate-group-refund): (deprecated) Issue an immediate full refund for all bookings in a group facilitated by the agency, with no time limit
+    - [`wink travel-agent booking immediate-refund`](wink_travel-agent_booking.md#wink-travel-agent-booking-immediate-refund): (deprecated) Issue an immediate full refund for a single agency booking, with no time limit
     - [`wink travel-agent booking resend-confirmation-email`](wink_travel-agent_booking.md#wink-travel-agent-booking-resend-confirmation-email): (deprecated) Re-sends the booking confirmation email to the traveler for the agency's booking
     - [`wink travel-agent booking search`](wink_travel-agent_booking.md#wink-travel-agent-booking-search): (deprecated) Returns a paginated, filterable grid of bookings the agency facilitated, excluding failed bookings
     - [`wink travel-agent booking show`](wink_travel-agent_booking.md#wink-travel-agent-booking-show): (deprecated) Returns a single booking by its identifier, scoped to the agency that facilitated it

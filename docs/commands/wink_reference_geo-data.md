@@ -75,14 +75,14 @@ Options:
 
 ## wink reference geo-data list-geo-ip-countries
 
-Return all 249 supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows
+Return all supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows
 
 ```text
 wink reference geo-data list-geo-ip-countries [flags]
 ```
 
 ```text
-Return all 249 supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows.
+Return all supported countries with their GeoNames identifiers, ISO 3166-1 codes, and continent grouping for location-selection workflows.
 
 GET /reference-data/geo-ip/country/list
 ```
@@ -103,14 +103,14 @@ Options:
 
 ## wink reference geo-data list-geo-ip-timezones
 
-Return the full list of 600+ supported IANA time-zone identifiers for use in location-aware scheduling and UI dropdowns
+Return the full list of supported IANA time-zone identifiers for use in location-aware scheduling and UI dropdowns
 
 ```text
 wink reference geo-data list-geo-ip-timezones [flags]
 ```
 
 ```text
-Return the full list of 600+ supported IANA time-zone identifiers for use in location-aware scheduling and UI dropdowns.
+Return the full list of supported IANA time-zone identifiers for use in location-aware scheduling and UI dropdowns.
 
 GET /reference-data/geo-ip/timezone/list
 ```

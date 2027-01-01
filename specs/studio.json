@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "40.0.1",
+    "version" : "40.5.0",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -263,6 +263,7 @@
                   "ownerIdentifier" : "d2c8f3a9-4b1e-4c7a-9d3f-5b8a2e6c1d04",
                   "source" : "USER",
                   "supplierIdentifier" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+                  "supply" : "WINK",
                   "templateId" : "ledger-post",
                   "twitterAccount" : "@thesiamresidences",
                   "uniqueId" : "HBDG87f2",
@@ -461,6 +462,7 @@
                   "ownerIdentifier" : "d2c8f3a9-4b1e-4c7a-9d3f-5b8a2e6c1d04",
                   "source" : "USER",
                   "supplierIdentifier" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+                  "supply" : "WINK",
                   "templateId" : "ledger-post",
                   "twitterAccount" : "@thesiamresidences",
                   "uniqueId" : "HBDG87f2",
@@ -655,6 +657,7 @@
                   "ownerIdentifier" : "d2c8f3a9-4b1e-4c7a-9d3f-5b8a2e6c1d04",
                   "source" : "USER",
                   "supplierIdentifier" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+                  "supply" : "WINK",
                   "templateId" : "ledger-post",
                   "twitterAccount" : "@thesiamresidences",
                   "uniqueId" : "HBDG87f2",
@@ -3018,6 +3021,7 @@
                   "ownerIdentifier" : "d2c8f3a9-4b1e-4c7a-9d3f-5b8a2e6c1d04",
                   "source" : "USER",
                   "supplierIdentifier" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+                  "supply" : "WINK",
                   "templateId" : "ledger-post",
                   "twitterAccount" : "@thesiamresidences",
                   "uniqueId" : "HBDG87f2",
@@ -5538,7 +5542,8 @@
         },
         "security" : [ {
           "oauth2ClientCredentials" : [ ]
-        } ]
+        } ],
+        "x-wink-mcp-tool" : [ "shares_analytics_get_link" ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/analytics/shares/transactional-url/sparklines" : {
@@ -7759,6 +7764,155 @@
           "oauth2ClientCredentials" : [ ]
         } ],
         "x-wink-mcp-tool" : [ "transactional_url_create" ]
+      }
+    },
+    "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-url/bulk-delete" : {
+      "post" : {
+        "tags" : [ "Link: Transactional" ],
+        "summary" : "Delete many",
+        "description" : "Permanently removes the given transactional URLs. Duplicates are collapsed and there is no maximum. Each identifier is reported once: as removed, or as failed with NOT_FOUND (no such link, or it belongs to another owner) or NOT_REMOVABLE (the link was generated for a social post).",
+        "operationId" : "remove-supplier-urls",
+        "parameters" : [ {
+          "name" : "managingEntityIdentifier",
+          "in" : "path",
+          "description" : "Managing entity identifier (the owner of the transactional URL)",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "d2c8f3a9-4b1e-4c7a-9d3f-5b8a2e6c1d04"
+        }, {
+          "name" : "Wink-Version",
+          "in" : "header",
+          "schema" : {
+            "type" : "string",
+            "default" : "2.0",
+            "enum" : [ "2.0" ]
+          }
+        } ],
+        "requestBody" : {
+          "description" : "Identifiers of the transactional URLs to delete",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkRemoveTransactionalUrlsRequest_ManagingEntity"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request — missing or invalid request parameter or body",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized — authentication is required or the session has expired",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden — authenticated but lacking the required permission or scope",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found — the requested resource does not exist",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "405" : {
+            "description" : "Method Not Allowed — the HTTP verb is not supported on this endpoint",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict — the resource was modified by someone else since you read it; re-read it and retry with the new version",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415" : {
+            "description" : "Unsupported Media Type — use application/json",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal Server Error — an unexpected failure occurred on the server",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable — a downstream dependency is unreachable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The removed identifiers and, for each identifier that was not removed, the reason",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BulkRemoveTransactionalUrlsResponse_ManagingEntity"
+                },
+                "example" : {
+                  "failed" : [ {
+                    "id" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+                    "reason" : "NOT_FOUND"
+                  } ],
+                  "removed" : [ "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e" ]
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "oauth2ClientCredentials" : [ ]
+        } ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-list/{listIdentifier}/items" : {
@@ -10150,6 +10304,7 @@
                         "publishStatus" : "PUBLISHED",
                         "quantity" : 40,
                         "recognitionList" : [ {
+                          "asOfDate" : "2026-03-01",
                           "category" : "AWARD",
                           "date" : "2026-01-14",
                           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -10158,6 +10313,7 @@
                           "provider" : "Michelin",
                           "rating" : 8.5,
                           "ratingSymbol" : "*",
+                          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                           "type" : "PERCENT_RATING"
                         } ],
                         "roomArchitectureCode" : "1",
@@ -12111,6 +12267,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -12119,6 +12276,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -12352,7 +12510,7 @@
       "post" : {
         "tags" : [ "Studio: Property Search" ],
         "summary" : "By filters",
-        "description" : "Returns a page of properties matching the same filters a saved search stores (region, categories, amenities, stars, review rating, property name, or a point with a radius), each priced for the itinerary in the user session. Every matching property is in the page: one that cannot be priced for the itinerary has `available` false and no price. `criteria.showDirectOnly` limits results to properties you hold a direct sales channel with.",
+        "description" : "Returns a page of properties matching the same filters a saved search stores (region, categories, amenities, stars, review rating, property name, or a point with a radius), each priced for the itinerary in the user session. Every matching property is in the page: one that cannot be priced for the itinerary has `available` false and no price. `criteria.showDirectOnly` limits results to properties you hold a direct sales channel with. Unless `criteria.showDirectOnly` is set, the first page also carries `supply` when aggregator hotels may be offered: those of a search for one city (or a map point, searched as its city) with dates, in their own list beside the paging of the properties, and what became of the source; the properties are returned either way. `supplySources` is ignored. Later pages carry no `supply`, so keep the one of page 0. A source marked `partial` may have more hotels than it lists.",
         "operationId" : "search-by-filters",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
@@ -12479,7 +12637,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/PageResponseStudioPropertySearchResult_ManagingEntity"
+                  "$ref" : "#/components/schemas/StudioFilteredSearchPage_ManagingEntity"
                 },
                 "example" : {
                   "content" : [ {
@@ -14062,6 +14220,7 @@
                         "publishStatus" : "PUBLISHED",
                         "quantity" : 40,
                         "recognitionList" : [ {
+                          "asOfDate" : "2026-03-01",
                           "category" : "AWARD",
                           "date" : "2026-01-14",
                           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -14070,6 +14229,7 @@
                           "provider" : "Michelin",
                           "rating" : 8.5,
                           "ratingSymbol" : "*",
+                          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                           "type" : "PERCENT_RATING"
                         } ],
                         "roomArchitectureCode" : "1",
@@ -14294,6 +14454,24 @@
                   "number" : 0,
                   "numberOfElements" : 20,
                   "size" : 20,
+                  "supply" : {
+                    "results" : [ {
+                      "bestOffer" : {
+                        "commission" : 0.077,
+                        "commissionable" : true,
+                        "currencyCode" : "USD",
+                        "exponent" : 2,
+                        "payAtPropertyTaxes" : [ {
+                          "amount" : 500,
+                          "currencyCode" : "THB",
+                          "exponent" : 2,
+                          "name" : "city_tax"
+                        } ],
+                        "total" : 12345
+                      },
+                      "reference" : "aggregator:8473727"
+                    } ]
+                  },
                   "totalElements" : 1234,
                   "totalPages" : 62
                 }
@@ -15311,6 +15489,7 @@
                   "ownerIdentifier" : "d2c8f3a9-4b1e-4c7a-9d3f-5b8a2e6c1d04",
                   "source" : "USER",
                   "supplierIdentifier" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+                  "supply" : "WINK",
                   "templateId" : "ledger-post",
                   "twitterAccount" : "@thesiamresidences",
                   "uniqueId" : "HBDG87f2",
@@ -15518,6 +15697,7 @@
                   "ownerIdentifier" : "d2c8f3a9-4b1e-4c7a-9d3f-5b8a2e6c1d04",
                   "source" : "USER",
                   "supplierIdentifier" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+                  "supply" : "WINK",
                   "templateId" : "ledger-post",
                   "twitterAccount" : "@thesiamresidences",
                   "uniqueId" : "HBDG87f2",
@@ -15725,6 +15905,7 @@
                   "ownerIdentifier" : "d2c8f3a9-4b1e-4c7a-9d3f-5b8a2e6c1d04",
                   "source" : "USER",
                   "supplierIdentifier" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+                  "supply" : "WINK",
                   "templateId" : "ledger-post",
                   "twitterAccount" : "@thesiamresidences",
                   "uniqueId" : "HBDG87f2",
@@ -15932,6 +16113,7 @@
                   "ownerIdentifier" : "d2c8f3a9-4b1e-4c7a-9d3f-5b8a2e6c1d04",
                   "source" : "USER",
                   "supplierIdentifier" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+                  "supply" : "WINK",
                   "templateId" : "ledger-post",
                   "twitterAccount" : "@thesiamresidences",
                   "uniqueId" : "HBDG87f2",
@@ -16625,7 +16807,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -16638,6 +16820,11 @@
             "type" : "string",
             "description" : "Use as title or short text description",
             "example" : "An example title"
+          },
+          "sourceHash" : {
+            "type" : "string",
+            "description" : "Fingerprint of the English text an automatic translation was made from. Empty for text a person wrote.",
+            "example" : "9e107d9d372bb6826bd81d3542a419d6"
           }
         },
         "required" : [ "description", "language", "name" ]
@@ -16797,6 +16984,7 @@
           } ],
           "name" : "The Siam Residences, Bangkok",
           "supplierIdentifier" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+          "supply" : "WINK",
           "templateId" : "ledger-post",
           "twitterAccount" : "@thesiamresidences"
         },
@@ -16873,6 +17061,12 @@
             "example" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
             "minLength" : 1
           },
+          "supply" : {
+            "type" : [ "string", "null" ],
+            "default" : "WINK",
+            "description" : "Where the hotel comes from. WINK (the default on create; omitted on update means unchanged) is a hotel on the platform and supplierIdentifier is its id. AGGREGATOR is an aggregator hotel and supplierIdentifier is its numeric aggregator hotel id (hid): the link needs an eligible owner and a hotel the source knows, and cannot carry defaultRoomTypeIdentifier or defaultRatePlanIdentifier. A link keeps its source for life; an update that names another source is refused.",
+            "enum" : [ "WINK", "AGGREGATOR", null ]
+          },
           "templateId" : {
             "type" : [ "string", "null" ],
             "description" : "Social card template id from the cdn-worker's published templates (for example ledger-post); when set it wins over theme; null for none",
@@ -16937,6 +17131,7 @@
           "ownerIdentifier" : "d2c8f3a9-4b1e-4c7a-9d3f-5b8a2e6c1d04",
           "source" : "USER",
           "supplierIdentifier" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+          "supply" : "WINK",
           "templateId" : "ledger-post",
           "twitterAccount" : "@thesiamresidences",
           "uniqueId" : "HBDG87f2",
@@ -17041,7 +17236,7 @@
             "type" : [ "string", "null" ],
             "default" : "USER",
             "description" : "How this link was created. MANAGED_SOCIAL links are generated for social posts and cannot be removed",
-            "enum" : [ "USER", "MANAGED_SOCIAL" ]
+            "enum" : [ "USER", "MANAGED_SOCIAL", null ]
           },
           "status" : {
             "type" : "string",
@@ -17054,6 +17249,12 @@
             "description" : "Property or supplier identifier (the entity whose inventory is promoted)",
             "example" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
             "minLength" : 1
+          },
+          "supply" : {
+            "type" : [ "string", "null" ],
+            "default" : "WINK",
+            "description" : "Where the hotel comes from: WINK (a hotel on the platform, supplierIdentifier is its id) or AGGREGATOR (an aggregator hotel, supplierIdentifier is its numeric aggregator id). Links created before the field existed read as WINK",
+            "enum" : [ "WINK", "AGGREGATOR", null ]
           },
           "templateId" : {
             "type" : [ "string", "null" ],
@@ -17089,7 +17290,7 @@
             "example" : 3
           }
         },
-        "required" : [ "customizationIdentifier", "descriptions", "name", "ownerIdentifier", "source", "status", "supplierIdentifier", "uniqueId" ]
+        "required" : [ "customizationIdentifier", "descriptions", "name", "ownerIdentifier", "source", "status", "supplierIdentifier", "supply", "uniqueId" ]
       },
       "GeoJsonPoint" : {
         "type" : "object",
@@ -17551,7 +17752,7 @@
           "kind" : {
             "type" : [ "string", "null" ],
             "description" : "Distinguishes the auto-created favorites list from any other curated list; only allowed for CURATED, where it defaults to NORMAL",
-            "enum" : [ "FAVORITE", "NORMAL" ],
+            "enum" : [ "FAVORITE", "NORMAL", null ],
             "example" : "NORMAL"
           },
           "lookup" : {
@@ -17612,7 +17813,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -17657,7 +17858,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -19105,7 +19306,7 @@
           "kind" : {
             "type" : [ "string", "null" ],
             "description" : "Distinguishes the auto-created favorites list from any other curated list; present for CURATED lists only",
-            "enum" : [ "FAVORITE", "NORMAL" ],
+            "enum" : [ "FAVORITE", "NORMAL", null ],
             "example" : "NORMAL"
           },
           "lastUpdate" : {
@@ -19808,6 +20009,77 @@
           }
         },
         "required" : [ "targetListIdentifier" ]
+      },
+      "BulkRemoveTransactionalUrlsRequest_ManagingEntity" : {
+        "type" : "object",
+        "description" : "Request payload for deleting several transactional URLs at once. Duplicates are collapsed; there is no maximum.",
+        "example" : {
+          "ids" : [ "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e" ]
+        },
+        "properties" : {
+          "ids" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "description" : "Transactional URL identifiers to delete",
+              "example" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+              "minLength" : 1
+            },
+            "minItems" : 1
+          }
+        },
+        "required" : [ "ids" ]
+      },
+      "BulkRemoveTransactionalUrlFailure" : {
+        "type" : "object",
+        "description" : "A transactional URL identifier from a bulk delete that was not removed, with the reason.",
+        "example" : {
+          "id" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+          "reason" : "NOT_FOUND"
+        },
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "description" : "Transactional URL identifier as sent in the request",
+            "example" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e"
+          },
+          "reason" : {
+            "type" : "string",
+            "description" : "Why the transactional URL was not removed",
+            "enum" : [ "NOT_FOUND", "NOT_REMOVABLE" ],
+            "example" : "NOT_FOUND"
+          }
+        },
+        "required" : [ "id", "reason" ]
+      },
+      "BulkRemoveTransactionalUrlsResponse_ManagingEntity" : {
+        "type" : "object",
+        "description" : "Outcome of a bulk delete: every distinct requested identifier appears once, either as removed or as failed with a reason.",
+        "example" : {
+          "failed" : [ {
+            "id" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e",
+            "reason" : "NOT_FOUND"
+          } ],
+          "removed" : [ "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e" ]
+        },
+        "properties" : {
+          "failed" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BulkRemoveTransactionalUrlFailure",
+              "description" : "Identifiers that were not removed, each with the reason"
+            }
+          },
+          "removed" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "description" : "Identifiers of the transactional URLs that were removed",
+              "example" : "7c9a2e5f-3d8b-4a1c-b6e2-8f0d1c4a9b3e"
+            }
+          }
+        },
+        "required" : [ "failed", "removed" ]
       },
       "AddTransactionalListItemRequest_ManagingEntity" : {
         "type" : "object",
@@ -21080,6 +21352,7 @@
         "type" : "object",
         "description" : "Recognition for the ancillary blocking.",
         "example" : {
+          "asOfDate" : "2026-03-01",
           "category" : "AWARD",
           "date" : "2026-01-14",
           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -21088,9 +21361,16 @@
           "provider" : "Michelin",
           "rating" : 8.5,
           "ratingSymbol" : "*",
+          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
           "type" : "PERCENT_RATING"
         },
         "properties" : {
+          "asOfDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Self-reported by the property, not verified by Wink: the date the property says it last checked this recognition at its source. Optional and never filled in by default, so an absent value means the property did not say; it cannot be in the future. Unlike date (when the recognition was received), this is how current the claim is.",
+            "example" : "2026-03-01"
+          },
           "category" : {
             "type" : "string",
             "description" : "Recognition category.",
@@ -21138,6 +21418,13 @@
             "type" : "string",
             "description" : "Provides the symbol used in the rating. Used in conjunction with the Rating.",
             "example" : "*"
+          },
+          "sourceUrl" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "Self-reported by the property, not verified by Wink: a link to where the property says this recognition can be seen at its source. Optional; an absolute http or https link without a user name or password. Show it to guests as the property's own claim.",
+            "example" : "https://guide.michelin.com/en/hotels-stays",
+            "maxLength" : 2048
           },
           "type" : {
             "type" : "string",
@@ -21547,7 +21834,7 @@
           "category" : {
             "type" : [ "string", "null" ],
             "description" : "Level 1 taxonomy: property-level (ADD_ON) or a specific venue type. Null is treated as ADD_ON.",
-            "enum" : [ "GUEST_ROOM", "ADD_ON", "MEETING_ROOM", "RESTAURANT", "SPA", "ATTRACTION", "PLACE", "ACTIVITY" ],
+            "enum" : [ "GUEST_ROOM", "ADD_ON", "MEETING_ROOM", "RESTAURANT", "SPA", "ATTRACTION", "PLACE", "ACTIVITY", null ],
             "example" : "ADD_ON"
           },
           "categoryItemIds" : {
@@ -21602,6 +21889,14 @@
             "default" : false,
             "description" : "Indicates whether this add-on is featured.",
             "example" : false
+          },
+          "guestTypes" : {
+            "type" : [ "array", "null" ],
+            "description" : "Guest types this add-on is restricted to. It is offered only to a room with at least one guest of a listed type, and per-person and per-child quantities then count only those guests. EMPTY MEANS EVERYONE, and infants are then not counted.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "INFANT", "CHILD" ]
+            }
           },
           "hotelIdentifier" : {
             "type" : "string",
@@ -23033,6 +23328,7 @@
           "publishStatus" : "PUBLISHED",
           "quantity" : 40,
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -23041,6 +23337,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "roomArchitectureCode" : "1",
@@ -23667,6 +23964,14 @@
             },
             "maxItems" : 2147483647,
             "minItems" : 1
+          },
+          "guestTypes" : {
+            "type" : "array",
+            "description" : "Guest types this item is restricted to (INFANT, CHILD). Empty means everyone. A venue price list is property-wide, so the client filters it by the ages in the room.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "INFANT", "CHILD" ]
+            }
           },
           "identifier" : {
             "type" : "string",
@@ -25330,6 +25635,7 @@
                 "publishStatus" : "PUBLISHED",
                 "quantity" : 40,
                 "recognitionList" : [ {
+                  "asOfDate" : "2026-03-01",
                   "category" : "AWARD",
                   "date" : "2026-01-14",
                   "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -25338,6 +25644,7 @@
                   "provider" : "Michelin",
                   "rating" : 8.5,
                   "ratingSymbol" : "*",
+                  "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                   "type" : "PERCENT_RATING"
                 } ],
                 "roomArchitectureCode" : "1",
@@ -27343,6 +27650,7 @@
             "publishStatus" : "PUBLISHED",
             "quantity" : 40,
             "recognitionList" : [ {
+              "asOfDate" : "2026-03-01",
               "category" : "AWARD",
               "date" : "2026-01-14",
               "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -27351,6 +27659,7 @@
               "provider" : "Michelin",
               "rating" : 8.5,
               "ratingSymbol" : "*",
+              "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
               "type" : "PERCENT_RATING"
             } ],
             "roomArchitectureCode" : "1",
@@ -31069,6 +31378,7 @@
               "publishStatus" : "PUBLISHED",
               "quantity" : 40,
               "recognitionList" : [ {
+                "asOfDate" : "2026-03-01",
                 "category" : "AWARD",
                 "date" : "2026-01-14",
                 "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -31077,6 +31387,7 @@
                 "provider" : "Michelin",
                 "rating" : 8.5,
                 "ratingSymbol" : "*",
+                "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                 "type" : "PERCENT_RATING"
               } ],
               "roomArchitectureCode" : "1",
@@ -31340,6 +31651,7 @@
           },
           "page" : 0,
           "size" : 24,
+          "supplySources" : [ "WINK", "AGGREGATOR" ],
           "userSession" : {
             "currency" : "USD",
             "itinerary" : {
@@ -31397,12 +31709,2175 @@
             "maximum" : 50,
             "minimum" : 1
           },
+          "supplySources" : {
+            "type" : "array",
+            "default" : [ "WINK" ],
+            "deprecated" : true,
+            "description" : "Deprecated and ignored by the Studio search, which always searches the aggregator too unless `criteria.showDirectOnly` is set.",
+            "example" : [ "WINK", "AGGREGATOR" ],
+            "items" : {
+              "type" : "string",
+              "enum" : [ "WINK", "AGGREGATOR" ]
+            },
+            "uniqueItems" : true
+          },
           "userSession" : {
             "$ref" : "#/components/schemas/UserSession_ManagingEntity",
             "description" : "User session is the current search state. The itinerary the prices are computed for is in here."
           }
         },
         "required" : [ "criteria", "userSession" ]
+      },
+      "StudioFilteredSearchPage_ManagingEntity" : {
+        "type" : "object",
+        "description" : "A page of properties, plus the results of the other sources when the request asked for them",
+        "example" : {
+          "content" : [ {
+            "property" : {
+              "hotel" : {
+                "activities" : 3,
+                "addOns" : 5,
+                "address" : {
+                  "city" : "Bangkok",
+                  "countryCode" : "TH",
+                  "line1" : "3/2 Khao Road",
+                  "postalCode" : "10300",
+                  "state" : "Bangkok"
+                },
+                "aggregateGreendexRating" : 7.0,
+                "aggregateReviewRating" : 8.7,
+                "architecturalStyle" : "7",
+                "attractions" : 5,
+                "available" : true,
+                "bookings" : 6054,
+                "brand" : "The Siam Residences",
+                "chain" : "The Siam Collection",
+                "currencyCode" : "THB",
+                "descriptions" : [ {
+                  "description" : "An elegant riverside sanctuary in the heart of Bangkok.",
+                  "language" : "en",
+                  "name" : "Luxury Riverside Retreat"
+                } ],
+                "hotelAmenityCodes" : [ "1", "7" ],
+                "hotelCategory" : "45",
+                "hotelIdentifier" : "e2c7b4d3-1a8f-4e9c-b5d6-3a9f0e7c2b18",
+                "images" : [ {
+                  "identifier" : "the-siam-residences/lobby-entrance",
+                  "multimediaIdentifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
+                  "published" : true,
+                  "sort" : 10,
+                  "type" : "IMAGE"
+                } ],
+                "lifestyleTypes" : [ "LIFESTYLE_HEALTH_FITNESS" ],
+                "localName" : "เดอะสยาม เรสซิเดนซ์",
+                "location" : {
+                  "coordinates" : [ 100.5581533, 13.7370197 ],
+                  "type" : "Point"
+                },
+                "locationCategory" : "34",
+                "meetingRooms" : 2,
+                "name" : "The Siam Residences, Bangkok",
+                "numberOfRooms" : 32,
+                "places" : 9,
+                "propertyAccessibilityCodes" : [ "1" ],
+                "propertySecurityCodes" : [ "7" ],
+                "reservations" : {
+                  "email" : "reservations@thesiamresidences.com",
+                  "firstName" : "Somchai",
+                  "lastName" : "Phattanapong",
+                  "phone" : "+66-2-123-4567"
+                },
+                "restaurants" : 2,
+                "score" : 70,
+                "segmentCategory" : "7",
+                "socials" : [ {
+                  "handle" : "thesiamresidences",
+                  "platform" : "INSTAGRAM"
+                } ],
+                "spas" : 1,
+                "starRating" : 5,
+                "thirdPartyReviews" : [ ],
+                "totalReviews" : 989,
+                "uniqueId" : "siam-residences-bkk",
+                "urlName" : "the-siam-residences-bangkok-thailand",
+                "videos" : [ ],
+                "whenBuilt" : "1927"
+              },
+              "lowestPrice" : {
+                "price" : {
+                  "activeCancellationPolicy" : {
+                    "advanceCancellationFreeOfCharge" : "UNTIL_EIGHTEEN_HUNDRED_HOURS_ON_DAY_OF_ARRIVAL",
+                    "createdDate" : "2026-01-14T09:30:00",
+                    "hotelIdentifier" : "e2c7b4d3-1a8f-4e9c-b5d6-3a9f0e7c2b18",
+                    "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
+                    "lastUpdate" : "2026-02-03T16:45:12",
+                    "noShowCharge" : "SAME_AS_CANCELLATION_FEE",
+                    "nonRefundableAfterDeadlineCancellationCharge" : "ONE_HUNDRED_PERCENT",
+                    "nonRefundableCancellationCharge" : "SEVENTY_PERCENT",
+                    "nonRefundableDeadline" : "SEVEN_DAYS_BEFORE_ARRIVAL",
+                    "refundable" : false,
+                    "refundableCancellationCharge" : "FIFTY_PERCENT",
+                    "version" : 3
+                  },
+                  "addOnOffers" : [ {
+                    "addOn" : {
+                      "active" : true,
+                      "applicableEnd" : "1970-12-1",
+                      "applicableStart" : "1970-1-1",
+                      "basePrice" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "category" : "ADD_ON",
+                      "closes" : "17:30",
+                      "commissionable" : true,
+                      "createdDate" : "2026-01-14T09:30:00",
+                      "dateRanges" : [ {
+                        "endDate" : "2020-12-31",
+                        "startDate" : "2020-12-24"
+                      } ],
+                      "daysOfWeek" : {
+                        "disabled" : true,
+                        "fri" : true,
+                        "mon" : true,
+                        "sat" : true,
+                        "sun" : true,
+                        "thu" : true,
+                        "tue" : true,
+                        "wed" : true
+                      },
+                      "descriptions" : [ {
+                        "creator" : "USER",
+                        "description" : "Spacious suite with floor-to-ceiling windows overlooking the Chao Phraya River, featuring a king-size bed, private balcony, and marble bathroom.",
+                        "language" : "en",
+                        "md5ContentHash" : "a3f1c8e2d74b60912a5c3e9b1d7f4e82",
+                        "name" : "Deluxe River View Suite"
+                      } ],
+                      "discountedPrice" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "featuredInd" : false,
+                      "hotelIdentifier" : "e2c7b4d3-1a8f-4e9c-b5d6-3a9f0e7c2b18",
+                      "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
+                      "lastUpdate" : "2026-02-03T16:45:12",
+                      "mandatory" : true,
+                      "maxPax" : 4,
+                      "minPax" : 1,
+                      "multimedias" : [ {
+                        "angle" : null,
+                        "attribution" : [ ],
+                        "category" : "2",
+                        "descriptions" : [ {
+                          "description" : "Elegant lobby of The Siam Residences",
+                          "language" : "en",
+                          "name" : "Lobby Entrance"
+                        } ],
+                        "height" : 1600,
+                        "identifier" : "the-siam-residences/lobby-entrance",
+                        "isLandscape" : true,
+                        "lifestyleType" : null,
+                        "multimediaIdentifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
+                        "published" : true,
+                        "sort" : 10,
+                        "source" : "CDN",
+                        "type" : "IMAGE",
+                        "width" : 2560
+                      } ],
+                      "name" : "Airport Pickup",
+                      "opens" : "09:00",
+                      "pricingType" : "PER_USE",
+                      "publishStatus" : "PUBLISHED",
+                      "requiresTimeSlot" : false,
+                      "sort" : 1,
+                      "version" : 3
+                    },
+                    "commission" : 0.1,
+                    "direct" : true,
+                    "priceList" : [ {
+                      "descriptions" : [ {
+                        "creator" : "USER",
+                        "description" : "Spacious suite with floor-to-ceiling windows overlooking the Chao Phraya River, featuring a king-size bed, private balcony, and marble bathroom.",
+                        "language" : "en",
+                        "md5ContentHash" : "a3f1c8e2d74b60912a5c3e9b1d7f4e82",
+                        "name" : "Deluxe River View Suite"
+                      } ],
+                      "identifier" : "travel-blocking-1",
+                      "mandatory" : false,
+                      "maxPax" : 10,
+                      "minPax" : 2,
+                      "multimedias" : [ {
+                        "angle" : null,
+                        "attribution" : [ ],
+                        "category" : "2",
+                        "descriptions" : [ {
+                          "description" : "Elegant lobby of The Siam Residences",
+                          "language" : "en",
+                          "name" : "Lobby Entrance"
+                        } ],
+                        "height" : 1600,
+                        "identifier" : "the-siam-residences/lobby-entrance",
+                        "isLandscape" : true,
+                        "lifestyleType" : null,
+                        "multimediaIdentifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
+                        "published" : true,
+                        "sort" : 10,
+                        "source" : "CDN",
+                        "type" : "IMAGE",
+                        "width" : 2560
+                      } ],
+                      "name" : "1 hour session",
+                      "offerDetails" : [ {
+                        "creator" : "USER",
+                        "description" : "This is a longer description in the specified language.",
+                        "language" : "en",
+                        "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                      } ],
+                      "price" : {
+                        "internalBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "internalChannelModifier" : -10,
+                        "internalPremiumModifier" : 40,
+                        "internalPromotionalModifier" : -40,
+                        "internalTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "quantity" : 1,
+                        "sourceBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "sourceChannelModifier" : -10,
+                        "sourcePremiumModifier" : 40,
+                        "sourcePromotionalModifier" : -40,
+                        "sourceToInternalCurrencyQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "sourceToUserCurrencyQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "sourceTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "userSpecifiedCurrencyBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "userSpecifiedCurrencyChannelModifier" : -10,
+                        "userSpecifiedCurrencyPremiumModifier" : 40,
+                        "userSpecifiedCurrencyPromotionalModifier" : -40,
+                        "userSpecifiedCurrencyTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        }
+                      },
+                      "pricingType" : "PER_STAY"
+                    } ]
+                  } ],
+                  "adults" : 2,
+                  "commission" : 0.1,
+                  "commissionable" : true,
+                  "configuration" : {
+                    "adults" : 2,
+                    "children" : [ {
+                      "age" : 7,
+                      "quantity" : 2
+                    } ],
+                    "quantity" : 2
+                  },
+                  "direct" : true,
+                  "endDate" : "2028-06-17",
+                  "extraCharges" : {
+                    "financialBreakdown" : {
+                      "beneficiaryList" : [ {
+                        "accountEmail" : "reservations@thesiamresidences.com",
+                        "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                        "accountName" : "The Siam Residences, Bangkok",
+                        "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                        "amountDue" : {
+                          "percent" : 0.05,
+                          "type" : "REMAINDER"
+                        },
+                        "displayAmount" : 450.0,
+                        "displayAmountRefundModifier" : 45.0,
+                        "displayCurrency" : "USD",
+                        "internalAmount" : 450.0,
+                        "internalAmountRefundModifier" : 45.0,
+                        "internalCurrency" : "USD",
+                        "netDisplayAmount" : 450.0,
+                        "netInternalAmount" : 450.0,
+                        "netSourceAmount" : 450.0,
+                        "pendingRefunds" : [ {
+                          "displayAmountRefundModifier" : 45.0,
+                          "internalAmountRefundModifier" : 45.0,
+                          "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                          "sourceAmountRefundModifier" : 45.0
+                        } ],
+                        "reconciled" : false,
+                        "sourceAmount" : 450.0,
+                        "sourceAmountRefundModifier" : 45.0,
+                        "sourceCurrency" : "THB",
+                        "type" : "SALE"
+                      } ],
+                      "displayPriceQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "internalPriceQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      }
+                    },
+                    "internalTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "items" : [ {
+                      "price" : {
+                        "internalBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "internalChannelModifier" : -10,
+                        "internalPremiumModifier" : 40,
+                        "internalPromotionalModifier" : -40,
+                        "internalTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "quantity" : 1,
+                        "sourceBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "sourceChannelModifier" : -10,
+                        "sourcePremiumModifier" : 40,
+                        "sourcePromotionalModifier" : -40,
+                        "sourceToInternalCurrencyQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "sourceToUserCurrencyQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "sourceTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "userSpecifiedCurrencyBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "userSpecifiedCurrencyChannelModifier" : -10,
+                        "userSpecifiedCurrencyPremiumModifier" : 40,
+                        "userSpecifiedCurrencyPromotionalModifier" : -40,
+                        "userSpecifiedCurrencyTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        }
+                      },
+                      "ratePlanLevelFee" : {
+                        "descriptions" : [ {
+                          "creator" : "USER",
+                          "description" : "This is a longer description in the specified language.",
+                          "language" : "en",
+                          "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                        } ],
+                        "fixedAmount" : {
+                          "amount" : 450.0,
+                          "currency" : "THB"
+                        },
+                        "type" : "PER_DAY"
+                      },
+                      "unitPrice" : {
+                        "internalBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "internalChannelModifier" : -10,
+                        "internalPremiumModifier" : 40,
+                        "internalPromotionalModifier" : -40,
+                        "internalTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "quantity" : 1,
+                        "sourceBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "sourceChannelModifier" : -10,
+                        "sourcePremiumModifier" : 40,
+                        "sourcePromotionalModifier" : -40,
+                        "sourceToInternalCurrencyQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "sourceToUserCurrencyQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "sourceTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "userSpecifiedCurrencyBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "userSpecifiedCurrencyChannelModifier" : -10,
+                        "userSpecifiedCurrencyPremiumModifier" : 40,
+                        "userSpecifiedCurrencyPromotionalModifier" : -40,
+                        "userSpecifiedCurrencyTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        }
+                      }
+                    } ],
+                    "sourceTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "userSpecifiedCurrencyTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    }
+                  },
+                  "infants" : 0,
+                  "internalTotal" : {
+                    "amount" : 1250.0,
+                    "currency" : "USD"
+                  },
+                  "list" : [ {
+                    "descriptions" : [ {
+                      "creator" : "USER",
+                      "description" : "Spacious suite with floor-to-ceiling windows overlooking the Chao Phraya River, featuring a king-size bed, private balcony, and marble bathroom.",
+                      "language" : "en",
+                      "md5ContentHash" : "a3f1c8e2d74b60912a5c3e9b1d7f4e82",
+                      "name" : "Deluxe River View Suite"
+                    } ],
+                    "identifier" : "travel-blocking-1",
+                    "mandatory" : false,
+                    "maxPax" : 10,
+                    "minPax" : 2,
+                    "multimedias" : [ {
+                      "angle" : null,
+                      "attribution" : [ ],
+                      "category" : "2",
+                      "descriptions" : [ {
+                        "description" : "Elegant lobby of The Siam Residences",
+                        "language" : "en",
+                        "name" : "Lobby Entrance"
+                      } ],
+                      "height" : 1600,
+                      "identifier" : "the-siam-residences/lobby-entrance",
+                      "isLandscape" : true,
+                      "lifestyleType" : null,
+                      "multimediaIdentifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
+                      "published" : true,
+                      "sort" : 10,
+                      "source" : "CDN",
+                      "type" : "IMAGE",
+                      "width" : 2560
+                    } ],
+                    "name" : "1 hour session",
+                    "offerDetails" : [ {
+                      "creator" : "USER",
+                      "description" : "This is a longer description in the specified language.",
+                      "language" : "en",
+                      "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                    } ],
+                    "price" : {
+                      "internalBaseTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "internalChannelModifier" : -10,
+                      "internalPremiumModifier" : 40,
+                      "internalPromotionalModifier" : -40,
+                      "internalTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "quantity" : 1,
+                      "sourceBaseTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "sourceChannelModifier" : -10,
+                      "sourcePremiumModifier" : 40,
+                      "sourcePromotionalModifier" : -40,
+                      "sourceToInternalCurrencyQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "sourceToUserCurrencyQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "sourceTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "userSpecifiedCurrencyBaseTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "userSpecifiedCurrencyChannelModifier" : -10,
+                      "userSpecifiedCurrencyPremiumModifier" : 40,
+                      "userSpecifiedCurrencyPromotionalModifier" : -40,
+                      "userSpecifiedCurrencyTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      }
+                    },
+                    "pricingType" : "PER_STAY"
+                  } ],
+                  "perkTypes" : [ {
+                    "descriptions" : [ {
+                      "description" : "Guaranteed upgrade to the next available room category at check-in",
+                      "language" : "en",
+                      "name" : "Guaranteed Room Upgrade"
+                    } ],
+                    "guaranteed" : true,
+                    "id" : "PERK_GUARANTEED_UPGRADE",
+                    "level" : 3,
+                    "sort" : 5
+                  } ],
+                  "price" : {
+                    "financialBreakdown" : {
+                      "beneficiaryList" : [ {
+                        "accountEmail" : "reservations@thesiamresidences.com",
+                        "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                        "accountName" : "The Siam Residences, Bangkok",
+                        "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                        "amountDue" : {
+                          "percent" : 0.05,
+                          "type" : "REMAINDER"
+                        },
+                        "displayAmount" : 450.0,
+                        "displayAmountRefundModifier" : 45.0,
+                        "displayCurrency" : "USD",
+                        "internalAmount" : 450.0,
+                        "internalAmountRefundModifier" : 45.0,
+                        "internalCurrency" : "USD",
+                        "netDisplayAmount" : 450.0,
+                        "netInternalAmount" : 450.0,
+                        "netSourceAmount" : 450.0,
+                        "pendingRefunds" : [ {
+                          "displayAmountRefundModifier" : 45.0,
+                          "internalAmountRefundModifier" : 45.0,
+                          "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                          "sourceAmountRefundModifier" : 45.0
+                        } ],
+                        "reconciled" : false,
+                        "sourceAmount" : 450.0,
+                        "sourceAmountRefundModifier" : 45.0,
+                        "sourceCurrency" : "THB",
+                        "type" : "SALE"
+                      } ],
+                      "displayPriceQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "internalPriceQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      }
+                    },
+                    "internalAveragePricePerNight" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "internalBaseTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "internalChannelModifier" : -10,
+                    "internalExtraChildModifier" : 15,
+                    "internalExtraInfantModifier" : 15,
+                    "internalExtraPaxModifier" : 15,
+                    "internalPremiumModifier" : 40,
+                    "internalPromotionalModifier" : -40,
+                    "internalSingleOccupantModifier" : -15,
+                    "internalTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "offerDetails" : [ {
+                      "creator" : "USER",
+                      "description" : "This is a longer description in the specified language.",
+                      "language" : "en",
+                      "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                    } ],
+                    "sourceAveragePricePerNight" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "sourceBaseTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "sourceChannelModifier" : -10,
+                    "sourceExtraChildModifier" : 15,
+                    "sourceExtraInfantModifier" : 15,
+                    "sourceExtraPaxModifier" : 15,
+                    "sourcePremiumModifier" : 40,
+                    "sourcePromotionalModifier" : -40,
+                    "sourceSingleOccupantModifier" : -15,
+                    "sourceToInternalCurrencyQuote" : {
+                      "exchangeRate" : 33.5,
+                      "source" : "USD",
+                      "target" : "THB",
+                      "timestamp" : 1705233000000
+                    },
+                    "sourceToUserCurrencyQuote" : {
+                      "exchangeRate" : 33.5,
+                      "source" : "USD",
+                      "target" : "THB",
+                      "timestamp" : 1705233000000
+                    },
+                    "sourceTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "userSpecifiedCurrencyAveragePricePerNight" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "userSpecifiedCurrencyBaseTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "userSpecifiedCurrencyChannelModifier" : -10,
+                    "userSpecifiedCurrencyExtraChildModifier" : 15,
+                    "userSpecifiedCurrencyExtraInfantModifier" : 15,
+                    "userSpecifiedCurrencyExtraPaxModifier" : 15,
+                    "userSpecifiedCurrencyPremiumModifier" : 40,
+                    "userSpecifiedCurrencyPromotionalModifier" : -40,
+                    "userSpecifiedCurrencySingleOccupantModifier" : -15,
+                    "userSpecifiedCurrencyTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    }
+                  },
+                  "priceList" : [ {
+                    "descriptions" : [ {
+                      "creator" : "USER",
+                      "description" : "Spacious suite with floor-to-ceiling windows overlooking the Chao Phraya River, featuring a king-size bed, private balcony, and marble bathroom.",
+                      "language" : "en",
+                      "md5ContentHash" : "a3f1c8e2d74b60912a5c3e9b1d7f4e82",
+                      "name" : "Deluxe River View Suite"
+                    } ],
+                    "identifier" : "travel-blocking-1",
+                    "mandatory" : false,
+                    "maxPax" : 10,
+                    "minPax" : 2,
+                    "multimedias" : [ {
+                      "angle" : null,
+                      "attribution" : [ ],
+                      "category" : "2",
+                      "descriptions" : [ {
+                        "description" : "Elegant lobby of The Siam Residences",
+                        "language" : "en",
+                        "name" : "Lobby Entrance"
+                      } ],
+                      "height" : 1600,
+                      "identifier" : "the-siam-residences/lobby-entrance",
+                      "isLandscape" : true,
+                      "lifestyleType" : null,
+                      "multimediaIdentifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
+                      "published" : true,
+                      "sort" : 10,
+                      "source" : "CDN",
+                      "type" : "IMAGE",
+                      "width" : 2560
+                    } ],
+                    "name" : "1 hour session",
+                    "offerDetails" : [ {
+                      "creator" : "USER",
+                      "description" : "This is a longer description in the specified language.",
+                      "language" : "en",
+                      "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                    } ],
+                    "price" : {
+                      "internalBaseTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "internalChannelModifier" : -10,
+                      "internalPremiumModifier" : 40,
+                      "internalPromotionalModifier" : -40,
+                      "internalTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "quantity" : 1,
+                      "sourceBaseTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "sourceChannelModifier" : -10,
+                      "sourcePremiumModifier" : 40,
+                      "sourcePromotionalModifier" : -40,
+                      "sourceToInternalCurrencyQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "sourceToUserCurrencyQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "sourceTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "userSpecifiedCurrencyBaseTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "userSpecifiedCurrencyChannelModifier" : -10,
+                      "userSpecifiedCurrencyPremiumModifier" : 40,
+                      "userSpecifiedCurrencyPromotionalModifier" : -40,
+                      "userSpecifiedCurrencyTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      }
+                    },
+                    "pricingType" : "PER_STAY"
+                  } ],
+                  "ratePlan" : {
+                    "allInclusive" : false,
+                    "allInclusivePlusAlcohol" : false,
+                    "breakfast" : false,
+                    "brunch" : false,
+                    "dinner" : false,
+                    "identifier" : "5e8a3b7c-0d4f-4a2b-8c1d-9e6f2a0b4c73",
+                    "lunch" : false,
+                    "name" : "BAR 1"
+                  },
+                  "roomNights" : 3,
+                  "roomRateIdentifier" : "5e8a3b7c-0d4f-4a2b-8c1d-9e6f2a0b4c73",
+                  "roomRateInternalName" : "Deluxe River View - Flexible",
+                  "sourceTotal" : {
+                    "amount" : 1250.0,
+                    "currency" : "USD"
+                  },
+                  "startDate" : "2028-06-14",
+                  "userSpecifiedCurrencyTotal" : {
+                    "amount" : 1250.0,
+                    "currency" : "USD"
+                  }
+                }
+              },
+              "priceBand" : {
+                "asLowAs" : {
+                  "amount" : 1250.0,
+                  "currency" : "USD"
+                },
+                "butNoMoreThan" : {
+                  "amount" : 1250.0,
+                  "currency" : "USD"
+                }
+              },
+              "priceList" : [ {
+                "price" : {
+                  "activeCancellationPolicy" : {
+                    "advanceCancellationFreeOfCharge" : "UNTIL_EIGHTEEN_HUNDRED_HOURS_ON_DAY_OF_ARRIVAL",
+                    "createdDate" : "2026-01-14T09:30:00",
+                    "hotelIdentifier" : "e2c7b4d3-1a8f-4e9c-b5d6-3a9f0e7c2b18",
+                    "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
+                    "lastUpdate" : "2026-02-03T16:45:12",
+                    "noShowCharge" : "SAME_AS_CANCELLATION_FEE",
+                    "nonRefundableAfterDeadlineCancellationCharge" : "ONE_HUNDRED_PERCENT",
+                    "nonRefundableCancellationCharge" : "SEVENTY_PERCENT",
+                    "nonRefundableDeadline" : "SEVEN_DAYS_BEFORE_ARRIVAL",
+                    "refundable" : false,
+                    "refundableCancellationCharge" : "FIFTY_PERCENT",
+                    "version" : 3
+                  },
+                  "addOnOffers" : [ {
+                    "addOn" : {
+                      "active" : true,
+                      "applicableEnd" : "1970-12-1",
+                      "applicableStart" : "1970-1-1",
+                      "basePrice" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "category" : "ADD_ON",
+                      "closes" : "17:30",
+                      "commissionable" : true,
+                      "createdDate" : "2026-01-14T09:30:00",
+                      "dateRanges" : [ {
+                        "endDate" : "2020-12-31",
+                        "startDate" : "2020-12-24"
+                      } ],
+                      "daysOfWeek" : {
+                        "disabled" : true,
+                        "fri" : true,
+                        "mon" : true,
+                        "sat" : true,
+                        "sun" : true,
+                        "thu" : true,
+                        "tue" : true,
+                        "wed" : true
+                      },
+                      "descriptions" : [ {
+                        "creator" : "USER",
+                        "description" : "Spacious suite with floor-to-ceiling windows overlooking the Chao Phraya River, featuring a king-size bed, private balcony, and marble bathroom.",
+                        "language" : "en",
+                        "md5ContentHash" : "a3f1c8e2d74b60912a5c3e9b1d7f4e82",
+                        "name" : "Deluxe River View Suite"
+                      } ],
+                      "discountedPrice" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "featuredInd" : false,
+                      "hotelIdentifier" : "e2c7b4d3-1a8f-4e9c-b5d6-3a9f0e7c2b18",
+                      "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
+                      "lastUpdate" : "2026-02-03T16:45:12",
+                      "mandatory" : true,
+                      "maxPax" : 4,
+                      "minPax" : 1,
+                      "multimedias" : [ {
+                        "angle" : null,
+                        "attribution" : [ ],
+                        "category" : "2",
+                        "descriptions" : [ {
+                          "description" : "Elegant lobby of The Siam Residences",
+                          "language" : "en",
+                          "name" : "Lobby Entrance"
+                        } ],
+                        "height" : 1600,
+                        "identifier" : "the-siam-residences/lobby-entrance",
+                        "isLandscape" : true,
+                        "lifestyleType" : null,
+                        "multimediaIdentifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
+                        "published" : true,
+                        "sort" : 10,
+                        "source" : "CDN",
+                        "type" : "IMAGE",
+                        "width" : 2560
+                      } ],
+                      "name" : "Airport Pickup",
+                      "opens" : "09:00",
+                      "pricingType" : "PER_USE",
+                      "publishStatus" : "PUBLISHED",
+                      "requiresTimeSlot" : false,
+                      "sort" : 1,
+                      "version" : 3
+                    },
+                    "commission" : 0.1,
+                    "direct" : true,
+                    "priceList" : [ {
+                      "descriptions" : [ {
+                        "creator" : "USER",
+                        "description" : "Spacious suite with floor-to-ceiling windows overlooking the Chao Phraya River, featuring a king-size bed, private balcony, and marble bathroom.",
+                        "language" : "en",
+                        "md5ContentHash" : "a3f1c8e2d74b60912a5c3e9b1d7f4e82",
+                        "name" : "Deluxe River View Suite"
+                      } ],
+                      "identifier" : "travel-blocking-1",
+                      "mandatory" : false,
+                      "maxPax" : 10,
+                      "minPax" : 2,
+                      "multimedias" : [ {
+                        "angle" : null,
+                        "attribution" : [ ],
+                        "category" : "2",
+                        "descriptions" : [ {
+                          "description" : "Elegant lobby of The Siam Residences",
+                          "language" : "en",
+                          "name" : "Lobby Entrance"
+                        } ],
+                        "height" : 1600,
+                        "identifier" : "the-siam-residences/lobby-entrance",
+                        "isLandscape" : true,
+                        "lifestyleType" : null,
+                        "multimediaIdentifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
+                        "published" : true,
+                        "sort" : 10,
+                        "source" : "CDN",
+                        "type" : "IMAGE",
+                        "width" : 2560
+                      } ],
+                      "name" : "1 hour session",
+                      "offerDetails" : [ {
+                        "creator" : "USER",
+                        "description" : "This is a longer description in the specified language.",
+                        "language" : "en",
+                        "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                      } ],
+                      "price" : {
+                        "internalBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "internalChannelModifier" : -10,
+                        "internalPremiumModifier" : 40,
+                        "internalPromotionalModifier" : -40,
+                        "internalTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "quantity" : 1,
+                        "sourceBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "sourceChannelModifier" : -10,
+                        "sourcePremiumModifier" : 40,
+                        "sourcePromotionalModifier" : -40,
+                        "sourceToInternalCurrencyQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "sourceToUserCurrencyQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "sourceTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "userSpecifiedCurrencyBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "userSpecifiedCurrencyChannelModifier" : -10,
+                        "userSpecifiedCurrencyPremiumModifier" : 40,
+                        "userSpecifiedCurrencyPromotionalModifier" : -40,
+                        "userSpecifiedCurrencyTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        }
+                      },
+                      "pricingType" : "PER_STAY"
+                    } ]
+                  } ],
+                  "adults" : 2,
+                  "commission" : 0.1,
+                  "commissionable" : true,
+                  "configuration" : {
+                    "adults" : 2,
+                    "children" : [ {
+                      "age" : 7,
+                      "quantity" : 2
+                    } ],
+                    "quantity" : 2
+                  },
+                  "direct" : true,
+                  "endDate" : "2028-06-17",
+                  "extraCharges" : {
+                    "financialBreakdown" : {
+                      "beneficiaryList" : [ {
+                        "accountEmail" : "reservations@thesiamresidences.com",
+                        "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                        "accountName" : "The Siam Residences, Bangkok",
+                        "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                        "amountDue" : {
+                          "percent" : 0.05,
+                          "type" : "REMAINDER"
+                        },
+                        "displayAmount" : 450.0,
+                        "displayAmountRefundModifier" : 45.0,
+                        "displayCurrency" : "USD",
+                        "internalAmount" : 450.0,
+                        "internalAmountRefundModifier" : 45.0,
+                        "internalCurrency" : "USD",
+                        "netDisplayAmount" : 450.0,
+                        "netInternalAmount" : 450.0,
+                        "netSourceAmount" : 450.0,
+                        "pendingRefunds" : [ {
+                          "displayAmountRefundModifier" : 45.0,
+                          "internalAmountRefundModifier" : 45.0,
+                          "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                          "sourceAmountRefundModifier" : 45.0
+                        } ],
+                        "reconciled" : false,
+                        "sourceAmount" : 450.0,
+                        "sourceAmountRefundModifier" : 45.0,
+                        "sourceCurrency" : "THB",
+                        "type" : "SALE"
+                      } ],
+                      "displayPriceQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "internalPriceQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      }
+                    },
+                    "internalTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "items" : [ {
+                      "price" : {
+                        "internalBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "internalChannelModifier" : -10,
+                        "internalPremiumModifier" : 40,
+                        "internalPromotionalModifier" : -40,
+                        "internalTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "quantity" : 1,
+                        "sourceBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "sourceChannelModifier" : -10,
+                        "sourcePremiumModifier" : 40,
+                        "sourcePromotionalModifier" : -40,
+                        "sourceToInternalCurrencyQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "sourceToUserCurrencyQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "sourceTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "userSpecifiedCurrencyBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "userSpecifiedCurrencyChannelModifier" : -10,
+                        "userSpecifiedCurrencyPremiumModifier" : 40,
+                        "userSpecifiedCurrencyPromotionalModifier" : -40,
+                        "userSpecifiedCurrencyTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        }
+                      },
+                      "ratePlanLevelFee" : {
+                        "descriptions" : [ {
+                          "creator" : "USER",
+                          "description" : "This is a longer description in the specified language.",
+                          "language" : "en",
+                          "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                        } ],
+                        "fixedAmount" : {
+                          "amount" : 450.0,
+                          "currency" : "THB"
+                        },
+                        "type" : "PER_DAY"
+                      },
+                      "unitPrice" : {
+                        "internalBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "internalChannelModifier" : -10,
+                        "internalPremiumModifier" : 40,
+                        "internalPromotionalModifier" : -40,
+                        "internalTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "quantity" : 1,
+                        "sourceBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "sourceChannelModifier" : -10,
+                        "sourcePremiumModifier" : 40,
+                        "sourcePromotionalModifier" : -40,
+                        "sourceToInternalCurrencyQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "sourceToUserCurrencyQuote" : {
+                          "exchangeRate" : 33.5,
+                          "source" : "USD",
+                          "target" : "THB",
+                          "timestamp" : 1705233000000
+                        },
+                        "sourceTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "userSpecifiedCurrencyBaseTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        },
+                        "userSpecifiedCurrencyChannelModifier" : -10,
+                        "userSpecifiedCurrencyPremiumModifier" : 40,
+                        "userSpecifiedCurrencyPromotionalModifier" : -40,
+                        "userSpecifiedCurrencyTotal" : {
+                          "amount" : 1250.0,
+                          "currency" : "USD"
+                        }
+                      }
+                    } ],
+                    "sourceTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "userSpecifiedCurrencyTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    }
+                  },
+                  "infants" : 0,
+                  "internalTotal" : {
+                    "amount" : 1250.0,
+                    "currency" : "USD"
+                  },
+                  "list" : [ {
+                    "descriptions" : [ {
+                      "creator" : "USER",
+                      "description" : "Spacious suite with floor-to-ceiling windows overlooking the Chao Phraya River, featuring a king-size bed, private balcony, and marble bathroom.",
+                      "language" : "en",
+                      "md5ContentHash" : "a3f1c8e2d74b60912a5c3e9b1d7f4e82",
+                      "name" : "Deluxe River View Suite"
+                    } ],
+                    "identifier" : "travel-blocking-1",
+                    "mandatory" : false,
+                    "maxPax" : 10,
+                    "minPax" : 2,
+                    "multimedias" : [ {
+                      "angle" : null,
+                      "attribution" : [ ],
+                      "category" : "2",
+                      "descriptions" : [ {
+                        "description" : "Elegant lobby of The Siam Residences",
+                        "language" : "en",
+                        "name" : "Lobby Entrance"
+                      } ],
+                      "height" : 1600,
+                      "identifier" : "the-siam-residences/lobby-entrance",
+                      "isLandscape" : true,
+                      "lifestyleType" : null,
+                      "multimediaIdentifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
+                      "published" : true,
+                      "sort" : 10,
+                      "source" : "CDN",
+                      "type" : "IMAGE",
+                      "width" : 2560
+                    } ],
+                    "name" : "1 hour session",
+                    "offerDetails" : [ {
+                      "creator" : "USER",
+                      "description" : "This is a longer description in the specified language.",
+                      "language" : "en",
+                      "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                    } ],
+                    "price" : {
+                      "internalBaseTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "internalChannelModifier" : -10,
+                      "internalPremiumModifier" : 40,
+                      "internalPromotionalModifier" : -40,
+                      "internalTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "quantity" : 1,
+                      "sourceBaseTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "sourceChannelModifier" : -10,
+                      "sourcePremiumModifier" : 40,
+                      "sourcePromotionalModifier" : -40,
+                      "sourceToInternalCurrencyQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "sourceToUserCurrencyQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "sourceTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "userSpecifiedCurrencyBaseTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "userSpecifiedCurrencyChannelModifier" : -10,
+                      "userSpecifiedCurrencyPremiumModifier" : 40,
+                      "userSpecifiedCurrencyPromotionalModifier" : -40,
+                      "userSpecifiedCurrencyTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      }
+                    },
+                    "pricingType" : "PER_STAY"
+                  } ],
+                  "perkTypes" : [ {
+                    "descriptions" : [ {
+                      "description" : "Guaranteed upgrade to the next available room category at check-in",
+                      "language" : "en",
+                      "name" : "Guaranteed Room Upgrade"
+                    } ],
+                    "guaranteed" : true,
+                    "id" : "PERK_GUARANTEED_UPGRADE",
+                    "level" : 3,
+                    "sort" : 5
+                  } ],
+                  "price" : {
+                    "financialBreakdown" : {
+                      "beneficiaryList" : [ {
+                        "accountEmail" : "reservations@thesiamresidences.com",
+                        "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                        "accountName" : "The Siam Residences, Bangkok",
+                        "accountUrl" : "https://trvl.as/the-siam-residences-bangkok",
+                        "amountDue" : {
+                          "percent" : 0.05,
+                          "type" : "REMAINDER"
+                        },
+                        "displayAmount" : 450.0,
+                        "displayAmountRefundModifier" : 45.0,
+                        "displayCurrency" : "USD",
+                        "internalAmount" : 450.0,
+                        "internalAmountRefundModifier" : 45.0,
+                        "internalCurrency" : "USD",
+                        "netDisplayAmount" : 450.0,
+                        "netInternalAmount" : 450.0,
+                        "netSourceAmount" : 450.0,
+                        "pendingRefunds" : [ {
+                          "displayAmountRefundModifier" : 45.0,
+                          "internalAmountRefundModifier" : 45.0,
+                          "refundIdentifier" : "ref-d5b8a3c2-9e6f-4a1b-8d34",
+                          "sourceAmountRefundModifier" : 45.0
+                        } ],
+                        "reconciled" : false,
+                        "sourceAmount" : 450.0,
+                        "sourceAmountRefundModifier" : 45.0,
+                        "sourceCurrency" : "THB",
+                        "type" : "SALE"
+                      } ],
+                      "displayPriceQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "internalPriceQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      }
+                    },
+                    "internalAveragePricePerNight" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "internalBaseTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "internalChannelModifier" : -10,
+                    "internalExtraChildModifier" : 15,
+                    "internalExtraInfantModifier" : 15,
+                    "internalExtraPaxModifier" : 15,
+                    "internalPremiumModifier" : 40,
+                    "internalPromotionalModifier" : -40,
+                    "internalSingleOccupantModifier" : -15,
+                    "internalTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "offerDetails" : [ {
+                      "creator" : "USER",
+                      "description" : "This is a longer description in the specified language.",
+                      "language" : "en",
+                      "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                    } ],
+                    "sourceAveragePricePerNight" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "sourceBaseTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "sourceChannelModifier" : -10,
+                    "sourceExtraChildModifier" : 15,
+                    "sourceExtraInfantModifier" : 15,
+                    "sourceExtraPaxModifier" : 15,
+                    "sourcePremiumModifier" : 40,
+                    "sourcePromotionalModifier" : -40,
+                    "sourceSingleOccupantModifier" : -15,
+                    "sourceToInternalCurrencyQuote" : {
+                      "exchangeRate" : 33.5,
+                      "source" : "USD",
+                      "target" : "THB",
+                      "timestamp" : 1705233000000
+                    },
+                    "sourceToUserCurrencyQuote" : {
+                      "exchangeRate" : 33.5,
+                      "source" : "USD",
+                      "target" : "THB",
+                      "timestamp" : 1705233000000
+                    },
+                    "sourceTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "userSpecifiedCurrencyAveragePricePerNight" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "userSpecifiedCurrencyBaseTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    },
+                    "userSpecifiedCurrencyChannelModifier" : -10,
+                    "userSpecifiedCurrencyExtraChildModifier" : 15,
+                    "userSpecifiedCurrencyExtraInfantModifier" : 15,
+                    "userSpecifiedCurrencyExtraPaxModifier" : 15,
+                    "userSpecifiedCurrencyPremiumModifier" : 40,
+                    "userSpecifiedCurrencyPromotionalModifier" : -40,
+                    "userSpecifiedCurrencySingleOccupantModifier" : -15,
+                    "userSpecifiedCurrencyTotal" : {
+                      "amount" : 1250.0,
+                      "currency" : "USD"
+                    }
+                  },
+                  "priceList" : [ {
+                    "descriptions" : [ {
+                      "creator" : "USER",
+                      "description" : "Spacious suite with floor-to-ceiling windows overlooking the Chao Phraya River, featuring a king-size bed, private balcony, and marble bathroom.",
+                      "language" : "en",
+                      "md5ContentHash" : "a3f1c8e2d74b60912a5c3e9b1d7f4e82",
+                      "name" : "Deluxe River View Suite"
+                    } ],
+                    "identifier" : "travel-blocking-1",
+                    "mandatory" : false,
+                    "maxPax" : 10,
+                    "minPax" : 2,
+                    "multimedias" : [ {
+                      "angle" : null,
+                      "attribution" : [ ],
+                      "category" : "2",
+                      "descriptions" : [ {
+                        "description" : "Elegant lobby of The Siam Residences",
+                        "language" : "en",
+                        "name" : "Lobby Entrance"
+                      } ],
+                      "height" : 1600,
+                      "identifier" : "the-siam-residences/lobby-entrance",
+                      "isLandscape" : true,
+                      "lifestyleType" : null,
+                      "multimediaIdentifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
+                      "published" : true,
+                      "sort" : 10,
+                      "source" : "CDN",
+                      "type" : "IMAGE",
+                      "width" : 2560
+                    } ],
+                    "name" : "1 hour session",
+                    "offerDetails" : [ {
+                      "creator" : "USER",
+                      "description" : "This is a longer description in the specified language.",
+                      "language" : "en",
+                      "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                    } ],
+                    "price" : {
+                      "internalBaseTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "internalChannelModifier" : -10,
+                      "internalPremiumModifier" : 40,
+                      "internalPromotionalModifier" : -40,
+                      "internalTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "quantity" : 1,
+                      "sourceBaseTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "sourceChannelModifier" : -10,
+                      "sourcePremiumModifier" : 40,
+                      "sourcePromotionalModifier" : -40,
+                      "sourceToInternalCurrencyQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "sourceToUserCurrencyQuote" : {
+                        "exchangeRate" : 33.5,
+                        "source" : "USD",
+                        "target" : "THB",
+                        "timestamp" : 1705233000000
+                      },
+                      "sourceTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "userSpecifiedCurrencyBaseTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      },
+                      "userSpecifiedCurrencyChannelModifier" : -10,
+                      "userSpecifiedCurrencyPremiumModifier" : 40,
+                      "userSpecifiedCurrencyPromotionalModifier" : -40,
+                      "userSpecifiedCurrencyTotal" : {
+                        "amount" : 1250.0,
+                        "currency" : "USD"
+                      }
+                    },
+                    "pricingType" : "PER_STAY"
+                  } ],
+                  "ratePlan" : {
+                    "allInclusive" : false,
+                    "allInclusivePlusAlcohol" : false,
+                    "breakfast" : false,
+                    "brunch" : false,
+                    "dinner" : false,
+                    "identifier" : "5e8a3b7c-0d4f-4a2b-8c1d-9e6f2a0b4c73",
+                    "lunch" : false,
+                    "name" : "BAR 1"
+                  },
+                  "roomNights" : 3,
+                  "roomRateIdentifier" : "5e8a3b7c-0d4f-4a2b-8c1d-9e6f2a0b4c73",
+                  "roomRateInternalName" : "Deluxe River View - Flexible",
+                  "sourceTotal" : {
+                    "amount" : 1250.0,
+                    "currency" : "USD"
+                  },
+                  "startDate" : "2028-06-14",
+                  "userSpecifiedCurrencyTotal" : {
+                    "amount" : 1250.0,
+                    "currency" : "USD"
+                  }
+                }
+              } ],
+              "roomTypeList" : [ {
+                "active" : true,
+                "address" : {
+                  "address1" : "234 Near da beach",
+                  "address2" : "Pebble #5001",
+                  "city" : "Bangkok",
+                  "country" : "United States",
+                  "countryCode" : "TH",
+                  "county" : "Alameda county",
+                  "fullAddress" : "11 At home, Suite 3C, New York City, NY 10010, United States",
+                  "postalCode" : "90210",
+                  "state" : "CA"
+                },
+                "bathroomCount" : 0,
+                "bedroomConfigurationList" : [ {
+                  "bedroomList" : [ {
+                    "bedList" : [ {
+                      "bedTypeCode" : "1",
+                      "quantity" : 2
+                    } ],
+                    "type" : "MASTER"
+                  } ],
+                  "identifier" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
+                  "name" : "Master Suite Layout"
+                } ],
+                "bookable" : true,
+                "commissionable" : true,
+                "composite" : false,
+                "compositeCount" : 2,
+                "contact" : {
+                  "email" : "johnsmith@email.com",
+                  "firstName" : "Alexandra",
+                  "fullName" : "Alexandra Beaumont",
+                  "lastName" : "Beaumont",
+                  "phoneNumber" : "+12125551212",
+                  "secondaryEmail" : "johnsmith2@email.com",
+                  "summary" : "John Smith (johnsmith@gmail.com / +12125551212)"
+                },
+                "createdDate" : "2026-01-14T09:30:00",
+                "descriptions" : [ {
+                  "creator" : "USER",
+                  "description" : "Spacious suite with floor-to-ceiling windows overlooking the Chao Phraya River, featuring a king-size bed, private balcony, and marble bathroom.",
+                  "language" : "en",
+                  "md5ContentHash" : "a3f1c8e2d74b60912a5c3e9b1d7f4e82",
+                  "name" : "Deluxe River View Suite"
+                } ],
+                "featuredInd" : false,
+                "floor" : "3",
+                "hotelIdentifier" : "e2c7b4d3-1a8f-4e9c-b5d6-3a9f0e7c2b18",
+                "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
+                "includedAdultOccupancy" : 2,
+                "includedChildOccupancy" : 0,
+                "lastUpdate" : "2026-02-03T16:45:12",
+                "lifestyleType" : "LIFESTYLE_HEALTH_FITNESS",
+                "livingRoomCount" : 0,
+                "location" : {
+                  "coordinates" : [ 100.5581533, 13.7370197 ],
+                  "type" : "Point"
+                },
+                "maxAdultChildOccupancy" : 3,
+                "maxAdultOccupancy" : 1,
+                "maxChildOccupancy" : 0,
+                "maxCribs" : 1,
+                "maxInfantOccupancy" : 2,
+                "maxOccupancy" : 2,
+                "maxRollaways" : 0,
+                "minAgeAppropriateCode" : "1",
+                "minOccupancy" : 1,
+                "multimedias" : [ {
+                  "angle" : null,
+                  "attribution" : [ ],
+                  "category" : "2",
+                  "descriptions" : [ {
+                    "description" : "Elegant lobby of The Siam Residences",
+                    "language" : "en",
+                    "name" : "Lobby Entrance"
+                  } ],
+                  "height" : 1600,
+                  "identifier" : "the-siam-residences/lobby-entrance",
+                  "isLandscape" : true,
+                  "lifestyleType" : null,
+                  "multimediaIdentifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
+                  "published" : true,
+                  "sort" : 10,
+                  "source" : "CDN",
+                  "type" : "IMAGE",
+                  "width" : 2560
+                } ],
+                "name" : "Archery lesson",
+                "nonSmoking" : true,
+                "pricePoint" : "THREE",
+                "proximityCode" : "1",
+                "publishStatus" : "PUBLISHED",
+                "quantity" : 40,
+                "recognitionList" : [ {
+                  "asOfDate" : "2026-03-01",
+                  "category" : "AWARD",
+                  "date" : "2026-01-14",
+                  "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
+                  "maxRating" : 10.0,
+                  "officialAppointmentInd" : true,
+                  "provider" : "Michelin",
+                  "rating" : 8.5,
+                  "ratingSymbol" : "*",
+                  "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
+                  "type" : "PERCENT_RATING"
+                } ],
+                "roomArchitectureCode" : "1",
+                "roomCategory" : "1",
+                "roomClassificationCode" : "1",
+                "roomGender" : "Female",
+                "roomLocationCode" : "1",
+                "roomViewCode" : "1",
+                "sharedRoomInd" : false,
+                "size" : 55,
+                "socials" : [ {
+                  "location" : "https://www.instagram.com/thesiamresidences",
+                  "type" : "INSTAGRAM"
+                } ],
+                "sort" : 1,
+                "version" : 3
+              } ],
+              "sourceToInternalCurrencyQuote" : {
+                "exchangeRate" : 33.5,
+                "source" : "USD",
+                "target" : "THB",
+                "timestamp" : 1705233000000
+              },
+              "sourceToUserCurrencyQuote" : {
+                "exchangeRate" : 33.5,
+                "source" : "USD",
+                "target" : "THB",
+                "timestamp" : 1705233000000
+              }
+            },
+            "salesChannel" : {
+              "blacklisted" : false,
+              "channelDisabled" : false,
+              "commission" : 0.2,
+              "createdDate" : "2026-01-14T09:30:00",
+              "enabled" : true,
+              "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
+              "lastUpdate" : "2026-02-03T16:45:12",
+              "ownerIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+              "ownerName" : "The Siam Residences",
+              "percentDiscount" : 0.15,
+              "rateModifierBundles" : [ {
+                "aggregatedItemDescriptions" : [ {
+                  "creator" : "USER",
+                  "description" : "This is a longer description in the specified language.",
+                  "language" : "en",
+                  "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                } ],
+                "createdDate" : "2026-01-14T09:30:00",
+                "descriptions" : [ {
+                  "creator" : "USER",
+                  "description" : "This is a longer description in the specified language.",
+                  "language" : "en",
+                  "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                } ],
+                "effectiveDescriptions" : [ {
+                  "creator" : "USER",
+                  "description" : "This is a longer description in the specified language.",
+                  "language" : "en",
+                  "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                } ],
+                "enabled" : true,
+                "hotelIdentifier" : "e2c7b4d3-1a8f-4e9c-b5d6-3a9f0e7c2b18",
+                "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
+                "items" : [ {
+                  "addOnIdentifiers" : [ "880e8400-e29b-41d4-a716-446655440333" ],
+                  "blackoutDates" : [ {
+                    "effectiveDate" : "2026-04-13",
+                    "expireDate" : "2026-04-15"
+                  } ],
+                  "cityRateQualifiers" : [ {
+                    "city" : {
+                      "cityName" : "Bangkok",
+                      "continentCode" : "AS",
+                      "continentName" : "Asia",
+                      "countryIsoCode" : "TH",
+                      "countryName" : "Thailand",
+                      "geoNameId" : "1609350",
+                      "localeCode" : "en",
+                      "timezone" : "Asia/Bangkok"
+                    }
+                  } ],
+                  "continentRateQualifiers" : [ {
+                    "continent" : "NA"
+                  } ],
+                  "countryRateQualifiers" : [ {
+                    "country" : {
+                      "continentCode" : "AS",
+                      "geoNameId" : "1609350",
+                      "isoAlpha2" : "TH",
+                      "isoAlpha3" : "THA",
+                      "name" : "Thailand"
+                    }
+                  } ],
+                  "createdDate" : "2026-01-14T09:30:00",
+                  "descriptions" : [ {
+                    "creator" : "USER",
+                    "description" : "This is a longer description in the specified language.",
+                    "language" : "en",
+                    "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                  } ],
+                  "enabled" : true,
+                  "geoLocationRateQualifiers" : [ {
+                    "latitude" : 13.7563,
+                    "longitude" : 100.5018,
+                    "radiusInKilometers" : 50
+                  } ],
+                  "hotelIdentifier" : "e2c7b4d3-1a8f-4e9c-b5d6-3a9f0e7c2b18",
+                  "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
+                  "ipRangeRateQualifiers" : [ {
+                    "endIPRange" : "192.168.1.255",
+                    "startIPRange" : "192.168.1.0"
+                  } ],
+                  "lastUpdate" : "2026-02-03T16:45:12",
+                  "masterRateIdentifiers" : [ "770e8400-e29b-41d4-a716-446655440222" ],
+                  "name" : "Early bird",
+                  "pricingType" : "PER_PERSON_PER_NIGHT",
+                  "promotionRateQualifiers" : [ {
+                    "promotion" : "EARLYBIRD2026"
+                  } ],
+                  "ratePlanIdentifiers" : [ "990e8400-e29b-41d4-a716-446655440444" ],
+                  "sellDateRateQualifiers" : [ {
+                    "effectiveDate" : "2026-05-01",
+                    "expireDate" : "2026-08-31"
+                  } ],
+                  "stayDateRateQualifiers" : [ {
+                    "effectiveDate" : "2026-06-01",
+                    "expireDate" : "2026-08-31"
+                  } ],
+                  "timezoneRateQualifiers" : [ {
+                    "timezone" : "Asia/Bangkok"
+                  } ],
+                  "type" : "DISCOUNT",
+                  "version" : 3
+                } ],
+                "lastUpdate" : "2026-02-03T16:45:12",
+                "name" : "Early bird - Long Term",
+                "pricingType" : "PER_NIGHT",
+                "type" : "DISCOUNT",
+                "version" : 3
+              } ],
+              "rateModifiers" : [ {
+                "addOnIdentifiers" : [ "880e8400-e29b-41d4-a716-446655440333" ],
+                "blackoutDates" : [ {
+                  "effectiveDate" : "2026-04-13",
+                  "expireDate" : "2026-04-15"
+                } ],
+                "cityRateQualifiers" : [ {
+                  "city" : {
+                    "cityName" : "Bangkok",
+                    "continentCode" : "AS",
+                    "continentName" : "Asia",
+                    "countryIsoCode" : "TH",
+                    "countryName" : "Thailand",
+                    "geoNameId" : "1609350",
+                    "localeCode" : "en",
+                    "timezone" : "Asia/Bangkok"
+                  }
+                } ],
+                "continentRateQualifiers" : [ {
+                  "continent" : "NA"
+                } ],
+                "countryRateQualifiers" : [ {
+                  "country" : {
+                    "continentCode" : "AS",
+                    "geoNameId" : "1609350",
+                    "isoAlpha2" : "TH",
+                    "isoAlpha3" : "THA",
+                    "name" : "Thailand"
+                  }
+                } ],
+                "createdDate" : "2026-01-14T09:30:00",
+                "descriptions" : [ {
+                  "creator" : "USER",
+                  "description" : "This is a longer description in the specified language.",
+                  "language" : "en",
+                  "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e"
+                } ],
+                "enabled" : true,
+                "geoLocationRateQualifiers" : [ {
+                  "latitude" : 13.7563,
+                  "longitude" : 100.5018,
+                  "radiusInKilometers" : 50
+                } ],
+                "hotelIdentifier" : "e2c7b4d3-1a8f-4e9c-b5d6-3a9f0e7c2b18",
+                "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
+                "ipRangeRateQualifiers" : [ {
+                  "endIPRange" : "192.168.1.255",
+                  "startIPRange" : "192.168.1.0"
+                } ],
+                "lastUpdate" : "2026-02-03T16:45:12",
+                "masterRateIdentifiers" : [ "770e8400-e29b-41d4-a716-446655440222" ],
+                "name" : "Early bird",
+                "pricingType" : "PER_PERSON_PER_NIGHT",
+                "promotionRateQualifiers" : [ {
+                  "promotion" : "EARLYBIRD2026"
+                } ],
+                "ratePlanIdentifiers" : [ "990e8400-e29b-41d4-a716-446655440444" ],
+                "sellDateRateQualifiers" : [ {
+                  "effectiveDate" : "2026-05-01",
+                  "expireDate" : "2026-08-31"
+                } ],
+                "stayDateRateQualifiers" : [ {
+                  "effectiveDate" : "2026-06-01",
+                  "expireDate" : "2026-08-31"
+                } ],
+                "timezoneRateQualifiers" : [ {
+                  "timezone" : "Asia/Bangkok"
+                } ],
+                "type" : "DISCOUNT",
+                "version" : 3
+              } ],
+              "selfAcquires" : false,
+              "subType" : "DIRECT",
+              "supplierIdentifier" : "e2c7b4d3-1a8f-4e9c-b5d6-3a9f0e7c2b18",
+              "supplierName" : "The Siam Residences, Bangkok",
+              "version" : 3
+            }
+          } ],
+          "first" : true,
+          "last" : false,
+          "number" : 0,
+          "numberOfElements" : 20,
+          "size" : 20,
+          "supply" : {
+            "results" : [ {
+              "bestOffer" : {
+                "commission" : 0.077,
+                "commissionable" : true,
+                "currencyCode" : "USD",
+                "exponent" : 2,
+                "payAtPropertyTaxes" : [ {
+                  "amount" : 500,
+                  "currencyCode" : "THB",
+                  "exponent" : 2,
+                  "name" : "city_tax"
+                } ],
+                "total" : 12345
+              },
+              "reference" : "aggregator:8473727"
+            } ]
+          },
+          "totalElements" : 1234,
+          "totalPages" : 62
+        },
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "description" : "The elements on this page.",
+            "items" : {
+              "$ref" : "#/components/schemas/StudioPropertySearchResult_ManagingEntity"
+            }
+          },
+          "first" : {
+            "type" : "boolean",
+            "description" : "Whether this is the first page.",
+            "example" : true
+          },
+          "last" : {
+            "type" : "boolean",
+            "description" : "Whether this is the last page.",
+            "example" : false
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Zero-based index of this page.",
+            "example" : 0
+          },
+          "numberOfElements" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Number of elements on this page.",
+            "example" : 20
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The requested page size.",
+            "example" : 20
+          },
+          "supply" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/StudioSupplyResult_ManagingEntity",
+            "description" : "Results of the sources besides Wink. Absent unless the request asked for one."
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Total number of elements across all pages.",
+            "example" : 1234
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Total number of pages for the current page size.",
+            "example" : 62
+          }
+        }
+      },
+      "StudioSupplyCapabilities_ManagingEntity" : {
+        "type" : "object",
+        "description" : "What a source can show and do for a hotel",
+        "properties" : {
+          "bookable" : {
+            "type" : "boolean",
+            "description" : "The hotel can be booked through the platform"
+          },
+          "hasLifestyle" : {
+            "type" : "boolean",
+            "description" : "Lifestyle classification is available"
+          },
+          "hasReviews" : {
+            "type" : "boolean",
+            "description" : "Guest reviews are available"
+          },
+          "hasRoomCatalog" : {
+            "type" : "boolean",
+            "description" : "Room type content is available"
+          }
+        }
+      },
+      "StudioSupplyPrice_ManagingEntity" : {
+        "type" : "object",
+        "description" : "The gross price of the cheapest offer for the whole stay, in minor units of the currency, with the affiliate's commission and the taxes due at the property",
+        "example" : {
+          "commission" : 0.077,
+          "commissionable" : true,
+          "currencyCode" : "USD",
+          "exponent" : 2,
+          "payAtPropertyTaxes" : [ {
+            "amount" : 500,
+            "currencyCode" : "THB",
+            "exponent" : 2,
+            "name" : "city_tax"
+          } ],
+          "total" : 12345
+        },
+        "properties" : {
+          "commission" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "The affiliate's commission as a fraction of the total, from 0 to 1; 0 when not commissionable",
+            "example" : 0.077,
+            "maximum" : 1,
+            "minimum" : 0
+          },
+          "commissionable" : {
+            "type" : "boolean",
+            "description" : "Whether the affiliate earns commission on this offer",
+            "example" : true
+          },
+          "currencyCode" : {
+            "type" : "string",
+            "description" : "ISO 4217 currency code",
+            "example" : "USD"
+          },
+          "exponent" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Decimal places of the currency",
+            "example" : 2
+          },
+          "freeCancellationUntil" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Free cancellation until this instant, null when non-refundable or unknown"
+          },
+          "meal" : {
+            "type" : [ "string", "null" ],
+            "description" : "Meal included in this offer, null when none is claimed",
+            "enum" : [ "meal-breakfast", "meal-half-board", "meal-full-board", "meal-all-inclusive", null ]
+          },
+          "payAtPropertyTaxes" : {
+            "type" : "array",
+            "description" : "Taxes the guest pays at the property on top of the total, each in its own currency; empty when there are none",
+            "items" : {
+              "$ref" : "#/components/schemas/StudioSupplyTax_ManagingEntity"
+            }
+          },
+          "roomName" : {
+            "type" : [ "string", "null" ],
+            "description" : "Room of this offer, null when unnamed"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Stay total in minor units",
+            "example" : 12345
+          }
+        }
+      },
+      "StudioSupplyResult_ManagingEntity" : {
+        "type" : "object",
+        "description" : "Results of the sources besides Wink, with what became of each",
+        "example" : {
+          "results" : [ {
+            "bestOffer" : {
+              "commission" : 0.077,
+              "commissionable" : true,
+              "currencyCode" : "USD",
+              "exponent" : 2,
+              "payAtPropertyTaxes" : [ {
+                "amount" : 500,
+                "currencyCode" : "THB",
+                "exponent" : 2,
+                "name" : "city_tax"
+              } ],
+              "total" : 12345
+            },
+            "reference" : "aggregator:8473727"
+          } ]
+        },
+        "properties" : {
+          "results" : {
+            "type" : "array",
+            "description" : "The hotels found. First page only; Wink rows keep their own paging",
+            "items" : {
+              "$ref" : "#/components/schemas/StudioSupplyRow_ManagingEntity"
+            }
+          },
+          "sources" : {
+            "type" : "array",
+            "description" : "One status per source asked for",
+            "items" : {
+              "$ref" : "#/components/schemas/StudioSupplySourceStatus_ManagingEntity"
+            }
+          }
+        }
+      },
+      "StudioSupplyRow_ManagingEntity" : {
+        "type" : "object",
+        "description" : "A hotel of an aggregator source, priced for the search itinerary",
+        "example" : {
+          "bestOffer" : {
+            "commission" : 0.077,
+            "commissionable" : true,
+            "currencyCode" : "USD",
+            "exponent" : 2,
+            "payAtPropertyTaxes" : [ {
+              "amount" : 500,
+              "currencyCode" : "THB",
+              "exponent" : 2,
+              "name" : "city_tax"
+            } ],
+            "total" : 12345
+          },
+          "reference" : "aggregator:8473727"
+        },
+        "properties" : {
+          "address" : {
+            "type" : [ "string", "null" ],
+            "description" : "Street address, null when unknown"
+          },
+          "bestOffer" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/StudioSupplyPrice_ManagingEntity",
+            "description" : "Price of the cheapest offer, null when the hotel has no offer"
+          },
+          "capabilities" : {
+            "$ref" : "#/components/schemas/StudioSupplyCapabilities_ManagingEntity",
+            "description" : "What the hotel can show and do"
+          },
+          "city" : {
+            "type" : [ "string", "null" ],
+            "description" : "City name, null when unknown"
+          },
+          "imageUrlTemplate" : {
+            "type" : [ "string", "null" ],
+            "description" : "Lead image URL with a size placeholder, null when none"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Hotel name"
+          },
+          "reference" : {
+            "type" : "string",
+            "description" : "Canonical hotel reference",
+            "example" : "aggregator:8473727"
+          },
+          "source" : {
+            "type" : "string",
+            "description" : "The source of the hotel",
+            "enum" : [ "WINK", "AGGREGATOR" ]
+          },
+          "starRating" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Star rating, null when unknown"
+          }
+        }
+      },
+      "StudioSupplySourceStatus_ManagingEntity" : {
+        "type" : "object",
+        "description" : "What became of one source in the search",
+        "properties" : {
+          "partial" : {
+            "type" : "boolean",
+            "description" : "The list may lack hotels the source has: it searched only part of the destination, or a name or star filter dropped hotels from the one page it returned"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ],
+            "description" : "Skip reason code when SKIPPED (for instance NEEDS_DATES, NEEDS_DESTINATION, UNSUPPORTED_FILTER, NOT_ELIGIBLE), failure kind code when FAILED; null when SEARCHED"
+          },
+          "source" : {
+            "type" : "string",
+            "description" : "The source",
+            "enum" : [ "WINK", "AGGREGATOR" ]
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "SEARCHED, SKIPPED or FAILED",
+            "enum" : [ "SEARCHED", "SKIPPED", "FAILED" ]
+          },
+          "unsupportedFilters" : {
+            "type" : "array",
+            "description" : "Names of the filters the source cannot apply; set with UNSUPPORTED_FILTER",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "StudioSupplyTax_ManagingEntity" : {
+        "type" : "object",
+        "description" : "A tax the guest pays at the property on top of the price, in the currency the supplier charges it in",
+        "example" : {
+          "amount" : 500,
+          "currencyCode" : "THB",
+          "exponent" : 2,
+          "name" : "city_tax"
+        },
+        "properties" : {
+          "amount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Amount in minor units of the tax's own currency",
+            "example" : 500
+          },
+          "currencyCode" : {
+            "type" : "string",
+            "description" : "ISO 4217 currency code the tax is charged in, which can differ from the price's",
+            "example" : "THB"
+          },
+          "exponent" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Decimal places of the tax's currency",
+            "example" : 2
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The supplier's own name for the tax, not translated",
+            "example" : "city_tax"
+          }
+        }
       },
       "UpsertSalesChannelRequestRequest" : {
         "type" : "object",
@@ -31869,6 +34344,8 @@
         "type" : "object",
         "description" : "A named data series for a chart, pairing a display name with its array of numeric data points.",
         "example" : {
+          "key" : "total-net-revenue",
+          "labelKey" : "analytics.series.total-net-revenue",
           "name" : "Revenue"
         },
         "properties" : {
@@ -31878,6 +34355,16 @@
             "items" : {
               "type" : "number"
             }
+          },
+          "key" : {
+            "type" : [ "string", "null" ],
+            "description" : "Stable, machine-readable identifier of what this series plots. Identical across requests and languages, unlike `name`, which is English display text. A series split by a grouping carries the group after the metric, for example `bookings:hotelIdentifier=<id>`. Null where the producer does not assign one.",
+            "example" : "total-net-revenue"
+          },
+          "labelKey" : {
+            "type" : [ "string", "null" ],
+            "description" : "Translation key for the series label, so a client can show the label in the user's language instead of `name`. Null where the producer does not assign one.",
+            "example" : "analytics.series.total-net-revenue"
           },
           "name" : {
             "type" : "string",
@@ -31937,6 +34424,16 @@
             "format" : "uuid",
             "description" : "Unique line chart identifier",
             "example" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51"
+          },
+          "key" : {
+            "type" : [ "string", "null" ],
+            "description" : "Stable, machine-readable identifier of what this chart shows, for example `net-revenue`, `average-room-rate`, `traffic` or `bookings` on the booking dashboard. Identical across requests and languages, unlike `identifier` (generated per request for dashboard charts) and `title` (English display text). Null on charts that have no fixed meaning, such as a user's saved charts, whose `identifier` is already stable.",
+            "example" : "net-revenue"
+          },
+          "labelKey" : {
+            "type" : [ "string", "null" ],
+            "description" : "Translation key for the chart title, so a client can show the title in the user's language instead of `title.text`. Null whenever `key` is null.",
+            "example" : "analytics.chart.net-revenue"
           },
           "legend" : {
             "$ref" : "#/components/schemas/ChartLegend_Supplier",
@@ -32471,6 +34968,8 @@
         "type" : "object",
         "description" : "A named data series for a chart, pairing a display name with its array of numeric data points.",
         "example" : {
+          "key" : "total-net-revenue",
+          "labelKey" : "analytics.series.total-net-revenue",
           "name" : "Revenue"
         },
         "properties" : {
@@ -32480,6 +34979,16 @@
             "items" : {
               "type" : "number"
             }
+          },
+          "key" : {
+            "type" : [ "string", "null" ],
+            "description" : "Stable, machine-readable identifier of what this series plots. Identical across requests and languages, unlike `name`, which is English display text. A series split by a grouping carries the group after the metric, for example `bookings:hotelIdentifier=<id>`. Null where the producer does not assign one.",
+            "example" : "total-net-revenue"
+          },
+          "labelKey" : {
+            "type" : [ "string", "null" ],
+            "description" : "Translation key for the series label, so a client can show the label in the user's language instead of `name`. Null where the producer does not assign one.",
+            "example" : "analytics.series.total-net-revenue"
           },
           "name" : {
             "type" : "string",
@@ -32539,6 +35048,16 @@
             "format" : "uuid",
             "description" : "Unique line chart identifier",
             "example" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51"
+          },
+          "key" : {
+            "type" : [ "string", "null" ],
+            "description" : "Stable, machine-readable identifier of what this chart shows, for example `net-revenue`, `average-room-rate`, `traffic` or `bookings` on the booking dashboard. Identical across requests and languages, unlike `identifier` (generated per request for dashboard charts) and `title` (English display text). Null on charts that have no fixed meaning, such as a user's saved charts, whose `identifier` is already stable.",
+            "example" : "net-revenue"
+          },
+          "labelKey" : {
+            "type" : [ "string", "null" ],
+            "description" : "Translation key for the chart title, so a client can show the title in the user's language instead of `title.text`. Null whenever `key` is null.",
+            "example" : "analytics.chart.net-revenue"
           },
           "legend" : {
             "$ref" : "#/components/schemas/ChartLegend_Authenticated_Entity",

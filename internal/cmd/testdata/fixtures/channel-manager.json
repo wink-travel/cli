@@ -5,7 +5,7 @@
     "ping"
   ],
   "method": "GET",
-  "path": "/api/managing-entity/{account}/channel-manager/ping",
+  "path": "/supply/managing-entity/{account}/channel-manager/ping",
   "status": 200,
   "response": {
     "status": "OK"

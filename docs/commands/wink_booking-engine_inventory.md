@@ -496,6 +496,39 @@ Options:
 ```
 
 
+## wink booking-engine inventory show-aggregator-hotel
+
+Returns an aggregator hotel's content and live rates as the affiliate sells it: what the card of a link to it returns, without a link
+
+```text
+wink booking-engine inventory show-aggregator-hotel <supplier> [flags]
+```
+
+```text
+Returns an aggregator hotel's content and live rates as the affiliate sells it: what the card of a link to it returns, without a link. Rates are priced only when the request body sets applyCallerLocation to true, because the guest's country decides which rates may be shown; otherwise, and when the source has no rates, the inventory is unpriced. The answer is a 404 for an unknown hotel, an unknown affiliate, or a hotel the platform does not offer, and a 503 when the source is not available. The response carries Cache-Control: no-store.
+
+POST /api/public/{managingEntityIdentifier}/inventory/aggregator/{supplierIdentifier}
+```
+
+Examples:
+
+```text
+  wink booking-engine inventory show-aggregator-hotel <supplier> --data @body.json
+```
+
+Options:
+
+```text
+      --apply-caller-location[=true|false]   field applyCallerLocation of the body: true or false
+      --data string                          the JSON request body: @file, - for standard input, or the JSON itself
+      --dry-run[=true|false]                 show the request that would be sent, and send nothing
+  -h, --help[=true|false]                    help for show-aggregator-hotel
+      --image-format text                    field imageFormat of the body: text
+      --include text                         query parameter include: text, may be repeated
+      --language text                        query parameter language: text
+```
+
+
 ## wink booking-engine inventory show-card
 
 Resolves a transactional URL by id or short code
@@ -505,7 +538,7 @@ wink booking-engine inventory show-card <id-or-code> [flags]
 ```
 
 ```text
-Resolves a transactional URL by id or short code. The response is the link's configuration, the property's static content exactly as /inventory/content returns it (shaped by the include, maxMedia and language query parameters, which select content scopes) and the property's priced inventory exactly as /inventory/property returns it (shaped by the request body, including its own include of inventory sections), for the link's hotel as its owner sells it. Every room is priced. roomType and ratePlan override the stored focus and name the room and rate plan in effect (effectiveRoomTypeIdentifier and effectiveRatePlanIdentifier); unknown or inactive values are ignored. effectiveRatePlanIdentifier is null when the named rate plan is not on sale for the dates while the room sells under another plan. The answer is a 404 for an unknown link or a hotel the owner cannot sell. If the hotel cannot be priced (typically because its currency has no usable platform exchange rate) the card is still returned with its content and an inventory with no rooms and no exchange quotes: available is false, commission is 0 and lastUpdate and heroImageUrl are null, because none of them is meaningful without prices. The request body's include (the inventory sections to price: ADD_ON, RESTAURANT, MEETING_ROOM, SPA, ATTRACTION, ACTIVITY, PLACE, ANNOUNCEMENT) and the include query parameter (the content scopes: PROPERTY_DETAILS, ROOM_TYPE and the others listed there) are two different lists that share a name. The response carries Cache-Control: no-store.
+Resolves a transactional URL by id or short code. The response is the link's configuration, the property's static content exactly as /inventory/content returns it (shaped by the include, maxMedia and language query parameters, which select content scopes) and the property's priced inventory exactly as /inventory/property returns it (shaped by the request body, including its own include of inventory sections), for the link's hotel as its owner sells it. Every room is priced. roomType and ratePlan override the stored focus and name the room and rate plan in effect (effectiveRoomTypeIdentifier and effectiveRatePlanIdentifier); unknown or inactive values are ignored. effectiveRatePlanIdentifier is null when the named rate plan is not on sale for the dates while the room sells under another plan. The answer is a 404 for an unknown link or a hotel the owner cannot sell. If the hotel cannot be priced (typically because its currency has no usable platform exchange rate) the card is still returned with its content and an inventory with no rooms and no exchange quotes: available is false, commission is 0 and lastUpdate and heroImageUrl are null, because none of them is meaningful without prices. The request body's include (the inventory sections to price: ADD_ON, RESTAURANT, MEETING_ROOM, SPA, ATTRACTION, ACTIVITY, PLACE, ANNOUNCEMENT) and the include query parameter (the content scopes: PROPERTY_DETAILS, ROOM_TYPE and the others listed there) are two different lists that share a name. For a link to an aggregator hotel (source AGGREGATOR) the card also carries source and capabilities, its content is limited to what the source gives (name, stars, place, address and descriptions), its rooms are the source's live rates, priced only when the request body sets applyCallerLocation to true (the guest's country decides which rates may be shown) and the stay is eligible, and roomType and ratePlan do not apply; otherwise the inventory is unpriced. The response carries Cache-Control: no-store.
 
 POST /api/public/transactional-url/{idOrCode}
 ```

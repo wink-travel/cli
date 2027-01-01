@@ -315,7 +315,7 @@ wink settings managing-entity remove <account-id> [flags]
 ```
 
 ```text
-Delete a managing entity by identifier
+Delete a managing entity by identifier. An account that is under review, suspended or rejected can only be deleted by a platform administrator.
 
 DELETE /api/managing-entity/{managingEntityIdentifier}
 ```
@@ -561,14 +561,14 @@ Options:
 
 ## wink settings managing-entity update-status
 
-Update the managing entity's lifecycle status (e.g. activate, deactivate, suspend)
+Update the managing entity's lifecycle status and return the updated entity
 
 ```text
 wink settings managing-entity update-status [flags]
 ```
 
 ```text
-Update the managing entity's lifecycle status (e.g. activate, deactivate, suspend). Returns the updated entity.
+Update the managing entity's lifecycle status and return the updated entity. Requires full account access. Without platform administrator rights you can only switch between ACTIVE and INACTIVE, or set REMOVED on an account that is ACTIVE, INACTIVE or PENDING_APPROVAL; every other change is refused with 403.
 
 PATCH /api/managing-entity/{managingEntityIdentifier}/status
 ```

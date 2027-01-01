@@ -67,7 +67,7 @@ wink extranet add-on create [flags]
 ```
 
 ```text
-Creates a new add-on for the property with the provided details. Returns the created add-on record. Requires INVENTORY:WRITE permission on the property.
+Creates a new add-on for the property with the provided details. Returns the created add-on record. An active add-on on a venue category that no published, active venue can sell is rejected with 400 and a code of NO_PUBLISHED_VENUE, VENUE_DRAFT or VENUE_INACTIVE. Requires INVENTORY:WRITE permission on the property.
 
 POST /api/managing-entity/{managingEntityIdentifier}/extranet/add-on
 ```
@@ -478,7 +478,7 @@ wink extranet add-on update <add-on> [flags]
 ```
 
 ```text
-Replaces the specified add-on with the supplied details. Returns the updated add-on record. Requires INVENTORY:WRITE permission on the property. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.
+Replaces the specified add-on with the supplied details. Returns the updated add-on record. An active add-on on a venue category that no published, active venue can sell is rejected with 400 and a code of NO_PUBLISHED_VENUE, VENUE_DRAFT or VENUE_INACTIVE. Requires INVENTORY:WRITE permission on the property. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.
 
 PUT /api/managing-entity/{managingEntityIdentifier}/extranet/add-on/{addOnIdentifier}
 ```

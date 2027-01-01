@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "40.0.1",
+    "version" : "40.5.0",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -536,11 +536,11 @@
                   "loyaltyPointsAccrue" : false,
                   "lunch" : false,
                   "maxAdvanceBookingOffset" : 180,
-                  "maxAge" : 65,
+                  "maxAge" : 12,
                   "maxLOS" : 30,
                   "maxTotalOccupancy" : 4,
                   "minAdvanceBookingOffset" : 3,
-                  "minAge" : 18,
+                  "minAge" : 0,
                   "minLOS" : 1,
                   "minTotalOccupancy" : 1,
                   "name" : "Best Available Rate",
@@ -845,11 +845,11 @@
                   "loyaltyPointsAccrue" : false,
                   "lunch" : false,
                   "maxAdvanceBookingOffset" : 180,
-                  "maxAge" : 65,
+                  "maxAge" : 12,
                   "maxLOS" : 30,
                   "maxTotalOccupancy" : 4,
                   "minAdvanceBookingOffset" : 3,
-                  "minAge" : 18,
+                  "minAge" : 0,
                   "minLOS" : 1,
                   "minTotalOccupancy" : 1,
                   "name" : "Best Available Rate",
@@ -1142,11 +1142,11 @@
                   "loyaltyPointsAccrue" : false,
                   "lunch" : false,
                   "maxAdvanceBookingOffset" : 180,
-                  "maxAge" : 65,
+                  "maxAge" : 12,
                   "maxLOS" : 30,
                   "maxTotalOccupancy" : 4,
                   "minAdvanceBookingOffset" : 3,
-                  "minAge" : 18,
+                  "minAge" : 0,
                   "minLOS" : 1,
                   "minTotalOccupancy" : 1,
                   "name" : "Best Available Rate",
@@ -1337,6 +1337,7 @@
                   "$ref" : "#/components/schemas/TravelInventoryRecognition_Supplier"
                 },
                 "example" : {
+                  "asOfDate" : "2026-03-01",
                   "category" : "AWARD",
                   "date" : "2026-01-14",
                   "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -1345,6 +1346,7 @@
                   "provider" : "Michelin",
                   "rating" : 8.5,
                   "ratingSymbol" : "*",
+                  "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                   "type" : "PERCENT_RATING"
                 }
               }
@@ -4588,6 +4590,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -4596,6 +4599,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -4845,6 +4849,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -4853,6 +4858,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -5090,6 +5096,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -5098,6 +5105,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -5361,6 +5369,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -5369,6 +5378,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -5649,6 +5659,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -5657,6 +5668,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -5925,6 +5937,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -5933,6 +5946,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -6185,6 +6199,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -6193,6 +6208,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -6448,6 +6464,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -6456,6 +6473,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -6699,6 +6717,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -6707,6 +6726,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -6955,6 +6975,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -6963,6 +6984,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -7222,6 +7244,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -7230,6 +7253,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -7477,6 +7501,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -7485,6 +7510,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -7725,6 +7751,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -7733,6 +7760,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -7983,6 +8011,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -7991,6 +8020,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -8229,6 +8259,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -8237,6 +8268,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -8479,6 +8511,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -8487,6 +8520,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -8738,6 +8772,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -8746,6 +8781,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -8985,6 +9021,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -8993,6 +9030,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -9232,6 +9270,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -9240,6 +9279,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -9490,6 +9530,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -9498,6 +9539,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -9736,6 +9778,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -9744,6 +9787,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -10410,6 +10454,7 @@
                   "hotelIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
                   "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
                   "lastUpdate" : "2026-02-03T16:45:12",
+                  "paused" : false,
                   "showAlways" : false,
                   "showTitle" : true,
                   "startDate" : "2026-03-01",
@@ -10578,6 +10623,7 @@
                   "hotelIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
                   "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
                   "lastUpdate" : "2026-02-03T16:45:12",
+                  "paused" : false,
                   "showAlways" : false,
                   "showTitle" : true,
                   "startDate" : "2026-03-01",
@@ -10742,6 +10788,7 @@
                   "hotelIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
                   "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
                   "lastUpdate" : "2026-02-03T16:45:12",
+                  "paused" : false,
                   "showAlways" : false,
                   "showTitle" : true,
                   "startDate" : "2026-03-01",
@@ -10960,10 +11007,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 }
@@ -10979,7 +11028,7 @@
       "put" : {
         "tags" : [ "Add-On" ],
         "summary" : "Update add-on",
-        "description" : "Replaces the specified add-on with the supplied details. Returns the updated add-on record. Requires INVENTORY:WRITE permission on the property. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
+        "description" : "Replaces the specified add-on with the supplied details. Returns the updated add-on record. An active add-on on a venue category that no published, active venue can sell is rejected with 400 and a code of NO_PUBLISHED_VENUE, VENUE_DRAFT or VENUE_INACTIVE. Requires INVENTORY:WRITE permission on the property. Supports optimistic concurrency via the If-Match header; a stale version is rejected with 409.",
         "operationId" : "update-add-on",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
@@ -11190,10 +11239,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 }
@@ -15675,7 +15726,7 @@
       "get" : {
         "tags" : [ "Affiliate" ],
         "summary" : "Show one",
-        "description" : "Retrieve a single affiliate's company details and booking sales metrics by identifier.",
+        "description" : "Retrieve a single affiliate's company details and booking sales metrics by identifier. The by-property breakdown covers only your own property.",
         "operationId" : "show-affiliate",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
@@ -17386,11 +17437,11 @@
                   "loyaltyPointsAccrue" : false,
                   "lunch" : false,
                   "maxAdvanceBookingOffset" : 180,
-                  "maxAge" : 65,
+                  "maxAge" : 12,
                   "maxLOS" : 30,
                   "maxTotalOccupancy" : 4,
                   "minAdvanceBookingOffset" : 3,
-                  "minAge" : 18,
+                  "minAge" : 0,
                   "minLOS" : 1,
                   "minTotalOccupancy" : 1,
                   "name" : "Best Available Rate",
@@ -17737,6 +17788,7 @@
                   "$ref" : "#/components/schemas/TravelInventoryRecognition_Supplier"
                 },
                 "example" : {
+                  "asOfDate" : "2026-03-01",
                   "category" : "AWARD",
                   "date" : "2026-01-14",
                   "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -17745,6 +17797,7 @@
                   "provider" : "Michelin",
                   "rating" : 8.5,
                   "ratingSymbol" : "*",
+                  "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                   "type" : "PERCENT_RATING"
                 }
               }
@@ -17887,6 +17940,7 @@
                   "$ref" : "#/components/schemas/TravelInventoryRecognition_Supplier"
                 },
                 "example" : {
+                  "asOfDate" : "2026-03-01",
                   "category" : "AWARD",
                   "date" : "2026-01-14",
                   "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -17895,6 +17949,7 @@
                   "provider" : "Michelin",
                   "rating" : 8.5,
                   "ratingSymbol" : "*",
+                  "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                   "type" : "PERCENT_RATING"
                 }
               }
@@ -20516,6 +20571,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -20524,6 +20580,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -20926,6 +20983,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -20934,6 +20992,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -21180,6 +21239,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -21188,6 +21248,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -21576,6 +21637,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -21584,6 +21646,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -21964,6 +22027,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -21972,6 +22036,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -22354,6 +22419,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -22362,6 +22428,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -22741,6 +22808,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -22749,6 +22817,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -24760,18 +24829,6 @@
                     "transactionIdentifier" : "pi_3abc123",
                     "vendor" : "STRIPE"
                   },
-                  "payoutList" : [ {
-                    "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-                    "accountName" : "Hotel Sunrise",
-                    "beneficiaryType" : "SALE",
-                    "displayAmount" : 12.75,
-                    "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-                    "internalAmount" : 12.75,
-                    "processedDate" : "2026-01-15T10:30:00Z",
-                    "sourceAmount" : 450.0,
-                    "status" : "COMPLETED",
-                    "withdrawalId" : "tr_abc123"
-                  } ],
                   "places" : [ {
                     "address" : {
                       "address1" : "234 Near da beach",
@@ -25948,6 +26005,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -25956,6 +26014,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -28326,18 +28385,6 @@
                       "transactionIdentifier" : "pi_3abc123",
                       "vendor" : "STRIPE"
                     },
-                    "payoutList" : [ {
-                      "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-                      "accountName" : "Hotel Sunrise",
-                      "beneficiaryType" : "SALE",
-                      "displayAmount" : 12.75,
-                      "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-                      "internalAmount" : 12.75,
-                      "processedDate" : "2026-01-15T10:30:00Z",
-                      "sourceAmount" : 450.0,
-                      "status" : "COMPLETED",
-                      "withdrawalId" : "tr_abc123"
-                    } ],
                     "places" : [ {
                       "address" : {
                         "address1" : "234 Near da beach",
@@ -29340,6 +29387,7 @@
                         "publishStatus" : "PUBLISHED",
                         "quantity" : 40,
                         "recognitionList" : [ {
+                          "asOfDate" : "2026-03-01",
                           "category" : "AWARD",
                           "date" : "2026-01-14",
                           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -29348,6 +29396,7 @@
                           "provider" : "Michelin",
                           "rating" : 8.5,
                           "ratingSymbol" : "*",
+                          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                           "type" : "PERCENT_RATING"
                         } ],
                         "roomArchitectureCode" : "1",
@@ -29849,6 +29898,7 @@
                   "hotelIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
                   "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
                   "lastUpdate" : "2026-02-03T16:45:12",
+                  "paused" : false,
                   "showAlways" : false,
                   "showTitle" : true,
                   "startDate" : "2026-03-01",
@@ -30061,10 +30111,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 } ]
@@ -30082,7 +30134,7 @@
       "get" : {
         "tags" : [ "Calendar Sync" ],
         "summary" : "iCalendar booking feed",
-        "description" : "Returns the property's confirmed bookings rendered in iCalendar (iCal/ICS) format. Subscribe to this feed URL from your calendar application (Google Calendar, Apple Calendar, Outlook, etc.) to display bookings as calendar events. Requires valid CalDAV passkey authentication.",
+        "description" : "Returns the property's confirmed bookings rendered in iCalendar (iCal/ICS) format. Subscribe to this feed URL from your calendar application (Google Calendar, Apple Calendar, Outlook, etc.) to display bookings as calendar events. Requires an access token with permission to read the property's bookings.",
         "operationId" : "caldav",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
@@ -30983,7 +31035,7 @@
       "post" : {
         "tags" : [ "Affiliate" ],
         "summary" : "Invite",
-        "description" : "Email an invitation asking a user to become an affiliate of the given account.",
+        "description" : "Email an invitation asking a user to become an affiliate of the given account. Requires MARKETING:WRITE.",
         "operationId" : "invite-affiliate",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
@@ -31130,7 +31182,7 @@
       "post" : {
         "tags" : [ "Affiliate" ],
         "summary" : "Browse",
-        "description" : "Return a page of affiliates with their sales metrics for the given account, filtered by the supplied grid criteria. Filter only on name, urlName, type, city.geoNameId or city.country.geoNameId, and sort only on name or createdDate; any other field is a 400.",
+        "description" : "Return a page of accounts the property is not yet connected to, filtered by the supplied grid criteria. The sales figures are each account's totals across all properties, not its sales for the given account. Filter only on name, urlName, type, city.geoNameId or city.country.geoNameId, and sort only on name or createdDate; any other field is a 400.",
         "operationId" : "search-affiliates",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
@@ -34529,6 +34581,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -34537,6 +34590,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -35239,6 +35293,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -35247,6 +35302,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -36091,6 +36147,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -36099,6 +36156,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -36785,6 +36843,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -36793,6 +36852,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -37471,6 +37531,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -37479,6 +37540,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -38159,6 +38221,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -38167,6 +38230,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -38844,6 +38908,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -38852,6 +38917,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -40393,18 +40459,6 @@
                       "transactionIdentifier" : "pi_3abc123",
                       "vendor" : "STRIPE"
                     },
-                    "payoutList" : [ {
-                      "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-                      "accountName" : "Hotel Sunrise",
-                      "beneficiaryType" : "SALE",
-                      "displayAmount" : 12.75,
-                      "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-                      "internalAmount" : 12.75,
-                      "processedDate" : "2026-01-15T10:30:00Z",
-                      "sourceAmount" : 450.0,
-                      "status" : "COMPLETED",
-                      "withdrawalId" : "tr_abc123"
-                    } ],
                     "places" : [ {
                       "address" : {
                         "address1" : "234 Near da beach",
@@ -41407,6 +41461,7 @@
                         "publishStatus" : "PUBLISHED",
                         "quantity" : 40,
                         "recognitionList" : [ {
+                          "asOfDate" : "2026-03-01",
                           "category" : "AWARD",
                           "date" : "2026-01-14",
                           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -41415,6 +41470,7 @@
                           "provider" : "Michelin",
                           "rating" : 8.5,
                           "ratingSymbol" : "*",
+                          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                           "type" : "PERCENT_RATING"
                         } ],
                         "roomArchitectureCode" : "1",
@@ -42079,7 +42135,7 @@
       "post" : {
         "tags" : [ "Add-On" ],
         "summary" : "Create add-on",
-        "description" : "Creates a new add-on for the property with the provided details. Returns the created add-on record. Requires INVENTORY:WRITE permission on the property.",
+        "description" : "Creates a new add-on for the property with the provided details. Returns the created add-on record. An active add-on on a venue category that no published, active venue can sell is rejected with 400 and a code of NO_PUBLISHED_VENUE, VENUE_DRAFT or VENUE_INACTIVE. Requires INVENTORY:WRITE permission on the property.",
         "operationId" : "create-add-on",
         "parameters" : [ {
           "name" : "managingEntityIdentifier",
@@ -42575,10 +42631,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 }
@@ -44324,6 +44382,338 @@
           "oauth2ClientCredentials" : [ ]
         } ],
         "x-wink-mcp-tool" : [ "guest_room_improve" ]
+      }
+    },
+    "/api/managing-entity/{managingEntityIdentifier}/extranet/announcement/{announcementIdentifier}/unpause" : {
+      "put" : {
+        "tags" : [ "Announcement" ],
+        "summary" : "Unpause announcement",
+        "description" : "Unpauses an announcement of the given property, so travelers see it again under its existing dates (or always, when showAlways is set). Unpausing an announcement that is not paused changes nothing. Requires CONTENT:WRITE on the managing entity.",
+        "operationId" : "unpause-announcement",
+        "parameters" : [ {
+          "name" : "managingEntityIdentifier",
+          "in" : "path",
+          "description" : "Unique identifier of the property (managing entity)",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69"
+        }, {
+          "name" : "announcementIdentifier",
+          "in" : "path",
+          "description" : "Unique identifier of the announcement to unpause",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47"
+        }, {
+          "name" : "Wink-Version",
+          "in" : "header",
+          "schema" : {
+            "type" : "string",
+            "default" : "2.0",
+            "enum" : [ "2.0" ]
+          }
+        }, {
+          "name" : "Accept",
+          "in" : "header",
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "application/json" ]
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request — missing or invalid request parameter or body",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized — authentication is required or the session has expired",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden — authenticated but lacking the required permission or scope",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found — the requested resource does not exist",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "405" : {
+            "description" : "Method Not Allowed — the HTTP verb is not supported on this endpoint",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict — the resource was modified by someone else since you read it; re-read it and retry with the new version",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415" : {
+            "description" : "Unsupported Media Type — use application/json",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal Server Error — an unexpected failure occurred on the server",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable — a downstream dependency is unreachable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The announcement, no longer paused",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnouncementLightweight_Supplier"
+                },
+                "example" : {
+                  "createdDate" : "2026-01-14T09:30:00",
+                  "descriptions" : [ {
+                    "creator" : "USER",
+                    "description" : "Spacious suite with floor-to-ceiling windows overlooking the Chao Phraya River, featuring a king-size bed, private balcony, and marble bathroom.",
+                    "language" : "en",
+                    "md5ContentHash" : "a3f1c8e2d74b60912a5c3e9b1d7f4e82",
+                    "name" : "Deluxe River View Suite"
+                  } ],
+                  "endDate" : "2026-04-15",
+                  "hotelIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                  "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
+                  "lastUpdate" : "2026-02-03T16:45:12",
+                  "paused" : false,
+                  "showAlways" : false,
+                  "showTitle" : true,
+                  "startDate" : "2026-03-01",
+                  "version" : 3
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "oauth2ClientCredentials" : [ ]
+        } ]
+      }
+    },
+    "/api/managing-entity/{managingEntityIdentifier}/extranet/announcement/{announcementIdentifier}/pause" : {
+      "put" : {
+        "tags" : [ "Announcement" ],
+        "summary" : "Pause announcement",
+        "description" : "Pauses an announcement of the given property. A paused announcement is kept and still listed to the property with paused=true, but it is not shown to travelers until it is unpaused. Pausing an announcement that is already paused changes nothing. Requires CONTENT:WRITE on the managing entity.",
+        "operationId" : "pause-announcement",
+        "parameters" : [ {
+          "name" : "managingEntityIdentifier",
+          "in" : "path",
+          "description" : "Unique identifier of the property (managing entity)",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69"
+        }, {
+          "name" : "announcementIdentifier",
+          "in" : "path",
+          "description" : "Unique identifier of the announcement to pause",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47"
+        }, {
+          "name" : "Wink-Version",
+          "in" : "header",
+          "schema" : {
+            "type" : "string",
+            "default" : "2.0",
+            "enum" : [ "2.0" ]
+          }
+        }, {
+          "name" : "Accept",
+          "in" : "header",
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "application/json" ]
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "Bad Request — missing or invalid request parameter or body",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized — authentication is required or the session has expired",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden — authenticated but lacking the required permission or scope",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Not Found — the requested resource does not exist",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "405" : {
+            "description" : "Method Not Allowed — the HTTP verb is not supported on this endpoint",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict — the resource was modified by someone else since you read it; re-read it and retry with the new version",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415" : {
+            "description" : "Unsupported Media Type — use application/json",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal Server Error — an unexpected failure occurred on the server",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable — a downstream dependency is unreachable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The announcement, now paused",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnnouncementLightweight_Supplier"
+                },
+                "example" : {
+                  "createdDate" : "2026-01-14T09:30:00",
+                  "descriptions" : [ {
+                    "creator" : "USER",
+                    "description" : "Spacious suite with floor-to-ceiling windows overlooking the Chao Phraya River, featuring a king-size bed, private balcony, and marble bathroom.",
+                    "language" : "en",
+                    "md5ContentHash" : "a3f1c8e2d74b60912a5c3e9b1d7f4e82",
+                    "name" : "Deluxe River View Suite"
+                  } ],
+                  "endDate" : "2026-04-15",
+                  "hotelIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
+                  "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
+                  "lastUpdate" : "2026-02-03T16:45:12",
+                  "paused" : false,
+                  "showAlways" : false,
+                  "showTitle" : true,
+                  "startDate" : "2026-03-01",
+                  "version" : 3
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "oauth2ClientCredentials" : [ ]
+        } ]
       }
     },
     "/api/managing-entity/{managingEntityIdentifier}/extranet/review/{reviewIdentifier}/response" : {
@@ -46074,6 +46464,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -46082,6 +46473,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -46334,6 +46726,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -46342,6 +46735,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -46594,6 +46988,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -46602,6 +46997,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -46854,6 +47250,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -46862,6 +47259,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -47114,6 +47512,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -47122,6 +47521,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -47374,6 +47774,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -47382,6 +47783,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -47634,6 +48036,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -47642,6 +48045,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -47894,6 +48298,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -47902,6 +48307,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -48154,6 +48560,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -48162,6 +48569,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -48436,6 +48844,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -48444,6 +48853,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -48725,6 +49135,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -48733,6 +49144,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -49014,6 +49426,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -49022,6 +49435,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -49303,6 +49717,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -49311,6 +49726,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -49592,6 +50008,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -49600,6 +50017,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -49881,6 +50299,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -49889,6 +50308,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -50170,6 +50590,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -50178,6 +50599,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -50459,6 +50881,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -50467,6 +50890,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -50748,6 +51172,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -50756,6 +51181,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -51021,6 +51447,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -51029,6 +51456,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -51287,6 +51715,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -51295,6 +51724,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -51553,6 +51983,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -51561,6 +51992,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -51819,6 +52251,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -51827,6 +52260,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -52085,6 +52519,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -52093,6 +52528,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -52351,6 +52787,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -52359,6 +52796,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -52617,6 +53055,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -52625,6 +53064,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -52883,6 +53323,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -52891,6 +53332,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -53149,6 +53591,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -53157,6 +53600,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -53418,6 +53862,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -53426,6 +53871,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -53688,6 +54134,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -53696,6 +54143,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -53958,6 +54406,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -53966,6 +54415,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -54228,6 +54678,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -54236,6 +54687,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -54498,6 +54950,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -54506,6 +54959,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -54768,6 +55222,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -54776,6 +55231,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -55038,6 +55494,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -55046,6 +55503,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -55308,6 +55766,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -55316,6 +55775,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -55578,6 +56038,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -55586,6 +56047,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -55839,6 +56301,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -55847,6 +56310,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -56100,6 +56564,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -56108,6 +56573,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -56361,6 +56827,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -56369,6 +56836,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -56622,6 +57090,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -56630,6 +57099,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -56883,6 +57353,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -56891,6 +57362,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -57144,6 +57616,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -57152,6 +57625,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -57405,6 +57879,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -57413,6 +57888,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -57666,6 +58142,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -57674,6 +58151,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "refPointCategoryCode" : "16",
@@ -57929,6 +58407,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -57937,6 +58416,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -58191,6 +58671,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -58199,6 +58680,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -58453,6 +58935,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -58461,6 +58944,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -58715,6 +59199,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -58723,6 +59208,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -58977,6 +59463,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -58985,6 +59472,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -59239,6 +59727,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -59247,6 +59736,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -59501,6 +59991,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -59509,6 +60000,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -59763,6 +60255,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -59771,6 +60264,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -60023,6 +60517,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -60031,6 +60526,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -60284,6 +60780,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -60292,6 +60789,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -60545,6 +61043,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -60553,6 +61052,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -60806,6 +61306,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -60814,6 +61315,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -61067,6 +61569,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -61075,6 +61578,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -61328,6 +61832,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -61336,6 +61841,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -61589,6 +62095,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -61597,6 +62104,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -61850,6 +62358,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -61858,6 +62367,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -62111,6 +62621,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -62119,6 +62630,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "recreationCategoryCode" : "01",
@@ -63715,18 +64227,6 @@
                     "transactionIdentifier" : "pi_3abc123",
                     "vendor" : "STRIPE"
                   },
-                  "payoutList" : [ {
-                    "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-                    "accountName" : "Hotel Sunrise",
-                    "beneficiaryType" : "SALE",
-                    "displayAmount" : 12.75,
-                    "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-                    "internalAmount" : 12.75,
-                    "processedDate" : "2026-01-15T10:30:00Z",
-                    "sourceAmount" : 450.0,
-                    "status" : "COMPLETED",
-                    "withdrawalId" : "tr_abc123"
-                  } ],
                   "places" : [ {
                     "address" : {
                       "address1" : "234 Near da beach",
@@ -64729,6 +65229,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -64737,6 +65238,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -66339,18 +66841,6 @@
                     "transactionIdentifier" : "pi_3abc123",
                     "vendor" : "STRIPE"
                   },
-                  "payoutList" : [ {
-                    "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-                    "accountName" : "Hotel Sunrise",
-                    "beneficiaryType" : "SALE",
-                    "displayAmount" : 12.75,
-                    "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-                    "internalAmount" : 12.75,
-                    "processedDate" : "2026-01-15T10:30:00Z",
-                    "sourceAmount" : 450.0,
-                    "status" : "COMPLETED",
-                    "withdrawalId" : "tr_abc123"
-                  } ],
                   "places" : [ {
                     "address" : {
                       "address1" : "234 Near da beach",
@@ -67353,6 +67843,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -67361,6 +67852,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -67925,10 +68417,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 }
@@ -68157,10 +68651,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 }
@@ -68385,10 +68881,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 }
@@ -68616,10 +69114,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 }
@@ -68849,10 +69349,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 }
@@ -69081,10 +69583,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 }
@@ -69313,10 +69817,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 }
@@ -69545,10 +70051,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 }
@@ -69777,10 +70285,12 @@
                     "width" : 2560
                   } ],
                   "name" : "Airport Pickup",
+                  "notSellableReason" : "NO_PUBLISHED_VENUE",
                   "opens" : "09:00",
                   "pricingType" : "PER_USE",
                   "publishStatus" : "PUBLISHED",
                   "requiresTimeSlot" : false,
+                  "sellable" : false,
                   "sort" : 1,
                   "version" : 3
                 }
@@ -70183,6 +70693,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -70191,6 +70702,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -70464,6 +70976,7 @@
                   "publishStatus" : "PUBLISHED",
                   "quantity" : 40,
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -70472,6 +70985,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "roomArchitectureCode" : "1",
@@ -70733,6 +71247,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -70741,6 +71256,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -70998,6 +71514,7 @@
                   "proximityCode" : "1",
                   "publishStatus" : "PUBLISHED",
                   "recognitionList" : [ {
+                    "asOfDate" : "2026-03-01",
                     "category" : "AWARD",
                     "date" : "2026-01-14",
                     "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -71006,6 +71523,7 @@
                     "provider" : "Michelin",
                     "rating" : 8.5,
                     "ratingSymbol" : "*",
+                    "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                     "type" : "PERCENT_RATING"
                   } ],
                   "reservationRequiredInd" : false,
@@ -72047,7 +72565,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -72245,11 +72763,11 @@
           "loyaltyPointsAccrue" : false,
           "lunch" : false,
           "maxAdvanceBookingOffset" : 180,
-          "maxAge" : 65,
+          "maxAge" : 12,
           "maxLOS" : 30,
           "maxTotalOccupancy" : 4,
           "minAdvanceBookingOffset" : 3,
-          "minAge" : 18,
+          "minAge" : 0,
           "minLOS" : 1,
           "minTotalOccupancy" : 1,
           "name" : "Best Available Rate",
@@ -72403,8 +72921,8 @@
           "maxAge" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Maximum guest age allowed for this rate plan, typically used for family or age-restricted rates. Leave null for no maximum age restriction.",
-            "example" : 65
+            "description" : "Maximum age of a child this rate plan accepts, inclusive. Only child ages are checked, never adult ages. 0 means no maximum. Leave null for no maximum.",
+            "example" : 12
           },
           "maxLOS" : {
             "type" : "integer",
@@ -72427,8 +72945,8 @@
           "minAge" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Minimum guest age required to book this rate plan, typically used for senior discounts or adult-only rates. Leave null for no minimum age requirement.",
-            "example" : 18
+            "description" : "Minimum age of a child this rate plan accepts. Only child ages are checked, never adult ages. 0 means no minimum; 18 or more means no children (adults only). Leave null for no minimum.",
+            "example" : 0
           },
           "minLOS" : {
             "type" : "integer",
@@ -72801,11 +73319,11 @@
           "loyaltyPointsAccrue" : false,
           "lunch" : false,
           "maxAdvanceBookingOffset" : 180,
-          "maxAge" : 65,
+          "maxAge" : 12,
           "maxLOS" : 30,
           "maxTotalOccupancy" : 4,
           "minAdvanceBookingOffset" : 3,
-          "minAge" : 18,
+          "minAge" : 0,
           "minLOS" : 1,
           "minTotalOccupancy" : 1,
           "name" : "Best Available Rate",
@@ -72983,8 +73501,8 @@
           "maxAge" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Maximum guest age allowed for this rate plan, typically used for family or age-restricted rates.",
-            "example" : 65
+            "description" : "Maximum age of a child this rate plan accepts, inclusive. Only child ages are checked, never adult ages. 0 means no maximum.",
+            "example" : 12
           },
           "maxLOS" : {
             "type" : "integer",
@@ -73007,8 +73525,8 @@
           "minAge" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Minimum guest age required to book this rate plan, typically used for senior discounts or adult-only rates.",
-            "example" : 18
+            "description" : "Minimum age of a child this rate plan accepts. Only child ages are checked, never adult ages. 0 means no minimum; 18 or more means no children (adults only).",
+            "example" : 0
           },
           "minLOS" : {
             "type" : "integer",
@@ -73085,6 +73603,7 @@
       "UpsertRecognition_Supplier" : {
         "type" : "object",
         "example" : {
+          "asOfDate" : "2026-03-01",
           "category" : "AWARD",
           "date" : "2020-10-24",
           "maxRating" : 10,
@@ -73092,9 +73611,16 @@
           "provider" : "Michelin",
           "rating" : 8.5,
           "ratingSymbol" : "*",
+          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
           "type" : "PERCENT_RATING"
         },
         "properties" : {
+          "asOfDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Self-reported by the property, not verified by Wink: the date the property says it last checked this recognition at its source. Optional and never filled in by default, so an absent value means the property did not say; it cannot be in the future. Unlike date (when the recognition was received), this is how current the claim is.",
+            "example" : "2026-03-01"
+          },
           "category" : {
             "type" : "string",
             "description" : "Recognition category.",
@@ -73135,6 +73661,13 @@
             "type" : "string",
             "description" : "Provides the symbol used in the rating. Used in conjunction with the Rating.",
             "example" : "*"
+          },
+          "sourceUrl" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "Self-reported by the property, not verified by Wink: a link to where the property says this recognition can be seen at its source. Optional; an absolute http or https link without a user name or password. Show it to guests as the property's own claim.",
+            "example" : "https://guide.michelin.com/en/hotels-stays",
+            "maxLength" : 2048
           },
           "type" : {
             "type" : "string",
@@ -74236,7 +74769,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -74249,6 +74782,11 @@
             "type" : "string",
             "description" : "Use as title or short text description",
             "example" : "An example title"
+          },
+          "sourceHash" : {
+            "type" : "string",
+            "description" : "Fingerprint of the English text an automatic translation was made from. Empty for text a person wrote.",
+            "example" : "9e107d9d372bb6826bd81d3542a419d6"
           }
         },
         "required" : [ "description", "language", "name" ]
@@ -74445,6 +74983,7 @@
         "type" : "object",
         "description" : "Recognition for the ancillary blocking.",
         "example" : {
+          "asOfDate" : "2026-03-01",
           "category" : "AWARD",
           "date" : "2026-01-14",
           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -74453,9 +74992,16 @@
           "provider" : "Michelin",
           "rating" : 8.5,
           "ratingSymbol" : "*",
+          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
           "type" : "PERCENT_RATING"
         },
         "properties" : {
+          "asOfDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Self-reported by the property, not verified by Wink: the date the property says it last checked this recognition at its source. Optional and never filled in by default, so an absent value means the property did not say; it cannot be in the future. Unlike date (when the recognition was received), this is how current the claim is.",
+            "example" : "2026-03-01"
+          },
           "category" : {
             "type" : "string",
             "description" : "Recognition category.",
@@ -74503,6 +75049,13 @@
             "type" : "string",
             "description" : "Provides the symbol used in the rating. Used in conjunction with the Rating.",
             "example" : "*"
+          },
+          "sourceUrl" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "Self-reported by the property, not verified by Wink: a link to where the property says this recognition can be seen at its source. Optional; an absolute http or https link without a user name or password. Show it to guests as the property's own claim.",
+            "example" : "https://guide.michelin.com/en/hotels-stays",
+            "maxLength" : 2048
           },
           "type" : {
             "type" : "string",
@@ -75445,7 +75998,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -76606,11 +77159,19 @@
       "UpsertSimpleDescription_Supplier" : {
         "type" : "object",
         "example" : {
+          "automatic" : false,
           "description" : "This is a longer description in the specified language.",
           "language" : "en",
+          "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
           "name" : "An example title"
         },
         "properties" : {
+          "automatic" : {
+            "type" : "boolean",
+            "default" : false,
+            "description" : "Set to true to have this language translated automatically from the English again. Ignored for English.",
+            "example" : false
+          },
           "description" : {
             "type" : "string",
             "description" : "Longer text description",
@@ -76623,9 +77184,14 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
+          },
+          "md5ContentHash" : {
+            "type" : "string",
+            "description" : "Send back the md5ContentHash this description was loaded with. It lets a save tell text you left alone from text you edited, when an automatic translation was renewed in the meantime.",
+            "example" : "d41d8cd98f00b204e9800998ecf8427e"
           },
           "name" : {
             "type" : "string",
@@ -76676,8 +77242,10 @@
             "wed" : true
           },
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ],
           "featuredInd" : false,
@@ -76712,6 +77280,7 @@
           "pricePoint" : "THREE",
           "proximityCode" : "1",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -76720,6 +77289,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "reservationRequiredInd" : false,
@@ -76971,6 +77541,7 @@
           "proximityCode" : "1",
           "publishStatus" : "PUBLISHED",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -76979,6 +77550,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "reservationRequiredInd" : false,
@@ -77326,8 +77898,10 @@
             "summary" : "John Smith (johnsmith@gmail.com / +12125551212)"
           },
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ],
           "featuredInd" : false,
@@ -77379,6 +77953,7 @@
           "proximityCode" : "1",
           "quantity" : 40,
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -77387,6 +77962,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "roomArchitectureCode" : "1",
@@ -77828,6 +78404,7 @@
           "publishStatus" : "PUBLISHED",
           "quantity" : 40,
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -77836,6 +78413,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "roomArchitectureCode" : "1",
@@ -78293,8 +78871,10 @@
             "wed" : true
           },
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ],
           "featuredInd" : false,
@@ -78335,6 +78915,7 @@
           "pricePoint" : "THREE",
           "proximityCode" : "1",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -78343,6 +78924,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "reservationRequiredInd" : false,
@@ -78653,6 +79235,7 @@
           "proximityCode" : "1",
           "publishStatus" : "PUBLISHED",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -78661,6 +79244,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "reservationRequiredInd" : false,
@@ -78967,8 +79551,10 @@
           },
           "dedicatedInd" : false,
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ],
           "featuredInd" : false,
@@ -79009,6 +79595,7 @@
           "pricePoint" : "THREE",
           "proximityCode" : "1",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -79017,6 +79604,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "reservationRequiredInd" : false,
@@ -79066,9 +79654,9 @@
           "area" : {
             "type" : "number",
             "format" : "float",
-            "description" : "Area (in square meters) of this meeting room.",
+            "description" : "Area (in square meters) of this meeting room. Omitted when unknown; any value given must be greater than zero.",
             "example" : 100,
-            "minimum" : 1.0
+            "exclusiveMinimum" : 0
           },
           "bookable" : {
             "type" : "boolean",
@@ -79123,9 +79711,9 @@
           "height" : {
             "type" : "number",
             "format" : "float",
-            "description" : "Height (in meters) of this meeting room.",
+            "description" : "Height (in meters) of this meeting room. Omitted when unknown; any value given must be greater than zero.",
             "example" : 4,
-            "minimum" : 1.0
+            "exclusiveMinimum" : 0
           },
           "irregular" : {
             "type" : "boolean",
@@ -79136,9 +79724,9 @@
           "length" : {
             "type" : "number",
             "format" : "float",
-            "description" : "Length (in meters) of this meeting room.",
+            "description" : "Length (in meters) of this meeting room. Omitted when unknown; any value given must be greater than zero.",
             "example" : 5,
-            "minimum" : 1.0
+            "exclusiveMinimum" : 0
           },
           "lifestyleType" : {
             "type" : "string",
@@ -79243,12 +79831,12 @@
           "width" : {
             "type" : "number",
             "format" : "float",
-            "description" : "Width (in meters) of this meeting room.",
+            "description" : "Width (in meters) of this meeting room. Omitted when unknown; any value given must be greater than zero.",
             "example" : 5,
-            "minimum" : 1.0
+            "exclusiveMinimum" : 0
           }
         },
-        "required" : [ "active", "area", "bookable", "commissionable", "dedicatedInd", "descriptions", "featuredInd", "height", "irregular", "length", "meetingRoomCapacity", "meetingRoomTypeCode", "name", "pricePoint", "width" ]
+        "required" : [ "active", "bookable", "commissionable", "dedicatedInd", "descriptions", "featuredInd", "irregular", "meetingRoomCapacity", "meetingRoomTypeCode", "name", "pricePoint" ]
       },
       "MeetingRoomLightweight_Supplier" : {
         "type" : "object",
@@ -79343,6 +79931,7 @@
           "proximityCode" : "1",
           "publishStatus" : "PUBLISHED",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -79351,6 +79940,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "reservationRequiredInd" : false,
@@ -79401,9 +79991,9 @@
           "area" : {
             "type" : "number",
             "format" : "float",
-            "description" : "Area (in square meters) of this meeting room.",
+            "description" : "Area (in square meters) of this meeting room. Omitted when unknown; any value given must be greater than zero.",
             "example" : 100,
-            "minimum" : 1.0
+            "exclusiveMinimum" : 0
           },
           "bookable" : {
             "type" : "boolean",
@@ -79465,9 +80055,9 @@
           "height" : {
             "type" : "number",
             "format" : "float",
-            "description" : "Height (in meters) of this meeting room.",
+            "description" : "Height (in meters) of this meeting room. Omitted when unknown; any value given must be greater than zero.",
             "example" : 4,
-            "minimum" : 1.0
+            "exclusiveMinimum" : 0
           },
           "hotelIdentifier" : {
             "type" : "string",
@@ -79499,9 +80089,9 @@
           "length" : {
             "type" : "number",
             "format" : "float",
-            "description" : "Length (in meters) of this meeting room.",
+            "description" : "Length (in meters) of this meeting room. Omitted when unknown; any value given must be greater than zero.",
             "example" : 5,
-            "minimum" : 1.0
+            "exclusiveMinimum" : 0
           },
           "lifestyleType" : {
             "type" : "string",
@@ -79619,12 +80209,12 @@
           "width" : {
             "type" : "number",
             "format" : "float",
-            "description" : "Width (in meters) of this meeting room.",
+            "description" : "Width (in meters) of this meeting room. Omitted when unknown; any value given must be greater than zero.",
             "example" : 5,
-            "minimum" : 1.0
+            "exclusiveMinimum" : 0
           }
         },
-        "required" : [ "active", "address", "area", "bookable", "commissionable", "contact", "dedicatedInd", "descriptions", "featuredInd", "height", "hotelIdentifier", "id", "irregular", "length", "location", "meetingRoomCapacity", "meetingRoomTypeCode", "multimedias", "name", "pricePoint", "proximityCode", "width" ]
+        "required" : [ "active", "address", "bookable", "commissionable", "contact", "dedicatedInd", "descriptions", "featuredInd", "hotelIdentifier", "id", "irregular", "location", "meetingRoomCapacity", "meetingRoomTypeCode", "multimedias", "name", "pricePoint", "proximityCode" ]
       },
       "UpsertPlaceRequest_Supplier" : {
         "type" : "object",
@@ -79667,8 +80257,10 @@
             "wed" : true
           },
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ],
           "featuredInd" : false,
@@ -79703,6 +80295,7 @@
           "pricePoint" : "THREE",
           "proximityCode" : "1",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -79711,6 +80304,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "refPointCategoryCode" : "16",
@@ -79963,6 +80557,7 @@
           "proximityCode" : "1",
           "publishStatus" : "PUBLISHED",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -79971,6 +80566,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "refPointCategoryCode" : "16",
@@ -80410,7 +81006,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -80423,6 +81019,11 @@
             "type" : "string",
             "description" : "Use as title or short text description",
             "example" : "An example title"
+          },
+          "sourceHash" : {
+            "type" : "string",
+            "description" : "Fingerprint of the English text an automatic translation was made from. Empty for text a person wrote.",
+            "example" : "9e107d9d372bb6826bd81d3542a419d6"
           }
         },
         "required" : [ "description", "language", "name" ]
@@ -80567,6 +81168,7 @@
         "type" : "object",
         "description" : "Recognition for the ancillary blocking.",
         "example" : {
+          "asOfDate" : "2026-03-01",
           "category" : "AWARD",
           "date" : "2026-01-14",
           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -80575,9 +81177,16 @@
           "provider" : "Michelin",
           "rating" : 8.5,
           "ratingSymbol" : "*",
+          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
           "type" : "PERCENT_RATING"
         },
         "properties" : {
+          "asOfDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Self-reported by the property, not verified by Wink: the date the property says it last checked this recognition at its source. Optional and never filled in by default, so an absent value means the property did not say; it cannot be in the future. Unlike date (when the recognition was received), this is how current the claim is.",
+            "example" : "2026-03-01"
+          },
           "category" : {
             "type" : "string",
             "description" : "Recognition category.",
@@ -80625,6 +81234,13 @@
             "type" : "string",
             "description" : "Provides the symbol used in the rating. Used in conjunction with the Rating.",
             "example" : "*"
+          },
+          "sourceUrl" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "Self-reported by the property, not verified by Wink: a link to where the property says this recognition can be seen at its source. Optional; an absolute http or https link without a user name or password. Show it to guests as the property's own claim.",
+            "example" : "https://guide.michelin.com/en/hotels-stays",
+            "maxLength" : 2048
           },
           "type" : {
             "type" : "string",
@@ -80678,8 +81294,10 @@
             "wed" : true
           },
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ],
           "featuredInd" : false,
@@ -80714,6 +81332,7 @@
           "pricePoint" : "THREE",
           "proximityCode" : "1",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -80722,6 +81341,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "reservationRequiredInd" : false,
@@ -80898,11 +81518,19 @@
       "UpsertSimpleDescription" : {
         "type" : "object",
         "example" : {
+          "automatic" : false,
           "description" : "This is a longer description in the specified language.",
           "language" : "en",
+          "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
           "name" : "An example title"
         },
         "properties" : {
+          "automatic" : {
+            "type" : "boolean",
+            "default" : false,
+            "description" : "Set to true to have this language translated automatically from the English again. Ignored for English.",
+            "example" : false
+          },
           "description" : {
             "type" : "string",
             "description" : "Longer text description",
@@ -80915,9 +81543,14 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
+          },
+          "md5ContentHash" : {
+            "type" : "string",
+            "description" : "Send back the md5ContentHash this description was loaded with. It lets a save tell text you left alone from text you edited, when an automatic translation was renewed in the meantime.",
+            "example" : "d41d8cd98f00b204e9800998ecf8427e"
           },
           "name" : {
             "type" : "string",
@@ -81013,6 +81646,7 @@
           "proximityCode" : "1",
           "publishStatus" : "PUBLISHED",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -81021,6 +81655,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "reservationRequiredInd" : false,
@@ -81277,8 +81912,10 @@
             "wed" : true
           },
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ],
           "featuredInd" : false,
@@ -81313,6 +81950,7 @@
           "pricePoint" : "THREE",
           "proximityCode" : "1",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -81321,6 +81959,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "recreationCategoryCode" : "01",
@@ -81580,6 +82219,7 @@
           "proximityCode" : "1",
           "publishStatus" : "PUBLISHED",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -81588,6 +82228,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "recreationCategoryCode" : "01",
@@ -81932,6 +82573,7 @@
           "hotelIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
           "id" : "b7e4c1a2-3f5d-4e8a-9c21-6f0b5d8e3a47",
           "lastUpdate" : "2026-02-03T16:45:12",
+          "paused" : false,
           "showAlways" : false,
           "showTitle" : true,
           "startDate" : "2026-03-01",
@@ -81978,6 +82620,12 @@
             "description" : "Datetime this record was last updated",
             "example" : "2026-02-03T16:45:12",
             "readOnly" : true
+          },
+          "paused" : {
+            "type" : "boolean",
+            "default" : false,
+            "description" : "When true, the announcement is paused: it is kept and listed to the property, but never shown to travelers until it is unpaused.",
+            "example" : false
           },
           "showAlways" : {
             "type" : "boolean",
@@ -82057,8 +82705,10 @@
             "wed" : true
           },
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ],
           "discountedPrice" : {
@@ -82121,7 +82771,7 @@
           "category" : {
             "type" : [ "string", "null" ],
             "description" : "Level 1 taxonomy: property-level (ADD_ON) or a specific venue type. Null is treated as ADD_ON.",
-            "enum" : [ "GUEST_ROOM", "ADD_ON", "MEETING_ROOM", "RESTAURANT", "SPA", "ATTRACTION", "PLACE", "ACTIVITY" ],
+            "enum" : [ "GUEST_ROOM", "ADD_ON", "MEETING_ROOM", "RESTAURANT", "SPA", "ATTRACTION", "PLACE", "ACTIVITY", null ],
             "example" : "ADD_ON"
           },
           "categoryItemIds" : {
@@ -82170,6 +82820,14 @@
             "default" : false,
             "description" : "Indicates whether this add-on is featured.",
             "example" : false
+          },
+          "guestTypes" : {
+            "type" : [ "array", "null" ],
+            "description" : "Guest types the add-on is restricted to (INFANT, CHILD). It is then offered only to a room with such a guest, and per-person and per-child quantities count only them. An empty list means everyone. When omitted on an update, the stored restriction is kept.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "INFANT", "CHILD" ]
+            }
           },
           "mandatory" : {
             "type" : "boolean",
@@ -82309,10 +82967,12 @@
             "width" : 2560
           } ],
           "name" : "Airport Pickup",
+          "notSellableReason" : "NO_PUBLISHED_VENUE",
           "opens" : "09:00",
           "pricingType" : "PER_USE",
           "publishStatus" : "PUBLISHED",
           "requiresTimeSlot" : false,
+          "sellable" : false,
           "sort" : 1,
           "version" : 3
         },
@@ -82342,7 +83002,7 @@
           "category" : {
             "type" : [ "string", "null" ],
             "description" : "Level 1 taxonomy: property-level (ADD_ON) or a specific venue type. Null is treated as ADD_ON.",
-            "enum" : [ "GUEST_ROOM", "ADD_ON", "MEETING_ROOM", "RESTAURANT", "SPA", "ATTRACTION", "PLACE", "ACTIVITY" ],
+            "enum" : [ "GUEST_ROOM", "ADD_ON", "MEETING_ROOM", "RESTAURANT", "SPA", "ATTRACTION", "PLACE", "ACTIVITY", null ],
             "example" : "ADD_ON"
           },
           "categoryItemIds" : {
@@ -82398,6 +83058,14 @@
             "description" : "Indicates whether this add-on is featured.",
             "example" : false
           },
+          "guestTypes" : {
+            "type" : [ "array", "null" ],
+            "description" : "Guest types this add-on is restricted to. It is offered only to a room with at least one guest of a listed type, and per-person and per-child quantities then count only those guests. EMPTY MEANS EVERYONE, and infants are then not counted.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "INFANT", "CHILD" ]
+            }
+          },
           "hotelIdentifier" : {
             "type" : "string",
             "format" : "uuid",
@@ -82450,6 +83118,13 @@
             "example" : "Airport Pickup",
             "minLength" : 1
           },
+          "notSellableReason" : {
+            "type" : "string",
+            "description" : "Why sellable is false. Absent otherwise.",
+            "enum" : [ "NO_PUBLISHED_VENUE", "VENUE_DRAFT", "VENUE_INACTIVE" ],
+            "example" : "NO_PUBLISHED_VENUE",
+            "readOnly" : true
+          },
           "opens" : {
             "type" : "string",
             "description" : "Opening time of the add-on (if applicable). Leave empty if always available.",
@@ -82493,6 +83168,12 @@
             "items" : {
               "type" : "string"
             }
+          },
+          "sellable" : {
+            "type" : "boolean",
+            "description" : "Extranet add-on reads and writes only. False when no published, active venue of the add-on's category can sell it, so guests never see it. It covers the venue rule only: an inactive or draft add-on, or one on no sales channel, can still read true.",
+            "example" : false,
+            "readOnly" : true
           },
           "sort" : {
             "type" : "integer",
@@ -82626,8 +83307,10 @@
           "approveRating" : true,
           "currencyCode" : "THB",
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ],
           "hotelAmenityCodes" : [ "1 (from taxonomy HAC)" ],
@@ -83657,10 +84340,12 @@
             "width" : 2560
           } ],
           "name" : "Airport Pickup",
+          "notSellableReason" : "NO_PUBLISHED_VENUE",
           "opens" : "09:00",
           "pricingType" : "PER_USE",
           "publishStatus" : "PUBLISHED",
           "requiresTimeSlot" : false,
+          "sellable" : false,
           "sort" : 1,
           "version" : 3
         },
@@ -83690,7 +84375,7 @@
           "category" : {
             "type" : [ "string", "null" ],
             "description" : "Level 1 taxonomy: property-level (ADD_ON) or a specific venue type. Null is treated as ADD_ON.",
-            "enum" : [ "GUEST_ROOM", "ADD_ON", "MEETING_ROOM", "RESTAURANT", "SPA", "ATTRACTION", "PLACE", "ACTIVITY" ],
+            "enum" : [ "GUEST_ROOM", "ADD_ON", "MEETING_ROOM", "RESTAURANT", "SPA", "ATTRACTION", "PLACE", "ACTIVITY", null ],
             "example" : "ADD_ON"
           },
           "categoryItemIds" : {
@@ -83746,6 +84431,14 @@
             "description" : "Indicates whether this add-on is featured.",
             "example" : false
           },
+          "guestTypes" : {
+            "type" : [ "array", "null" ],
+            "description" : "Guest types this add-on is restricted to. It is offered only to a room with at least one guest of a listed type, and per-person and per-child quantities then count only those guests. EMPTY MEANS EVERYONE, and infants are then not counted.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "INFANT", "CHILD" ]
+            }
+          },
           "hotelIdentifier" : {
             "type" : "string",
             "format" : "uuid",
@@ -83798,6 +84491,13 @@
             "example" : "Airport Pickup",
             "minLength" : 1
           },
+          "notSellableReason" : {
+            "type" : "string",
+            "description" : "Why sellable is false. Absent otherwise.",
+            "enum" : [ "NO_PUBLISHED_VENUE", "VENUE_DRAFT", "VENUE_INACTIVE" ],
+            "example" : "NO_PUBLISHED_VENUE",
+            "readOnly" : true
+          },
           "opens" : {
             "type" : "string",
             "description" : "Opening time of the add-on (if applicable). Leave empty if always available.",
@@ -83841,6 +84541,12 @@
             "items" : {
               "type" : "string"
             }
+          },
+          "sellable" : {
+            "type" : "boolean",
+            "description" : "Extranet add-on reads and writes only. False when no published, active venue of the add-on's category can sell it, so guests never see it. It covers the venue rule only: an inactive or draft add-on, or one on no sales channel, can still read true.",
+            "example" : false,
+            "readOnly" : true
           },
           "sort" : {
             "type" : "integer",
@@ -83925,10 +84631,12 @@
               "width" : 2560
             } ],
             "name" : "Airport Pickup",
+            "notSellableReason" : "NO_PUBLISHED_VENUE",
             "opens" : "09:00",
             "pricingType" : "PER_USE",
             "publishStatus" : "PUBLISHED",
             "requiresTimeSlot" : false,
+            "sellable" : false,
             "sort" : 1,
             "version" : 3
           },
@@ -85441,10 +86149,12 @@
                   "width" : 2560
                 } ],
                 "name" : "Airport Pickup",
+                "notSellableReason" : "NO_PUBLISHED_VENUE",
                 "opens" : "09:00",
                 "pricingType" : "PER_USE",
                 "publishStatus" : "PUBLISHED",
                 "requiresTimeSlot" : false,
+                "sellable" : false,
                 "sort" : 1,
                 "version" : 3
               },
@@ -86382,10 +87092,12 @@
                   "width" : 2560
                 } ],
                 "name" : "Airport Pickup",
+                "notSellableReason" : "NO_PUBLISHED_VENUE",
                 "opens" : "09:00",
                 "pricingType" : "PER_USE",
                 "publishStatus" : "PUBLISHED",
                 "requiresTimeSlot" : false,
+                "sellable" : false,
                 "sort" : 1,
                 "version" : 3
               },
@@ -87341,6 +88053,7 @@
             "publishStatus" : "PUBLISHED",
             "quantity" : 40,
             "recognitionList" : [ {
+              "asOfDate" : "2026-03-01",
               "category" : "AWARD",
               "date" : "2026-01-14",
               "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -87349,6 +88062,7 @@
               "provider" : "Michelin",
               "rating" : 8.5,
               "ratingSymbol" : "*",
+              "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
               "type" : "PERCENT_RATING"
             } ],
             "roomArchitectureCode" : "1",
@@ -88225,6 +88939,7 @@
           "publishStatus" : "PUBLISHED",
           "quantity" : 40,
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -88233,6 +88948,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "roomArchitectureCode" : "1",
@@ -89067,7 +89783,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -89338,6 +90054,14 @@
             },
             "maxItems" : 2147483647,
             "minItems" : 1
+          },
+          "guestTypes" : {
+            "type" : "array",
+            "description" : "Guest types this item is restricted to (INFANT, CHILD). Empty means everyone. A venue price list is property-wide, so the client filters it by the ages in the room.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "INFANT", "CHILD" ]
+            }
           },
           "identifier" : {
             "type" : "string",
@@ -89873,11 +90597,11 @@
           "loyaltyPointsAccrue" : false,
           "lunch" : false,
           "maxAdvanceBookingOffset" : 180,
-          "maxAge" : 65,
+          "maxAge" : 12,
           "maxLOS" : 30,
           "maxTotalOccupancy" : 4,
           "minAdvanceBookingOffset" : 3,
-          "minAge" : 18,
+          "minAge" : 0,
           "minLOS" : 1,
           "minTotalOccupancy" : 1,
           "name" : "Best Available Rate",
@@ -90055,8 +90779,8 @@
           "maxAge" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Maximum guest age allowed for this rate plan, typically used for family or age-restricted rates.",
-            "example" : 65
+            "description" : "Maximum age of a child this rate plan accepts, inclusive. Only child ages are checked, never adult ages. 0 means no maximum.",
+            "example" : 12
           },
           "maxLOS" : {
             "type" : "integer",
@@ -90079,8 +90803,8 @@
           "minAge" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "Minimum guest age required to book this rate plan, typically used for senior discounts or adult-only rates.",
-            "example" : 18
+            "description" : "Minimum age of a child this rate plan accepts. Only child ages are checked, never adult ages. 0 means no minimum; 18 or more means no children (adults only).",
+            "example" : 0
           },
           "minLOS" : {
             "type" : "integer",
@@ -90372,10 +91096,12 @@
                 "width" : 2560
               } ],
               "name" : "Airport Pickup",
+              "notSellableReason" : "NO_PUBLISHED_VENUE",
               "opens" : "09:00",
               "pricingType" : "PER_USE",
               "publishStatus" : "PUBLISHED",
               "requiresTimeSlot" : false,
+              "sellable" : false,
               "sort" : 1,
               "version" : 3
             },
@@ -91492,6 +92218,7 @@
           "publishStatus" : "PUBLISHED",
           "quantity" : 40,
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -91500,6 +92227,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "roomArchitectureCode" : "1",
@@ -92439,7 +93167,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -92452,6 +93180,11 @@
             "type" : "string",
             "description" : "Use as title or short text description",
             "example" : "An example title"
+          },
+          "sourceHash" : {
+            "type" : "string",
+            "description" : "Fingerprint of the English text an automatic translation was made from. Empty for text a person wrote.",
+            "example" : "9e107d9d372bb6826bd81d3542a419d6"
           }
         },
         "required" : [ "description", "language", "name" ]
@@ -93798,6 +94531,7 @@
         "type" : "object",
         "description" : "Recognition for the ancillary blocking.",
         "example" : {
+          "asOfDate" : "2026-03-01",
           "category" : "AWARD",
           "date" : "2026-01-14",
           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -93806,9 +94540,16 @@
           "provider" : "Michelin",
           "rating" : 8.5,
           "ratingSymbol" : "*",
+          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
           "type" : "PERCENT_RATING"
         },
         "properties" : {
+          "asOfDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Self-reported by the property, not verified by Wink: the date the property says it last checked this recognition at its source. Optional and never filled in by default, so an absent value means the property did not say; it cannot be in the future. Unlike date (when the recognition was received), this is how current the claim is.",
+            "example" : "2026-03-01"
+          },
           "category" : {
             "type" : "string",
             "description" : "Recognition category.",
@@ -93856,6 +94597,13 @@
             "type" : "string",
             "description" : "Provides the symbol used in the rating. Used in conjunction with the Rating.",
             "example" : "*"
+          },
+          "sourceUrl" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "Self-reported by the property, not verified by Wink: a link to where the property says this recognition can be seen at its source. Optional; an absolute http or https link without a user name or password. Show it to guests as the property's own claim.",
+            "example" : "https://guide.michelin.com/en/hotels-stays",
+            "maxLength" : 2048
           },
           "type" : {
             "type" : "string",
@@ -94063,10 +94811,12 @@
                   "width" : 2560
                 } ],
                 "name" : "Airport Pickup",
+                "notSellableReason" : "NO_PUBLISHED_VENUE",
                 "opens" : "09:00",
                 "pricingType" : "PER_USE",
                 "publishStatus" : "PUBLISHED",
                 "requiresTimeSlot" : false,
+                "sellable" : false,
                 "sort" : 1,
                 "version" : 3
               },
@@ -96838,18 +97588,6 @@
             "transactionIdentifier" : "pi_3abc123",
             "vendor" : "STRIPE"
           },
-          "payoutList" : [ {
-            "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-            "accountName" : "Hotel Sunrise",
-            "beneficiaryType" : "SALE",
-            "displayAmount" : 12.75,
-            "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-            "internalAmount" : 12.75,
-            "processedDate" : "2026-01-15T10:30:00Z",
-            "sourceAmount" : 450.0,
-            "status" : "COMPLETED",
-            "withdrawalId" : "tr_abc123"
-          } ],
           "places" : [ {
             "address" : {
               "address1" : "234 Near da beach",
@@ -98026,6 +98764,7 @@
               "publishStatus" : "PUBLISHED",
               "quantity" : 40,
               "recognitionList" : [ {
+                "asOfDate" : "2026-03-01",
                 "category" : "AWARD",
                 "date" : "2026-01-14",
                 "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -98034,6 +98773,7 @@
                 "provider" : "Michelin",
                 "rating" : 8.5,
                 "ratingSymbol" : "*",
+                "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                 "type" : "PERCENT_RATING"
               } ],
               "roomArchitectureCode" : "1",
@@ -98667,13 +99407,6 @@
             },
             "description" : "Vendor-specific payment metadata (payment method type, wallet type, etc.)."
           },
-          "payoutList" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/BookingPayout_SupplierDetails",
-              "description" : "List of payouts disbursed to beneficiaries."
-            }
-          },
           "places" : {
             "type" : "array",
             "items" : {
@@ -98689,7 +99422,7 @@
           },
           "refundFee" : {
             "$ref" : "#/components/schemas/BookingPassThroughFee_SupplierDetails",
-            "description" : "Stripe's fee for sending this booking's refund, passed through to the hotel. Present only under STRIPE_PASS_THROUGH and only once a refund exists; null otherwise. Stripe does not return the original acquiring cost on a refund, so a refunded booking bears both."
+            "description" : "Stripe's fee for sending this booking's refunds, passed through to the hotel, as the total across all settled refunds. Present only under STRIPE_PASS_THROUGH and only once a refund exists; null otherwise. Stripe does not return the original acquiring cost on a refund, so a refunded booking bears both."
           },
           "reportingAncillaryList" : {
             "type" : "array",
@@ -99022,83 +99755,6 @@
           }
         },
         "required" : [ "customerIdentifier", "sessionIdentifier", "transactionIdentifier", "vendor", "vendorSpecific" ]
-      },
-      "BookingPayout_SupplierDetails" : {
-        "type" : "object",
-        "description" : "Immutable payout record embedded in a booking, representing a funds disbursement to a beneficiary in source, internal, and display currencies.",
-        "example" : {
-          "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-          "accountName" : "Hotel Sunrise",
-          "beneficiaryType" : "SALE",
-          "displayAmount" : 12.75,
-          "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-          "internalAmount" : 12.75,
-          "processedDate" : "2026-01-15T10:30:00Z",
-          "sourceAmount" : 450.0,
-          "status" : "COMPLETED",
-          "withdrawalId" : "tr_abc123"
-        },
-        "properties" : {
-          "accountIdentifier" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "Account identifier of the beneficiary receiving funds.",
-            "example" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-            "minLength" : 1
-          },
-          "accountName" : {
-            "type" : "string",
-            "description" : "Account name of the beneficiary.",
-            "example" : "Hotel Sunrise",
-            "minLength" : 1
-          },
-          "beneficiaryType" : {
-            "type" : "string",
-            "description" : "Beneficiary type (SALE, COMMISSION, TRIP_PAY, etc.).",
-            "example" : "SALE",
-            "minLength" : 1
-          },
-          "displayAmount" : {
-            "type" : "number",
-            "description" : "Payout amount in display currency.",
-            "example" : 12.75
-          },
-          "identifier" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "Unique payout identifier.",
-            "example" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-            "minLength" : 1
-          },
-          "internalAmount" : {
-            "type" : "number",
-            "description" : "Payout amount in internal (USD) currency.",
-            "example" : 12.75
-          },
-          "processedDate" : {
-            "type" : "string",
-            "format" : "date-time",
-            "description" : "When the payout was processed.",
-            "example" : "2026-01-15T10:30:00Z"
-          },
-          "sourceAmount" : {
-            "type" : "number",
-            "description" : "Payout amount in source currency.",
-            "example" : 450.0
-          },
-          "status" : {
-            "type" : "string",
-            "description" : "Payout status (PENDING, COMPLETED, FAILED).",
-            "example" : "COMPLETED",
-            "minLength" : 1
-          },
-          "withdrawalId" : {
-            "type" : "string",
-            "description" : "External withdrawal/transfer ID from payment processor.",
-            "example" : "tr_abc123"
-          }
-        },
-        "required" : [ "accountIdentifier", "accountName", "beneficiaryType", "displayAmount", "identifier", "internalAmount", "sourceAmount", "status" ]
       },
       "BookingRefund_SupplierDetails" : {
         "type" : "object",
@@ -100047,6 +100703,7 @@
             "publishStatus" : "PUBLISHED",
             "quantity" : 40,
             "recognitionList" : [ {
+              "asOfDate" : "2026-03-01",
               "category" : "AWARD",
               "date" : "2026-01-14",
               "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -100055,6 +100712,7 @@
               "provider" : "Michelin",
               "rating" : 8.5,
               "ratingSymbol" : "*",
+              "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
               "type" : "PERCENT_RATING"
             } ],
             "roomArchitectureCode" : "1",
@@ -103101,7 +103759,9 @@
             "type" : "string",
             "description" : "The name of the affiliate",
             "example" : "Global Travel Agency",
-            "minLength" : 1
+            "maxLength" : 100,
+            "minLength" : 1,
+            "pattern" : "^(?![\\s\\S]*(://|[Ww]{3}\\.))[^\\x00-\\x1F\\x7F-\\x9F\\u2028\\u2029]*$"
           },
           "hotelEmail" : {
             "type" : "string",
@@ -106887,18 +107547,6 @@
             "transactionIdentifier" : "pi_3abc123",
             "vendor" : "STRIPE"
           },
-          "payoutList" : [ {
-            "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-            "accountName" : "Hotel Sunrise",
-            "beneficiaryType" : "SALE",
-            "displayAmount" : 12.75,
-            "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-            "internalAmount" : 12.75,
-            "processedDate" : "2026-01-15T10:30:00Z",
-            "sourceAmount" : 450.0,
-            "status" : "COMPLETED",
-            "withdrawalId" : "tr_abc123"
-          } ],
           "places" : [ {
             "address" : {
               "address1" : "234 Near da beach",
@@ -107901,6 +108549,7 @@
               "publishStatus" : "PUBLISHED",
               "quantity" : 40,
               "recognitionList" : [ {
+                "asOfDate" : "2026-03-01",
                 "category" : "AWARD",
                 "date" : "2026-01-14",
                 "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -107909,6 +108558,7 @@
                 "provider" : "Michelin",
                 "rating" : 8.5,
                 "ratingSymbol" : "*",
+                "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                 "type" : "PERCENT_RATING"
               } ],
               "roomArchitectureCode" : "1",
@@ -108542,13 +109192,6 @@
             },
             "description" : "Vendor-specific payment metadata (payment method type, wallet type, etc.)."
           },
-          "payoutList" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/BookingPayout_Supplier",
-              "description" : "List of payouts disbursed to beneficiaries."
-            }
-          },
           "places" : {
             "type" : "array",
             "items" : {
@@ -108564,7 +109207,7 @@
           },
           "refundFee" : {
             "$ref" : "#/components/schemas/BookingPassThroughFee_Supplier",
-            "description" : "Stripe's fee for sending this booking's refund, passed through to the hotel. Present only under STRIPE_PASS_THROUGH and only once a refund exists; null otherwise. Stripe does not return the original acquiring cost on a refund, so a refunded booking bears both."
+            "description" : "Stripe's fee for sending this booking's refunds, passed through to the hotel, as the total across all settled refunds. Present only under STRIPE_PASS_THROUGH and only once a refund exists; null otherwise. Stripe does not return the original acquiring cost on a refund, so a refunded booking bears both."
           },
           "reportingAncillaryList" : {
             "type" : "array",
@@ -108897,83 +109540,6 @@
           }
         },
         "required" : [ "customerIdentifier", "sessionIdentifier", "transactionIdentifier", "vendor", "vendorSpecific" ]
-      },
-      "BookingPayout_Supplier" : {
-        "type" : "object",
-        "description" : "Immutable payout record embedded in a booking, representing a funds disbursement to a beneficiary in source, internal, and display currencies.",
-        "example" : {
-          "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-          "accountName" : "Hotel Sunrise",
-          "beneficiaryType" : "SALE",
-          "displayAmount" : 12.75,
-          "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-          "internalAmount" : 12.75,
-          "processedDate" : "2026-01-15T10:30:00Z",
-          "sourceAmount" : 450.0,
-          "status" : "COMPLETED",
-          "withdrawalId" : "tr_abc123"
-        },
-        "properties" : {
-          "accountIdentifier" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "Account identifier of the beneficiary receiving funds.",
-            "example" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-            "minLength" : 1
-          },
-          "accountName" : {
-            "type" : "string",
-            "description" : "Account name of the beneficiary.",
-            "example" : "Hotel Sunrise",
-            "minLength" : 1
-          },
-          "beneficiaryType" : {
-            "type" : "string",
-            "description" : "Beneficiary type (SALE, COMMISSION, TRIP_PAY, etc.).",
-            "example" : "SALE",
-            "minLength" : 1
-          },
-          "displayAmount" : {
-            "type" : "number",
-            "description" : "Payout amount in display currency.",
-            "example" : 12.75
-          },
-          "identifier" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "Unique payout identifier.",
-            "example" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-            "minLength" : 1
-          },
-          "internalAmount" : {
-            "type" : "number",
-            "description" : "Payout amount in internal (USD) currency.",
-            "example" : 12.75
-          },
-          "processedDate" : {
-            "type" : "string",
-            "format" : "date-time",
-            "description" : "When the payout was processed.",
-            "example" : "2026-01-15T10:30:00Z"
-          },
-          "sourceAmount" : {
-            "type" : "number",
-            "description" : "Payout amount in source currency.",
-            "example" : 450.0
-          },
-          "status" : {
-            "type" : "string",
-            "description" : "Payout status (PENDING, COMPLETED, FAILED).",
-            "example" : "COMPLETED",
-            "minLength" : 1
-          },
-          "withdrawalId" : {
-            "type" : "string",
-            "description" : "External withdrawal/transfer ID from payment processor.",
-            "example" : "tr_abc123"
-          }
-        },
-        "required" : [ "accountIdentifier", "accountName", "beneficiaryType", "displayAmount", "identifier", "internalAmount", "sourceAmount", "status" ]
       },
       "BookingRefund_Supplier" : {
         "type" : "object",
@@ -109748,6 +110314,7 @@
             "publishStatus" : "PUBLISHED",
             "quantity" : 40,
             "recognitionList" : [ {
+              "asOfDate" : "2026-03-01",
               "category" : "AWARD",
               "date" : "2026-01-14",
               "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -109756,6 +110323,7 @@
               "provider" : "Michelin",
               "rating" : 8.5,
               "ratingSymbol" : "*",
+              "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
               "type" : "PERCENT_RATING"
             } ],
             "roomArchitectureCode" : "1",
@@ -112837,18 +113405,6 @@
               "transactionIdentifier" : "pi_3abc123",
               "vendor" : "STRIPE"
             },
-            "payoutList" : [ {
-              "accountIdentifier" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69",
-              "accountName" : "Hotel Sunrise",
-              "beneficiaryType" : "SALE",
-              "displayAmount" : 12.75,
-              "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
-              "internalAmount" : 12.75,
-              "processedDate" : "2026-01-15T10:30:00Z",
-              "sourceAmount" : 450.0,
-              "status" : "COMPLETED",
-              "withdrawalId" : "tr_abc123"
-            } ],
             "places" : [ {
               "address" : {
                 "address1" : "234 Near da beach",
@@ -113851,6 +114407,7 @@
                 "publishStatus" : "PUBLISHED",
                 "quantity" : 40,
                 "recognitionList" : [ {
+                  "asOfDate" : "2026-03-01",
                   "category" : "AWARD",
                   "date" : "2026-01-14",
                   "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -113859,6 +114416,7 @@
                   "provider" : "Michelin",
                   "rating" : 8.5,
                   "ratingSymbol" : "*",
+                  "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                   "type" : "PERCENT_RATING"
                 } ],
                 "roomArchitectureCode" : "1",
@@ -115727,6 +116285,8 @@
         "type" : "object",
         "description" : "A named data series for a chart, pairing a display name with its array of numeric data points.",
         "example" : {
+          "key" : "total-net-revenue",
+          "labelKey" : "analytics.series.total-net-revenue",
           "name" : "Revenue"
         },
         "properties" : {
@@ -115736,6 +116296,16 @@
             "items" : {
               "type" : "number"
             }
+          },
+          "key" : {
+            "type" : [ "string", "null" ],
+            "description" : "Stable, machine-readable identifier of what this series plots. Identical across requests and languages, unlike `name`, which is English display text. A series split by a grouping carries the group after the metric, for example `bookings:hotelIdentifier=<id>`. Null where the producer does not assign one.",
+            "example" : "total-net-revenue"
+          },
+          "labelKey" : {
+            "type" : [ "string", "null" ],
+            "description" : "Translation key for the series label, so a client can show the label in the user's language instead of `name`. Null where the producer does not assign one.",
+            "example" : "analytics.series.total-net-revenue"
           },
           "name" : {
             "type" : "string",
@@ -115795,6 +116365,16 @@
             "format" : "uuid",
             "description" : "Unique line chart identifier",
             "example" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51"
+          },
+          "key" : {
+            "type" : [ "string", "null" ],
+            "description" : "Stable, machine-readable identifier of what this chart shows, for example `net-revenue`, `average-room-rate`, `traffic` or `bookings` on the booking dashboard. Identical across requests and languages, unlike `identifier` (generated per request for dashboard charts) and `title` (English display text). Null on charts that have no fixed meaning, such as a user's saved charts, whose `identifier` is already stable.",
+            "example" : "net-revenue"
+          },
+          "labelKey" : {
+            "type" : [ "string", "null" ],
+            "description" : "Translation key for the chart title, so a client can show the title in the user's language instead of `title.text`. Null whenever `key` is null.",
+            "example" : "analytics.chart.net-revenue"
           },
           "legend" : {
             "$ref" : "#/components/schemas/ChartLegend_Supplier",
@@ -115937,8 +116517,10 @@
         "description" : "Request body for creating or replacing the multilingual welcome text (short and long descriptions) displayed on a property's public profile.",
         "example" : {
           "list" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ]
         },
@@ -116380,6 +116962,7 @@
           "publishStatus" : "PUBLISHED",
           "quantity" : 40,
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -116388,6 +116971,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "roomArchitectureCode" : "1",
@@ -116859,6 +117443,7 @@
         "description" : "Request payload for patching the recognition section of a spa.",
         "example" : {
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -116867,6 +117452,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ]
         },
@@ -116999,8 +117585,10 @@
         "description" : "Request payload for patching the localized descriptions section of a spa.",
         "example" : {
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ]
         },
@@ -117309,8 +117897,10 @@
         "description" : "Request payload for patching the localized descriptions section of a room type.",
         "example" : {
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ]
         },
@@ -117501,6 +118091,7 @@
         "description" : "Request payload for patching the recognition section of a restaurant.",
         "example" : {
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -117509,6 +118100,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ]
         },
@@ -117641,8 +118233,10 @@
         "description" : "Request payload for patching the localized descriptions section of a restaurant.",
         "example" : {
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ]
         },
@@ -117849,6 +118443,7 @@
         "description" : "Request payload for patching the recognition section of a meeting room.",
         "example" : {
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -117857,6 +118452,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ]
         },
@@ -117989,8 +118585,10 @@
         "description" : "Request payload for patching the localized descriptions section of a meeting room.",
         "example" : {
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ]
         },
@@ -118036,9 +118634,9 @@
           "area" : {
             "type" : "number",
             "format" : "float",
-            "description" : "Area (in square meters) of this meeting room.",
+            "description" : "Area (in square meters) of this meeting room. Omitted when unknown; any value given must be greater than zero.",
             "example" : 500,
-            "minimum" : 1.0
+            "exclusiveMinimum" : 0
           },
           "dedicatedInd" : {
             "type" : "boolean",
@@ -118053,9 +118651,9 @@
           "height" : {
             "type" : "number",
             "format" : "float",
-            "description" : "Height (in meters) of this meeting room.",
+            "description" : "Height (in meters) of this meeting room. Omitted when unknown; any value given must be greater than zero.",
             "example" : 5,
-            "minimum" : 1.0
+            "exclusiveMinimum" : 0
           },
           "irregular" : {
             "type" : "boolean",
@@ -118065,9 +118663,9 @@
           "length" : {
             "type" : "number",
             "format" : "float",
-            "description" : "Length (in meters) of this meeting room.",
+            "description" : "Length (in meters) of this meeting room. Omitted when unknown; any value given must be greater than zero.",
             "example" : 50,
-            "minimum" : 1.0
+            "exclusiveMinimum" : 0
           },
           "meetingRoomCapacity" : {
             "type" : "integer",
@@ -118096,12 +118694,12 @@
           "width" : {
             "type" : "number",
             "format" : "float",
-            "description" : "Width (in meters) of this meeting room.",
+            "description" : "Width (in meters) of this meeting room. Omitted when unknown; any value given must be greater than zero.",
             "example" : 10,
-            "minimum" : 1.0
+            "exclusiveMinimum" : 0
           }
         },
-        "required" : [ "active", "area", "dedicatedInd", "featuredInd", "height", "irregular", "length", "meetingRoomCapacity", "meetingRoomTypeCode", "name", "width" ]
+        "required" : [ "active", "dedicatedInd", "featuredInd", "irregular", "meetingRoomCapacity", "meetingRoomTypeCode", "name" ]
       },
       "PatchMeetingRoomAmenitiesRequest_Supplier" : {
         "type" : "object",
@@ -118210,6 +118808,7 @@
         "description" : "Request payload for patching the recognition section of a place.",
         "example" : {
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -118218,6 +118817,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ]
         },
@@ -118350,8 +118950,10 @@
         "description" : "Request payload for patching the localized descriptions section of a place.",
         "example" : {
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ]
         },
@@ -118494,6 +119096,7 @@
         "description" : "Request payload for patching the recognition section of an attraction.",
         "example" : {
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -118502,6 +119105,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ]
         },
@@ -118634,8 +119238,10 @@
         "description" : "Request payload for patching the localized descriptions section of an attraction.",
         "example" : {
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ]
         },
@@ -118784,6 +119390,7 @@
         "description" : "Request payload for patching the recognition section of an activity.",
         "example" : {
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -118792,6 +119399,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ]
         },
@@ -118924,8 +119532,10 @@
         "description" : "Request payload for patching the localized descriptions section of an activity.",
         "example" : {
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ]
         },
@@ -119093,6 +119703,7 @@
           "proximityCode" : "1",
           "publishStatus" : "PUBLISHED",
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -119101,6 +119712,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "recreationCategoryCode" : "01",
@@ -119493,6 +120105,14 @@
               "$ref" : "#/components/schemas/DateRange"
             }
           },
+          "guestTypes" : {
+            "type" : "array",
+            "description" : "Guest types the add-on is restricted to (INFANT, CHILD). An empty list means everyone; when omitted, the stored restriction is kept.",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "INFANT", "CHILD" ]
+            }
+          },
           "maxPax" : {
             "type" : "integer",
             "format" : "int32",
@@ -119567,8 +120187,10 @@
         "description" : "Request payload for patching the localized descriptions section of an add-on.",
         "example" : {
           "descriptions" : [ {
+            "automatic" : false,
             "description" : "This is a longer description in the specified language.",
             "language" : "en",
+            "md5ContentHash" : "d41d8cd98f00b204e9800998ecf8427e",
             "name" : "An example title"
           } ]
         },
@@ -119616,7 +120238,7 @@
           "category" : {
             "type" : [ "string", "null" ],
             "description" : "Level 1 taxonomy: property-level (ADD_ON) or a specific venue type. Null is treated as ADD_ON.",
-            "enum" : [ "GUEST_ROOM", "ADD_ON", "MEETING_ROOM", "RESTAURANT", "SPA", "ATTRACTION", "PLACE", "ACTIVITY" ],
+            "enum" : [ "GUEST_ROOM", "ADD_ON", "MEETING_ROOM", "RESTAURANT", "SPA", "ATTRACTION", "PLACE", "ACTIVITY", null ],
             "example" : "ADD_ON"
           },
           "categoryItemIds" : {
@@ -120621,6 +121243,7 @@
           "publishStatus" : "PUBLISHED",
           "quantity" : 40,
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -120629,6 +121252,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "roomArchitectureCode" : "1",

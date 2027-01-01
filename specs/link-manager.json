@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "40.0.1",
+    "version" : "40.5.0",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -3279,6 +3279,174 @@
         "x-wink-mcp-tool" : [ "syndicated_item_create" ]
       }
     },
+    "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/entry/consume-url" : {
+      "post" : {
+        "tags" : [ "Entries" ],
+        "summary" : "Read a page",
+        "description" : "Reads the Open Graph data of a web page to prefill a new WinkLinks entry. Nothing is stored. A page that cannot be read answers with an empty object.",
+        "operationId" : "consume-syndication-entry-url",
+        "parameters" : [ {
+          "name" : "managingEntityIdentifier",
+          "in" : "path",
+          "description" : "Managing entity identifier the new entry is for.",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "d5b8a3c2-9e6f-4a1b-8d34-7c2e1f0a5b69"
+        }, {
+          "name" : "Wink-Version",
+          "in" : "header",
+          "schema" : {
+            "type" : "string",
+            "default" : "2.0",
+            "enum" : [ "2.0" ]
+          }
+        } ],
+        "requestBody" : {
+          "description" : "The web page to read",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConsumeSyndicationEntryUrl"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "The url is blank, malformed or not http(s)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Unauthorized — authentication is required or the session has expired",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "Forbidden — authenticated but lacking the required permission or scope",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Managing entity not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "405" : {
+            "description" : "Method Not Allowed — the HTTP verb is not supported on this endpoint",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Conflict — the resource was modified by someone else since you read it; re-read it and retry with the new version",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "415" : {
+            "description" : "Unsupported Media Type — use application/json",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "Internal Server Error — an unexpected failure occurred on the server",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503" : {
+            "description" : "Service Unavailable — a downstream dependency is unreachable",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "The values the page gives, each present only when it has one; empty when the page cannot be read",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "properties" : {
+                    "DESCRIPTION" : {
+                      "type" : "string",
+                      "description" : "Description of the page."
+                    },
+                    "IMAGE" : {
+                      "type" : "string",
+                      "description" : "Address of the page's image."
+                    },
+                    "SITE_NAME" : {
+                      "type" : "string",
+                      "description" : "Name of the website."
+                    },
+                    "TITLE" : {
+                      "type" : "string",
+                      "description" : "Title of the page."
+                    },
+                    "TYPE" : {
+                      "type" : "string",
+                      "description" : "Open Graph type of the page (og:type)."
+                    },
+                    "URL" : {
+                      "type" : "string",
+                      "description" : "Canonical address of the page, else the one asked for."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "oauth2ClientCredentials" : [ ]
+        } ]
+      }
+    },
     "/api/managing-entity/{managingEntityIdentifier}/wink-links/syndication/category" : {
       "post" : {
         "tags" : [ "Tags" ],
@@ -4148,7 +4316,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -4161,6 +4329,11 @@
             "type" : "string",
             "description" : "Use as title or short text description",
             "example" : "An example title"
+          },
+          "sourceHash" : {
+            "type" : "string",
+            "description" : "Fingerprint of the English text an automatic translation was made from. Empty for text a person wrote.",
+            "example" : "9e107d9d372bb6826bd81d3542a419d6"
           }
         },
         "required" : [ "description", "language", "name" ]
@@ -5826,6 +5999,24 @@
           }
         },
         "required" : [ "identifier" ]
+      },
+      "ConsumeSyndicationEntryUrl" : {
+        "type" : "object",
+        "description" : "Request payload naming the web page to read, to prefill a new WinkLinks entry.",
+        "example" : {
+          "url" : "https://www.thesiamresidences.com/explore"
+        },
+        "properties" : {
+          "url" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "The http or https address of the page to read.",
+            "example" : "https://www.thesiamresidences.com/explore",
+            "minLength" : 1,
+            "pattern" : "(?i)^https?://[^/?#].*"
+          }
+        },
+        "required" : [ "url" ]
       },
       "CopyShortenedUrl_ManagingEntity" : {
         "type" : "object",

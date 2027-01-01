@@ -6,6 +6,8 @@
 
 # Not DELETEs, and hard to undo.
 destructive:
+  # removes many shareable links for good
+  - {group: studio, operationId: remove-supplier-urls, method: POST, path: "/api/managing-entity/{managingEntityIdentifier}/studio/transactional-url/bulk-delete"}
   # cancels a booking
   - {group: extranet, operationId: cancel-hotel-booking, method: PATCH, path: "/api/managing-entity/{managingEntityIdentifier}/extranet/booking/{bookingIdentifier}/cancel"}
   # asks for a refund

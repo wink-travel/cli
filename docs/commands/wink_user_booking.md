@@ -26,7 +26,7 @@ wink user booking cancel <booking> [flags]
 ```
 
 ```text
-Cancels a single booking on behalf of the authenticated traveler, applying the cancellation policy and any resulting refund. The cancellation detail captures the reason.
+Cancels a single booking on behalf of the authenticated traveler, applying the cancellation policy and any resulting refund. The cancellation detail captures the reason; its type must be CANCELLATION.
 
 PATCH /api/booking/{bookingIdentifier}
 ```
@@ -57,7 +57,7 @@ wink user booking cancel-group-booking <group> [flags]
 ```
 
 ```text
-Cancels every booking under a group identifier, or only those for a specific hotel when hotelIdentifier is supplied. Returns the cancelled bookings, or an empty list when all were already cancelled.
+Cancels every booking under a group identifier, or only those for a specific hotel when hotelIdentifier is supplied. Returns the cancelled bookings, or an empty list when all were already cancelled. The cancellation type must be CANCELLATION.
 
 PATCH /api/booking/group/{groupIdentifier}
 ```

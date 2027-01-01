@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "40.0.1",
+    "version" : "40.5.0",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -2265,7 +2265,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -2278,6 +2278,11 @@
             "type" : "string",
             "description" : "Use as title or short text description",
             "example" : "An example title"
+          },
+          "sourceHash" : {
+            "type" : "string",
+            "description" : "Fingerprint of the English text an automatic translation was made from. Empty for text a person wrote.",
+            "example" : "9e107d9d372bb6826bd81d3542a419d6"
           }
         },
         "required" : [ "description", "language", "name" ]

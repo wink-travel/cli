@@ -28,7 +28,7 @@ wink channel-manager list-properties [flags]
 ```text
 Returns a page of the properties your channel-manager account is connected to. Page is zero-based and size is capped at 100 records per page.
 
-GET /api/managing-entity/{managingEntityIdentifier}/channel-manager/property/list
+GET /supply/managing-entity/{managingEntityIdentifier}/channel-manager/property/list
 ```
 
 Examples:
@@ -59,7 +59,7 @@ wink channel-manager list-property-bookings <property> [flags]
 ```text
 Returns all bookings for the given property last updated between startDate and endDate (not booking creation date - a booking created before startDate but modified within the window, e.g. cancelled, is included); when endDate is omitted it defaults to startDate plus one day.
 
-GET /api/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}/booking/list
+GET /supply/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}/booking/list
 ```
 
 Examples:
@@ -89,7 +89,7 @@ wink channel-manager ping [flags]
 ```text
 Health-check endpoint that validates your credentials and returns the API version plus your account's name and status.
 
-GET /api/managing-entity/{managingEntityIdentifier}/channel-manager/ping
+GET /supply/managing-entity/{managingEntityIdentifier}/channel-manager/ping
 ```
 
 Examples:
@@ -117,7 +117,7 @@ wink channel-manager show-property <property> [flags]
 ```text
 Returns the given property's details together with its full list of room-level master rates.
 
-GET /api/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}
+GET /supply/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}
 ```
 
 Examples:
@@ -145,7 +145,7 @@ wink channel-manager show-property-booking <booking> [flags]
 ```text
 Returns the single booking identified by the given booking ID for the given property.
 
-GET /api/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}/booking/{bookingIdentifier}
+GET /supply/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}/booking/{bookingIdentifier}
 ```
 
 Examples:
@@ -174,7 +174,7 @@ wink channel-manager show-property-room-rates <master-rate> [flags]
 ```text
 Returns the room rate plus every daily rate and availability entry for the given property and master rate within the requested startDate-to-endDate range.
 
-GET /api/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}/master-rate/{masterRateIdentifier}
+GET /supply/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}/master-rate/{masterRateIdentifier}
 ```
 
 Examples:
@@ -205,7 +205,7 @@ wink channel-manager update-rates <master-rate> [flags]
 ```text
 Bulk-updates daily price, availability and stay restrictions for the given property and master rate over a date range; amount is optional, so the call can adjust quantity alone, and currency defaults to the property's currency when omitted.
 
-PUT /api/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}/master-rate/{masterRateIdentifier}
+PUT /supply/managing-entity/{managingEntityIdentifier}/channel-manager/property/{propertyIdentifier}/master-rate/{masterRateIdentifier}
 ```
 
 Examples:

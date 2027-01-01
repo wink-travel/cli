@@ -1,19 +1,19 @@
 {
   "base": "https://wink.travel/api/downloads",
-  "version": "40.0.1",
-  "lastModified": "2026-12-24T06:33:33Z",
+  "version": "40.5.0",
+  "lastModified": "2027-01-01T04:00:39Z",
   "files": {
-    "booking-engine": "3660b34597da26c313826affa0f1d7c54cf33cce1db3f4afb0b1f69403e12f2b",
-    "channel-manager": "b81c1c2bbfd657448e4b31c8575198ea248e6b323058f4efb90833bb04ccdcac",
-    "extranet": "dd8a399932dbbecff0f323bdf096247128a923aa47cad269b29713f7e179bbd7",
-    "link-manager": "6b5ad780c03b5ea3ef89a189cb015bec67cb933e41cca3c8812e7fd907c0dc6d",
-    "payment": "3c598001a25ecca93658c05f52783112484506566e680576ac175480c0f1dcf1",
-    "reference": "a1ffd54ce0fcbfe8c1f852d49cb15638ac9baa478531d1910c728b44e196cd8c",
-    "settings": "b7e6d0852cc5f70ce4e083ff92d2ac692deb79be4433691bc39428ec7186c6a9",
-    "social": "9dc694628ecd786e2b8b7328045af5f5465e697ef2f9e68f77b55a426ef7afe3",
-    "studio": "8833a5222dff39ca67508f9654775a9aedb22c5cf65868d3de3a01e28b0eef04",
-    "travel-agent": "241021d56430704a27164864f1414ba969acc0e3d21053d4186716422c9bb7af",
-    "user": "c5935976595ab5fd67524c1fd7c097e259b6b9bb7ccff5924c9bde797a8ae67f",
-    "webhooks": "684f01cac7dbdad6d9416bacd200a1cb5db1f0e69f894d1b99c41364d60a3005"
+    "booking-engine": "40955a286d8c72c3afa8b02ab521ce3e019a56d00e5ac4601e74c6a45ac16243",
+    "channel-manager": "a98b25fbb9d5f47da34dc4f8b59c6791fa5d8eae22f92640874e1ed0b1511e9f",
+    "extranet": "ac462d2db5e8f0df90f17e600816e78e08ba27fe9635c5bdc8fde3a25f1b2e20",
+    "link-manager": "6ccad63331cbdf0eba35af3a071728702e6898fe787885c4e2784bead00b1def",
+    "payment": "89412527d294292a09e7a04e48b538d55d264da2599f835fd3535c3fc24289fa",
+    "reference": "d094a89c7c7114ff73b81a99ac1518b247a136b83ed188477082dbda6c4bd81e",
+    "settings": "2d219cb37eea17261c73f6fe9c0afb380156ad7a5e799d8350d1b41f0fdce320",
+    "social": "d7485ad9407b4e636b98404038ed772f0c4f6c2cb54d1060a9ad6156e4719f14",
+    "studio": "3ee5a879658068ba5b073d4a092e58ccb9db057c520cbf80b178bf56ac796c25",
+    "travel-agent": "f9c8931b5c4b541404ecdb464c43c6b81b285b078ae1168e8a3a144705008aee",
+    "user": "81c274ff8adf2f683ac521134a88765ca4457064488eb7184aa9debfd3208516",
+    "webhooks": "f3864dad77c034068f749aa3f33f6af69fc0b448b2cbb2ca3a1d956c9a711a5f"
   }
 }

@@ -7,7 +7,7 @@
       "name" : "Contact",
       "email" : "hi@wink.travel"
     },
-    "version" : "40.0.1",
+    "version" : "40.5.0",
     "x-logo" : {
       "backgroundColor" : "#FFFFFF",
       "altText" : "wink",
@@ -2978,6 +2978,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -2986,6 +2987,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -3248,7 +3250,7 @@
       "patch" : {
         "tags" : [ "Booking" ],
         "summary" : "Cancel",
-        "description" : "Cancels a single booking on behalf of the authenticated traveler, applying the cancellation policy and any resulting refund. The cancellation detail captures the reason.",
+        "description" : "Cancels a single booking on behalf of the authenticated traveler, applying the cancellation policy and any resulting refund. The cancellation detail captures the reason; its type must be CANCELLATION.",
         "operationId" : "cancel-booking",
         "parameters" : [ {
           "name" : "bookingIdentifier",
@@ -4814,6 +4816,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -4822,6 +4825,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -6651,6 +6655,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -6659,6 +6664,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -6921,7 +6927,7 @@
       "patch" : {
         "tags" : [ "Booking" ],
         "summary" : "Cancel group",
-        "description" : "Cancels every booking under a group identifier, or only those for a specific hotel when hotelIdentifier is supplied. Returns the cancelled bookings, or an empty list when all were already cancelled.",
+        "description" : "Cancels every booking under a group identifier, or only those for a specific hotel when hotelIdentifier is supplied. Returns the cancelled bookings, or an empty list when all were already cancelled. The cancellation type must be CANCELLATION.",
         "operationId" : "cancel-group-booking",
         "parameters" : [ {
           "name" : "groupIdentifier",
@@ -8499,6 +8505,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -8507,6 +8514,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -9768,7 +9776,7 @@
       "get" : {
         "tags" : [ "Review" ],
         "summary" : "Show template",
-        "description" : "Returns the review questionnaire for the given booking, including the available questions and their answer options, scoped to the authenticated user.",
+        "description" : "Returns the review questionnaire for the given booking, including the available questions and their answer options, scoped to the authenticated user. A booking can be reviewed once, when it is not cancelled and after its check-out date on the property's calendar; otherwise responds 409.",
         "operationId" : "populate-review",
         "parameters" : [ {
           "name" : "bookingIdentifier",
@@ -9847,7 +9855,7 @@
             }
           },
           "409" : {
-            "description" : "Conflict — the resource was modified by someone else since you read it; re-read it and retry with the new version",
+            "description" : "The booking is cancelled, the stay has not ended, or it has already been reviewed",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -11493,6 +11501,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -11501,6 +11510,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -13333,6 +13343,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -13341,6 +13352,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -15173,6 +15185,7 @@
                       "publishStatus" : "PUBLISHED",
                       "quantity" : 40,
                       "recognitionList" : [ {
+                        "asOfDate" : "2026-03-01",
                         "category" : "AWARD",
                         "date" : "2026-01-14",
                         "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -15181,6 +15194,7 @@
                         "provider" : "Michelin",
                         "rating" : 8.5,
                         "ratingSymbol" : "*",
+                        "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                         "type" : "PERCENT_RATING"
                       } ],
                       "roomArchitectureCode" : "1",
@@ -17021,6 +17035,7 @@
                         "publishStatus" : "PUBLISHED",
                         "quantity" : 40,
                         "recognitionList" : [ {
+                          "asOfDate" : "2026-03-01",
                           "category" : "AWARD",
                           "date" : "2026-01-14",
                           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -17029,6 +17044,7 @@
                           "provider" : "Michelin",
                           "rating" : 8.5,
                           "ratingSymbol" : "*",
+                          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                           "type" : "PERCENT_RATING"
                         } ],
                         "roomArchitectureCode" : "1",
@@ -17752,7 +17768,7 @@
       "post" : {
         "tags" : [ "Review" ],
         "summary" : "Submit",
-        "description" : "Submits the authenticated guest's completed review for the given booking and returns the persisted review. Responds 201 on success.",
+        "description" : "Submits the authenticated guest's completed review for the given booking and returns the persisted review. A booking can be reviewed once, when it is not cancelled and after its check-out date on the property's calendar; a review cannot be changed afterwards. Responds 201 on success and 409 when the booking cannot be reviewed.",
         "operationId" : "submit-review",
         "parameters" : [ {
           "name" : "bookingIdentifier",
@@ -17835,7 +17851,7 @@
             }
           },
           "409" : {
-            "description" : "Conflict — the resource was modified by someone else since you read it; re-read it and retry with the new version",
+            "description" : "The booking is cancelled, the stay has not ended, or it has already been reviewed",
             "content" : {
               "application/problem+json" : {
                 "schema" : {
@@ -19453,6 +19469,7 @@
                         "publishStatus" : "PUBLISHED",
                         "quantity" : 40,
                         "recognitionList" : [ {
+                          "asOfDate" : "2026-03-01",
                           "category" : "AWARD",
                           "date" : "2026-01-14",
                           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -19461,6 +19478,7 @@
                           "provider" : "Michelin",
                           "rating" : 8.5,
                           "ratingSymbol" : "*",
+                          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                           "type" : "PERCENT_RATING"
                         } ],
                         "roomArchitectureCode" : "1",
@@ -24254,6 +24272,7 @@
               "publishStatus" : "PUBLISHED",
               "quantity" : 40,
               "recognitionList" : [ {
+                "asOfDate" : "2026-03-01",
                 "category" : "AWARD",
                 "date" : "2026-01-14",
                 "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -24262,6 +24281,7 @@
                 "provider" : "Michelin",
                 "rating" : 8.5,
                 "ratingSymbol" : "*",
+                "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                 "type" : "PERCENT_RATING"
               } ],
               "roomArchitectureCode" : "1",
@@ -25467,6 +25487,7 @@
             "publishStatus" : "PUBLISHED",
             "quantity" : 40,
             "recognitionList" : [ {
+              "asOfDate" : "2026-03-01",
               "category" : "AWARD",
               "date" : "2026-01-14",
               "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -25475,6 +25496,7 @@
               "provider" : "Michelin",
               "rating" : 8.5,
               "ratingSymbol" : "*",
+              "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
               "type" : "PERCENT_RATING"
             } ],
             "roomArchitectureCode" : "1",
@@ -27351,6 +27373,7 @@
           "publishStatus" : "PUBLISHED",
           "quantity" : 40,
           "recognitionList" : [ {
+            "asOfDate" : "2026-03-01",
             "category" : "AWARD",
             "date" : "2026-01-14",
             "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -27359,6 +27382,7 @@
             "provider" : "Michelin",
             "rating" : 8.5,
             "ratingSymbol" : "*",
+            "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
             "type" : "PERCENT_RATING"
           } ],
           "roomArchitectureCode" : "1",
@@ -27862,7 +27886,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           }
@@ -29490,6 +29514,7 @@
                 "publishStatus" : "PUBLISHED",
                 "quantity" : 40,
                 "recognitionList" : [ {
+                  "asOfDate" : "2026-03-01",
                   "category" : "AWARD",
                   "date" : "2026-01-14",
                   "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -29498,6 +29523,7 @@
                   "provider" : "Michelin",
                   "rating" : 8.5,
                   "ratingSymbol" : "*",
+                  "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
                   "type" : "PERCENT_RATING"
                 } ],
                 "roomArchitectureCode" : "1",
@@ -31313,7 +31339,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -31667,6 +31693,7 @@
         "type" : "object",
         "description" : "Recognition for the ancillary blocking.",
         "example" : {
+          "asOfDate" : "2026-03-01",
           "category" : "AWARD",
           "date" : "2026-01-14",
           "identifier" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51",
@@ -31675,9 +31702,16 @@
           "provider" : "Michelin",
           "rating" : 8.5,
           "ratingSymbol" : "*",
+          "sourceUrl" : "https://guide.michelin.com/en/hotels-stays",
           "type" : "PERCENT_RATING"
         },
         "properties" : {
+          "asOfDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Self-reported by the property, not verified by Wink: the date the property says it last checked this recognition at its source. Optional and never filled in by default, so an absent value means the property did not say; it cannot be in the future. Unlike date (when the recognition was received), this is how current the claim is.",
+            "example" : "2026-03-01"
+          },
           "category" : {
             "type" : "string",
             "description" : "Recognition category.",
@@ -31725,6 +31759,13 @@
             "type" : "string",
             "description" : "Provides the symbol used in the rating. Used in conjunction with the Rating.",
             "example" : "*"
+          },
+          "sourceUrl" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "Self-reported by the property, not verified by Wink: a link to where the property says this recognition can be seen at its source. Optional; an absolute http or https link without a user name or password. Show it to guests as the property's own claim.",
+            "example" : "https://guide.michelin.com/en/hotels-stays",
+            "maxLength" : 2048
           },
           "type" : {
             "type" : "string",
@@ -32199,6 +32240,8 @@
         "type" : "object",
         "description" : "A named data series for a chart, pairing a display name with its array of numeric data points.",
         "example" : {
+          "key" : "total-net-revenue",
+          "labelKey" : "analytics.series.total-net-revenue",
           "name" : "Revenue"
         },
         "properties" : {
@@ -32208,6 +32251,16 @@
             "items" : {
               "type" : "number"
             }
+          },
+          "key" : {
+            "type" : [ "string", "null" ],
+            "description" : "Stable, machine-readable identifier of what this series plots. Identical across requests and languages, unlike `name`, which is English display text. A series split by a grouping carries the group after the metric, for example `bookings:hotelIdentifier=<id>`. Null where the producer does not assign one.",
+            "example" : "total-net-revenue"
+          },
+          "labelKey" : {
+            "type" : [ "string", "null" ],
+            "description" : "Translation key for the series label, so a client can show the label in the user's language instead of `name`. Null where the producer does not assign one.",
+            "example" : "analytics.series.total-net-revenue"
           },
           "name" : {
             "type" : "string",
@@ -32267,6 +32320,16 @@
             "format" : "uuid",
             "description" : "Unique line chart identifier",
             "example" : "3c6b1a5d-8e2f-4a0b-9c7d-6e4f0a8b2c51"
+          },
+          "key" : {
+            "type" : [ "string", "null" ],
+            "description" : "Stable, machine-readable identifier of what this chart shows, for example `net-revenue`, `average-room-rate`, `traffic` or `bookings` on the booking dashboard. Identical across requests and languages, unlike `identifier` (generated per request for dashboard charts) and `title` (English display text). Null on charts that have no fixed meaning, such as a user's saved charts, whose `identifier` is already stable.",
+            "example" : "net-revenue"
+          },
+          "labelKey" : {
+            "type" : [ "string", "null" ],
+            "description" : "Translation key for the chart title, so a client can show the title in the user's language instead of `title.text`. Null whenever `key` is null.",
+            "example" : "analytics.chart.net-revenue"
           },
           "legend" : {
             "$ref" : "#/components/schemas/ChartLegend_Authenticated_Entity",
@@ -32429,7 +32492,7 @@
             "default" : "en",
             "description" : "Indicate which language this description is written in.",
             "example" : "en",
-            "maxLength" : 2,
+            "maxLength" : 5,
             "minLength" : 2,
             "pattern" : "^[a-z]{2}(-[A-Z]{2})?$"
           },
@@ -32442,6 +32505,11 @@
             "type" : "string",
             "description" : "Use as title or short text description",
             "example" : "An example title"
+          },
+          "sourceHash" : {
+            "type" : "string",
+            "description" : "Fingerprint of the English text an automatic translation was made from. Empty for text a person wrote.",
+            "example" : "9e107d9d372bb6826bd81d3542a419d6"
           }
         },
         "required" : [ "description", "language", "name" ]

@@ -44,7 +44,7 @@ Options:
       --active[=true|false]                     field active of the body: true or false (required)
       --applicable-end date                     field applicableEnd of the body: a date, YYYY-MM-DD
       --applicable-start date                   field applicableStart of the body: a date, YYYY-MM-DD
-      --area number                             field area of the body: a number (required)
+      --area number                             field area of the body: a number
       --bookable[=true|false]                   field bookable of the body: true or false (required)
       --closes text                             field closes of the body: text
       --commissionable[=true|false]             field commissionable of the body: true or false (required)
@@ -52,10 +52,10 @@ Options:
       --dedicated-ind[=true|false]              field dedicatedInd of the body: true or false (required)
       --dry-run[=true|false]                    show the request that would be sent, and send nothing
       --featured-ind[=true|false]               field featuredInd of the body: true or false (required)
-      --height number                           field height of the body: a number (required)
+      --height number                           field height of the body: a number
   -h, --help[=true|false]                       help for create
       --irregular[=true|false]                  field irregular of the body: true or false (required)
-      --length number                           field length of the body: a number (required)
+      --length number                           field length of the body: a number
       --lifestyle-type text                     field lifestyleType of the body: text; one of LIFESTYLE_HEALTH_FITNESS, LIFESTYLE_RELAX, LIFESTYLE_ADULT_ONLY, LIFESTYLE_ADVENTURE, LIFESTYLE_BUSINESS, LIFESTYLE_LGBT, LIFESTYLE_SINGLE_PARENT, LIFESTYLE_SOLO_FEMALE, LIFESTYLE_BEAUTY, LIFESTYLE_FOODIE, LIFESTYLE_FAMILY, LIFESTYLE_ROMANCE, LIFESTYLE_COUPLE, LIFESTYLE_SOLO, LIFESTYLE_BACKPACKER, LIFESTYLE_SHOPPING, LIFESTYLE_SPORTS, LIFESTYLE_MOUNTAIN, LIFESTYLE_BEACH, LIFESTYLE_CITY, LIFESTYLE_COUNTRY, LIFESTYLE_CULTURE, LIFESTYLE_ECO
       --meeting-room-capacity number            field meetingRoomCapacity of the body: a whole number (required)
       --meeting-room-level text                 field meetingRoomLevel of the body: text
@@ -67,7 +67,7 @@ Options:
       --proximity-code text                     field proximityCode of the body: text
       --reservation-required-ind[=true|false]   field reservationRequiredInd of the body: true or false
       --sort number                             field sort of the body: a whole number
-      --width number                            field width of the body: a number (required)
+      --width number                            field width of the body: a number
 ```
 
 
@@ -241,21 +241,21 @@ Options:
 ```text
       --access text                    field access of the body: text
       --active[=true|false]            field active of the body: true or false (required)
-      --area number                    field area of the body: a number (required)
+      --area number                    field area of the body: a number
       --data string                    the JSON request body: @file, - for standard input, or the JSON itself
       --dedicated-ind[=true|false]     field dedicatedInd of the body: true or false (required)
       --dry-run[=true|false]           show the request that would be sent, and send nothing
       --featured-ind[=true|false]      field featuredInd of the body: true or false (required)
-      --height number                  field height of the body: a number (required)
+      --height number                  field height of the body: a number
   -h, --help[=true|false]              help for patch-configuration
       --if-match string                only if the record still has this version: its version field, sent as the If-Match header
       --irregular[=true|false]         field irregular of the body: true or false (required)
-      --length number                  field length of the body: a number (required)
+      --length number                  field length of the body: a number
       --meeting-room-capacity number   field meetingRoomCapacity of the body: a whole number (required)
       --meeting-room-level text        field meetingRoomLevel of the body: text
       --meeting-room-type-code text    field meetingRoomTypeCode of the body: text (required)
       --name text                      field name of the body: text (required)
-      --width number                   field width of the body: a number (required)
+      --width number                   field width of the body: a number
 ```
 
 
@@ -590,7 +590,7 @@ Options:
       --active[=true|false]                     field active of the body: true or false (required)
       --applicable-end date                     field applicableEnd of the body: a date, YYYY-MM-DD
       --applicable-start date                   field applicableStart of the body: a date, YYYY-MM-DD
-      --area number                             field area of the body: a number (required)
+      --area number                             field area of the body: a number
       --bookable[=true|false]                   field bookable of the body: true or false (required)
       --closes text                             field closes of the body: text
       --commissionable[=true|false]             field commissionable of the body: true or false (required)
@@ -598,11 +598,11 @@ Options:
       --dedicated-ind[=true|false]              field dedicatedInd of the body: true or false (required)
       --dry-run[=true|false]                    show the request that would be sent, and send nothing
       --featured-ind[=true|false]               field featuredInd of the body: true or false (required)
-      --height number                           field height of the body: a number (required)
+      --height number                           field height of the body: a number
   -h, --help[=true|false]                       help for update
       --if-match string                         only if the record still has this version: its version field, sent as the If-Match header
       --irregular[=true|false]                  field irregular of the body: true or false (required)
-      --length number                           field length of the body: a number (required)
+      --length number                           field length of the body: a number
       --lifestyle-type text                     field lifestyleType of the body: text; one of LIFESTYLE_HEALTH_FITNESS, LIFESTYLE_RELAX, LIFESTYLE_ADULT_ONLY, LIFESTYLE_ADVENTURE, LIFESTYLE_BUSINESS, LIFESTYLE_LGBT, LIFESTYLE_SINGLE_PARENT, LIFESTYLE_SOLO_FEMALE, LIFESTYLE_BEAUTY, LIFESTYLE_FOODIE, LIFESTYLE_FAMILY, LIFESTYLE_ROMANCE, LIFESTYLE_COUPLE, LIFESTYLE_SOLO, LIFESTYLE_BACKPACKER, LIFESTYLE_SHOPPING, LIFESTYLE_SPORTS, LIFESTYLE_MOUNTAIN, LIFESTYLE_BEACH, LIFESTYLE_CITY, LIFESTYLE_COUNTRY, LIFESTYLE_CULTURE, LIFESTYLE_ECO
       --meeting-room-capacity number            field meetingRoomCapacity of the body: a whole number (required)
       --meeting-room-level text                 field meetingRoomLevel of the body: text
@@ -614,7 +614,7 @@ Options:
       --proximity-code text                     field proximityCode of the body: text
       --reservation-required-ind[=true|false]   field reservationRequiredInd of the body: true or false
       --sort number                             field sort of the body: a whole number
-      --width number                            field width of the body: a number (required)
+      --width number                            field width of the body: a number
 ```
 
 

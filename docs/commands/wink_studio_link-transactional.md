@@ -51,6 +51,7 @@ Options:
   -h, --help[=true|false]                   help for create-supplier-url
       --name text                           field name of the body: text (required)
       --supplier-identifier text            field supplierIdentifier of the body: text (required)
+      --supply text                         field supply of the body: text; one of WINK, AGGREGATOR
       --template-id text                    field templateId of the body: text
       --theme text                          field theme of the body: text; one of THEME_1
       --twitter-account text                field twitterAccount of the body: text
@@ -270,6 +271,35 @@ Options:
 ```
 
 
+## wink studio link-transactional remove-supplier-urls
+
+Permanently removes the given transactional URLs
+
+```text
+wink studio link-transactional remove-supplier-urls [flags]
+```
+
+```text
+Permanently removes the given transactional URLs. Duplicates are collapsed and there is no maximum. Each identifier is reported once: as removed, or as failed with NOT_FOUND (no such link, or it belongs to another owner) or NOT_REMOVABLE (the link was generated for a social post).
+
+POST /api/managing-entity/{managingEntityIdentifier}/studio/transactional-url/bulk-delete
+```
+
+Examples:
+
+```text
+  wink studio link-transactional remove-supplier-urls --data @body.json
+```
+
+Options:
+
+```text
+      --data string            the JSON request body: @file, - for standard input, or the JSON itself
+      --dry-run[=true|false]   show the request that would be sent, and send nothing
+  -h, --help[=true|false]      help for remove-supplier-urls
+```
+
+
 ## wink studio link-transactional show-cards
 
 One signed social card per live template, drawn with the link's photo, its current price as a crawler would see it, and the requested language
@@ -361,6 +391,7 @@ Options:
   -h, --help[=true|false]                   help for update-supplier-url
       --name text                           field name of the body: text (required)
       --supplier-identifier text            field supplierIdentifier of the body: text (required)
+      --supply text                         field supply of the body: text; one of WINK, AGGREGATOR
       --template-id text                    field templateId of the body: text
       --theme text                          field theme of the body: text; one of THEME_1
       --twitter-account text                field twitterAccount of the body: text
